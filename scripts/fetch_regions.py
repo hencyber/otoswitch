@@ -33,8 +33,12 @@ GENES = {
     # Markorer for extern validering (docs/extern_validering_preregistrering.md):
     # delning pa Atoh1/Pou4f3 (HC) mot Sox2/Fgfr3 (SC); validering pa Myo6/Myo7a (HC)
     # mot Lfng/Hes5 (SC) - markorer som INTE anvands for delningen.
+    # Markorer for OVRIGA celltyper i GSE157398, ur Wang et al. 2021 Genome Research:
+    # periotiskt mesenkym (Pou3f4, Tbx18), Schwannceller (Fabp7, Mpz), pelar-/Deiters
+    # (Prox1). Behovs for att kontrollera vad var "HC-grupp" faktiskt innehaller.
     "mm10": ["Atoh1", "Pou4f3", "Gfi1", "Sox2", "Lfng",
-             "Fgfr3", "Myo6", "Myo7a", "Hes5"],
+             "Fgfr3", "Myo6", "Myo7a", "Hes5",
+             "Pou3f4", "Tbx18", "Fabp7", "Mpz", "Prox1"],
     "hg38": ["ATOH1", "POU4F3", "GFI1", "SOX2", "LFNG"],
 }
 
