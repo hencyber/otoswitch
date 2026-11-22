@@ -1,0 +1,55 @@
+{
+  "test": "Plan B - utvardering pa chr6/chr18",
+  "prereg_commit": "008ab04",
+  "timestamp_utc": "2026-11-22T20:20:40+00:00",
+  "git_commit": "1588f39637186cf09b9f3a29b9239eab2bd8be37",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "ag2_reference_rho": 0.2393,
+  "model_val_loss": 0.2376739296321609,
+  "test_chroms": [
+    "chr6",
+    "chr18"
+  ],
+  "n_windows": 37210,
+  "results": {
+    "huvudsignal_SC_vs_HC": {
+      "spearman_rho": 0.4084,
+      "ci95": [
+        0.4,
+        0.4166
+      ]
+    },
+    "kontroll_naiv_medelaktivitet": {
+      "spearman_rho": 0.3345,
+      "ci95": [
+        0.3258,
+        0.3439
+      ]
+    },
+    "kontroll_fel_kontrast_P21c_vs_P21u": {
+      "spearman_rho": -0.1254,
+      "ci95": [
+        -0.1343,
+        -0.1154
+      ]
+    },
+    "kontroll_sekvens_GC": {
+      "spearman_rho": 0.0696,
+      "ci95": [
+        0.0596,
+        0.0793
+      ]
+    },
+    "kontroll_permuterade_etiketter": {
+      "spearman_rho": -0.009,
+      "ci95": null
+    }
+  },
+  "prereg_criteria": {
+    "1_rho_minst_0.35": true,
+    "2_slar_alla_kontrollarmar": true,
+    "3_slar_AG2_samma_regioner": null
+  },
+  "verdict": "DELVIS - kriterium 3 avgors i compare_headtohead.py"
+}

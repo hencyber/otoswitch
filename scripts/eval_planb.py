@@ -124,12 +124,18 @@ def main() -> int:
             main_r["ci95"][0] > (abs(c["spearman_rho"]) if c["ci95"] is None
                                  else max(abs(c["ci95"][0]), abs(c["ci95"][1])))
             for c in controls),
-        "3_slar_AG2_0.239": main_r["ci95"][0] > AG2_REFERENCE_RHO,
+        # Kriterium 3 kan INTE avgoras har. Forregistreringen kraver jamforelse
+        # "pa samma regioner", och 0.2393 kom fran 128 bp-bins i tolv fonster medan
+        # detta ar 1000 bp-konsensusfonster over tva kromosomer. Se
+        # scripts/compare_headtohead.py, som gor jamforelsen som planen kraver.
+        "3_slar_AG2_samma_regioner": None,
     }
     print(f"\n{'-' * 70}\nForregistrerade kriterier (commit {PREREG}):")
     for k, v in crit.items():
-        print(f"  {'PASS' if v else 'FAIL'}  {k}")
-    verdict = "LYCKAD" if all(crit.values()) else "MISSLYCKAD"
+        print(f"  {'EJ AVGJORT' if v is None else 'PASS' if v else 'FAIL'}  {k}")
+    decided = {k: v for k, v in crit.items() if v is not None}
+    verdict = ("DELVIS - kriterium 3 avgors i compare_headtohead.py"
+               if all(decided.values()) else "MISSLYCKAD")
     print(f"\n  Plan B: {verdict}")
 
     out = {"test": "Plan B - utvardering pa chr6/chr18",

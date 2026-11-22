@@ -1,6 +1,6 @@
 {
   "prereg_commit": "008ab04",
-  "timestamp_utc": "2026-11-22T19:55:18+00:00",
+  "timestamp_utc": "2026-11-22T20:17:48+00:00",
   "genome_build": "mm10",
   "populations": [
     "P1SC",
@@ -8,21 +8,71 @@
     "P21cSC",
     "P21uSC"
   ],
-  "n_train": 20000,
-  "n_val": 4000,
+  "n_train": 409680,
+  "n_val": 49575,
   "n_parameters": 974724,
   "contains_alphagenome_output": false,
-  "best_val_loss": 0.30646,
+  "best_val_loss": 0.23767,
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.30232,
-      "val_loss": 0.30646
+      "train_loss": 0.28428,
+      "val_loss": 0.27047
     },
     {
       "epoch": 2,
-      "train_loss": 0.26952,
-      "val_loss": 0.32578
+      "train_loss": 0.26358,
+      "val_loss": 0.25301
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.25381,
+      "val_loss": 0.25006
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.2464,
+      "val_loss": 0.24931
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.24005,
+      "val_loss": 0.23941
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.23388,
+      "val_loss": 0.24014
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.22726,
+      "val_loss": 0.23814
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2206,
+      "val_loss": 0.23767
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.21388,
+      "val_loss": 0.24014
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.20798,
+      "val_loss": 0.23933
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.20307,
+      "val_loss": 0.24099
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.20071,
+      "val_loss": 0.24232
     }
   ]
 }
