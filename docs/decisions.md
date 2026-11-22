@@ -187,3 +187,66 @@ Foljd for AP1: jamforelser ska goras pa **kvantitativ signalstyrka over fasta re
 aldrig pa narvaro/franvaro av peak-calls, eftersom peak-calls beror pa sekvensdjup och
 caller-installningar. Detta andrar inte nagon trosjkel i analysplanen - Test 1 och 2 var redan
 definierade som korrelationer over regioner, inte som peak-overlapp.
+
+## Primarkallor lasta 2026-11-22 (kvall) - tre rattelser
+
+### 1. imputation_mode ar nu officiellt definierat
+
+Kalla: <https://www.alphagenomedocs.com/user_guides/imputation.html>, last i webblasare.
+
+- `observed`: "This exact channel was experimentally measured in this condition and used for
+  training."
+- `imputed_supported`: "Not measured here, but inferred from measured assays where the
+  direction of imputation makes biological sense and has been benchmarked."
+- `imputed_exploratory`: "Not measured here, and the condition's measured assays do not
+  reliably constrain this readout. **Performance in this regime is not benchmarked and can be
+  poor or systematically misleading.**"
+
+Dokumentationens egna exempelfilter ar
+`tidy.query('imputation_mode in ["observed", "imputed_supported"]')` - alltsa **DeepMinds
+rekommenderade praxis utesluter exploratory-spar**. Det finns ocksa `output.filter_to_observed()`.
+
+**Varfor koklea-ATAC ar exploratory.** Regeltabellen sager att ATAC/DNASE/SC_ATAC blir
+`imputed_supported` nar conditionen har uppmatt *accessibility och/eller genuttryck*. Vara tre
+kokleaconditions har varken - det enda `observed`-sparet ar CAGE, som star i listan "always
+exploratory when unmeasured" och inte stodjer accessibility-imputering.
+
+**Foljd for AP1-resultatet.** Vart NO-GO ar inte en overraskning - det ar precis vad
+dokumentationen forutsager. Det andrar bidragets karaktar: fran "modellen presterade daligt"
+till "vi har kvantifierat vad 'can be poor or systematically misleading' betyder i en konkret
+vavnad". ro = 0.19, oskiljbart fran en naiv baslinje. Det ar ett battre och arligare bidrag.
+
+### 2. RATTELSE: klass 1/2-enhancers ar definierade i ZEBRAFISK, inte mus
+
+Kalla: PNAS 2024, "Long-range Atoh1 enhancers maintain competency for hair cell regeneration in
+the inner ear", hamtad via NCBI E-utilities (PMC11665905).
+
+Var analysplan och underlagsrapporten beskrev "klass 2-enhancers vid Atoh1" som en
+mus-foreteelse som stangs mellan P1 och P14/P21. Bada delarna ar fel:
+
+- Klasserna ar definierade vid **zebrafiskens atoh1a**: Class 1 = eh1-4 (harcellsspecifika,
+  innehaller ATOH1-motiv, autoregulatoriska); Class 2 = eh5, eh7-9 (stodjecellsspecifika,
+  **saknar** ATOH1-motiv).
+- I mus sager artikeln att Atoh1 Class 2-enhancers ar "still open" i **P1 SCs** och "closed" i
+  **P6 SCs**. Stangningen sker alltsa mellan P1 och P6 - inte P1 till P21.
+
+Artikelns huvudtext innehaller **inga genomkoordinater**. De ligger i Dataset S1-S6 (xlsx).
+
+### 3. Ett battre regionset finns - Dataset S4
+
+Artikeln identifierade **6 208 "Class 2-like" ATAC-toppar i mus**, kopplade till 1 143 tidiga
+harcellsgener, inom +/-200 kb fran TSS, i P1-stodjeceller. Motsvarande 5 834 i zebrafisk.
+
+Det ar ett vida battre regionset B an vara +/-500 kb-fonster runt fyra gener: definierat i
+primarlitteraturen, oberoende av vara data, och direkt kopplat till hypotesen.
+
+**Blockerare:** PMC:s botskydd stoppar nedladdning av xlsx-filerna via skript. De maste hamtas
+manuellt i webblasare fran artikelsidan (pnas.2418098121.sd04.xlsx med flera) och laggas i
+data/raw/pnas2024/ med checksumma.
+
+### Vad detta INTE andrar
+
+Test 1 jamforde stodjecell mot harcell vid P1 - den axeln beror inte av klassnomenklaturen
+eller av nar stangningen sker. Resultatet star. Det som andras ar hur regionmangd B ska
+definieras i nasta version, och att formuleringar om "klass 2" i vara dokument maste beskriva
+zebrafisk korrekt.

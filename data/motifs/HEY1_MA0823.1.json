@@ -1,0 +1,100 @@
+{
+  "factor": "HEY1",
+  "why": "Notch-effektor",
+  "matrix_id": "MA0823.1",
+  "name": "HEY1",
+  "base_id": "MA0823",
+  "version": 1,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0823.1.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0823/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      437.0,
+      1373.0,
+      1.0,
+      3338.0,
+      0.0,
+      0.0,
+      0.0,
+      32.0,
+      333.0,
+      475.0
+    ],
+    "C": [
+      761.0,
+      656.0,
+      3338.0,
+      30.0,
+      3338.0,
+      18.0,
+      474.0,
+      19.0,
+      1762.0,
+      2172.0
+    ],
+    "G": [
+      1788.0,
+      1199.0,
+      3.0,
+      123.0,
+      0.0,
+      3338.0,
+      10.0,
+      3338.0,
+      380.0,
+      373.0
+    ],
+    "T": [
+      352.0,
+      110.0,
+      15.0,
+      21.0,
+      0.0,
+      0.0,
+      3338.0,
+      22.0,
+      863.0,
+      318.0
+    ]
+  },
+  "class": [
+    "Basic helix-loop-helix factors (bHLH)"
+  ],
+  "family": [
+    "Hairy-related factors"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "22615585"
+  ],
+  "pazar_tf_id": [],
+  "comment": "Data is from Taipale HTSELEX DBD (2013)",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "22615585"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q9Y5J3"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0796.1",
+    "base_id": "TFFM0796",
+    "version": 1,
+    "log_p_1st_order": 936.515,
+    "log_p_detailed": 721.605,
+    "experiment_name": "REMAP_2020_Mmusculus",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0796.1/"
+  }
+}

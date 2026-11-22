@@ -1,0 +1,86 @@
+{
+  "factor": "IKZF2",
+  "why": "subtypsfaktor, yttre h\u00e5rcell",
+  "matrix_id": "MA2326.1",
+  "name": "IKZF2",
+  "base_id": "MA2326",
+  "version": 1,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA2326.1.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA2326/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      11101.0,
+      2.0,
+      5.0,
+      11264.0,
+      11159.0,
+      21.0
+    ],
+    "C": [
+      208.0,
+      127.0,
+      7.0,
+      25.0,
+      191.0,
+      57.0
+    ],
+    "G": [
+      79.0,
+      11244.0,
+      11270.0,
+      17.0,
+      26.0,
+      11273.0
+    ],
+    "T": [
+      6.0,
+      21.0,
+      112.0,
+      88.0,
+      18.0,
+      43.0
+    ]
+  },
+  "class": [
+    "C2H2 zinc finger factors"
+  ],
+  "family": [
+    "Factors with multiple dispersed zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "10978333"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "50.9405",
+  "comment": "Similar motif from profile inference.",
+  "remap_tf_name": "IKZF2",
+  "source": "GTRD",
+  "tax_group": "vertebrates",
+  "type": "ChIP-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "10978333"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q9UKS7"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM1022.1",
+    "base_id": "TFFM1022",
+    "version": 1,
+    "log_p_1st_order": 710.838,
+    "log_p_detailed": 896.176,
+    "experiment_name": "GTRD-Homo-sapiens_DatasetID_5195-1_GTRD-Homo-sapiens_IKZF2_1.narrowPeak",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM1022.1/"
+  }
+}
