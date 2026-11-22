@@ -103,3 +103,44 @@ sorten, for den ser ut som ett resultat.
 
 Larrdom inskriven i CLAUDE.md: **ett negativt resultat fran egen kod maste verifieras lika hart
 som ett positivt.** Hade vi litat pa utskriften hade projektet bytt till Plan B helt i onodan.
+
+## Datainventering och koordinater (2026-11-22)
+
+### Genombygge stammer - ingen liftover behovs
+AlphaGenome mus = **GRCm38/mm10** (`dna_model.py` rad 42). GSE150010 och GSE157398 anger bada
+`Genome_build: mm10` i GEO-metadatan. Samma bygge hela vagen. (Ensembl REST ger GRCm39 som
+standard - den vagen hade gett tyst fel pa ~23 kb vid Atoh1. Anvand UCSC mm10 i stallet.)
+
+Koordinater hamtade via `scripts/fetch_regions.py` -> `data/regions.json`, med spar och
+tidsstampel. Atoh1 mm10: chr6:64,729,125-64,731,245 (ncbiRefSeqCurated, bekraftad av GENCODE VM25).
+
+Tva koordinater ser misstankta ut och maste granskas innan bruk: Sox2 mm10 (117 kb) och
+POU4F3 hg38 (138 kb). Bada generna ar sma; sannolikt en lang isoform eller readthrough-transkript.
+Inte anvandbara forran kontrollerade.
+
+### GSE150010 ar battre an vi trodde
+Sorterade populationer med assay:
+
+| population | ATAC | H3K4me1 | H3K27ac | H3K4me3 | H3K27me3 | RNA |
+|---|---|---|---|---|---|---|
+| P1SC (koklea stodjecell) | ja | ja | ja | ja | ja | ja |
+| **P21cSC (koklea stodjecell, mogen)** | **ja** | **ja** | - | - | - | - |
+| **P21uSC (utrikel stodjecell, mogen)** | **ja** | **ja** | - | - | - | - |
+| P6SC | - | ja | - | ja | - | - |
+| E17SC | - | ja | - | ja | - | - |
+| P1HC (harcell) | ja | ja | ja | ja | ja | ja |
+
+Detta besvarar oppen fraga 5: **mogna stodjeceller finns**, P21cSC med ATAC i tva replikat.
+
+Dessutom en gratis kontrollarm som ingen planerat: **P21cSC vs P21uSC** - samma alder, samma
+assay, men koklea (regenererar inte) mot utrikel (behaller viss formaga). Den kontrasten ar
+precis vad en modell maste fanga om den forstar inneroreepigenetik.
+
+### Kritisk designbegransning: AG2:s kokleaconditions ar alderslosa
+Det finns EN condition for koklear stodjecell (`UBERON:0002227_CL:0002490`). Den har ingen
+alderparameter. **AG2 kan darfor inte, via conditions, prediktera skillnaden mellan P1 och P21.**
+Och cell_conditioning - som kunde ha gett alder via RNA - ar sparrat for mus.
+
+AP1a maste darfor byggas om igen: huvudaxeln blir **celltyp** (stodjecell vs harcell), dar bada
+conditions finns och bada matningarna finns (P1SC vs P1HC). Alder blir en beskrivande
+sekundarfraga: liknar modellens enda kokleaprediktion mer P1SC eller P21cSC?

@@ -1,0 +1,103 @@
+{
+  "_provenance": {
+    "fetched_utc": "2026-11-22T13:15:13+00:00",
+    "api": "https://api.genome.ucsc.edu/search",
+    "note": "Genkroppar, inte enhancers. Enhancerkoordinater kommer ur primarlitteratur."
+  },
+  "genes": {
+    "mm10": {
+      "Atoh1": {
+        "gene": "Atoh1",
+        "genome": "mm10",
+        "chrom": "chr6",
+        "start": 64729125,
+        "end": 64731245,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_007500.5"
+      },
+      "Pou4f3": {
+        "gene": "Pou4f3",
+        "genome": "mm10",
+        "chrom": "chr18",
+        "start": 42394597,
+        "end": 42396093,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_138945.2"
+      },
+      "Gfi1": {
+        "gene": "Gfi1",
+        "genome": "mm10",
+        "chrom": "chr2",
+        "start": 28609450,
+        "end": 28621982,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_001160406.1"
+      },
+      "Sox2": {
+        "gene": "Sox2",
+        "genome": "mm10",
+        "chrom": "chr3",
+        "start": 34560381,
+        "end": 34677993,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "SOX2 overlapping transcript (non-protein coding)"
+      },
+      "Lfng": {
+        "gene": "Lfng",
+        "genome": "mm10",
+        "chrom": "chr5",
+        "start": 140607341,
+        "end": 140615545,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "LFNG O-fucosylpeptide 3-beta-N-acetylglucosaminyltransferase"
+      }
+    },
+    "hg38": {
+      "ATOH1": {
+        "gene": "ATOH1",
+        "genome": "hg38",
+        "chrom": "chr4",
+        "start": 93828753,
+        "end": 93830964,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_005172.2"
+      },
+      "POU4F3": {
+        "gene": "POU4F3",
+        "genome": "hg38",
+        "chrom": "chr5",
+        "start": 146203605,
+        "end": 146341728,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "RBM27-POU4F3 readthrough"
+      },
+      "GFI1": {
+        "gene": "GFI1",
+        "genome": "hg38",
+        "chrom": "chr9",
+        "start": 132945531,
+        "end": 132991687,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_004188.8"
+      },
+      "SOX2": {
+        "gene": "SOX2",
+        "genome": "hg38",
+        "chrom": "chr3",
+        "start": 181610334,
+        "end": 181742228,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "SOX2 overlapping transcript, transcript variant 4"
+      },
+      "LFNG": {
+        "gene": "LFNG",
+        "genome": "hg38",
+        "chrom": "chr7",
+        "start": 2519774,
+        "end": 2528429,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "LFNG O-fucosylpeptide 3-beta-N-acetylglucosaminyltransferase, transcript variant 1"
+      }
+    }
+  }
+}
