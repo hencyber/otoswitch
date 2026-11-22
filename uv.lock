@@ -1490,6 +1490,7 @@ dependencies = [
     { name = "pandas", version = "3.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyarrow" },
     { name = "pybigwig" },
+    { name = "pyfaidx" },
     { name = "pyranges" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
@@ -1499,6 +1500,7 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "seaborn" },
+    { name = "torch" },
     { name = "tqdm" },
 ]
 
@@ -1525,6 +1527,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyarrow", specifier = ">=16" },
     { name = "pybigwig", specifier = ">=0.3.22" },
+    { name = "pyfaidx", specifier = ">=0.9.2.3" },
     { name = "pyranges", specifier = ">=0.0.129" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "pyyaml", specifier = ">=6.0" },
@@ -1532,6 +1535,7 @@ requires-dist = [
     { name = "scanpy", specifier = ">=1.10" },
     { name = "scipy", specifier = ">=1.13" },
     { name = "seaborn", specifier = ">=0.13" },
+    { name = "torch", specifier = ">=2.15.0" },
     { name = "torch", marker = "extra == 'design'", specifier = ">=2.4" },
     { name = "tqdm", specifier = ">=4.66" },
 ]
