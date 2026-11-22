@@ -144,3 +144,13 @@ Och cell_conditioning - som kunde ha gett alder via RNA - ar sparrat for mus.
 AP1a maste darfor byggas om igen: huvudaxeln blir **celltyp** (stodjecell vs harcell), dar bada
 conditions finns och bada matningarna finns (P1SC vs P1HC). Alder blir en beskrivande
 sekundarfraga: liknar modellens enda kokleaprediktion mer P1SC eller P21cSC?
+
+## Forsta skarpa API-anropet lyckades (2026-11-22)
+
+`predict_interval(organism=MUS_MUSCULUS, condition="UBERON:0002227_CL:0002490",
+requested_outputs=[ATAC])` over 131 072 bp vid Atoh1 returnerar ATAC i **1 bp-upplosning**,
+tva spar (ENCODE paired/single-ended). Metadatan innehaller `imputation_mode:
+imputed_exploratory` - tillitsnivan foljer med varje prediktion och ska loggas i varje
+resultatfil, aldrig tappas bort pa vagen.
+
+Sista tekniska osakerheten ar darmed borta: AP1 ar korbar som planerad.

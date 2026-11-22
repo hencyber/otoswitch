@@ -131,8 +131,10 @@ filen räknas inte som ett resultat.
 
 ## Kvarstående innan planen låses
 
-1. Bekräfta att `predict_interval` faktiskt returnerar ATAC för dessa conditions (exploratory
-   kan tänkas vara spärrat i API:t — testas med ett anrop).
+1. ~~Bekräfta att `predict_interval` returnerar ATAC för dessa conditions.~~ **Klart 2026-11-22:**
+   anropet lyckas. 100 kb-fönstret är 131 072 bp, ATAC returneras i **1 bp-upplösning** med två
+   spår (ENCODE paired-ended och single-ended). Metadatan bär `imputation_mode:
+   imputed_exploratory`, så tillitsnivån följer med i varje resultat och kan loggas automatiskt.
 2. Klass 2-enhancerkoordinater ur PNAS 2024, lästa ur primärkällan. Tills dess används mängd B
    som ±500 kb-fönster runt genkroppar, inte som "enhancers".
 3. Granska de två misstänkta koordinaterna (Sox2 mm10, POU4F3 hg38).
