@@ -38,7 +38,8 @@ GENES = {
 def lookup(gene: str, genome: str) -> dict | None:
     r = requests.get(UCSC, params={"search": gene, "genome": genome}, timeout=60)
     r.raise_for_status()
-    matches = {m.get("trackName"): m.get("matches", []) for m in r.json().get("positionMatches", [])}
+    matches = {m.get("trackName"): m.get("matches", [])
+               for m in r.json().get("positionMatches", [])}
 
     for track in TRUSTED_TRACKS:
         for hit in matches.get(track, []):
@@ -65,7 +66,7 @@ def lookup(gene: str, genome: str) -> dict | None:
 def main() -> int:
     out: dict = {
         "_provenance": {
-            "fetched_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "fetched_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             "api": UCSC,
             "note": "Genkroppar, inte enhancers. Enhancerkoordinater kommer ur primarlitteratur.",
         },

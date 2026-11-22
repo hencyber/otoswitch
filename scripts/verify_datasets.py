@@ -68,7 +68,7 @@ def main() -> int:
         print(f"       {title}")
         expected = " / ".join(str(entry.get(k, "?")) for k in ("species", "tissue", "stage"))
         print(f"       förväntat: {expected}")
-        print(f"       -> granska raden ovan manuellt och sätt verified: true i manifestet\n")
+        print("       -> granska raden ovan manuellt och sätt verified: true i manifestet\n")
         time.sleep(0.4)
 
     if failures:

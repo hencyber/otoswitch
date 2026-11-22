@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installera uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sätt upp Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Installera beroenden
+        run: uv sync --python ${{ matrix.python-version }}
+
+      - name: Linting
+        run: uv run ruff check src scripts tests
+
+      - name: Tester
+        # Inga nätanrop, ingen API-nyckel, ingen nedladdad data.
+        # Testerna ska gå att köra av vem som helst som klonar repot.
+        run: uv run pytest
+
+  provenance:
+    # Spärr mot den enskilt farligaste feltypen i projektet: en resultatfil utan
+    # härkomst. Utan git-commit och genombygge går ett resultat inte att återskapa,
+    # och då är det ingen vetenskap - bara en siffra.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Varje resultatfil måste bära härkomst
+        run: |
+          fail=0
+          shopt -s nullglob
+          for f in results/ap1_*.json; do
+            for key in git_commit genome_build alphagenome_version imputation_modes; do
+              if ! grep -q "\"$key\"" "$f"; then
+                echo "SAKNAR $key: $f"
+                fail=1
+              fi
+            done
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "Resultatfiler utan harkomst far inte checkas in."
+            exit 1
+          fi
+          echo "Alla resultatfiler bar harkomst."
+
+      - name: Ingen API-nyckel får checkas in
+        run: |
+          if git ls-files | grep -qx ".env"; then
+            echo ".env ar sparad i git. API-nyckeln ar personlig och far aldrig delas."
+            exit 1
+          fi
+          if grep -rIl --exclude-dir=.git -E "AIza[0-9A-Za-z_-]{30,}" . ; then
+            echo "Nagot som ser ut som en API-nyckel hittades i repot."
+            exit 1
+          fi
+          echo "Ingen nyckel hittad."

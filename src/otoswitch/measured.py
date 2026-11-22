@@ -25,20 +25,26 @@ def _load(filename: str) -> pd.DataFrame:
         return pd.read_csv(fh, sep="\t", header=None, names=NARROWPEAK_COLS)
 
 
-def binned_signal(filename: str, chrom: str, start: int, end: int) -> np.ndarray:
-    """Max signalValue per bin i [start, end). Bins utan topp får 0."""
-    n_bins = (end - start) // BIN_SIZE
-    out = np.zeros(n_bins, dtype=float)
+def peaks_to_bins(df: pd.DataFrame, chrom: str, start: int, end: int,
+                  bin_size: int = BIN_SIZE) -> np.ndarray:
+    """Max signalValue per bin i [start, end). Bins utan topp får 0.
 
-    df = _load(filename)
+    Ren funktion utan filsystem - testbar mot kända svar.
+    """
+    n_bins = (end - start) // bin_size
+    out = np.zeros(n_bins, dtype=float)
     sub = df[(df.chrom == chrom) & (df.end > start) & (df.start < end)]
 
-    for s, e, sig in zip(sub.start.values, sub.end.values, sub.signalValue.values):
-        lo = max(0, (s - start) // BIN_SIZE)
-        hi = min(n_bins, int(np.ceil((e - start) / BIN_SIZE)))
+    for s, e, sig in zip(sub.start.values, sub.end.values, sub.signalValue.values, strict=True):
+        lo = max(0, (s - start) // bin_size)
+        hi = min(n_bins, int(np.ceil((e - start) / bin_size)))
         if hi > lo:
             np.maximum(out[lo:hi], sig, out=out[lo:hi])
     return out
+
+
+def binned_signal(filename: str, chrom: str, start: int, end: int) -> np.ndarray:
+    return peaks_to_bins(_load(filename), chrom, start, end)
 
 
 def population_signal(population: str, chrom: str, start: int, end: int) -> np.ndarray:

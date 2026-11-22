@@ -1,0 +1,179 @@
+{
+  "test": "AP1 Test 1 - SC vs HC",
+  "timestamp_utc": "2026-11-22T18:51:52+00:00",
+  "git_commit": "07eadf45c1ea49254c140c7109bf4eb58f8f858d",
+  "alphagenome_version": "2.0.0",
+  "genome_build": "mm10",
+  "imputation_modes": [],
+  "conditions": {
+    "SC": "UBERON:0002227_CL:0002490",
+    "HC": "UBERON:0002227_CL:0000589",
+    "LIVER": "UBERON:0002107_CL:0000182",
+    "BRAIN": "UBERON:0000955"
+  },
+  "bin_size": 128,
+  "n_bins_analysed": 2052,
+  "n_api_calls_this_run": 0,
+  "dry_run": false,
+  "windows": [
+    {
+      "label": "gene:Atoh1",
+      "set": "B",
+      "chrom": "chr6",
+      "start": 64664649,
+      "end": 64795721,
+      "n_bins": 136,
+      "skipped": false,
+      "rho": 0.4136997324604559
+    },
+    {
+      "label": "gene:Pou4f3",
+      "set": "B",
+      "chrom": "chr18",
+      "start": 42329809,
+      "end": 42460881,
+      "n_bins": 227,
+      "skipped": false,
+      "rho": 0.06302107485609973
+    },
+    {
+      "label": "gene:Gfi1",
+      "set": "B",
+      "chrom": "chr2",
+      "start": 28550180,
+      "end": 28681252,
+      "n_bins": 130,
+      "skipped": false,
+      "rho": 0.11891842409779042
+    },
+    {
+      "label": "gene:Lfng",
+      "set": "B",
+      "chrom": "chr5",
+      "start": 140545907,
+      "end": 140676979,
+      "n_bins": 972,
+      "skipped": false,
+      "rho": 0.01637013408092205
+    },
+    {
+      "label": "random:0",
+      "set": "A",
+      "chrom": "chr13",
+      "start": 500533,
+      "end": 631605,
+      "n_bins": 0,
+      "skipped": true
+    },
+    {
+      "label": "random:1",
+      "set": "A",
+      "chrom": "chr18",
+      "start": 55719906,
+      "end": 55850978,
+      "n_bins": 53,
+      "skipped": false,
+      "rho": -0.052105940204974034
+    },
+    {
+      "label": "random:2",
+      "set": "A",
+      "chrom": "chr8",
+      "start": 127201016,
+      "end": 127332088,
+      "n_bins": 121,
+      "skipped": false,
+      "rho": 0.32841935932738847
+    },
+    {
+      "label": "random:3",
+      "set": "A",
+      "chrom": "chr3",
+      "start": 85993902,
+      "end": 86124974,
+      "n_bins": 105,
+      "skipped": false,
+      "rho": -0.151643152058941
+    },
+    {
+      "label": "random:4",
+      "set": "A",
+      "chrom": "chr11",
+      "start": 11364998,
+      "end": 11496070,
+      "n_bins": 34,
+      "skipped": false,
+      "rho": -0.350100264782542
+    },
+    {
+      "label": "random:5",
+      "set": "A",
+      "chrom": "chr3",
+      "start": 96210428,
+      "end": 96341500,
+      "n_bins": 161,
+      "skipped": false,
+      "rho": -0.02713913935252223
+    },
+    {
+      "label": "random:6",
+      "set": "A",
+      "chrom": "chr5",
+      "start": 111941557,
+      "end": 112072629,
+      "n_bins": 60,
+      "skipped": false,
+      "rho": 0.024132193742324604
+    },
+    {
+      "label": "random:7",
+      "set": "A",
+      "chrom": "chr2",
+      "start": 97471853,
+      "end": 97602925,
+      "n_bins": 53,
+      "skipped": false,
+      "rho": -0.08566667847309668
+    }
+  ],
+  "results": {
+    "huvudsignal_SC_vs_HC": {
+      "spearman_rho": 0.1898,
+      "ci95": [
+        0.145,
+        0.2343
+      ]
+    },
+    "kontroll_fel_celltyp_lever_vs_hjarna": {
+      "spearman_rho": -0.0664,
+      "ci95": [
+        -0.1071,
+        -0.0273
+      ]
+    },
+    "kontroll_naiv_medelaktivitet": {
+      "spearman_rho": 0.1633,
+      "ci95": [
+        0.1191,
+        0.2078
+      ]
+    },
+    "kontroll_sekvens_GC": {
+      "spearman_rho": 0.1042,
+      "ci95": [
+        0.0572,
+        0.149
+      ]
+    },
+    "kontroll_permuterade_etiketter": {
+      "spearman_rho": 0.0095,
+      "ci95": null
+    }
+  },
+  "prereg_criteria": {
+    "rho_minst_0.30": false,
+    "ci_utesluter_noll": true,
+    "slar_alla_kontroller": false
+  },
+  "verdict": "NO-GO"
+}

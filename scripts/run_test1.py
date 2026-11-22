@@ -20,10 +20,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import requests
 from dotenv import load_dotenv
-from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -31,6 +29,13 @@ load_dotenv(ROOT / ".env")
 
 from otoswitch import config as C  # noqa: E402
 from otoswitch.measured import population_signal  # noqa: E402
+from otoswitch.metrics import (  # noqa: E402
+    beats_control,
+    bootstrap_ci,
+    log_ratio,
+    norm,
+    spearman,
+)
 from otoswitch.predict import Predictor  # noqa: E402
 
 UCSC = "https://api.genome.ucsc.edu"
@@ -61,24 +66,6 @@ def gc_per_bin(chrom: str, start: int, end: int) -> np.ndarray:
     n_bins = (end - start) // C.BIN_SIZE
     seq = seq[: n_bins * C.BIN_SIZE].reshape(n_bins, C.BIN_SIZE)
     return np.isin(seq, [b"G", b"C"]).mean(axis=1)
-
-
-def norm(x: np.ndarray) -> np.ndarray:
-    m = x.mean()
-    return x / m if m > 0 else x
-
-
-def log_ratio(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    return np.log2((norm(a) + C.PSEUDOCOUNT) / (norm(b) + C.PSEUDOCOUNT))
-
-
-def bootstrap_ci(x: np.ndarray, y: np.ndarray, rng: np.random.Generator) -> tuple[float, float]:
-    n = len(x)
-    vals = np.empty(C.N_BOOTSTRAP)
-    for i in range(C.N_BOOTSTRAP):
-        idx = rng.integers(0, n, n)
-        vals[i] = stats.spearmanr(x[idx], y[idx]).statistic
-    return float(np.nanpercentile(vals, 2.5)), float(np.nanpercentile(vals, 97.5))
 
 
 def build_windows(dry_run: bool) -> list[dict]:
@@ -145,7 +132,7 @@ def main() -> int:
         d_pred = log_ratio(p["SC"][keep], p["HC"][keep])
         d_meas = log_ratio(m_sc[keep], m_hc[keep])
         per_window.append({**w, "n_bins": int(keep.sum()), "skipped": False,
-                           "rho": float(stats.spearmanr(d_pred, d_meas).statistic)})
+                           "rho": spearman(d_pred, d_meas)})
 
     data = {k: np.concatenate(v) for k, v in cols.items() if v}
     if not data:
@@ -164,14 +151,14 @@ def main() -> int:
 
     results = {}
     for name, pred in arms.items():
-        rho = float(stats.spearmanr(pred, d_meas).statistic)
+        rho = spearman(pred, d_meas)
         lo, hi = bootstrap_ci(pred, d_meas, rng)
         results[name] = {"spearman_rho": round(rho, 4),
                          "ci95": [round(lo, 4), round(hi, 4)]}
 
     perm = d_meas.copy()
     rng.shuffle(perm)
-    rho_perm = float(stats.spearmanr(arms["huvudsignal_SC_vs_HC"], perm).statistic)
+    rho_perm = spearman(arms["huvudsignal_SC_vs_HC"], perm)
     results["kontroll_permuterade_etiketter"] = {"spearman_rho": round(rho_perm, 4),
                                                  "ci95": None}
 
@@ -186,7 +173,9 @@ def main() -> int:
         "rho_minst_0.30": main_r["spearman_rho"] >= 0.30,
         "ci_utesluter_noll": main_r["ci95"][0] > 0,
         "slar_alla_kontroller": all(
-            main_r["ci95"][0] > (abs(c["spearman_rho"]) if c["ci95"] is None else max(abs(c["ci95"][0]), abs(c["ci95"][1])))
+            beats_control(tuple(main_r["ci95"]),
+                          tuple(c["ci95"]) if c["ci95"] else None,
+                          c["spearman_rho"])
             for c in controls),
     }
     print(f"\n{'-' * 72}\nFörregistrerade kriterier:")
@@ -197,7 +186,7 @@ def main() -> int:
 
     out = {
         "test": "AP1 Test 1 - SC vs HC",
-        "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "timestamp_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "git_commit": git_commit(),
         "alphagenome_version": predictor.model_version,
         "genome_build": C.GENOME_BUILD,

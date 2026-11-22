@@ -74,13 +74,13 @@ def main() -> int:
         summary.peaks_at_Atoh1_1Mb / summary.n_peaks * 1e5).round(2)
 
     per_pop = summary.groupby("population").atoh1_per_100k_peaks.mean()
-    print(f"\nToppar inom 1 Mb kring Atoh1, per 100k toppar (djupnormaliserat):")
+    print("\nToppar inom 1 Mb kring Atoh1, per 100k toppar (djupnormaliserat):")
     for pop, val in per_pop.items():
         print(f"  {pop:8} {val:8.1f}")
 
     if {"P1SC", "P21cSC"} <= set(per_pop.index):
         p1, p21 = per_pop["P1SC"], per_pop["P21cSC"]
-        print(f"\nKand biologi: enhancer decommissioning ska ge FARRE toppar vid P21 an P1.")
+        print("\nKand biologi: enhancer decommissioning ska ge FARRE toppar vid P21 an P1.")
         print(f"  P1SC={p1:.1f}  P21cSC={p21:.1f}  ->", "stammer" if p21 < p1 else "STAMMER INTE")
         if p21 >= p1:
             print("  Undersok innan vidare analys: olika sekvensdjup, olika peak-caller-")

@@ -38,3 +38,14 @@ packages = ["src/otoswitch"]
 
 [tool.ruff]
 line-length = 100
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

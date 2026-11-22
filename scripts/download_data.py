@@ -90,7 +90,7 @@ def main() -> int:
             "url": url,
             "bytes": dest.stat().st_size,
             "sha256": digest,
-            "downloaded_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "downloaded_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             "genome_build": "mm10",
         }
         print(f"{dest.stat().st_size / 1e6:.1f} MB  sha256:{digest[:12]}...")
