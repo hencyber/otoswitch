@@ -1,3 +1,12 @@
+> # DRAGEN TILLBAKA 2026-11-22
+>
+> Slutsatsen i detta dokument var fel. Den vilade på Myo6/Myo7a, som visade sig vara de minst
+> diskriminerande markörerna i panelen. Med författarnas egna markörer är HC-gruppen anrikad
+> 2–3,5×. Se `extern_validering_revidering.md`.
+>
+> Dokumentet behålls oförändrat nedan, eftersom en tillbakadragen slutsats som raderas inte
+> går att granska.
+
 # Omtolkning av den externa valideringen
 
 **Datum:** 2026-11-22. Föranlett av att jag letade efter publicerade celltypsetiketter och

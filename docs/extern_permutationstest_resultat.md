@@ -3,9 +3,10 @@
 **Förregistrering:** commit `fdebca7`.
 **Utfall: GODKÄND** mot kriterierna — men med ett förbehåll som väger tungt.
 
-> **OMTOLKAD 2026-11-22:** kontrollen av gruppernas innehåll visar att HC-gruppen **inte**
-> är anrikad på hårceller. Detta mäter stödjecell mot övriga celler, inte mot hårceller.
-> Se `extern_validering_omtolkning.md`. Siffrorna står; tolkningen är snävare.
+> **OMTOLKNINGEN DRAGEN TILLBAKA 2026-11-22:** med författarnas egna hårcellsmarkörer
+> (Otof, Slc26a5, Myo15, Ocm) är HC-gruppen anrikad 2–3,5×, och cellerna var FACS-sorterade
+> för just hårceller och stödjeceller. Detta mäter stödjecell mot hårcell som avsett. Se
+> `extern_validering_revidering.md`.
 
 ## Resultat
 

@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "fetched_utc": "2026-11-22T22:18:05+00:00",
+    "fetched_utc": "2026-11-22T22:37:20+00:00",
     "api": "https://api.genome.ucsc.edu/search",
     "note": "Genkroppar, inte enhancers. Enhancerkoordinater kommer ur primarlitteratur."
   },
@@ -173,6 +173,102 @@
         "search_hit_was": "NR_151620.1",
         "strand": "-",
         "tss": 190170827
+      },
+      "Otof": {
+        "gene": "Otof",
+        "genome": "mm10",
+        "chrom": "chr5",
+        "start": 30367065,
+        "end": 30461932,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_001100395.1",
+        "search_hit_was": "otoferlin, transcript variant 1",
+        "strand": "-",
+        "tss": 30461932
+      },
+      "Slc26a5": {
+        "gene": "Slc26a5",
+        "genome": "mm10",
+        "chrom": "chr5",
+        "start": 21809000,
+        "end": 21865604,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_030727.5",
+        "search_hit_was": "NM_001289787.1",
+        "strand": "-",
+        "tss": 21865604
+      },
+      "Insm1": {
+        "gene": "Insm1",
+        "genome": "mm10",
+        "chrom": "chr2",
+        "start": 146221996,
+        "end": 146225020,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_016889.3",
+        "search_hit_was": "NM_016889.3",
+        "strand": "+",
+        "tss": 146221996
+      },
+      "Ikzf2": {
+        "gene": "Ikzf2",
+        "genome": "mm10",
+        "chrom": "chr1",
+        "start": 69531206,
+        "end": 69685960,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_011770.4",
+        "search_hit_was": "NM_011770.4",
+        "strand": "-",
+        "tss": 69685960
+      },
+      "Myo15": {
+        "gene": "Myo15",
+        "genome": "mm10",
+        "chrom": "chr11",
+        "start": 60469338,
+        "end": 60528369,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_182698.2",
+        "search_hit_was": "NM_182698.2",
+        "strand": "+",
+        "tss": 60469338
+      },
+      "Ocm": {
+        "gene": "Ocm",
+        "genome": "mm10",
+        "chrom": "chr5",
+        "start": 144019806,
+        "end": 144050609,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_033039.3",
+        "search_hit_was": "NM_033039.3",
+        "strand": "-",
+        "tss": 144050609
+      },
+      "Sox10": {
+        "gene": "Sox10",
+        "genome": "mm10",
+        "chrom": "chr15",
+        "start": 79154912,
+        "end": 79164490,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_011437.1",
+        "search_hit_was": "NM_011437.1",
+        "strand": "-",
+        "tss": 79164490
+      },
+      "Cdkn1b": {
+        "gene": "Cdkn1b",
+        "genome": "mm10",
+        "chrom": "chr6",
+        "start": 134920400,
+        "end": 134925525,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_009875.4",
+        "search_hit_was": "lncRNA downstream of Cdkn1b, transcript variant 2",
+        "strand": "+",
+        "tss": 134920400
       }
     },
     "hg38": {
