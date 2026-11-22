@@ -1,58 +1,55 @@
 # OtoSwitch
 
+[![CI](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml/badge.svg)](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml)
+
 Beräkningspipeline för AI-designade, **självavstängande syntetiska enhancers** (~200–350 bp)
 som ska slå på hårcellsprogrammet i skadade vuxna stödjeceller i koklean — och stänga av sig
 själv igen så fort cellen börjat bli en hårcell.
 
-Projektet utgår från två underlagsrapporter på skrivbordet (`Banbrytande AI för
-Hörselregenerering.pdf`, `Regenerering av hårceller och gener.pdf`).
+## Status: AP1 kört, utfall NO-GO för AG2-spåret
 
-## Vad som faktiskt är verifierat hittills
+Första arbetspaketet är genomfört. Resultatet mot de förregistrerade kriterierna:
 
-Kontrollerat direkt mot källorna 2026-11-22, inte taget på rapportens ord:
+| arm | ρ | 95 % CI |
+|---|---|---|
+| **Huvudsignal: stödjecell vs hårcell** | **+0,190** | [+0,145, +0,234] |
+| Kontroll: naiv medelaktivitet | +0,163 | [+0,119, +0,208] |
+| Kontroll: sekvens-GC | +0,104 | [+0,057, +0,149] |
+| Kontroll: fel celltyp (lever/hjärna) | −0,066 | [−0,107, −0,027] |
+| Kontroll: permuterade etiketter | +0,010 | — |
 
-| Påstående | Status |
-|---|---|
-| `alphagenome` finns som pythonpaket, version 2.x | ✅ 2.0.0 på PyPI |
-| `crested` finns som pythonpaket | ✅ 1.6.0 på PyPI |
-| GSE157398 — mus-koklea multiomik (scRNA + scATAC) | ✅ finns, 4 prover |
-| GSE150010 — *"Enhancer decommissioning during inner ear maturation imposes an epigenetic barrier to sensory hair cell regeneration"* | ✅ finns, 81 prover |
-| GSE251854 — *"Precise genetic control of ATOH1 enhances maturation of regenerated hair cells in mouse utricle"* | ✅ finns, 57 prover |
-| GSE213796 / GSE214099 — humana inneröron vs organoider | ✅ finns, 3 resp. 7 prover |
+Tröskeln var 0,30, satt i förväg. Den naiva kontrollen — som inte innehåller någon
+celltypsinformation alls — når 0,163 med överlappande CI. **AlphaGenome 2:s
+`imputed_exploratory`-prediktioner för koklea bär alltså inte celltypsupplösning.**
 
-Att GSE150010 bokstavligen heter "enhancer decommissioning … imposes an epigenetic barrier to
-hair cell regeneration" är viktigt: hela projektets kärnhypotes har ett publikt dataset byggt
-exakt för att mäta den.
+Enbart Atoh1-fönstret hade gett ρ = +0,414 och sett ut som ett genombrott. Medianen över alla
+tolv fönster är +0,016. Hela analysen finns i [`docs/ap1_resultat.md`](docs/ap1_resultat.md).
 
-Även API:t stämmer: `DnaClient.encode_cells()` tar en `AnnData`, och `cell_conditioning` finns
-som parameter på predict/score — max 256 konditioneringsceller, sekvensfönster upp till 1 Mb.
+Nästa steg är Plan B: lokal CREsted-modell tränad enbart på uppmätt ATAC.
 
-**Inte verifierat ännu:** att vuxen koklea ligger inom modellens giltiga domän. Det är precis vad
-Arbetspaket 1 ska avgöra — och det får inte antas på förhand.
+## Arbetssätt
 
-## Realistisk bedömning
+Fyra regler som avgör om projektet är värt något. Hela uppsättningen står i
+[`CLAUDE.md`](CLAUDE.md).
 
-Det som går att göra ensam, gratis, på den här datorn (RTX 4070 8 GB, 22 kärnor):
-
-- **AP1 — validering.** Testa om modellen återskapar känd inneröre-epigenetik i mus. Fullt
-  genomförbart. Detta är det publicerbara resultatet, oavsett om svaret blir ja eller nej.
-- **AP2 — imputerad human karta.** Genomförbart om AP1 går igenom.
-- **AP3 — sekvensdesign.** Genomförbart beräkningsmässigt. 8 GB VRAM räcker för CREsted-träning
-  på enstaka vävnader, inte för Evo 2 40B (7B-varianten behöver kvantisering eller moln).
-- **AP4 — våtlabb.** Går *inte* att göra själv. Kräver forskargrupp med anslag. Planen är att
-  AP1–AP3 blir biljetten in.
-
-Det ärliga förbehållet: AP1–AP3 producerar *hypoteser*. Biologi verifieras inte av en modell.
-Värdet ligger i att krympa sökrymden från tiotusentals kandidater till tiotal — inte i att
-bevisa att de fungerar.
+1. **Förregistrering.** Trösklar och kontrollarmar committas före körning. Git-tidsstämpeln är
+   beviset för att de inte flyttades efteråt.
+2. **Negativa kontroller obligatoriska.** Ingen siffra rapporteras utan dem. En korrelation mot
+   uppmätt ATAC betyder ingenting förrän den slagit "gissa genomsnittet" och GC-halt.
+3. **Härkomst för varje siffra.** Koordinater hämtas från UCSC via skript, dataset bär sha256,
+   varje resultatfil bär git-commit, modellversion, genombygge och imputeringsnivå. CI avvisar
+   resultatfiler utan det.
+4. **Negativa resultat verifieras lika hårt som positiva.** En dtype-bugg gav en gång falskt
+   "inga träffar" på koklea och hade nästan skrotat huvudspåret i onödan.
 
 ## Kom igång
 
 ```bash
-cd ~/Skrivbord/OtoSwitch
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install -e .
+git clone https://github.com/hencyber/otoswitch.git && cd otoswitch
+```
+
+```bash
+uv sync
 ```
 
 ```bash
@@ -60,48 +57,61 @@ cp .env.example .env   # fyll i ALPHA_GENOME_API_KEY
 ```
 
 ```bash
-python scripts/verify_datasets.py
+uv run pytest
+```
+
+Testerna kräver varken API-nyckel, nätverk eller nedladdad data.
+
+### Köra om analysen
+
+```bash
+uv run python scripts/verify_datasets.py      # kontrollera att GEO-accessionerna finns
 ```
 
 ```bash
-python scripts/smoke_test_alphagenome.py
+uv run python scripts/fetch_regions.py        # koordinater från UCSC, mm10
 ```
 
-Röktestet skriver ut paketets *faktiska* API-yta i stället för att anta den. Bygg vidare mot det
-som skrivs ut där.
+```bash
+uv run python scripts/download_data.py        # ATAC-facit med checksummor
+```
+
+```bash
+uv run python scripts/inspect_peaks.py        # QC av facit
+```
+
+```bash
+uv run python scripts/run_test1.py --dry-run  # ett fönster, 4 API-anrop
+```
+
+```bash
+uv run python scripts/run_test1.py            # full körning, 48 anrop
+```
+
+Prediktioner cachas i `data/interim/ag2_cache/`, så en omkörning kostar ingen kvot och ger
+bitvis identiskt resultat.
 
 ## Struktur
 
 ```
-data/datasets.yaml   datamanifest, varje post märkt verified: true/false
-scripts/             körbara steg (verifiering, nedladdning, röktest)
-src/otoswitch/       återanvändbar kod
-notebooks/           utforskning
-results/             figurer och tabeller som ska kunna visas för en forskargrupp
-docs/                anteckningar, beslutslogg
+src/otoswitch/     config, inläsning av facit, AG2-klient med cache, mått
+scripts/           körbara steg, vart och ett med egen härkomstutskrift
+tests/             31 tester mot kända svar
+docs/              analysplan (förregistrerad), resultat, beslutslogg
+data/              manifest och koordinater; rådata laddas ned, versioneras inte
+results/           resultatfiler med full härkomst, QC-tabeller
 ```
 
-## Arbetspaket
+## Grenar
 
-**AP1 (v. 1–6) — Kvantitativt stresstest.** Mata in *enbart* scRNA-profiler från unga (P1/P2)
-respektive mogna (P20/P21) musstödjeceller. Mät hur väl den imputerade kromatinöppningen matchar
-riktig uppmätt scATAC-seq. Tre konkreta facit: (a) stängs klass 2-enhancers vid *Atoh1* mellan
-P1 och P21? (b) syns silencern vid tredje *Atoh1*-enhancern? (c) fångas DNA-hypermetylering över
-*Atoh1*/*Pou4f3*/*Gfi1*?
+- `main` — granskat och kört. Analysplaner låses här före körning.
+- `develop` — integration. Allt går via PR med grön CI.
 
-Go/No-Go: svag korrelation → byt till lokalt tränad CREsted-modell på mus-scATAC. Projektet
-överlever båda utfallen.
+CI kör ruff och pytest på Python 3.11 och 3.12, och spärrar dessutom mot resultatfiler utan
+härkomst och mot inbäddade API-nycklar.
 
-**AP2 (v. 7–14)** — imputerad epigenomkarta över vuxet humant inneröra; extrahera de 5–10
-TF-motiv som driver aktivitet i *skadad vuxen human stödjecell* men inte i hårcell eller hjärna.
+## Licens och villkor
 
-**AP3 (v. 15–22)** — generera 1 000–2 000 kandidater på 200–350 bp, poängsätt enligt
-`Score(s) = w1·A_skadad_vuxen_SC − w2·A_hårcell − w3·A_CNS/stria`, kräv inbyggda GFI1-motiv för
-avstängning.
-
-**AP4 (mån 6–18)** — våtlabb via akademisk partner.
-
-## Beslutslogg
-
-Se `docs/decisions.md`. Varje antagande som inte är kontrollerat mot en primärkälla ska stå där
-som öppen fråga, inte som faktum.
+Koden: MIT ([`LICENSE`](LICENSE)). Resultat från AlphaGenome-API:t lyder under separata,
+**icke-kommersiella** villkor — se [`NOTICE.md`](NOTICE.md). Ingenting här är medicinsk
+rådgivning.
