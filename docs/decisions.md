@@ -250,3 +250,58 @@ Test 1 jamforde stodjecell mot harcell vid P1 - den axeln beror inte av klassnom
 eller av nar stangningen sker. Resultatet star. Det som andras ar hur regionmangd B ska
 definieras i nasta version, och att formuleringar om "klass 2" i vara dokument maste beskriva
 zebrafisk korrekt.
+
+## PNAS-bilagorna inlasta - exakta enhancerkoordinater (2026-11-22)
+
+Bilagorna hamtades manuellt och ligger i data/raw/pnas2024/ (gitignorerat; forlagsfiler
+ska inte versioneras). Inlasning: scripts/ingest_pnas.py -> data/enhancers.json.
+
+**Genombygge belagt, inte antaget.** SI Appendix: "Mouse data obtained from GEO: GSE150010".
+GEO-metadatan for GSE150010 anger `Genome_build: mm10`. Det ar samma dataset som redan ligger
+i data/raw/GSE150010/ och samma bygge som AlphaGenome anvander. Kedjan ar sluten.
+
+### Mus-enhancers vid Atoh1 (mm10), avstand fran genens 3-prim-ande
+
+| enhancer | koordinat | langd | avstand | klass |
+|---|---|---|---|---|
+| Eh1 | chr6:64,733,919-64,735,537 | 1618 | 2.7 kb | 1 |
+| Eh2 | chr6:64,798,886-64,800,138 | 1252 | 67.6 kb | 1 |
+| Eh3 | chr6:64,822,805-64,823,797 | 992 | 91.6 kb | 1 |
+| Eh4 (3 delar) | chr6:64,863,183-64,865,864 | 2681 | 131.9-134.0 kb | 1 |
+| **Eh5** | **chr6:64,910,151-64,911,247** | 1096 | **178.9 kb** | **2** |
+| Eh6 | chr6:64,914,597-64,915,007 | 410 | 183.4 kb | - |
+| **Eh7** | **chr6:64,917,064-64,917,690** | 626 | **185.8 kb** | **2** |
+
+### FYND: Test 1:s Atoh1-fonster missade atta av nio enhancers
+
+Analysplanen sager att regionmangd B ar "+/-500 kb runt Atoh1". Koden anvander
+`WINDOW = 131_072` (AG2:s SEQUENCE_LENGTH_100KB), alltsa **+/-65.5 kb**. Fonstret blev
+chr6:64,664,649-64,795,721.
+
+Av nio mus-enhancers lag **endast Eh1** inne. Bada klass 2-enhancerna - de som hela
+projektets hypotes handlar om - lag 113 respektive 120 kb utanfor.
+
+Detta ar en avvikelse mellan plan och implementation, inte ett matfel: planen skrev 500 kb,
+koden korde 65.5 kb, och ingen jamforde. Test 1:s slutsats star kvar (celltypsaxeln, poolad
+over tolv fonster, dar huvudsignalen inte slog den naiva baslinjen), men pastaendet att
+regionmangd B tackte de relevanta enhancerna var fel.
+
+**Atgard:** `SEQUENCE_LENGTH_500KB` (524 288 bp, +/-262 kb) tacker samtliga nio. En omkorning
+med det fonstret ar nasta konkreta steg, och da pa verkliga enhancerkoordinater i stallet for
+generiska genfonster.
+
+### Dataset S5: Class 2-toppar i mus ar SOX-drivna
+
+HOMER-anrikning av kanda motiv i mus Class 2-toppar, topp 5:
+
+| motiv | konsensus | p |
+|---|---|---|
+| Sox3 (HMG) | CCWTTGTY | 1e-631 |
+| Sox10 (HMG) | CCWTTGTYYB | 1e-581 |
+| **Sox2 (HMG)** | **BCCATTGTTC** | **1e-527** |
+| Sox21 (HMG) | BCCWTTGTBYKV | 1e-499 |
+| Sox15 (HMG) | RAACAATGGN | 1e-492 |
+
+Hela topplistan ar SOX-familjen. Det ar oberoende stod for OtoSwitch-designens PA-sida:
+enhancern ska kannas igen av stodjecellens egna SOX-faktorer. Vi har redan SOX2-matrisen
+(JASPAR MA0143.5) i data/motifs/.
