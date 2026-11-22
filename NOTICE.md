@@ -3,6 +3,29 @@
 Koden i detta repo står under MIT (se LICENSE). Följande gäller **utöver** det och styr vad
 resultaten får användas till.
 
+## Projektets hallning: privat bruk
+
+Detta projekt drivs som **privat, icke-kommersiell forskning**. Inget publiceras, delas eller
+sprids. Repot ar privat och ska forbli det tills annat beslutas.
+
+Det gor efterlevnaden enklare, inte svarare:
+
+| villkor | galler oss nu? |
+|---|---|
+| Icke-kommersiellt | **Ja.** Privat forskning ar precis det villkoren tillater |
+| Far inte trana ML-modeller pa Output | **Ja.** CREsted tranas enbart pa uppmatt ATAC |
+| Inte for kliniska syften | **Ja.** Alltid |
+| Nyckeln ar personlig, far ej delas | **Ja.** .env + gitignore + CI-sparr |
+| Conspicuous notice vid publicering | **Nej, inte an.** Galler forst om vi publicerar |
+| Far inte vilseleda om ursprung | Ja, men irrelevant nar inget sprids |
+
+Notiskravet nedan star kvar i results/README.md eftersom det ar latt att gloma den dagen nagot
+*ska* delas - da ligger texten redan dar.
+
+En konsekvens varu att vara medveten om: villkorens enda vag till kommersiell nytta gar via
+*"a scientific publication, open source release or to support journalism"*. Sa lange allt ar
+privat finns ingen sadan vag oppen. Det ar ett medvetet val nu, och kan omprovas senare.
+
 > **Obligatorisk notis vid publicering.** AlphaGenome Output Terms of Use, punkt 3, kräver
 > "conspicuous notice" när Output eller Derivatives publiceras eller distribueras. Exakt
 > formulering ur villkoren:

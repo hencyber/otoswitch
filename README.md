@@ -112,6 +112,8 @@ härkomst och mot inbäddade API-nycklar.
 
 ## Licens och villkor
 
+**Privat projekt.** Icke-kommersiell forskning, inget publiceras eller delas. Repot ar privat.
+
 Koden: MIT ([`LICENSE`](LICENSE)). Resultat från AlphaGenome-API:t lyder under separata,
 **icke-kommersiella** villkor — se [`NOTICE.md`](NOTICE.md). Ingenting här är medicinsk
 rådgivning.
