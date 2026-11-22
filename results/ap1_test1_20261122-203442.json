@@ -1,0 +1,82 @@
+{
+  "test": "AP1 Test 1 - SC vs HC",
+  "timestamp_utc": "2026-11-22T19:34:42+00:00",
+  "git_commit": "6450864c3c01b42f64a5d419e07667dfd5ec98f4",
+  "alphagenome_version": "2.0.0",
+  "genome_build": "mm10",
+  "imputation_modes": [
+    "imputed_exploratory",
+    "imputed_supported"
+  ],
+  "conditions": {
+    "SC": "UBERON:0002227_CL:0002490",
+    "HC": "UBERON:0002227_CL:0000589",
+    "LIVER": "UBERON:0002107_CL:0000182",
+    "BRAIN": "UBERON:0000955"
+  },
+  "bin_size": 128,
+  "n_bins_analysed": 397,
+  "n_api_calls_this_run": 4,
+  "dry_run": true,
+  "windows": [
+    {
+      "label": "gene:Atoh1",
+      "set": "B",
+      "chrom": "chr6",
+      "start": 64468041,
+      "end": 64992329,
+      "n_bins": 397,
+      "skipped": false,
+      "rho": 0.45401651990340464
+    }
+  ],
+  "results": {
+    "huvudsignal_SC_vs_HC": {
+      "spearman_rho": 0.454,
+      "ci95": [
+        0.365,
+        0.5337
+      ]
+    },
+    "kontroll_fel_celltyp_lever_vs_hjarna": {
+      "spearman_rho": -0.1637,
+      "ci95": [
+        -0.2538,
+        -0.0707
+      ]
+    },
+    "kontroll_naiv_medelaktivitet": {
+      "spearman_rho": 0.1493,
+      "ci95": [
+        0.0588,
+        0.2426
+      ]
+    },
+    "kontroll_sekvens_GC": {
+      "spearman_rho": -0.0409,
+      "ci95": [
+        -0.1335,
+        0.063
+      ]
+    },
+    "efterhand_vid_enhancers": {
+      "spearman_rho": 0.7367,
+      "ci95": [
+        0.6226,
+        0.8099
+      ],
+      "n_bins": 70,
+      "forregistrerad": false
+    },
+    "kontroll_permuterade_etiketter": {
+      "spearman_rho": -0.0263,
+      "ci95": null
+    }
+  },
+  "prereg_criteria": {
+    "rho_minst_0.30": true,
+    "ci_utesluter_noll": true,
+    "slar_alla_kontroller": true
+  },
+  "verdict": "GO"
+}
