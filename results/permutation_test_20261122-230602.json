@@ -1,0 +1,28 @@
+{
+  "test": "Permutationstest av extern validering",
+  "prereg_commit": "fdebca7",
+  "timestamp_utc": "2026-11-22T22:06:02+00:00",
+  "genome_build": "mm10",
+  "n_permutations": 200,
+  "observed_rho": 0.4709,
+  "n_peaks": 105318,
+  "null_A": {
+    "mean": 0.0059,
+    "max": 0.2232,
+    "p": 0.005
+  },
+  "null_B": {
+    "mean": 0.033,
+    "max": 0.4599,
+    "p95": 0.3781,
+    "p": 0.005
+  },
+  "depth_control_rho": 0.069,
+  "prereg_criteria": {
+    "1_p_null_A_under_0.01": true,
+    "2_p_null_B_under_0.01": true,
+    "3_rho_minst_0.25": true,
+    "4_djupkontroll_under_halften": true
+  },
+  "verdict": "GODKAND"
+}

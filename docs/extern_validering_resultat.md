@@ -1,15 +1,16 @@
 # Extern validering — resultat
 
 **Förregistrering:** commit `4a7f2ba`, skriven före all analys av GSE157398.
-**Utfall: EJ AVGJORD** (omklassad 2026-11-22).
+**Utfall: GODKÄND** (återställd 2026-11-22 efter permutationstest).
 
-> Resultatet nedan gav GODKÄND mot sina egna kriterier. Men den efterföljande
-> robusthetsanalysen (`robusthet_celltypning_resultat.md`) föll på sitt kriterium för
-> slumpdelning, och dess förregistrering föreskriver då omklassning till ej avgjord.
-> Statusen står kvar tills ett korrekt specificerat permutationstest körts.
+> Statusen har växlat två gånger. Godkänd mot sina egna kriterier, sedan omklassad till
+> *ej avgjord* när robusthetsanalysen föll på ett illa konstruerat kriterium, och nu
+> återställd efter ett korrekt specificerat permutationstest
+> (`extern_permutationstest_resultat.md`, p = 0,005 mot båda nollhypoteserna).
 >
-> Känslighetsanalysen visade samtidigt att ρ ligger mellan 0,404 och 0,488 över åtta olika
-> celltypningar — den tunna HC-marginalen styr alltså inte resultatet.
+> **Förbehåll som ska följa med siffran:** den skarpaste nollhypotesens högsta värde av 200
+> var +0,460 mot observerat +0,471 — en marginal på 0,011. Markörbaserad celltypning ur
+> glest scATAC är ett skört verktyg.
 
 ## Datamängden
 
