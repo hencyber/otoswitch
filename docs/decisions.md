@@ -154,3 +154,36 @@ imputed_exploratory` - tillitsnivan foljer med varje prediktion och ska loggas i
 resultatfil, aldrig tappas bort pa vagen.
 
 Sista tekniska osakerheten ar darmed borta: AP1 ar korbar som planerad.
+
+## Facit nedladdat och QC-godkant (2026-11-22)
+
+Atta narrowPeak-filer fran GSE150010, mm10, med sha256 i data/raw/GSE150010/MANIFEST.json.
+QC via scripts/inspect_peaks.py -> results/tables/qc_peaks.csv.
+
+Format och bygge korrekt: >99.9 % kanoniska kromosomer, chr-prefix, mm10-koordinater.
+
+**Kand biologi syns i radatan.** Djupnormaliserat antal toppar inom 1 Mb kring Atoh1:
+
+| population | toppar/100k | tolkning |
+|---|---|---|
+| P1SC | 48.1 | ung stodjecell, kromatinet oppet |
+| P1HC | 29.2 | harcell |
+| P21cSC | 22.9 | mogen koklear stodjecell - **halverat mot P1SC** |
+| P21uSC | 21.8 | mogen utrikular stodjecell |
+
+P1SC -> P21cSC ger 2.1x farre toppar. Enhancer decommissioning ar alltsa matbar i facit,
+vilket ar en forutsattning for att AP1 ska kunna mata om modellen fangar den.
+P21cSC-replikaten ar nastan identiska (22.86 / 22.89); P1SC-replikaten spretar (35.4 / 60.8)
+och maste hanteras som replikat, inte slas ihop oreflekterat.
+
+### Metodbeslut tvingat av datan: kvantitativ signal, inte peak-calls
+
+Raa antal toppar var missvisande. Obearbetat sag P21uSC ut att ha dubbelt sa mycket oppet
+kromatin som P21cSC (36 mot 18.5 toppar) - vilket snyggt hade bekraftat att utrikeln behaller
+regenerationsformaga. **Efter djupnormalisering forsvinner hela skillnaden** (kvot 0.95).
+Den "upptackten" var ett artefakt av att P21uSC-biblioteken har 2.1x fler toppar totalt.
+
+Foljd for AP1: jamforelser ska goras pa **kvantitativ signalstyrka over fasta regioner**,
+aldrig pa narvaro/franvaro av peak-calls, eftersom peak-calls beror pa sekvensdjup och
+caller-installningar. Detta andrar inte nagon trosjkel i analysplanen - Test 1 och 2 var redan
+definierade som korrelationer over regioner, inte som peak-overlapp.
