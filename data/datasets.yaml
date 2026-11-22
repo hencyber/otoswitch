@@ -1,0 +1,86 @@
+# Datamanifest för OtoSwitch.
+# Varje post är en OBEKRÄFTAD kandidat tills `verified: true`.
+# Verifiera med: python scripts/verify_datasets.py
+# Ladda ned med:  python scripts/download_data.py --id GSE157398
+
+geo:
+  - id: GSE157398
+    verified: true          # NCBI GEO, kontrollerad 2026-11-22
+    geo_title: "Mapping the regulatory landscape of auditory hair cells from single cell multi-omics data"
+    n_samples: 4
+    species: mouse
+    tissue: cochlea
+    stage: P1-P2
+    assays: [scRNA-seq, scATAC-seq]
+    role: >
+      AP1 facit. Ung, plastisk stödjecell: hur ser öppet kromatin ut när
+      regenereringskompetensen fortfarande finns kvar?
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157398
+
+  - id: GSE150010
+    verified: true          # NCBI GEO, kontrollerad 2026-11-22
+    geo_title: "Enhancer decommissioning during inner ear maturation imposes an epigenetic barrier to sensory hair cell regeneration"
+    n_samples: 81
+    species: mouse
+    tissue: cochlea
+    stage: P1
+    assays: [ATAC-seq, H3K27ac ChIP-seq]
+    role: AP1 komplement. Oberoende histonmärke att jämföra AG2-imputering mot.
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE150010
+
+  - id: GSE251854
+    verified: true          # NCBI GEO, kontrollerad 2026-11-22
+    geo_title: "Precise genetic control of ATOH1 enhances maturation of regenerated hair cells in mouse utricle"
+    n_samples: 57
+    species: mouse
+    tissue: utricle
+    stage: adult
+    assays: [scRNA-seq]
+    role: >
+      Mogen vävnad + transient vs konstant ATOH1. Kärnan i AUTO-AV-hypotesen:
+      transient puls ger mognare hårceller än konstant överuttryck.
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE251854
+
+  - id: GSE213796
+    verified: true          # NCBI GEO, kontrollerad 2026-11-22
+    geo_title: "A single-cell level comparison of human inner ear organoids with the human cochlea and vestibular organs"
+    n_samples: 3
+    species: human
+    tissue: inner ear (fetal / vestibular / organoid)
+    assays: [scRNA-seq]
+    role: AP2 humant celltillstånd.
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213796
+
+  - id: GSE214099
+    verified: true          # NCBI GEO, kontrollerad 2026-11-22
+    geo_title: "A single-cell level comparison of human inner ear organoids with the human cochlea and vestibular organs"
+    n_samples: 7
+    species: human
+    tissue: inner ear (fetal / vestibular / organoid)
+    assays: [scRNA-seq]
+    role: AP2 humant celltillstånd (van der Valk et al.).
+    url: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE214099
+
+portals:
+  - id: gEAR
+    verified: false
+    role: Mogen muskoklea P8/P12/P20 samt HIEDRA fetal human inneröreatlas.
+    url: https://umgear.org
+    note: Kräver manuell nedladdning per dataset; ingen öppen bulk-API.
+
+  - id: HIEDRA
+    verified: false
+    role: ~56 000 kärnor, humant fosterinneröra v.7-15. AP2-referens.
+    url: https://umgear.org/landing/hiedra/
+
+# Regioner som AP1 utvärderar. Koordinater MÅSTE verifieras mot
+# UCSC/Ensembl innan de används - placeholders nedan är avsiktligt tomma.
+regions:
+  mouse_mm39:
+    Atoh1: null   # ~chr6, verifiera
+    Pou4f3: null
+    Gfi1: null
+  human_hg38:
+    ATOH1: null   # ~chr4q22, verifiera
+    POU4F3: null
+    GFI1: null

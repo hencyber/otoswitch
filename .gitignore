@@ -1,0 +1,19 @@
+# Data laddas ned via scripts/download_data.py - aldrig i git
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Resultat: figurer och tabeller versioneras, tunga mellanfiler inte
+results/**/*.h5ad
+results/**/*.npz
+results/**/*.bw
+
+# Miljö och hemligheter
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.ruff_cache/
