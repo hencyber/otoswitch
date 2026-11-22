@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "fetched_utc": "2026-11-22T21:33:53+00:00",
+    "fetched_utc": "2026-11-22T22:18:05+00:00",
     "api": "https://api.genome.ucsc.edu/search",
     "note": "Genkroppar, inte enhancers. Enhancerkoordinater kommer ur primarlitteratur."
   },
@@ -113,6 +113,66 @@
         "search_hit_was": "NM_001370755.1",
         "strand": "+",
         "tss": 154960922
+      },
+      "Pou3f4": {
+        "gene": "Pou3f4",
+        "genome": "mm10",
+        "chrom": "chrX",
+        "start": 110814378,
+        "end": 110819108,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_008901.2",
+        "search_hit_was": "NM_008901.2",
+        "strand": "+",
+        "tss": 110814378
+      },
+      "Tbx18": {
+        "gene": "Tbx18",
+        "genome": "mm10",
+        "chrom": "chr9",
+        "start": 87702799,
+        "end": 87731260,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_023814.4",
+        "search_hit_was": "NM_023814.4",
+        "strand": "-",
+        "tss": 87731260
+      },
+      "Fabp7": {
+        "gene": "Fabp7",
+        "genome": "mm10",
+        "chrom": "chr10",
+        "start": 57784922,
+        "end": 57788450,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_021272.3",
+        "search_hit_was": "NM_021272.3",
+        "strand": "+",
+        "tss": 57784922
+      },
+      "Mpz": {
+        "gene": "Mpz",
+        "genome": "mm10",
+        "chrom": "chr1",
+        "start": 171150712,
+        "end": 171161130,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_008623.5",
+        "search_hit_was": "NM_008623.5",
+        "strand": "+",
+        "tss": 171150712
+      },
+      "Prox1": {
+        "gene": "Prox1",
+        "genome": "mm10",
+        "chrom": "chr1",
+        "start": 190118034,
+        "end": 190170827,
+        "source_track": "ncbiRefSeqCurated",
+        "source_name": "NM_008937.3",
+        "search_hit_was": "NR_151620.1",
+        "strand": "-",
+        "tss": 190170827
       }
     },
     "hg38": {

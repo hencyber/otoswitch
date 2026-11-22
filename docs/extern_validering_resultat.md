@@ -3,6 +3,10 @@
 **Förregistrering:** commit `4a7f2ba`, skriven före all analys av GSE157398.
 **Utfall: GODKÄND** (återställd 2026-11-22 efter permutationstest).
 
+> **OMTOLKAD 2026-11-22:** kontrollen av gruppernas innehåll visar att HC-gruppen **inte**
+> är anrikad på hårceller. Detta mäter stödjecell mot övriga celler, inte mot hårceller.
+> Se `extern_validering_omtolkning.md`. Siffrorna står; tolkningen är snävare.
+
 > Statusen har växlat två gånger. Godkänd mot sina egna kriterier, sedan omklassad till
 > *ej avgjord* när robusthetsanalysen föll på ett illa konstruerat kriterium, och nu
 > återställd efter ett korrekt specificerat permutationstest
