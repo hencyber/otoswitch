@@ -116,14 +116,16 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=128)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--limit", type=int, default=0, help="begransa antal fonster (snabbtest)")
+    ap.add_argument("--seed", type=int, default=C.RANDOM_SEED,
+                    help="slumpfro. Flera fron kravs for att uppskatta korningsvarians.")
     args = ap.parse_args()
 
     if not GENOME.exists():
         print(f"Saknas: {GENOME}\nPacka upp mm10.fa.gz forst.")
         return 1
 
-    torch.manual_seed(C.RANDOM_SEED)
-    np.random.seed(C.RANDOM_SEED)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
 
     mat = pd.read_parquet(MATRIX)
     train_df = mat[mat.split == "train"]
@@ -153,7 +155,8 @@ def main() -> int:
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
     loss_fn = nn.MSELoss()
 
-    out_dir = ROOT / "results" / "planb"
+    out_dir = (ROOT / "results" / "planb" if args.seed == C.RANDOM_SEED
+               else ROOT / "results" / "planb" / f"seed{args.seed}")
     out_dir.mkdir(parents=True, exist_ok=True)
     best, history = float("inf"), []
 
@@ -173,6 +176,7 @@ def main() -> int:
 
     (out_dir / "training_history.json").write_text(json.dumps({
         "prereg_commit": "008ab04",
+        "seed": args.seed,
         "timestamp_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "genome_build": C.GENOME_BUILD,
         "populations": POPS,
