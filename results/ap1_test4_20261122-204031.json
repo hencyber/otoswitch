@@ -1,0 +1,151 @@
+{
+  "test": "AP1 Test 4 - regulatoriska element",
+  "prereg_commit": "577d6f8",
+  "timestamp_utc": "2026-11-22T19:40:31+00:00",
+  "git_commit": "577d6f8eb5110f67425642193949a21322c3f189",
+  "alphagenome_version": "2.0.0",
+  "genome_build": "mm10",
+  "imputation_modes": [],
+  "ccre_track": "encodeCcreCombined",
+  "n_api_calls_this_run": 0,
+  "groups": {
+    "cCRE (alla)": {
+      "huvudsignal": {
+        "rho": 0.1934,
+        "ci95": [
+          0.1489,
+          0.2353
+        ],
+        "n_bins": 1842
+      },
+      "naiv": {
+        "rho": 0.0784,
+        "ci95": [
+          0.0252,
+          0.1258
+        ],
+        "n_bins": 1842
+      },
+      "fel_celltyp": {
+        "rho": -0.0357,
+        "ci95": [
+          -0.0836,
+          0.0099
+        ],
+        "n_bins": 1842
+      }
+    },
+    "cCRE enhancer": {
+      "huvudsignal": {
+        "rho": 0.2061,
+        "ci95": [
+          0.153,
+          0.2549
+        ],
+        "n_bins": 1460
+      },
+      "naiv": {
+        "rho": 0.0654,
+        "ci95": [
+          0.0133,
+          0.1219
+        ],
+        "n_bins": 1460
+      },
+      "fel_celltyp": {
+        "rho": -0.0644,
+        "ci95": [
+          -0.1158,
+          -0.012
+        ],
+        "n_bins": 1460
+      }
+    },
+    "cCRE promotor": {
+      "huvudsignal": {
+        "rho": 0.0907,
+        "ci95": [
+          -0.0314,
+          0.2104
+        ],
+        "n_bins": 286
+      },
+      "naiv": {
+        "rho": 0.2972,
+        "ci95": [
+          0.1763,
+          0.4166
+        ],
+        "n_bins": 286
+      },
+      "fel_celltyp": {
+        "rho": 0.269,
+        "ci95": [
+          0.1654,
+          0.374
+        ],
+        "n_bins": 286
+      }
+    },
+    "ovriga bins": {
+      "huvudsignal": {
+        "rho": 0.2598,
+        "ci95": [
+          0.2285,
+          0.2902
+        ],
+        "n_bins": 4057
+      },
+      "naiv": {
+        "rho": 0.2759,
+        "ci95": [
+          0.2458,
+          0.3041
+        ],
+        "n_bins": 4057
+      },
+      "fel_celltyp": {
+        "rho": -0.1473,
+        "ci95": [
+          -0.1777,
+          -0.1151
+        ],
+        "n_bins": 4057
+      }
+    },
+    "PNAS-enhancers": {
+      "huvudsignal": {
+        "rho": 0.7367,
+        "ci95": [
+          0.6145,
+          0.8002
+        ],
+        "n_bins": 70
+      },
+      "naiv": {
+        "rho": -0.1382,
+        "ci95": [
+          -0.3995,
+          0.1169
+        ],
+        "n_bins": 70
+      },
+      "fel_celltyp": {
+        "rho": 0.4163,
+        "ci95": [
+          0.1877,
+          0.6253
+        ],
+        "n_bins": 70
+      }
+    }
+  },
+  "prereg_criteria": {
+    "1_rho_enhancer_minst_0.40": false,
+    "2_delta_rho_positiv_ci_utesluter_noll": false,
+    "3_slar_naiv_pa_samma_bins": true,
+    "4_fel_celltyp_stiger_mindre": true,
+    "n_minst_100": true
+  },
+  "verdict": "EJ BEKRAFTAD"
+}
