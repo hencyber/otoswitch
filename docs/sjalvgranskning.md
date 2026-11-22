@@ -62,7 +62,7 @@ frön klarar både ρ ≥ 0,35 och skillnad > 0.
 Värt att notera: fröet vi ursprungligen rapporterade (20261122) var det **sämsta** av de tre.
 Vi råkade alltså redovisa den pessimistiska körningen, inte den gynnsammaste.
 
-## 4. Ingen oberoende datamängd
+## 4. Ingen oberoende datamängd — ÅTGÄRDAD 2026-11-22
 
 **Problemet.** Träning och test kommer från samma studie, samma labb, samma protokoll. Vi
 delade på kromosom, vilket hindrar sekvensläckage — men inte batch- eller protokolleffekter.
@@ -70,8 +70,15 @@ delade på kromosom, vilket hindrar sekvensläckage — men inte batch- eller pr
 **Vad det betyder.** Vi har visat generalisering över *genomet*, inte över *experiment*. Det
 är den svagare av de två, och den starkare är den som avgör om modellen är användbar.
 
-**Åtgärd.** GSE157398 (mus-koklea multiomik, redan verifierad i vårt manifest) som helt
-extern testmängd. Det är det enskilt starkaste trovärdighetslyftet som är tillgängligt.
+**Åtgärd — genomförd.** GSE157398 (Waldhaus/Wang, Mass General Brigham) mot träningsdatan
+från Segil, USC. Annat labb, annan metod, samma genombygge. Se `extern_validering_resultat.md`.
+
+ρ = **0,459 ± 0,010** över tre frön — **högre** än internt (0,416), och alla kontrollarmar
+kollapsar till noll (naiv −0,004, fel kontrast −0,008, permutation −0,006). Modellen
+generaliserar över experiment, inte bara över genomet.
+
+Kvarstående förbehåll: HC-riktningen i celltypningens valideringssteg har bara 8 procents
+marginal. Det är analysens svagaste punkt och står utskrivet i resultatrapporten.
 
 ## 5. AG2-jämförelsen kan missgynna AG2 — ÅTGÄRDAD 2026-11-22
 
@@ -118,7 +125,18 @@ sätta 0,335 bredvid vore vilseledande.
 **Åtgärd.** Ingen — detta är ett faktum om resultatet, inte ett fel. Det ska stå i varje
 sammanfattning.
 
-## 8. Optional stopping i kriterium 3
+## 8. Koordinater verifierades inte mot genidentitet — ÅTGÄRDAD 2026-11-22
+
+Tre av tio genkoordinater var fel, varav Gfi1 låg på **fel kromosom** (det var paralogen
+Gfi1b). Orsaken: `fetch_regions.py` litade på UCSC:s luddiga sökning. Min egen
+rimlighetskontroll såg bara på genlängd och kunde därför inte upptäcka fel gen av rätt
+storlek.
+
+Åtgärdat: varje träff bekräftas nu mot `ncbiRefSeqCurated` med exakt matchning på gennamn,
+och strand/TSS lagras. Räckvidd dokumenterad i `decisions.md` — slutsatserna står, men
+regionmängd B innehöll tre inneröregener plus ett blodcellslokus, inte fyra.
+
+## 9. Optional stopping i kriterium 3
 
 Dokumenterat i `planb_resultat.md`. Upprepas här för att det inte ska glömmas: n utökades
 efter ett icke-signifikant utfall.
@@ -143,7 +161,7 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 |---|---|---|---|
 | ~~3~~ | ~~tre träningsfrön~~ | **klar** | sd ±0,01, slutsatsen står |
 | ~~5~~ | ~~känslighetsanalys av AG2-aggregering~~ | **klar** | robust, slutsatsen står |
-| 4 | GSE157398 som extern testmängd | dagar | **högst** |
+| ~~4~~ | ~~GSE157398 som extern testmängd~~ | **klar** | ρ=0,459, generaliserar över labb |
 | 2 | IDR mellan replikat | dagar | högt |
 | 1 | räkna om täckning från rådata | veckor | högt men tungt |
 | 6 | slumpregionsarm | timmar | medel |

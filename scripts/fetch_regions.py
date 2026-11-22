@@ -30,7 +30,11 @@ TRUSTED_TRACKS = ["ncbiRefSeqCurated", "wgEncodeGencodeBasicVM25", "refGene",
                   "wgEncodeGencodeBasicV44", "knownGene"]
 
 GENES = {
-    "mm10": ["Atoh1", "Pou4f3", "Gfi1", "Sox2", "Lfng"],
+    # Markorer for extern validering (docs/extern_validering_preregistrering.md):
+    # delning pa Atoh1/Pou4f3 (HC) mot Sox2/Fgfr3 (SC); validering pa Myo6/Myo7a (HC)
+    # mot Lfng/Hes5 (SC) - markorer som INTE anvands for delningen.
+    "mm10": ["Atoh1", "Pou4f3", "Gfi1", "Sox2", "Lfng",
+             "Fgfr3", "Myo6", "Myo7a", "Hes5"],
     "hg38": ["ATOH1", "POU4F3", "GFI1", "SOX2", "LFNG"],
 }
 
@@ -51,16 +55,51 @@ def lookup(gene: str, genome: str) -> dict | None:
             # Hoppa över alternativa kontiger (chr6_random etc.)
             if "_" in chrom:
                 continue
-            return {
+            # UCSC:s sokning ar luddig: "Sox2" returnerade Sox2ot (117 kb, TSS
+            # 89.6 kb fran riktiga Sox2). Darfor bekraftas traffen alltid mot
+            # ncbiRefSeqCurated, dar name2 maste matcha genen exakt.
+            exact = exact_transcript(gene, genome, chrom, int(start), int(end))
+            if exact is None:
+                continue
+            rec = {
                 "gene": gene,
                 "genome": genome,
                 "chrom": chrom,
-                "start": int(start),
-                "end": int(end),
-                "source_track": track,
-                "source_name": hit.get("posName"),
+                "start": exact["txStart"],
+                "end": exact["txEnd"],
+                "source_track": "ncbiRefSeqCurated",
+                "source_name": exact["name"],
+                "search_hit_was": hit.get("posName"),
             }
+            rec["strand"] = exact["strand"]
+            # TSS beror pa strand. For en minus-strandad gen ligger den vid end -
+            # att alltid anvanda start placerar ett TSS-fonster i fel ande av genen,
+            # vilket for en 150 kb-gen kan bli 150 kb fel utan felmeddelande.
+            rec["tss"] = rec["start"] if rec["strand"] != "-" else rec["end"]
+            return rec
     return None
+
+
+def exact_transcript(gene: str, genome: str, chrom: str,
+                     start: int, end: int) -> dict | None:
+    """Transkript i ncbiRefSeqCurated vars name2 matchar genen exakt.
+
+    Soker i ett generost fonster runt traffen, eftersom sokningen kan ha gett ett
+    overlappande transkript i stallet for genen sjalv. Vid flera transkript valjs det
+    langsta - de delar TSS-region men skiljer i 3-prim-ande.
+    """
+    pad = 200_000
+    r = requests.get("https://api.genome.ucsc.edu/getData/track",
+                     params={"genome": genome, "track": "ncbiRefSeqCurated",
+                             "chrom": chrom, "start": max(0, start - pad),
+                             "end": end + pad}, timeout=90)
+    if not r.ok:
+        return None
+    hits = [x for x in r.json().get("ncbiRefSeqCurated", [])
+            if str(x.get("name2", "")).lower() == gene.lower()]
+    if not hits:
+        return None
+    return max(hits, key=lambda x: x["txEnd"] - x["txStart"])
 
 
 def main() -> int:

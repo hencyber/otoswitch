@@ -1,0 +1,77 @@
+{
+  "test": "Extern validering GSE157398",
+  "prereg_commit": "4a7f2ba",
+  "timestamp_utc": "2026-11-22T21:39:49+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "source_lab": "Waldhaus/Wang (annan an traningsdatan: Segil)",
+  "n_cells": {
+    "SC": 455,
+    "HC": 455
+  },
+  "n_peaks_analysed": 105254,
+  "n_peaks_excluded_circularity": 48,
+  "cell_typing_validation": {
+    "HC-markorer (Myo6, Myo7a)": {
+      "hc_group": 0.000143,
+      "sc_group": 0.000125,
+      "expected_higher_in": "hc",
+      "passed": true
+    },
+    "SC-markorer (Lfng, Hes5)": {
+      "hc_group": 0.000183,
+      "sc_group": 0.0003,
+      "expected_higher_in": "sc",
+      "passed": true
+    }
+  },
+  "per_seed": [
+    {
+      "seed": "20261122",
+      "huvudsignal": 0.4709,
+      "kontroll_naiv": 0.021,
+      "kontroll_fel_kontrast": -0.0043,
+      "kontroll_gc": -0.1292
+    },
+    {
+      "seed": "20261123",
+      "huvudsignal": 0.4527,
+      "kontroll_naiv": -0.0343,
+      "kontroll_fel_kontrast": -0.0375,
+      "kontroll_gc": -0.1292
+    },
+    {
+      "seed": "20261124",
+      "huvudsignal": 0.4532,
+      "kontroll_naiv": 0.0025,
+      "kontroll_fel_kontrast": 0.0174,
+      "kontroll_gc": -0.1292
+    }
+  ],
+  "ci_seed1": {
+    "huvudsignal": [
+      0.4652,
+      0.4762
+    ],
+    "kontroll_naiv": [
+      0.0152,
+      0.0266
+    ],
+    "kontroll_fel_kontrast": [
+      -0.0103,
+      0.0019
+    ],
+    "kontroll_gc": [
+      -0.135,
+      -0.1236
+    ]
+  },
+  "rho_permutation": -0.0058,
+  "prereg_criteria": {
+    "1_celltypning_validerad": true,
+    "2_rho_minst_0.25": true,
+    "3_slar_alla_kontroller": true,
+    "4_alla_fron_positiva": true
+  },
+  "verdict": "GODKAND"
+}

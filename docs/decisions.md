@@ -305,3 +305,55 @@ HOMER-anrikning av kanda motiv i mus Class 2-toppar, topp 5:
 Hela topplistan ar SOX-familjen. Det ar oberoende stod for OtoSwitch-designens PA-sida:
 enhancern ska kannas igen av stodjecellens egna SOX-faktorer. Vi har redan SOX2-matrisen
 (JASPAR MA0143.5) i data/motifs/.
+
+## ALLVARLIGT FEL I KOORDINATERNA, upptackt 2026-11-22 kvall
+
+Vid forberedelsen av den externa valideringen kravdes strand (TSS beror pa den). Den
+kontrollen avslojade att `scripts/fetch_regions.py` litade pa UCSC:s **luddiga soktraff**
+i stallet for att bekrafta genidentiteten. Tre av tio koordinater var fel:
+
+| gen | vi hade | korrekt | fel |
+|---|---|---|---|
+| **Gfi1 (mm10)** | **chr2:28,609,450** | **chr5:107,716,654** | **fel kromosom - det var Gfi1b** |
+| Sox2 (mm10) | chr3:34,560,381 (117 kb) | chr3:34,649,994 (2,5 kb) | det var Sox2ot, 89.6 kb fel |
+| GFI1 (hg38) | chr9:132,945,531 | chr1:92,473,042 | fel kromosom |
+| POU4F3 (hg38) | chr5:146,203,605 (138 kb) | chr5:146,338,838 (2,9 kb) | 135 kb fel |
+
+Dessutom: `Myo7a` ar minus-strandad. Utan strand hade dess TSS hamnat 58 kb fel.
+
+### Varfor det inte upptacktes tidigare
+
+Jag flaggade Sox2 och POU4F3 redan 2026-11-22 formiddag, eftersom deras **langd** sag
+orimlig ut. Men Gfi1b ar 12,5 kb - fullt rimlig storlek for Gfi1. **Storlekskontrollen
+kunde inte upptacka fel gen pa fel kromosom.** Det kravdes en oberoende kontroll av
+genidentiteten, och den gjordes forst nu.
+
+### Rackvidd
+
+`Gfi1`-fonstret ingick i regionmangd B i Test 1 och Test 4, som ett av tolv fonster:
+
+| korning | fonster | rho |
+|---|---|---|
+| Test 1 (131 kb) | chr2:28,550,180-28,681,252 | +0.119 |
+| Test 1 (524 kb) | chr2:28,353,572-28,877,860 | +0.192 |
+
+Det var alltsa inte ett slumpfonster utan **Gfi1b-lokuset** - en paralog som uttrycks i
+blodceller, inte i innerorat.
+
+**Slutsatserna star.** Test 1 gav NO-GO pa en poolad signal over tolv fonster; att ett av dem
+var fel gen andrar inte utfallet, och per-fonster-varden lag nara medianen. Test 4 delade in
+bins efter ENCODE-cCRE, inte efter gen. Plan B anvande aldrig regions.json for traning eller
+utvardering, och jamforelsen anvande bara Atoh1 och Pou4f3 - bada korrekta.
+
+Men **pastaendet att regionmangd B bestod av fyra inneroregener var falskt**. Den bestod av
+tre, plus ett blodcellslokus.
+
+### Atgard
+
+`fetch_regions.py` bekraftar nu varje traff mot `ncbiRefSeqCurated` med exakt matchning pa
+`name2`, och lagrar strand och TSS. Soktraffen sparas som `search_hit_was` sa att avvikelser
+syns. Regionerna ar omhamtade.
+
+**Lardom:** rimlighetskontroll pa storlek racker inte for att verifiera identitet. En
+koordinat ar verifierad forst nar genens namn bekraftats i en annotationsdatabas - inte nar
+den "ser rimlig ut".
