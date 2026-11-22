@@ -8,7 +8,26 @@ Status nedan: **verifierad** = jag fick HTTP 200 med ärlig klientidentitet.
 
 ---
 
-## 1. Det vi faktiskt behöver: celltypsetiketterna
+## STATUS 2026-11-22: alla källor kontrollerade
+
+Samtliga filer nedan är nu nedladdade och genomgångna. **Celltypsetiketterna finns inte
+publicerade någonstans.** Vad som däremot hittades:
+
+- Supplementets metoddel: cellerna FACS-sorterades på tdTomato (stödjeceller) och GFP
+  (hårceller) — avgörande för tolkningen, se `extern_validering_revidering.md`
+- Författarnas egen markörpanel i `Seurat_pipeline.R` (Otof, Slc26a5, Insm1, Ikzf2)
+- Deras elva scRNA-celltyper: MES, SAT, PC/DC/IBC, END, SCH, HC, latSC, PRO, medSC, RF, IMM
+- Klustringen: SnapATAC leiden, upplösning 0,2, frö 10 → sex scATAC-kluster
+
+Inga streckkoder, inga klustertabeller, inga klusterspecifika toppfiler. Ordet "barcode"
+förekommer noll gånger i supplementet.
+
+PNAS 2025-artikeln producerade **ingen ny sekvensdata** och återanvände samma kod — ingen
+ny annotering där heller.
+
+**Enda återstående vägen: mejla författarna.**
+
+## 1. Det vi behövde: celltypsetiketterna
 
 Artikeln bakom GSE157398 klustrade scATAC-datan och kallar kluster 1 hårceller och kluster 2
 stödjeceller. Hittas de etiketterna blir den externa valideringen en äkta
