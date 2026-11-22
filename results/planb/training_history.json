@@ -1,0 +1,28 @@
+{
+  "prereg_commit": "008ab04",
+  "timestamp_utc": "2026-11-22T19:55:18+00:00",
+  "genome_build": "mm10",
+  "populations": [
+    "P1SC",
+    "P1HC",
+    "P21cSC",
+    "P21uSC"
+  ],
+  "n_train": 20000,
+  "n_val": 4000,
+  "n_parameters": 974724,
+  "contains_alphagenome_output": false,
+  "best_val_loss": 0.30646,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.30232,
+      "val_loss": 0.30646
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.26952,
+      "val_loss": 0.32578
+    }
+  ]
+}
