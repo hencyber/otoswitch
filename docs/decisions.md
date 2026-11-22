@@ -17,6 +17,23 @@ AI-genererade och får räknas som uppslag, inte som belägg.
   Gränser i koden: `MAX_CONDITIONING_CELLS = 256`, `MAX_ENCODE_CELLS_PER_REQUEST = 1000`.
   Stödda sekvenslängder: 16 kb, 100 kb, 500 kb, 1 Mb. Rapportens beskrivning stämmer här.
 
+## Kritiskt fynd 2026-11-22: AP1 kan inte köras på mus som planerat
+
+`cell_conditioning` är hårdkodat till Homo sapiens i `dna_client.py`:
+
+    if cell_conditioning is not None and organism != Organism.HOMO_SAPIENS:
+        raise ValueError('Cell conditioning is only supported for Homo sapiens')
+
+`encode_cells()` kräver dessutom human AnnData med Ensembl ENSG-id. Underlagsrapportens AP1
+("mata in mus-scRNA P1 vs P21 via cell_conditioning") är alltsa inte genomforbar.
+
+Dessutom: docstringen sager att cell_conditioning laser upp SC_GENE_EXPRESSION_DENOISED, alltsa
+genuttryck. Att konditioneringen aven styr ATAC/SC_ATAC ar odokumenterat och maste testas.
+
+Foljd: AP1 delas i AP1a (mus, ontologibaserad condition, utan konditionering) och AP1b
+(human vavnad med facit, testar om konditionering alls paverkar epigenomiska spar).
+Se docs/ap1_analysplan.md.
+
 ## Öppna frågor — måste avgöras innan AP2
 
 1. **Är vuxen koklea inom modellens domän?** Rapporten uppger att vuxen koklea inte ingår bland
