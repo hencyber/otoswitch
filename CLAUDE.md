@@ -119,3 +119,22 @@ en dtype-filtrering gjorde soksträngen tom. Modellen har i sjalva verket en con
 Ett falskt negativt ser ut som ett resultat och stoppar inga larmklockor. Innan ett negativt
 utfall far styra ett beslut: kontrollera manuellt mot radatan att soket/matningen faktiskt
 kunde ha hittat nagot.
+
+
+## 13. Varje kriterium ska ha ett konkret misslyckandescenario
+
+Tre gånger på en dag (2026-11-22) visade sig ett förregistrerat kriterium mäta fel sak:
+
+- ett absolut tak på en nollfördelning i stället för en jämförelse mot den
+- valideringsmarkörer valda utan att kontrolleras mot datan
+- ett symmetriskt separationskrav på en asymmetrisk biologi
+
+Alla tre skrevs i god tro och före beräkning. Förregistrering skyddar mot att flytta
+målstolpen i efterhand, men inte mot att rita den på fel ställe.
+
+**Regel:** varje förregistrerat kriterium ska åtföljas av en mening som börjar *"Detta
+kriterium misslyckas om..."* och beskriver ett konkret, verkligt scenario. Går den meningen
+inte att skriva är kriteriet inte genomtänkt, och ska inte låsas.
+
+Motivera kriteriet biologiskt, inte bara matematiskt. En tröskel som bara har en siffra bakom
+sig är en gissning med auktoritet.
