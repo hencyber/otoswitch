@@ -84,6 +84,29 @@ primärmåttet.)
 3. Åldersglappet (ålderslös condition mot P1-facit) missgynnar modellen. Det var känt och
    dokumenterat före körningen, och är ett skäl till att tröskeln sattes till 0,30 och inte 0,40.
 
+
+## Efterkontroll mot primarkallan (2026-11-22, kvall)
+
+Efter korningen lastes AlphaGenomes officiella dokumentation. Den forandrar inte siffrorna men
+andrar hur de ska tolkas.
+
+`imputed_exploratory` definieras av DeepMind som: *"Not measured here, and the condition's
+measured assays do not reliably constrain this readout. Performance in this regime is not
+benchmarked and can be poor or systematically misleading."*
+(<https://www.alphagenomedocs.com/user_guides/imputation.html>)
+
+Dokumentationens eget exempelfilter utesluter exploratory-spar helt. Vara kokleaconditions har
+inget uppmatt accessibility- eller uttrycksspar - endast CAGE ar `observed` - och CAGE stodjer
+inte accessibility-imputering enligt regeltabellen. Darfor ar ATAC exploratory.
+
+**Resultatet ar alltsa precis vad leverantoren forutsager.** Det gor bidraget tydligare, inte
+svagare: vi har kvantifierat vad "can be poor" betyder i en konkret vavnad dar ingen matning
+finns, med kontrollarmar som visar att den apparenta signalen inte overlever en naiv baslinje.
+
+En rattelse som rot analysplanen men inte detta resultat: klass 1/2-enhancers ar definierade i
+**zebrafisk**, inte mus, och i mus stanger Class 2 mellan P1 och P6 - inte P1 till P21. Se
+docs/decisions.md. Test 1 jamforde celltyp vid P1 och berors inte.
+
 ## Beslut
 
 Förregistrerat utfall: **No-Go för AP2 på AG2-spåret.** Plan B aktiveras — lokal CREsted-modell
