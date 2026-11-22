@@ -109,3 +109,13 @@ Mål: krympa sökrymden till en rankad topplista på 20–50 verifierbara hypote
 Längd 200–350 bp (ryms med minimal promotor på ~0,4 kb inom AAV:s ~4,4 kb).
 Logik: hög aktivitet i skadad vuxen stödjecell, aktiv nedstängning i hårcell via GFI1-repressormotiv,
 noll aktivitet i CNS och *stria vascularis*.
+
+## 12. Verifiera negativa resultat lika hart som positiva
+
+Den 22 november 2026 rapporterade `dump_conditions.py` "inga traffar" pa koklea. Det var fel -
+en dtype-filtrering gjorde soksträngen tom. Modellen har i sjalva verket en condition for
+*organ of Corti supporting cell*, projektets exakta malcelltyp.
+
+Ett falskt negativt ser ut som ett resultat och stoppar inga larmklockor. Innan ett negativt
+utfall far styra ett beslut: kontrollera manuellt mot radatan att soket/matningen faktiskt
+kunde ha hittat nagot.
