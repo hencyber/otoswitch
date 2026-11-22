@@ -1,0 +1,80 @@
+{
+  "factor": "ATOH1",
+  "why": "huvudstr\u00f6mbrytaren f\u00f6r h\u00e5rcells\u00f6de",
+  "matrix_id": "MA1467.3",
+  "name": "Atoh1",
+  "base_id": "MA1467",
+  "version": 3,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1467.3.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1467/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      273.0,
+      20977.0,
+      165.0,
+      21079.0,
+      117.0,
+      280.0,
+      1158.0
+    ],
+    "C": [
+      20657.0,
+      170.0,
+      425.0,
+      115.0,
+      552.0,
+      159.0,
+      2163.0
+    ],
+    "G": [
+      208.0,
+      257.0,
+      18911.0,
+      189.0,
+      99.0,
+      20837.0,
+      15743.0
+    ],
+    "T": [
+      339.0,
+      73.0,
+      1976.0,
+      94.0,
+      20709.0,
+      201.0,
+      2413.0
+    ]
+  },
+  "class": [
+    "Basic helix-loop-helix factors (bHLH)"
+  ],
+  "family": [
+    "Tal-related"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "22985730"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "4717.44",
+  "remap_tf_name": "Atoh1",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "22985730"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P48985"
+  ],
+  "species": [
+    {
+      "tax_id": 10090,
+      "name": "Mus musculus"
+    }
+  ],
+  "tffm": null
+}

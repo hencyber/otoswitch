@@ -1,0 +1,89 @@
+{
+  "factor": "TBX2",
+  "why": "subtypsfaktor, inre h\u00e5rcell",
+  "matrix_id": "MA0688.2",
+  "name": "TBX2",
+  "base_id": "MA0688",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0688.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0688/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      3181.0,
+      602.0,
+      9.0,
+      0.0,
+      26.0,
+      307.0,
+      310.0,
+      3181.0,
+      2525.0
+    ],
+    "C": [
+      59.0,
+      519.0,
+      36.0,
+      329.0,
+      0.0,
+      392.0,
+      1289.0,
+      26.0,
+      491.0
+    ],
+    "G": [
+      716.0,
+      3181.0,
+      3181.0,
+      21.0,
+      3181.0,
+      27.0,
+      3181.0,
+      125.0,
+      527.0
+    ],
+    "T": [
+      442.0,
+      353.0,
+      14.0,
+      3181.0,
+      12.0,
+      3181.0,
+      1409.0,
+      120.0,
+      656.0
+    ]
+  },
+  "class": [
+    "T-Box factors"
+  ],
+  "family": [
+    "TBX2-related factors"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "16285859"
+  ],
+  "pazar_tf_id": [],
+  "comment": "Data is from Taipale HTSELEX DBD (2013)",
+  "remap_tf_name": "TBX2",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "16285859"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q13207"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

@@ -1,0 +1,213 @@
+{
+  "_provenance": {
+    "fetched_utc": "2026-11-22T19:21:36+00:00",
+    "api": "https://jaspar.elixir.no/api/v1/matrix/",
+    "source": "JASPAR",
+    "collections": "CORE",
+    "note": "JASPAR-data har egna anvandningsvillkor, se jaspar.elixir.no"
+  },
+  "factors": {
+    "ATOH1": {
+      "why": "huvudstr\u00f6mbrytaren f\u00f6r h\u00e5rcells\u00f6de",
+      "matrices": [
+        {
+          "matrix_id": "MA0461.1",
+          "name": "Atoh1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0461.2",
+          "name": "Atoh1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0461.3",
+          "name": "Atoh1",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA1467.1",
+          "name": "ATOH1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1467.2",
+          "name": "Atoh1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1467.3",
+          "name": "Atoh1",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA1467.3",
+      "width": 7,
+      "file": "ATOH1_MA1467.3.json"
+    },
+    "POU4F3": {
+      "why": "pionj\u00e4rfaktor, \u00f6ppnar ATOH1-m\u00e5ltavlor",
+      "matrices": [
+        {
+          "matrix_id": "MA0791.1",
+          "name": "POU4F3",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0791.2",
+          "name": "POU4F3",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0791.2",
+      "width": 12,
+      "file": "POU4F3_MA0791.2.json"
+    },
+    "GFI1": {
+      "why": "DNA-bindande repressor - k\u00e4rnan i AUTO-AV-avst\u00e4ngningen",
+      "matrices": [
+        {
+          "matrix_id": "MA0038.1",
+          "name": "Gfi1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0038.2",
+          "name": "GFI1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0038.3",
+          "name": "GFI1",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA0038.3",
+      "width": 11,
+      "file": "GFI1_MA0038.3.json"
+    },
+    "SOX2": {
+      "why": "st\u00f6djecellsmark\u00f6r - P\u00c5-sidan i skadad vuxen st\u00f6djecell",
+      "matrices": [
+        {
+          "matrix_id": "MA0143.1",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0143.2",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0143.3",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0143.4",
+          "name": "SOX2",
+          "collection": "CORE",
+          "version": "4"
+        },
+        {
+          "matrix_id": "MA0143.5",
+          "name": "SOX2",
+          "collection": "CORE",
+          "version": "5"
+        }
+      ],
+      "chosen": "MA0143.5",
+      "width": 7,
+      "file": "SOX2_MA0143.5.json"
+    },
+    "HES1": {
+      "why": "Notch-effektor, bromsen som m\u00e5ste sl\u00e4ppas",
+      "matrices": [
+        {
+          "matrix_id": "MA1099.1",
+          "name": "Hes1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1099.2",
+          "name": "HES1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1099.3",
+          "name": "HES1",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA1099.3",
+      "width": 8,
+      "file": "HES1_MA1099.3.json"
+    },
+    "HEY1": {
+      "why": "Notch-effektor",
+      "matrices": [
+        {
+          "matrix_id": "MA0823.1",
+          "name": "HEY1",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA0823.1",
+      "width": 10,
+      "file": "HEY1_MA0823.1.json"
+    },
+    "IKZF2": {
+      "why": "subtypsfaktor, yttre h\u00e5rcell",
+      "matrices": [
+        {
+          "matrix_id": "MA2326.1",
+          "name": "IKZF2",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA2326.1",
+      "width": 6,
+      "file": "IKZF2_MA2326.1.json"
+    },
+    "TBX2": {
+      "why": "subtypsfaktor, inre h\u00e5rcell",
+      "matrices": [
+        {
+          "matrix_id": "MA0688.1",
+          "name": "TBX2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0688.2",
+          "name": "TBX2",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0688.2",
+      "width": 9,
+      "file": "TBX2_MA0688.2.json"
+    }
+  }
+}
