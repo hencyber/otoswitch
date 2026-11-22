@@ -57,7 +57,7 @@ delade på kromosom, vilket hindrar sekvensläckage — men inte batch- eller pr
 **Åtgärd.** GSE157398 (mus-koklea multiomik, redan verifierad i vårt manifest) som helt
 extern testmängd. Det är det enskilt starkaste trovärdighetslyftet som är tillgängligt.
 
-## 5. AG2-jämförelsen kan missgynna AG2
+## 5. AG2-jämförelsen kan missgynna AG2 — ÅTGÄRDAD 2026-11-22
 
 **Problemet.** AG2 förutsäger i 1 bp-upplösning. Vi medelvärdesbildade över 1000 bp-fönster
 för att matcha vår modells utdataformat. `mean` är ett val — `max` eller summa över toppens
@@ -67,8 +67,17 @@ kärna hade kunnat ge AG2 ett bättre värde.
 jämförelsen är robust mot hur deras prediktioner sammanfattas. Det är precis vad en granskare
 från DeepMind skulle gå på först.
 
-**Åtgärd.** Känslighetsanalys: upprepa jämförelsen med mean, max och toppcentrerad summa.
-Om slutsatsen vänder vid något av dem står den inte.
+**Åtgärd — genomförd.** `scripts/sensitivity_aggregation.py`, 1 809 gemensamma fönster:
+
+| AG2-aggregering | ρ(AG2) | skillnad | 95 % CI | slutsats |
+|---|---|---|---|---|
+| mean | +0,228 | +0,198 | [+0,142, +0,256] | håller |
+| **max** | **+0,241** | +0,185 | [+0,131, +0,236] | håller |
+| sum | +0,228 | +0,198 | [+0,145, +0,253] | håller |
+| centre (200 bp) | +0,238 | +0,188 | [+0,132, +0,241] | håller |
+
+Plan B ligger kvar på 0,426. AG2:s bästa variant är `max` (0,241) — fortfarande långt under.
+**Slutsatsen är robust mot aggregeringsvalet.** Invändningen är besvarad, inte bortförklarad.
 
 ## 6. Utvärderingsregionerna är valda med hjälp av facit
 
@@ -117,7 +126,7 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 | nr | åtgärd | kostnad | trovärdighetslyft |
 |---|---|---|---|
 | 3 | tre träningsfrön | timmar | högt — tar bort en fällande invändning |
-| 5 | känslighetsanalys av AG2-aggregering | timmar | högt — angriper vårt eget huvudresultat |
+| ~~5~~ | ~~känslighetsanalys av AG2-aggregering~~ | **klar** | robust, slutsatsen står |
 | 4 | GSE157398 som extern testmängd | dagar | **högst** |
 | 2 | IDR mellan replikat | dagar | högt |
 | 1 | räkna om täckning från rådata | veckor | högt men tungt |

@@ -1,0 +1,50 @@
+{
+  "test": "Kanslighetsanalys - AG2-aggregering",
+  "timestamp_utc": "2026-11-22T20:36:58+00:00",
+  "genome_build": "mm10",
+  "n_windows": 1809,
+  "rho_planb": 0.4255,
+  "planb_ci95": [
+    0.3839,
+    0.4664
+  ],
+  "aggregations": {
+    "mean": {
+      "rho_ag2": 0.2279,
+      "delta": 0.1977,
+      "delta_ci95": [
+        0.1419,
+        0.2556
+      ],
+      "conclusion_holds": true
+    },
+    "max": {
+      "rho_ag2": 0.2409,
+      "delta": 0.1847,
+      "delta_ci95": [
+        0.1305,
+        0.2358
+      ],
+      "conclusion_holds": true
+    },
+    "sum": {
+      "rho_ag2": 0.2279,
+      "delta": 0.1977,
+      "delta_ci95": [
+        0.1453,
+        0.2534
+      ],
+      "conclusion_holds": true
+    },
+    "centre": {
+      "rho_ag2": 0.238,
+      "delta": 0.1875,
+      "delta_ci95": [
+        0.1318,
+        0.2408
+      ],
+      "conclusion_holds": true
+    }
+  },
+  "robust": true
+}
