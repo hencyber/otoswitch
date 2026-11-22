@@ -38,7 +38,12 @@ GENES = {
     # (Prox1). Behovs for att kontrollera vad var "HC-grupp" faktiskt innehaller.
     "mm10": ["Atoh1", "Pou4f3", "Gfi1", "Sox2", "Lfng",
              "Fgfr3", "Myo6", "Myo7a", "Hes5",
-             "Pou3f4", "Tbx18", "Fabp7", "Mpz", "Prox1"],
+             "Pou3f4", "Tbx18", "Fabp7", "Mpz", "Prox1",
+             # Forfattarnas egna harcellsmarkorer (Seurat_pipeline.R): Otof och Slc26a5
+             # for inre/yttre harceller, Insm1 och Ikzf2 for subtyp. Plus Myo15 och Ocm.
+             "Otof", "Slc26a5", "Insm1", "Ikzf2", "Myo15", "Ocm",
+             # Stodjecellssidan: Sox10 och Cdkn1b (p27Kip1)
+             "Sox10", "Cdkn1b"],
     "hg38": ["ATOH1", "POU4F3", "GFI1", "SOX2", "LFNG"],
 }
 
