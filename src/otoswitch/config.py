@@ -38,7 +38,17 @@ SERIES = "GSE150010"
 
 # Analysparametrar. Fastlagda före första körningen - se docs/ap1_analysplan.md.
 BIN_SIZE = 128          # bp per analysbin
-WINDOW = 131_072        # AG2:s SEQUENCE_LENGTH_100KB
+
+# Fonsterbredd. Analysplanen har hela tiden sagt "+/-500 kb runt Atoh1", men koden korde
+# SEQUENCE_LENGTH_100KB (131 072 bp = +/-65.5 kb). Av nio kartlagda Atoh1-enhancers lag da
+# bara Eh1 inne; bada klass 2-enhancerna (Eh5, Eh7) lag 113 resp 120 kb utanfor.
+# 524 288 bp = +/-262 kb tacker samtliga nio. Detta rattar koden till planen - planen andras
+# inte, och inga trosklar ror sig.
+WINDOW = 524_288        # AG2:s SEQUENCE_LENGTH_500KB
+
+# Marginalen for slumpade fonstercentrum halls FAST och oberoende av WINDOW, sa att
+# centrumen inte flyttar nar fonsterbredden andras.
+RANDOM_MARGIN = 262_144
 PSEUDOCOUNT = 1e-3      # för log-kvoter efter normalisering till medelvärde 1
 RANDOM_SEED = 20261122  # fast frö för slumpade fönster och bootstrap
 N_BOOTSTRAP = 1000

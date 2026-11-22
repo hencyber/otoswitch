@@ -41,6 +41,24 @@ from otoswitch.predict import Predictor  # noqa: E402
 UCSC = "https://api.genome.ucsc.edu"
 
 
+def enhancer_mask(chrom: str, start: int, end: int) -> np.ndarray:
+    """Bins som overlappar nagon kartlagd mus-enhancer ur PNAS 2024 (mm10)."""
+    n_bins = (end - start) // C.BIN_SIZE
+    mask = np.zeros(n_bins, dtype=float)
+    path = ROOT / "data" / "enhancers.json"
+    if not path.exists():
+        return mask
+    for e in json.loads(path.read_text())["enhancers"]:
+        if e["species"] != "mouse" or e["chrom"] != chrom:
+            continue
+        if e["end"] <= start or e["start"] >= end:
+            continue
+        lo = max(0, (e["start"] - start) // C.BIN_SIZE)
+        hi = min(n_bins, int(np.ceil((e["end"] - start) / C.BIN_SIZE)))
+        mask[lo:hi] = 1.0
+    return mask
+
+
 def git_commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
@@ -85,9 +103,10 @@ def build_windows(dry_run: bool) -> list[dict]:
     rng = np.random.default_rng(C.RANDOM_SEED)
     sizes = chrom_sizes()
     names = sorted(sizes)
+    margin = C.RANDOM_MARGIN
     for i in range(8):
         chrom = names[rng.integers(0, len(names))]
-        start = int(rng.integers(half, sizes[chrom] - half))
+        start = int(rng.integers(margin, sizes[chrom] - margin))
         windows.append({"label": f"random:{i}", "set": "A",
                         "chrom": chrom, "start": start - half, "end": start + half})
     return windows
@@ -106,7 +125,7 @@ def main() -> int:
 
     cols: dict[str, list[np.ndarray]] = {k: [] for k in
                                          ["pred_sc", "pred_hc", "pred_liver", "pred_brain",
-                                          "meas_sc", "meas_hc", "gc"]}
+                                          "meas_sc", "meas_hc", "gc", "enh_mask"]}
     per_window = []
 
     for w in windows:
@@ -119,6 +138,7 @@ def main() -> int:
         gc = gc_per_bin(ch, st, en)
 
         keep = (m_sc > C.MIN_MEASURED_SIGNAL) | (m_hc > C.MIN_MEASURED_SIGNAL)
+        enh_mask = enhancer_mask(ch, st, en)
         print(f"{keep.sum()}/{len(keep)} bins med signal")
         if keep.sum() < 20:
             per_window.append({**w, "n_bins": int(keep.sum()), "skipped": True})
@@ -126,7 +146,8 @@ def main() -> int:
 
         for key, arr in [("pred_sc", p["SC"]), ("pred_hc", p["HC"]),
                          ("pred_liver", p["LIVER"]), ("pred_brain", p["BRAIN"]),
-                         ("meas_sc", m_sc), ("meas_hc", m_hc), ("gc", gc)]:
+                         ("meas_sc", m_sc), ("meas_hc", m_hc), ("gc", gc),
+                         ("enh_mask", enh_mask)]:
             cols[key].append(arr[keep])
 
         d_pred = log_ratio(p["SC"][keep], p["HC"][keep])
@@ -155,6 +176,20 @@ def main() -> int:
         lo, hi = bootstrap_ci(pred, d_meas, rng)
         results[name] = {"spearman_rho": round(rho, 4),
                          "ci95": [round(lo, 4), round(hi, 4)]}
+
+    # EFTERHANDSANALYS (ej forregistrerad): hur ser signalen ut just vid de nio
+    # kartlagda Atoh1-enhancerna? Redovisas separat och far inte paverka Go/No-Go.
+    if "enh_mask" in data and data["enh_mask"].any():
+        em = data["enh_mask"].astype(bool)
+        n_enh = int(em.sum())
+        if n_enh >= 20:
+            results["efterhand_vid_enhancers"] = {
+                "spearman_rho": round(spearman(arms["huvudsignal_SC_vs_HC"][em], d_meas[em]), 4),
+                "ci95": [round(v, 4) for v in bootstrap_ci(
+                    arms["huvudsignal_SC_vs_HC"][em], d_meas[em], rng)],
+                "n_bins": n_enh,
+                "forregistrerad": False,
+            }
 
     perm = d_meas.copy()
     rng.shuffle(perm)

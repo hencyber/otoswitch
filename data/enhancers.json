@@ -1,0 +1,470 @@
+{
+  "_provenance": {
+    "generated_utc": "2026-11-22T19:32:40+00:00",
+    "source": "PNAS 2024, doi:10.1073/pnas.2418098121, Dataset S1 + S5",
+    "genome_build_mouse": "mm10",
+    "build_evidence": "SI Appendix: 'Mouse data obtained from GEO: GSE150010'. GEO-metadata for GSE150010: Genome_build: mm10.",
+    "class_definition": "Klass 1/2 ar definierade i zebrafisk (eh1-9). Mus Eh1-7 ar syntena motsvarigheter. Klassetiketten nedan ar overford fran zebrafisk.",
+    "files": {
+      "pnas.2418098121.sd01.xlsx": "f30555b8a2426901",
+      "pnas.2418098121.sd02.xlsx": "c425692229023d06",
+      "pnas.2418098121.sd03.xlsx": "29ac0488b202ba7d",
+      "pnas.2418098121.sd04.xlsx": "7c8820532c9d973a",
+      "pnas.2418098121.sd05.xlsx": "578543717870baa2",
+      "pnas.2418098121.sd06.xlsx": "c2c4720d85487062"
+    }
+  },
+  "enhancers": [
+    {
+      "id": "eh1",
+      "base": "eh1",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29596748,
+      "end": 29597453,
+      "length": 705,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1A"
+    },
+    {
+      "id": "eh2",
+      "base": "eh2",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29597600,
+      "end": 29597901,
+      "length": 301,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1B"
+    },
+    {
+      "id": "eh3",
+      "base": "eh3",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29598718,
+      "end": 29599044,
+      "length": 326,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1C"
+    },
+    {
+      "id": "eh4(pt1)",
+      "base": "eh4",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29599945,
+      "end": 29600209,
+      "length": 264,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1D"
+    },
+    {
+      "id": "eh4(pt2)",
+      "base": "eh4",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29600210,
+      "end": 29600730,
+      "length": 520,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1E"
+    },
+    {
+      "id": "eh5",
+      "base": "eh5",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29602949,
+      "end": 29603593,
+      "length": 644,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1F"
+    },
+    {
+      "id": "eh6",
+      "base": "eh6",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29607062,
+      "end": 29607762,
+      "length": 700,
+      "enhancer_class": null,
+      "source_sheet": "Dataset S1G"
+    },
+    {
+      "id": "eh7",
+      "base": "eh7",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29611792,
+      "end": 29612160,
+      "length": 368,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1H"
+    },
+    {
+      "id": "eh8",
+      "base": "eh8",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29612890,
+      "end": 29613278,
+      "length": 388,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1I"
+    },
+    {
+      "id": "eh9",
+      "base": "eh9",
+      "species": "zebrafish",
+      "genome_build": "GRCz11",
+      "chrom": "chr8",
+      "start": 29623789,
+      "end": 29624394,
+      "length": 605,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1J"
+    },
+    {
+      "id": "Eh1",
+      "base": "eh1",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64733919,
+      "end": 64735537,
+      "length": 1618,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1K",
+      "kb_downstream_of_atoh1": 2.7
+    },
+    {
+      "id": "Eh2",
+      "base": "eh2",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64798886,
+      "end": 64800138,
+      "length": 1252,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1L",
+      "kb_downstream_of_atoh1": 67.6
+    },
+    {
+      "id": "Eh3",
+      "base": "eh3",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64822805,
+      "end": 64823797,
+      "length": 992,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1M",
+      "kb_downstream_of_atoh1": 91.6
+    },
+    {
+      "id": "Eh4(pt1)",
+      "base": "eh4",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64863183,
+      "end": 64864285,
+      "length": 1102,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1N",
+      "kb_downstream_of_atoh1": 131.9
+    },
+    {
+      "id": "Eh4(pt2)",
+      "base": "eh4",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64864286,
+      "end": 64865238,
+      "length": 952,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1O",
+      "kb_downstream_of_atoh1": 133.0
+    },
+    {
+      "id": "Eh4(pt3)",
+      "base": "eh4",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64865239,
+      "end": 64865864,
+      "length": 625,
+      "enhancer_class": 1,
+      "source_sheet": "Dataset S1P",
+      "kb_downstream_of_atoh1": 134.0
+    },
+    {
+      "id": "Eh5",
+      "base": "eh5",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64910151,
+      "end": 64911247,
+      "length": 1096,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1Q",
+      "kb_downstream_of_atoh1": 178.9
+    },
+    {
+      "id": "Eh6",
+      "base": "eh6",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64914597,
+      "end": 64915007,
+      "length": 410,
+      "enhancer_class": null,
+      "source_sheet": "Dataset S1R",
+      "kb_downstream_of_atoh1": 183.4
+    },
+    {
+      "id": "Eh7",
+      "base": "eh7",
+      "species": "mouse",
+      "genome_build": "mm10",
+      "chrom": "chr6",
+      "start": 64917064,
+      "end": 64917690,
+      "length": 626,
+      "enhancer_class": 2,
+      "source_sheet": "Dataset S1S",
+      "kb_downstream_of_atoh1": 185.8
+    }
+  ],
+  "class2_motifs_mouse": [
+    {
+      "motif": "Sox3(HMG)/NPC-Sox3-ChIP-Seq(GSE33059)/Homer",
+      "consensus": "CCWTTGTY",
+      "p_value": "1e-631",
+      "pct_target": 0.6508,
+      "pct_background": 0.3172
+    },
+    {
+      "motif": "Sox10(HMG)/SciaticNerve-Sox3-ChIP-Seq(GSE35132)/Homer",
+      "consensus": "CCWTTGTYYB",
+      "p_value": "1e-581",
+      "pct_target": 0.6173,
+      "pct_background": 0.2996
+    },
+    {
+      "motif": "Sox2(HMG)/mES-Sox2-ChIP-Seq(GSE11431)/Homer",
+      "consensus": "BCCATTGTTC",
+      "p_value": "1e-527",
+      "pct_target": 0.4298,
+      "pct_background": 0.1645
+    },
+    {
+      "motif": "Sox21(HMG)/ESC-SOX21-ChIP-Seq(GSE110505)/Homer",
+      "consensus": "BCCWTTGTBYKV",
+      "p_value": "1e-499",
+      "pct_target": 0.6403,
+      "pct_background": 0.3418
+    },
+    {
+      "motif": "Sox15(HMG)/CPA-Sox15-ChIP-Seq(GSE62909)/Homer",
+      "consensus": "RAACAATGGN",
+      "p_value": "1e-492",
+      "pct_target": 0.465,
+      "pct_background": 0.1971
+    },
+    {
+      "motif": "Sox6(HMG)/Myotubes-Sox6-ChIP-Seq(GSE32627)/Homer",
+      "consensus": "CCATTGTTNY",
+      "p_value": "1e-470",
+      "pct_target": 0.5696,
+      "pct_background": 0.2866
+    },
+    {
+      "motif": "Sox4(HMG)/proB-Sox4-ChIP-Seq(GSE50066)/Homer",
+      "consensus": "YCTTTGTTCC",
+      "p_value": "1e-445",
+      "pct_target": 0.3976,
+      "pct_background": 0.1583
+    },
+    {
+      "motif": "Sox17(HMG)/Endoderm-Sox17-ChIP-Seq(GSE61475)/Homer",
+      "consensus": "CCATTGTTYB",
+      "p_value": "1e-427",
+      "pct_target": 0.3471,
+      "pct_background": 0.1278
+    },
+    {
+      "motif": "Sox9(HMG)/Limb-SOX9-ChIP-Seq(GSE73225)/Homer",
+      "consensus": "AGGVNCCTTTGT",
+      "p_value": "1e-313",
+      "pct_target": 0.3726,
+      "pct_background": 0.1709
+    },
+    {
+      "motif": "Sox7(HMG)/ESC-Sox7-ChIP-Seq(GSE133899)/Homer",
+      "consensus": "VVRRAACAATGG",
+      "p_value": "1e-227",
+      "pct_target": 0.1687,
+      "pct_background": 0.0544
+    },
+    {
+      "motif": "Six2(Homeobox)/NephronProgenitor-Six2-ChIP-Seq(GSE39837)/Homer",
+      "consensus": "GWAAYHTGAKMC",
+      "p_value": "1e-208",
+      "pct_target": 0.333,
+      "pct_background": 0.1712
+    },
+    {
+      "motif": "EBF2(EBF)/BrownAdipose-EBF2-ChIP-Seq(GSE97114)/Homer",
+      "consensus": "NABTCCCWDGGGAVH",
+      "p_value": "1e-191",
+      "pct_target": 0.326,
+      "pct_background": 0.1713
+    },
+    {
+      "motif": "EBF(EBF)/proBcell-EBF-ChIP-Seq(GSE21978)/Homer",
+      "consensus": "DGTCCCYRGGGA",
+      "p_value": "1e-131",
+      "pct_target": 0.1079,
+      "pct_background": 0.0365
+    },
+    {
+      "motif": "EBF1(EBF)/Near-E2A-ChIP-Seq(GSE21512)/Homer",
+      "consensus": "GTCCCCWGGGGA",
+      "p_value": "1e-112",
+      "pct_target": 0.3141,
+      "pct_background": 0.1936
+    },
+    {
+      "motif": "Gata6(Zf)/HUG1N-GATA6-ChIP-Seq(GSE51936)/Homer",
+      "consensus": "YCTTATCTBN",
+      "p_value": "1e-98",
+      "pct_target": 0.2548,
+      "pct_background": 0.1514
+    }
+  ],
+  "class2_motifs_zebrafish": [
+    {
+      "motif": "Sox10(HMG)/SciaticNerve-Sox3-ChIP-Seq(GSE35132)/Homer",
+      "consensus": "CCWTTGTYYB",
+      "p_value": "1e-224",
+      "pct_target": 0.7422,
+      "pct_background": 0.5386
+    },
+    {
+      "motif": "Sox21(HMG)/ESC-SOX21-ChIP-Seq(GSE110505)/Homer",
+      "consensus": "BCCWTTGTBYKV",
+      "p_value": "1e-208",
+      "pct_target": 0.8087,
+      "pct_background": 0.6226
+    },
+    {
+      "motif": "Sox9(HMG)/Limb-SOX9-ChIP-Seq(GSE73225)/Homer",
+      "consensus": "AGGVNCCTTTGT",
+      "p_value": "1e-203",
+      "pct_target": 0.4573,
+      "pct_background": 0.2705
+    },
+    {
+      "motif": "Sox2(HMG)/mES-Sox2-ChIP-Seq(GSE11431)/Homer",
+      "consensus": "BCCATTGTTC",
+      "p_value": "1e-191",
+      "pct_target": 0.5161,
+      "pct_background": 0.3283
+    },
+    {
+      "motif": "Sox3(HMG)/NPC-Sox3-ChIP-Seq(GSE33059)/Homer",
+      "consensus": "CCWTTGTY",
+      "p_value": "1e-176",
+      "pct_target": 0.7725,
+      "pct_background": 0.5968
+    },
+    {
+      "motif": "Sox4(HMG)/proB-Sox4-ChIP-Seq(GSE50066)/Homer",
+      "consensus": "YCTTTGTTCC",
+      "p_value": "1e-144",
+      "pct_target": 0.4589,
+      "pct_background": 0.2992
+    },
+    {
+      "motif": "EBF2(EBF)/BrownAdipose-EBF2-ChIP-Seq(GSE97114)/Homer",
+      "consensus": "NABTCCCWDGGGAVH",
+      "p_value": "1e-132",
+      "pct_target": 0.2595,
+      "pct_background": 0.1376
+    },
+    {
+      "motif": "Sox17(HMG)/Endoderm-Sox17-ChIP-Seq(GSE61475)/Homer",
+      "consensus": "CCATTGTTYB",
+      "p_value": "1e-123",
+      "pct_target": 0.4457,
+      "pct_background": 0.2984
+    },
+    {
+      "motif": "Sox15(HMG)/CPA-Sox15-ChIP-Seq(GSE62909)/Homer",
+      "consensus": "RAACAATGGN",
+      "p_value": "1e-122",
+      "pct_target": 0.5824,
+      "pct_background": 0.4286
+    },
+    {
+      "motif": "EBF1(EBF)/Near-E2A-ChIP-Seq(GSE21512)/Homer",
+      "consensus": "GTCCCCWGGGGA",
+      "p_value": "1e-97",
+      "pct_target": 0.199,
+      "pct_background": 0.1056
+    },
+    {
+      "motif": "Sox7(HMG)/ESC-Sox7-ChIP-Seq(GSE133899)/Homer",
+      "consensus": "VVRRAACAATGG",
+      "p_value": "1e-88",
+      "pct_target": 0.2064,
+      "pct_background": 0.1148
+    },
+    {
+      "motif": "Sox6(HMG)/Myotubes-Sox6-ChIP-Seq(GSE32627)/Homer",
+      "consensus": "CCATTGTTNY",
+      "p_value": "1e-82",
+      "pct_target": 0.7348,
+      "pct_background": 0.6153
+    },
+    {
+      "motif": "EBF(EBF)/proBcell-EBF-ChIP-Seq(GSE21978)/Homer",
+      "consensus": "DGTCCCYRGGGA",
+      "p_value": "1e-64",
+      "pct_target": 0.06,
+      "pct_background": 0.021
+    },
+    {
+      "motif": "Zac1(Zf)/Neuro2A-Plagl1-ChIP-Seq(GSE75942)/Homer",
+      "consensus": "HAWGRGGCCM",
+      "p_value": "1e-56",
+      "pct_target": 0.5427,
+      "pct_background": 0.4389
+    },
+    {
+      "motif": "TEAD4(TEA)/Tropoblast-Tead4-ChIP-Seq(GSE37350)/Homer",
+      "consensus": "CCWGGAATGY",
+      "p_value": "1e-55",
+      "pct_target": 0.295,
+      "pct_background": 0.2074
+    }
+  ]
+}
