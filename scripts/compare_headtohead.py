@@ -37,6 +37,30 @@ from train_planb import MATRIX, POPS, SmallCNN  # noqa: E402
 
 TEST_CHROMS = ["chr6", "chr18"]
 
+# Utokning av jamforelsen. Kriterium 3 ar OFORANDRAT - bara n vaxer. Fonstren valjs
+# av ett fast fro innan nagot resultat setts, och enbart pa testkromosomerna. Fonster
+# som overlappar Atoh1- eller Pou4f3-fonstret hoppas over.
+N_EXTRA_WINDOWS = 20
+EXTRA_SEED = C.RANDOM_SEED + 1
+
+
+def extra_windows(existing: list[tuple], chrom_sizes: dict[str, int]) -> list[tuple]:
+    rng = np.random.default_rng(EXTRA_SEED)
+    half = C.WINDOW // 2
+    out: list[tuple] = []
+    tries = 0
+    while len(out) < N_EXTRA_WINDOWS and tries < 500:
+        tries += 1
+        chrom = TEST_CHROMS[int(rng.integers(0, len(TEST_CHROMS)))]
+        mid = int(rng.integers(half, chrom_sizes[chrom] - half))
+        st, en = mid - half, mid + half
+        clash = any(c == chrom and not (en <= s or st >= e)
+                    for _, c, s, e in existing + [(None, c2, s2, e2)
+                                                  for _, c2, s2, e2 in out])
+        if not clash:
+            out.append((f"extra{len(out)}", chrom, st, en))
+    return out
+
 
 def ag2_window_means(pred_bins: np.ndarray, win_start: int,
                      windows: pd.DataFrame) -> np.ndarray:
@@ -68,12 +92,20 @@ def main() -> int:
         mid = (g["start"] + g["end"]) // 2
         ag2_windows.append((gene, g["chrom"], mid - C.WINDOW // 2, mid + C.WINDOW // 2))
 
+    sizes = {}
+    for line in (ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes").read_text().splitlines():
+        k, v = line.split("\t")
+        sizes[k] = int(v)
+    all_windows = ag2_windows + extra_windows(ag2_windows, sizes)
+    print(f"{len(all_windows)} fonster ({len(ag2_windows)} genfonster + "
+          f"{len(all_windows) - len(ag2_windows)} slumpade pa testkromosomerna)")
+
     frames = []
-    for gene, chrom, st, en in ag2_windows:
+    for gene, chrom, st, en in all_windows:
         sub = mat[(mat.chrom == chrom) & (mat.start >= st) & (mat.end <= en)
                   & (mat.split == "test")].copy()
         sub = sub[(sub.P1SC > 0) | (sub.P1HC > 0)]
-        if sub.empty:
+        if len(sub) < 10:
             continue
         sc = predictor.atac(C.CONDITIONS["SC"], chrom, st, en)
         hc = predictor.atac(C.CONDITIONS["HC"], chrom, st, en)

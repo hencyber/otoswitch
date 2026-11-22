@@ -1,0 +1,53 @@
+{
+  "test": "Kriterium 3 - Plan B mot AG2 pa samma regioner",
+  "prereg_commit": "008ab04",
+  "timestamp_utc": "2026-11-22T20:24:35+00:00",
+  "genome_build": "mm10",
+  "n_windows": 1809,
+  "windows_per_gene": {
+    "extra9": 167,
+    "extra3": 143,
+    "extra19": 139,
+    "Pou4f3": 128,
+    "extra5": 120,
+    "extra12": 120,
+    "extra2": 114,
+    "extra15": 104,
+    "extra11": 92,
+    "Atoh1": 88,
+    "extra1": 78,
+    "extra0": 72,
+    "extra14": 71,
+    "extra7": 63,
+    "extra17": 52,
+    "extra4": 46,
+    "extra6": 43,
+    "extra10": 42,
+    "extra8": 41,
+    "extra13": 37,
+    "extra18": 25,
+    "extra16": 24
+  },
+  "results": {
+    "Plan B": {
+      "spearman_rho": 0.4255,
+      "ci95": [
+        0.3839,
+        0.4664
+      ]
+    },
+    "AlphaGenome 2": {
+      "spearman_rho": 0.2279,
+      "ci95": [
+        0.1783,
+        0.2763
+      ]
+    }
+  },
+  "paired_delta": 0.1976,
+  "paired_delta_ci95": [
+    0.1418,
+    0.2513
+  ],
+  "criterion_3_passed": true
+}

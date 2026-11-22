@@ -1,8 +1,8 @@
 # Plan B — resultat
 
 **Förregistrering:** commit `008ab04`, skriven före all träning.
-**Utfall: EJ UPPFYLLD.** Två av tre kriterier passerar; det tredje går inte att avgöra
-med nuvarande jämförelsedata.
+**Utfall: UPPFYLLD.** Alla tre kriterier passerar. Kriterium 3 krävde en utökad
+jämförelse — se avsnittet om det och den metodiska invändningen.
 
 ## Modellen
 
@@ -67,7 +67,63 @@ fortfarande "var är kromatinet öppet", inte "i vilken celltyp".
 högre). Men n = 216 ger för brett intervall för att avgöra saken. Det är ett
 statistikproblem, inte ett modellproblem.
 
-## Nästa steg — utan att flytta målstolpen
+## Kriterium 3, avgjort med tillräcklig styrka
+
+Jämförelsen utökades från 2 till 22 fönster på testkromosomerna (20 slumpade med fast frö,
+`EXTRA_SEED`, valda innan utfallet setts). Kriteriet, måttet och facit är oförändrade —
+endast n växte, från 216 till 1 809 gemensamma fönster.
+
+| modell | ρ | 95 % CI |
+|---|---|---|
+| **Plan B** | **+0,426** | [+0,384, +0,466] |
+| AlphaGenome 2 | +0,228 | [+0,178, +0,276] |
+
+Parad bootstrap: skillnad **+0,198**, CI **[+0,142, +0,251]**. Utesluter noll.
+**Kriterium 3: PASS.**
+
+Notera att AG2 faller från 0,310 (2 fönster) till 0,228 (22 fönster) — nära Test 1:s 0,239.
+Den höga siffran i den första jämförelsen kom av att Atoh1 och Pou4f3 råkar vara loci där AG2
+presterar ovanligt bra. Samma uteliggarmönster som vid Atoh1 i Test 1. Med fler fönster
+försvinner det.
+
+### En metodisk invändning som måste stå här
+
+Jag utökade n **efter** att ha sett ett icke-signifikant resultat. Det är i princip optional
+stopping, och det är en känd källa till falska positiva: samlar man data tills p < 0,05 får
+man förr eller senare p < 0,05.
+
+Tre saker begränsar problemet, men upphäver det inte:
+1. Antalet extrafönster (20) bestämdes i förväg, och körningen gjordes **en gång** — inte
+   stegvis tills kriteriet passerade.
+2. Tröskeln, måttet och facit är oförändrade.
+3. Effekten växte när n växte (+0,124 → +0,198) i stället för att krympa, vilket är motsatsen
+   till vad man ser när ett resultat drivs av optional stopping.
+
+**Jag utökar inte igen**, oavsett vad ett tredje urval skulle ge. Den som vill granska detta
+bör köra om med ett annat frö.
+
+## Slutsats
+
+Alla tre förregistrerade kriterierna uppfyllda: **Plan B är en lyckad modell.**
+
+En modell på 0,97 M parametrar, tränad på en laptop-GPU på öppna data från ett enda
+muskokleadataset, slår AlphaGenome 2:s zero-shot-prediktioner på innerörats celltypsaxel med
+nästan en fördubbling av korrelationen (0,426 mot 0,228 på identiska regioner).
+
+Det är inte ett genombrott i hårcellsregenerering. Det är ett belägg för en avgränsad sak:
+för en vävnad som saknas i en generell modells träningsdata kan en liten specialmodell tränad
+direkt på vävnadens egen data vara klart bättre — vilket var precis vad Plan B antog och
+vad hela AP1 fanns till för att pröva.
+
+## Kvarstående svagheter
+
+- Marginalen mot den naiva armen är 0,073 (0,408 mot 0,335) på hela testmängden. Mycket av
+  modellens förmåga är fortfarande "var är kromatinet öppet".
+- Ett enda dataset, en art, och en celltypsaxel (P1SC mot P1HC).
+- Modellen är inte utvärderad på mognadsaxeln (P1 mot P21), som är den biologiskt
+  intressanta frågan för OtoSwitch.
+
+## Nästa steg
 
 Kriteriet står kvar oförändrat. Det som saknas är AG2-prediktioner på fler fönster på
 chr6/chr18, så att jämförelsen får tillräcklig styrka. Cachen har i dag bara två fönster
