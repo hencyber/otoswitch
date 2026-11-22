@@ -51,3 +51,20 @@ Se docs/ap1_analysplan.md.
   till 3.12.
 - **Plan B inbyggd från start.** Om zero-shot-korrelationen i AP1 blir svag tränas en lokal
   CREsted-modell på mus-scATAC i stället. Projektet ska ge ett publicerbart resultat i båda fallen.
+
+## Licensvillkor för AlphaGenome (lasta 2026-11-22, vid registrering)
+
+Tre villkor som direkt styr projektets design:
+
+1. **Endast icke-kommersiellt.** Tjansten far anvandas av privatpersoner och icke-kommersiella
+   organisationer (universitet, forskningsinstitut), aldrig i kommersiell verksamhet eller
+   forskning at ett foretag. Ett framtida bolag far inte vila pa AG2-output.
+2. **Far inte anvandas for att trana ML-modeller** som forutsager varianteffekter pa liknande
+   satt som AlphaGenome. Detta trutar direkt mot Plan B: **CREsted far tranas enbart pa riktig
+   uppmatt ATAC-seq, aldrig pa AG2:s prediktioner.** Det ar dessutom vetenskapligt ratt - att
+   trana pa modellens egen output vore cirkulart och vardelost som validering.
+3. **Inte for kliniska syften.** Resultaten ar hypoteser for vatlabb, inte medicinska beslut.
+
+Ovrigt: API-nyckeln ar personlig och far aldrig publiceras eller delas (darav .env + gitignore).
+Output far publiceras och delas om AlphaGenome Output Terms of Use anges tydligt - sa en
+framtida preprint maste ha en sadan notis.
