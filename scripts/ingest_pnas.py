@@ -93,7 +93,8 @@ def main() -> int:
 
     enhancers = parse_enhancers()
     mouse = [e for e in enhancers if e["species"] == "mouse"]
-    print(f"{len(enhancers)} enhancers ({len(mouse)} mus, {len(enhancers) - len(mouse)} zebrafisk)\n")
+    n_dr = len(enhancers) - len(mouse)
+    print(f"{len(enhancers)} enhancers ({len(mouse)} mus, {n_dr} zebrafisk)\n")
 
     # Avstand till Atoh1, ur var egen verifierade koordinatfil.
     regions = json.loads((ROOT / "data" / "regions.json").read_text())
@@ -129,7 +130,7 @@ def main() -> int:
     path = ROOT / "data" / "enhancers.json"
     path.write_text(json.dumps(out, indent=2) + "\n")
 
-    print(f"\nTopp-5 kanda motiv i MUS Class 2-toppar (HOMER):")
+    print("\nTopp-5 kanda motiv i MUS Class 2-toppar (HOMER):")
     for m in out["class2_motifs_mouse"][:5]:
         print(f"  {m['motif'][:42]:44} {m['consensus']:12} p={m['p_value']}")
 
