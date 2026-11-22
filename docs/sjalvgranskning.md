@@ -35,7 +35,7 @@ Vi normaliserade och tog medelvärdet utan att någonsin mäta om replikaten är
 **Åtgärd.** IDR (Irreproducible Discovery Rate) mellan replikat, och begränsa facit till
 reproducerbara toppar. Standard i fältet. Vi hoppade över det.
 
-## 3. En enda träningskörning, ett enda frö
+## 3. En enda träningskörning, ett enda frö — ÅTGÄRDAD 2026-11-22
 
 **Problemet.** ρ = 0,426 och skillnaden +0,198 mot AG2 kommer från **en** modell, tränad med
 **ett** slumpfrö. Vi vet ingenting om variationen mellan körningar.
@@ -43,8 +43,24 @@ reproducerbara toppar. Standard i fältet. Vi hoppade över det.
 **Vad det betyder.** Om körningsvariationen är ±0,05 är resultatet fortfarande tydligt. Är
 den ±0,15 är det inte det. Vi kan inte svara.
 
-**Åtgärd.** Träna om med minst tre frön och rapportera medelvärde och spridning. Billigt —
-några timmar GPU — och tar bort en invändning som annars fäller hela jämförelsen.
+**Åtgärd — genomförd.** Tre oberoende träningskörningar, `scripts/seed_variance.py`:
+
+| frö | ρ hela testet | naiv arm | ρ jämförelseregioner |
+|---|---|---|---|
+| 20261122 | +0,4084 | +0,3345 | +0,4255 |
+| 20261123 | +0,4253 | +0,3096 | +0,4485 |
+| 20261124 | +0,4143 | +0,3301 | +0,4323 |
+
+| mått | medel ± sd | spann |
+|---|---|---|
+| ρ, hela testmängden | **+0,416 ± 0,009** | [0,408, 0,425] |
+| skillnad mot AG2 | **+0,208 ± 0,012** | [0,198, 0,221] |
+
+Körningsvariationen är **±0,01** — en storleksordning mindre än effekten på +0,21. Alla tre
+frön klarar både ρ ≥ 0,35 och skillnad > 0.
+
+Värt att notera: fröet vi ursprungligen rapporterade (20261122) var det **sämsta** av de tre.
+Vi råkade alltså redovisa den pessimistiska körningen, inte den gynnsammaste.
 
 ## 4. Ingen oberoende datamängd
 
@@ -125,7 +141,7 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 
 | nr | åtgärd | kostnad | trovärdighetslyft |
 |---|---|---|---|
-| 3 | tre träningsfrön | timmar | högt — tar bort en fällande invändning |
+| ~~3~~ | ~~tre träningsfrön~~ | **klar** | sd ±0,01, slutsatsen står |
 | ~~5~~ | ~~känslighetsanalys av AG2-aggregering~~ | **klar** | robust, slutsatsen står |
 | 4 | GSE157398 som extern testmängd | dagar | **högst** |
 | 2 | IDR mellan replikat | dagar | högt |
