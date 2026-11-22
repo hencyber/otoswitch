@@ -1,0 +1,126 @@
+# Självgranskning: var skulle en granskare sänka oss?
+
+Skrivet 2026-11-22 efter att Plan B uppfyllt sina förregistrerade kriterier. Syftet är inte
+att försvara resultatet utan att hitta allt som skulle fällas vid oberoende granskning,
+innan någon annan hittar det.
+
+Ordnat efter hur allvarligt, inte efter hur lätt det är att åtgärda.
+
+---
+
+## 1. Vi har aldrig sett rådata
+
+**Problemet.** Allt facit kommer från `narrowPeak`-filer som artikelförfattarna producerat.
+Vi har inte sett en enda sekvenseringsläsning. Peak-calls gjordes med okända parametrar, och
+`signalValue` är ett fold-enrichment-mått från deras peak-caller — inte kvantitativ täckning.
+
+Median signalValue är 5,05 men maxvärdet är 5 505. Vi binnar med `max` över 1000 bp, vilket
+gör enstaka extremvärden tungt vägande.
+
+**Vad det betyder.** Varje siffra i projektet ärver deras metodval. Om deras peak-calling är
+partisk mot en celltyp är vår "celltypsignal" delvis deras artefakt.
+
+**Åtgärd.** Hämta bigWig- eller rå-FASTQ-data och räkna om täckning själva. Tungt men det är
+skillnaden mellan att analysera data och att analysera någon annans sammanfattning av data.
+
+## 2. Replikatöverensstämmelsen är aldrig mätt
+
+**Problemet.** P1SC har 174 997 toppar i replikat 1 och 141 370 i replikat 2 — 19 % skillnad.
+Vi normaliserade och tog medelvärdet utan att någonsin mäta om replikaten är överens om
+*vilka* regioner som är öppna.
+
+**Vad det betyder.** Modellen kan delvis ha lärt sig replikatspecifikt brus. Och vårt
+"facit" kan vara mindre stabilt än korrelationssiffrorna antyder.
+
+**Åtgärd.** IDR (Irreproducible Discovery Rate) mellan replikat, och begränsa facit till
+reproducerbara toppar. Standard i fältet. Vi hoppade över det.
+
+## 3. En enda träningskörning, ett enda frö
+
+**Problemet.** ρ = 0,426 och skillnaden +0,198 mot AG2 kommer från **en** modell, tränad med
+**ett** slumpfrö. Vi vet ingenting om variationen mellan körningar.
+
+**Vad det betyder.** Om körningsvariationen är ±0,05 är resultatet fortfarande tydligt. Är
+den ±0,15 är det inte det. Vi kan inte svara.
+
+**Åtgärd.** Träna om med minst tre frön och rapportera medelvärde och spridning. Billigt —
+några timmar GPU — och tar bort en invändning som annars fäller hela jämförelsen.
+
+## 4. Ingen oberoende datamängd
+
+**Problemet.** Träning och test kommer från samma studie, samma labb, samma protokoll. Vi
+delade på kromosom, vilket hindrar sekvensläckage — men inte batch- eller protokolleffekter.
+
+**Vad det betyder.** Vi har visat generalisering över *genomet*, inte över *experiment*. Det
+är den svagare av de två, och den starkare är den som avgör om modellen är användbar.
+
+**Åtgärd.** GSE157398 (mus-koklea multiomik, redan verifierad i vårt manifest) som helt
+extern testmängd. Det är det enskilt starkaste trovärdighetslyftet som är tillgängligt.
+
+## 5. AG2-jämförelsen kan missgynna AG2
+
+**Problemet.** AG2 förutsäger i 1 bp-upplösning. Vi medelvärdesbildade över 1000 bp-fönster
+för att matcha vår modells utdataformat. `mean` är ett val — `max` eller summa över toppens
+kärna hade kunnat ge AG2 ett bättre värde.
+
+**Vad det betyder.** Vårt huvudresultat är "vår modell slår deras". Vi har inte visat att
+jämförelsen är robust mot hur deras prediktioner sammanfattas. Det är precis vad en granskare
+från DeepMind skulle gå på först.
+
+**Åtgärd.** Känslighetsanalys: upprepa jämförelsen med mean, max och toppcentrerad summa.
+Om slutsatsen vänder vid något av dem står den inte.
+
+## 6. Utvärderingsregionerna är valda med hjälp av facit
+
+**Problemet.** Konsensusfönstren byggdes från toppar i *alla* prover, inklusive
+testkromosomerna, och vi utvärderar bara där det finns uppmätt signal.
+
+**Vad det betyder.** Modellen såg aldrig testsekvenser eller testetiketter under träning —
+det är rent. Men *var* vi mäter bestäms av facit. Det är gängse praxis i fältet, och det ska
+ändå stå utskrivet, inte underförstås.
+
+**Åtgärd.** Deklarera i varje rapport. Komplettera med en arm över slumpade regioner utan
+hänsyn till toppar.
+
+## 7. Marginalen mot den naiva armen är liten
+
+**Problemet.** 0,408 mot 0,335 på hela testmängden. Skillnaden är 0,073.
+
+**Vad det betyder.** Med n = 37 210 är den statistiskt entydig, men en stor del av modellens
+förmåga är "var är kromatinet öppet", inte "i vilken celltyp". Att rapportera 0,408 utan att
+sätta 0,335 bredvid vore vilseledande.
+
+**Åtgärd.** Ingen — detta är ett faktum om resultatet, inte ett fel. Det ska stå i varje
+sammanfattning.
+
+## 8. Optional stopping i kriterium 3
+
+Dokumenterat i `planb_resultat.md`. Upprepas här för att det inte ska glömmas: n utökades
+efter ett icke-signifikant utfall.
+
+---
+
+## Vad vi däremot gjort rätt
+
+Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
+
+- Trösklar och kontrollarmar förregistrerade i git före varje körning
+- Fyra till fem kontrollarmar på varje påstående, inklusive den som avslöjade att ρ = 0,737
+  inte var celltypsspecifikt
+- Kromosomhållen uppdelning med hård spärr i koden mot testläckage
+- Härkomst på varje siffra: sha256 på data, git-commit och genombygge i varje resultatfil
+- Primärkällor lästa i stället för sammanfattningar, vilket rättade fyra fel i underlaget
+- Egna fel dokumenterade i samma fil som resultaten, inte tysta rättelser
+
+## Prioritering
+
+| nr | åtgärd | kostnad | trovärdighetslyft |
+|---|---|---|---|
+| 3 | tre träningsfrön | timmar | högt — tar bort en fällande invändning |
+| 5 | känslighetsanalys av AG2-aggregering | timmar | högt — angriper vårt eget huvudresultat |
+| 4 | GSE157398 som extern testmängd | dagar | **högst** |
+| 2 | IDR mellan replikat | dagar | högt |
+| 1 | räkna om täckning från rådata | veckor | högt men tungt |
+| 6 | slumpregionsarm | timmar | medel |
+
+Punkt 3 och 5 bör göras innan något av detta kallas ett resultat utanför repot.
