@@ -1,7 +1,15 @@
 # Extern validering — resultat
 
 **Förregistrering:** commit `4a7f2ba`, skriven före all analys av GSE157398.
-**Utfall: GODKÄND**, med ett viktigt förbehåll om celltypningen.
+**Utfall: EJ AVGJORD** (omklassad 2026-11-22).
+
+> Resultatet nedan gav GODKÄND mot sina egna kriterier. Men den efterföljande
+> robusthetsanalysen (`robusthet_celltypning_resultat.md`) föll på sitt kriterium för
+> slumpdelning, och dess förregistrering föreskriver då omklassning till ej avgjord.
+> Statusen står kvar tills ett korrekt specificerat permutationstest körts.
+>
+> Känslighetsanalysen visade samtidigt att ρ ligger mellan 0,404 och 0,488 över åtta olika
+> celltypningar — den tunna HC-marginalen styr alltså inte resultatet.
 
 ## Datamängden
 
