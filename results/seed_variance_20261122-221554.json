@@ -1,0 +1,53 @@
+{
+  "test": "Korningsvarians over slumpfron",
+  "timestamp_utc": "2026-11-22T21:15:54+00:00",
+  "genome_build": "mm10",
+  "n_seeds": 3,
+  "n_test_windows": 37210,
+  "n_comparison_windows": 1809,
+  "rho_ag2_same_regions": 0.2279,
+  "per_seed": [
+    {
+      "seed": "20261122",
+      "rho_full": 0.4084,
+      "rho_naiv": 0.3345,
+      "rho_cmp": 0.4255,
+      "delta_mot_ag2": 0.1976
+    },
+    {
+      "seed": "20261123",
+      "rho_full": 0.4253,
+      "rho_naiv": 0.3096,
+      "rho_cmp": 0.4485,
+      "delta_mot_ag2": 0.2206
+    },
+    {
+      "seed": "20261124",
+      "rho_full": 0.4143,
+      "rho_naiv": 0.3301,
+      "rho_cmp": 0.4323,
+      "delta_mot_ag2": 0.2044
+    }
+  ],
+  "summary": {
+    "rho_full": {
+      "mean": 0.416,
+      "sd": 0.0086,
+      "min": 0.4084,
+      "max": 0.4253
+    },
+    "rho_cmp": {
+      "mean": 0.4354,
+      "sd": 0.0118,
+      "min": 0.4255,
+      "max": 0.4485
+    },
+    "delta_mot_ag2": {
+      "mean": 0.2075,
+      "sd": 0.0118,
+      "min": 0.1976,
+      "max": 0.2206
+    }
+  },
+  "robust": true
+}
