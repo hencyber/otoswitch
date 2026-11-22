@@ -68,3 +68,38 @@ Tre villkor som direkt styr projektets design:
 Ovrigt: API-nyckeln ar personlig och far aldrig publiceras eller delas (darav .env + gitignore).
 Output far publiceras och delas om AlphaGenome Output Terms of Use anges tydligt - sa en
 framtida preprint maste ha en sadan notis.
+
+## API-nyckel verifierad + koklea-conditions hittade (2026-11-22)
+
+Nyckeln fungerar. `supported_conditions()` ger 2799 humana och 720 mus-conditions, sparade i
+results/supported_conditions_{human,mouse}.csv.
+
+**Mus har tre inneroreconditions:**
+
+| condition | biosample_name | atac / sc_atac | cage |
+|---|---|---|---|
+| `UBERON:0002227_CL:0002490` | spiral organ of cochlea **organ of Corti supporting cell** | imputed_exploratory | observed |
+| `UBERON:0002227_CL:0000589` | spiral organ of cochlea cochlear inner hair cell | imputed_exploratory | observed |
+| `UBERON:0000395` | cochlear ganglion (tissue) | imputed_exploratory | observed |
+
+Projektets exakta malcelltyp finns alltsa som condition i mus. Men samtliga epigenomiska spar
+ar `imputed_exploratory` - modellens svagaste tillitsniva, inte validerad av DeepMind. Endast
+CAGE ar `observed`.
+
+**Manniska: noll inneroreconditions** bland 2799. Den humana epigenom-blinda flacken ar
+bekraftad direkt i modellens egen tabell, inte bara i litteraturen. Det ar precis den lucka
+AP2 ska fylla - och skalet till att AP1 maste valideras i mus.
+
+Foljd for AP1a: KORBAR, och mot ratt celltyp. Fragan ar inte langre "finns koklea?" utan
+"ar exploratory-imputering i koklea tillforlitlig nog?". Det ar ett battre och mer publicerbart
+test an planerat.
+
+### Bugg som nastan dolde detta
+
+Forsta korningen rapporterade "INGEN traff". Orsaken var i mitt eget skript:
+`text_cols = [c for c in df.columns if df[c].dtype == object]` gav tom lista, varpa sokstrangen
+blev tom och allt matchade negativt. Falskt negativt, inte falskt positivt - den farligaste
+sorten, for den ser ut som ett resultat.
+
+Larrdom inskriven i CLAUDE.md: **ett negativt resultat fran egen kod maste verifieras lika hart
+som ett positivt.** Hade vi litat pa utskriften hade projektet bytt till Plan B helt i onodan.

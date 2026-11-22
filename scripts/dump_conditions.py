@@ -23,7 +23,7 @@ load_dotenv(ROOT / ".env")
 
 # Termer som skulle göra AP1a direkt genomförbar, och närliggande surrogat.
 EAR_TERMS = [
-    "cochlea", "inner ear", "auditory", "hair cell", "organ of corti",
+    "cochlea", "cochlear", "inner ear", "auditory", "hair cell", "organ of corti",
     "vestibular", "utricle", "saccule", "otic", "spiral gangli",
 ]
 
@@ -58,9 +58,10 @@ def main() -> int:
         print(f"{len(df)} rader sparade till {path}")
         print(f"Kolumner: {list(df.columns)}")
 
-        # Sök igenom alla textkolumner efter öronrelaterade termer.
-        text_cols = [c for c in df.columns if df[c].dtype == object]
-        blob = df[text_cols].astype(str).agg(" | ".join, axis=1).str.lower()
+        # Sök igenom ALLA kolumner som text. Att filtrera på dtype == object är en
+        # bugg: pandas kan ge string/categorical dtype, listan blir tom och sökningen
+        # rapporterar falskt "inga träffar". Den buggen dolde koklea-conditions 2026-11-22.
+        blob = df.astype(str).agg(" | ".join, axis=1).str.lower()
 
         hits = {}
         for term in EAR_TERMS:
