@@ -425,3 +425,95 @@ darfor ar kvoten det intressanta maattet, inte nivan), och spridningen mellan re
 - P6SC-replikaten ger 0,454 mot 2,286 for klass 2, en femfaldig skillnad pa n=2 utan IDR.
 Siffrorna ovan far darfor inte citeras, och ingen troskel har satts utifran dem. Mognadsaxeln
 forregistreras separat, med nollfordelning och de kontrollarmar regel 2 kraver.
+
+---
+
+## 2026-11-23: Granskning av Flotoswitch — vad som holl, vad som inte gar att visa
+
+Genomgang av systerprojektet `~/Skrivbord/Flotoswitch` (14 500 rader kod, 741 rader docs, 3
+commits, allt daterat 2026-11-23). Mappen och repot ar skrivskyddade for oss och ar oforandrade.
+Notering: arbetstradet dar hade 30 ocommittade andringar innan vi borjade - lasning kan inte ha
+orsakat dem, men osparat arbete finns.
+
+### Det som holl, verifierat sjalvstandigt
+
+**1. ATOH1 CUT&RUN skiljer klass 1 fran klass 2 i mus.** Detta ar granskningens viktigaste fynd.
+Egen matning pa `GSM4519392/93_E17HC_ATOH1_CutnRun`, hogsta overlappande `signalValue` per
+element, bada replikaten:
+
+| element | klass | rep 1 | rep 2 |
+|---|---|---|---|
+| Eh1 | 1 | 35,7 | 50,6 |
+| Eh2 | 1 | 25,2 | 42,0 |
+| Eh3 | 1 | 57,6 | 77,3 |
+| Eh4 (3 delar) | 1 | **0,0** | **0,0** |
+| Eh5 | 2 | 0,0 | 0,0 |
+| Eh6 | - | 0,0 | 0,0 |
+| Eh7 | 2 | 0,0 | 0,0 |
+
+Hittills har klass 1/2-etiketten i `data/enhancers.json` varit **overford fran zebrafisk** - det
+star uttryckligen i filens `_provenance`. Nu finns fysiskt uppmatt ATOH1-bindning i mus som
+stodjer uppdelningen: klass 1 Eh1-Eh3 ar ATOH1-bundna, klass 2 Eh5/Eh7 ar det inte.
+
+**Och en rattelse:** `Eh4` ar markt klass 1 hos oss men binder inte ATOH1 alls. Klass 1 ar
+alltsa inte en homogen grupp i mus, och tre av vara sex klass 1-element ar Eh4-delar. Varje
+analys som anvander "klass 1" som kontrastgrupp hade varit halvt sammansatt av element som inte
+hor dit. Flotoswitch rapporterar hogre absoluttal (55,9 / 47,6 / 127,3) an vi far, formodligen
+annan aggregering an max - men nollorna ar exakta i bada matningarna och monstret ar identiskt.
+
+**2. Normaliseringsfallan.** Flotoswitch varnar att per-fonster-normalisering blaser upp Eh5 i
+tysta P21cSC-fonster, och har en separat `measure_genome_normalized_signal()` for det. Vi provade
+bada satten pa samma data:
+
+| element | per fonster, log2(P1SC/P21cSC) | genomnormaliserat |
+|---|---|---|
+| Eh5 | **-1,00** (stiger 2x) | **+1,93** (faller 3,8x) |
+| Eh7 | +0,15 | +3,03 |
+
+**Motsatt tecken pa projektets centrala pastaende.** Orsaken: hela Atoh1-lokuset tystas 6,8x fran
+P1SC till P21cSC (fonstermedel 0,234 -> 0,090 -> 0,034), och per-fonster-normalisering dividerar
+bort precis det.
+
+Vart `measured.py::population_signal` normaliserar per fonster. Det ar **ratt for celltypsaxeln**
+- P1SC och P1HC delar lokusets nivaa, sa fonstermedlet ar ren djupskillnad - och **fel for
+mognadsaxeln**. Funktionen andras inte, eftersom redan rapporterade celltypsresultat vilar pa
+den; mognadsaxeln far en egen vag. Se `docs/mognadsaxel_prereg.md` avsnitt 3.
+
+Siffrorna i foregaende anteckning (orienterande H3K4me1-tackning) anvande en tredje variant,
+skalning mot filens medianpeak. De ar darmed inte jamforbara med nagon av raderna ovan och far
+inte citeras.
+
+**3. Replikatkonkordans i H3K4me1-facit**, egen matning, chr6+chr18, 1 kb-bins, bins kallade i
+bada replikaten: P1SC 0,629 · P1HC 0,658 · P6SC 0,560 · P21cSC 0,563 · **P21uSC 0,407**.
+Detta ar reproducerbarhetstaket och det ar det som satter troskeln i forregistreringen, inte en
+gissning. P21uSC ar svagast i hela materialet.
+
+**4. `ENST00001118702` ("TBX2-208")** - kontrollerad mot Ensembl REST, akta (se foregaende
+anteckning).
+
+### Det som inte gar att visa, och darfor inte hamtas
+
+**Forregistreringarna och resultaten ligger i samma commit** (`d004f64`; repot har tre commits,
+alla samma dag). Regel 4 vilar helt pa att git-tidsstampeln visar att troskeln sattes fore
+berakningen. Den bevisningen finns inte. Det betyder inte att nagon troskel flyttades - bara att
+det inte gar att visa att den inte gjordes, och en siffra utan den bevisningen ar inte starkare
+an ett efterhandsnarrativ.
+
+Darfor hamtas inga matt, inga slutsatser och inga trosklar. Konkret galler det aven de
+pastaenden som ser mest anvandbara ut: `SmallCNN v2/v3`-resultaten, Test E1/E2/E3-siffrorna,
+`Lfng RE1-RE3`-koordinaterna (PNAS 2025, artikeln har vi inte - koordinater vi inte kan spara
+till primarkalla anvands inte), Dataset S4D:s 82,5 % (ska lasas ur vart eget `sd04.xlsx` innan
+den citeras), samt samtliga PMID-, FDA- och ClinicalTrials-uppgifter, varav flera ligger efter
+var kunskapsgrans och ingen ar kontrollerad har.
+
+Inte heller: tranade `SmallCNN v2/v3`-vikter (12 kanaler, annan arkitektur - inte jamforbara med
+vara matt), AP3-artefakter (MPRA-bibliotek, AAV-plasmider; regel 1, stage-gaten ar inte oppnad),
+eller human scRNA (AP2).
+
+### Noterat utan att hamtas
+
+Tva av Flotoswitchs egna utfall ar varda att komma ihag for att de pekar mot vara begransningar,
+inte mot vara styrkor: deras Test C1/C2 ger `FAIL` for att `SmallCNN` inte slar AG2 pa AUROC
+over oselegerade rutor vid Atoh1/Pou4f3 (vi matte aldrig oselegerade rutor), och deras Test A1
+ger `FAIL` pa replikatkonkordans i ATAC-facit. Bada ror svagheter vi redan listat i
+`sjalvgranskning.md`. De ar namnda hos oss som andrahandsuppgift, inte som resultat.
