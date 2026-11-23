@@ -34,6 +34,10 @@ UA = "research-client/1.0"
 
 # (GSM, filnamn, stadium, markering, replikat, roll)
 FILES = [
+    # P1HC H3K4me1 behovs som positiv kontroll: klass 2-lika toppar definierades som
+    # SC-selektiva i GSE150010:s ATAC och ska da vara SC-anrikade aven har.
+    ("GSM7026016", "P1_HC_H3K4me1_CutnTag_rep1.bw", "P1HC", "H3K4me1", 1, "celltyp"),
+    ("GSM7026017", "P1_HC_H3K4me1_CutnTag_rep2.bw", "P1HC", "H3K4me1", 2, "celltyp"),
     ("GSM7026018", "P1_SC_H3K4me1_CutnTag_rep1.bw", "P1SC", "H3K4me1", 1, "replikering"),
     ("GSM7026019", "P1_SC_H3K4me1_CutnTag_rep2.bw", "P1SC", "H3K4me1", 2, "replikering"),
     ("GSM7026028", "P8_SC_H3K4me1_CutnTag_rep1.bw", "P8SC", "H3K4me1", 1, "replikering"),
