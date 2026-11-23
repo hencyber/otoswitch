@@ -1,9 +1,18 @@
 # Syntes: mognadsaxeln
 
 **Skriven:** 2026-11-23, efter att både del 1 och den genomtäckande klass 2-analysen gett NO-GO.
+**Reviderad 2026-11-24** efter att replikeringsförsöket i GSE224563 fallit. Revideringen är
+markerad i texten; ingenting är tyst omskrivet, och de ursprungliga formuleringarna står i
+git-historiken.
+
 Sammanställer vad som är mätt, vad som är motbevisat, och var gränsen går.
 
 Alla siffror är hämtade ur `results/`-filerna, inte ur minnet. Källan står vid varje tabell.
+
+> **Revideringen i en mening:** fyndet att klass 2-lika toppar tappar *mindre* H3K4me1 än
+> matchad bakgrund (−0,262) **replikerade inte** i ett annat labbs data (−0,041 vid det
+> förregistrerade primärmåttet). Det står därmed som en observation i GSE150010, inte som en
+> egenskap hos klass 2-lika toppar — och tvåstegshypotesen i avsnitt 5 är **återtagen**.
 
 ---
 
@@ -73,8 +82,16 @@ Tre oberoende grindar:
 
 *Källa: `klass2_genomtackande_20261123-232520.json`.*
 
-Mängden fångar samma trans-kod som artikelns. Det är det som gör nästa punkt till ett resultat
-och inte till ett metodfel.
+Mängden fångar samma trans-kod som artikelns.
+
+**Revidering 2026-11-24:** valideringen håller, och den har nu stärkts av ett fjärde oberoende
+test. I GSE224563 är samma mängd H3K4me1-anrikad i P1SC mot P1HC med median **+0,669** — ett
+annat labb, ett annat protokoll, ett annat märke än det mängden definierades i. Mängdens
+**celltypsselektivitet** är alltså ovanligt väl belagd.
+
+Men formuleringen *"det är det som gör nästa punkt till ett resultat"* var för stark. Att en
+mängd är rätt mängd på celltypsaxeln gör den inte till en giltig prediktor på mognadsaxeln.
+Precis den skillnaden avgjorde replikeringen. Se avsnitt 3.1.
 
 ---
 
@@ -93,6 +110,49 @@ och inte till ett metodfel.
 Med n = 2 var utfallet svagt. Med n = 4 567 är det entydigt: klass 2-lika toppar tappar
 **mindre** H3K4me1 mellan P1 och P6 än matchade toppar som är öppna i både cellslag. Vid P21c
 försvinner skillnaden helt (−0,060, p = 0,979).
+
+**Revidering 2026-11-24 — detta replikerade inte.** Prövat i GSE224563 (annat labb, annat
+protokoll) med riktningen förutsagd i förväg, förregistrering `a982bb0`:
+
+| mått | GSE150010 (vårt) | GSE224563 | p |
+|---|---|---|---|
+| log2(P1SC / P6 resp. P8 SC) — **primärt** | **−0,262** | **−0,041** | 0,011 |
+| log2(P1SC / P21 SC) — sekundärt | −0,060 | −0,291 | 0,0010 |
+
+*Källa: `replikering_h3k4me1_20261124-002627.json`,
+`docs/replikering_h3k4me1_resultat.md`.*
+
+Vid det förregistrerade primärmåttet är effekten en sjättedel och når inte p < 0,01. Alla tre
+replikeringskriterier faller. **Åldersmönstret är dessutom omvänt** mellan dataseten: stark vid
+P6 och borta vid P21c i vårt, borta vid P8 och stark vid P21 i deras. Det är inte samma fenomen
+förskjutet i tid.
+
+Att P21-talet (−0,291) ligger nära vårt original (−0,262) är **ingen replikering**: P8 var
+förregistrerat som primärmått, och med fyra åldersjämförelser över två dataset är en slumpmässig
+likhet i storlek inget fynd.
+
+Det entydiga i "med n = 4 567 är det entydigt" gällde alltså den statistiska säkerheten inom ett
+dataset, inte fyndets generalitet. **Stor n skyddar mot slump, inte mot dataset-specifik
+artefakt.** Den troligaste förklaringen är nu toppanrop, djup eller sortering i GSE150010 — samma
+svaghet `sjalvgranskning.md` redan listar: facit är andras toppanrop utan IDR.
+
+### Men avsnittets rubrik står kvar, och det är viktigt att se varför
+
+Vad som föll är påståendet att klass 2-lika toppar tappar **mindre** än bakgrunden, med storleken
+−0,262. Vad som **inte** föll är rubriken: *nedstängningen vid klass 2 är inte specifik.*
+
+| dataset | klass 2 mot matchad bakgrund | tolkning |
+|---|---|---|
+| GSE150010 | −0,262 (tappar mindre) | ingen snabbare nedstängning |
+| GSE224563 | −0,041 (i praktiken ingen skillnad) | ingen snabbare nedstängning |
+
+**Båda dataseten säger samma sak om premissens prediktion.** Premissen förutsäger att klass
+2-enhancers stängs ned *snabbare* än omgivningen under mognaden. Varken GSE150010 eller
+GSE224563 visar det — det ena pekar svagt åt motsatt håll, det andra visar ingenting.
+
+Det är det enda som är konsistent över båda dataseten, och det är därför avsnitt 3.1 står kvar
+medan avsnitt 5 är återtaget. Det negativa utfallet om premissen håller; den positiva
+tolkningen av *varför* gör det inte.
 
 ### 3.2 Kontrastgruppen höll inte
 
@@ -137,9 +197,45 @@ Dessutom: bara `.narrowPeak` är deponerat, inga BAM eller bigWig. DiffBind går
 
 Mognadsaxeln kan alltså bara mätas i **H3K4me1**. Och H3K4me1 är priming, inte aktivitet.
 
+**Revidering 2026-11-24.** Vi letade efter data utanför GSE150010 och hittade **GSE224563**
+(Nguyen et al., *PNAS* 2023, mm10): sorterade stödjeceller vid P1, P8 och P21 med H3K4me1,
+H3K27me3, WGBS och **CUTAC** (en tillgänglighetsmätning) — allt som bigWig. Nedladdat, 16 filer,
+16/16 sha256 OK, mm10 verifierat mot kromosomlängd.
+
+Det ändrar tabellen ovan på två sätt, ett bra och ett dåligt:
+
+| arm i GSE224563 | replikatkonkordans | användbar |
+|---|---|---|
+| H3K4me1 P1SC / P8SC / P21SC / P1HC | 0,633 / 0,673 / 0,684 / 0,677 | **ja** |
+| CUTAC, alla fyra armar | 0,125–0,169, **negativ** i de starkaste binsen | **nej** |
+
+H3K4me1-armarna gav replikeringen i avsnitt 3.1 — och den föll. **CUTAC-armen, som var hela
+skälet att leta efter datan, visade sig oanvändbar**: negativ korrelation mellan replikat i de
+starkaste binsen betyder att topparna ligger på olika ställen, alltså ingen delad signal.
+Kontrollerat vid både 200 bp och 1 kb, så det är inte en binningsartefakt.
+
+Tillgänglighetsaxeln är därför **fortfarande omätt**. Slutsatsen i detta avsnitt står kvar, men
+nu av två skäl i stället för ett: dels finns ingen P6 ATAC, dels bär den enda publicerade
+tillgänglighetsmätningen vid mogna åldrar ingen reproducerbar signal.
+
+*Källor: `docs/externa_data_mognadsaxeln.md`, `results/qc_gse224563_*.json`.*
+
 ---
 
-## 5. Den hypotes resultatet pekar mot
+## 5. Den hypotes resultatet pekade mot — ÅTERTAGEN 2026-11-24
+
+> **Återtagen.** Hypotesen nedan vilade helt på fyndet −0,262, som inte replikerade (avsnitt
+> 3.1). Utan det finns inget observerat mönster som pekar mot tvåstegsmodellen, och resonemanget
+> har ingen grund kvar. Det står här oförändrat, eftersom en återtagen hypotes ska gå att läsa
+> och granska — inte raderas.
+>
+> Det jag gjorde rätt: jag skrev uttryckligen att det var en hypotes och inte ett fynd, och att
+> den inte kunde prövas med den data vi hade. Det jag gjorde fel: jag lät den stå som "vad
+> resultatet pekar mot" när resultatet vilade på ett enda dataset byggt på andras toppanrop utan
+> IDR. En hypotes som bara kan falsifieras av data som inte finns borde ha formulerats svagare än
+> så.
+
+### Ursprunglig text (2026-11-23)
 
 Tao et al. beskriver nedstängningen som **tvåstegs**: borttagen H3K4me1-priming *plus*
 H3K27-deacetylering. Vårt resultat — klass 2-lika toppar behåller sin H3K4me1 bättre än
@@ -164,9 +260,22 @@ förregistreringsdisciplinen finns för att stoppa.
 | Extern validering, annat labb | **Godkänd** | ρ = 0,4709 / 0,4527 / 0,4532; Null A max 0,2232, Null B max 0,4599, p = 0,005 | `permutation_test_...230602.json` |
 | AlphaGenome 2 zero-shot, mus-koklea | **NO-GO** | ρ = 0,2393 [0,2133; 0,2642] mot naiv 0,1751 | `ap1_test1_...203552.json` |
 | **Mognadsaxeln** | **NO-GO i H3K4me1** | klass 2-lika +0,443 mot bakgrund +0,705 | `klass2_genomtackande_...232520.json` |
+| **Replikering av mognadsfyndet** | **EJ REPLIKERAT** (rev. 2026-11-24) | −0,041 mot originalets −0,262, p = 0,011 | `replikering_h3k4me1_...002627.json` |
+| **Klass 2-mängdens celltypsselektivitet** | **Belagd i två dataset** (rev. 2026-11-24) | SOX2 35,3 % mot 26,3 %; P1SC/P1HC **+0,669** i GSE224563 | samma två filer |
+| Tillgänglighetsaxeln (CUTAC) | **Omätbar** (rev. 2026-11-24) | replikatkonkordans 0,13–0,17, negativ i toppen | `qc_gse224563_*.json` |
 | Egen scATAC-klustring | Förkastad, 2 försök | hårcellsidentitet fastställd: Ocm **47,3×** | `cluster_eval_v2.json` |
 
-Celltypsaxeln står. Mognadsaxeln gör det inte — i det märke som går att mäta.
+Celltypsaxeln står. Mognadsaxeln gör det inte — och efter replikeringsförsöket står inte heller
+det negativa fyndet om den.
+
+**Revidering 2026-11-24: skilj på de två sakerna som mängden kan vara bra för.**
+
+- **Som SC-selektiv, SOX-anrikad regionmängd är den ovanligt väl belagd**: fyra oberoende test
+  över två dataset och tre märken (ATAC, H3K4me1, motivinnehåll).
+- **Som prediktor för dekommissionering har den ingen visad giltighet.** Det var det
+  replikeringen prövade, och den föll.
+
+Den skillnaden avgör vad mängden får användas till i framtida analyser, och den ska inte suddas.
 
 **Kvarstående svagheter på celltypsaxeln** (oförändrade, ur `sjalvgranskning.md`): marginalen mot
 naiv baslinje är internt bara +0,073, Null B:s högsta värde låg 0,011 under observerat ρ, facit
@@ -176,16 +285,34 @@ naiv baslinje är internt bara +0,073, Null B:s högsta värde låg 0,011 under 
 
 ## 7. Vad som faktiskt skulle flytta frågan
 
-Inte en ny analys av samma filer. Tre vägar, i ordning efter hur mycket de avgör:
+Inte en ny analys av samma filer.
 
-1. **H3K27ac eller ATAC vid P6 och P21 i stödjeceller.** Det är den direkta mätningen, och den
-   finns inte publicerad. Kräver nytt labbarbete eller en annan studie vi ännu inte hittat.
+**Reviderad lista 2026-11-24.** Punkt 1 i den ursprungliga listan — "H3K27ac eller ATAC vid P6
+och P21, finns inte publicerad" — är delvis avklarad: vi letade, och **H3K27ac efter P1 finns
+verkligen inte** (samtliga mus-serier i GEO genomgångna på provnivå; enda vuxna är hel koklea i
+ett replikat). En tillgänglighetsmätning vid mogna åldrar *finns* (CUTAC i GSE224563) men bär
+ingen reproducerbar signal.
+
+Kvar, i ordning efter hur mycket de avgör:
+
+1. **scMultiome ATAC-fragmenten i GSE224563** — P1, P8, **P70 wildtype och P70 dövad**. Verkliga
+   ATAC-fragment, oberoende av de CUTAC-bigWig som föll. Det är den enda kvarvarande vägen till
+   tillgänglighet vid mogna åldrar i publicerad data, och P70-dövad är OtoSwitch:s faktiska
+   målcell. Pris: ~1 GB per prov plus en egen celltypningspipeline. **Och:** klass 2-mängden får
+   inte användas som mognadsprediktor där (avsnitt 6), så frågan måste ställas om regionerna
+   definieras på annat sätt.
 2. **Rå-FASTQ från SRA, omjusterad.** Löser DiffBind-problemet och en punkt på
-   `sjalvgranskning.md`, men **inte** P6-luckan — läsningarna finns inte. Kräver verktyg som inte
-   är installerade (`bowtie2`, `macs2`, `samtools`, `sra-toolkit`).
+   `sjalvgranskning.md`, och är nu mer motiverat än igår: replikeringens troligaste förklaring är
+   att vårt fynd var en artefakt av GSE150010:s toppanrop. En omräkning från läsningar skulle
+   avgöra det. **Men** den löser inte P6-luckan — läsningarna finns inte — och kräver verktyg som
+   inte är installerade (`bowtie2`, `macs2`, `samtools`, `sra-toolkit`).
 3. **scRNA i stället för kromatin.** Uttryck diskriminerar stödjeceller där tillgänglighet inte
-   gör det — det är lärdomen från klustringen. GSM4764088/89 ligger i samma GEO-serie,
-   onedladdade. Egen förregistrering krävs.
+   gör det — lärdomen från klustringen. GSM4764088/89 ligger i samma GEO-serie, onedladdade.
+   Egen förregistrering krävs.
+
+Ärligt om läget: ingen av dessa är billig, och ingen är säker. Det mest ärliga svaret på
+"vad skulle flytta frågan" är numera **nytt labbarbete** — H3K27ac eller ATAC i sorterade
+stödjeceller vid P6, vilket ingen har publicerat.
 
 ---
 
@@ -216,18 +343,69 @@ inte metod. Asymmetrin skrevs in i skriptet: kontrollen får bara **stärka** et
 markörer valda utan kontroll mot datan, symmetriskt krav på asymmetrisk biologi, och nu
 decilmatchning i en svans. Alla skrivna i god tro och före beräkning.
 
+### Tillagt 2026-11-24
+
+**Stor n skyddar mot slump, inte mot dataset-specifik artefakt.** Mognadsfyndet hade n = 4 567
+och p = 0,001 inom GSE150010, och replikerade inte. Jag skrev "med n = 4 567 är det entydigt".
+Det var entydigt om slumpen, inte om generaliteten — och den distinktionen gick jag förbi.
+Ett p-värde mäter bara en av de två sakerna.
+
+**Mät replikatkonkordans innan du förregistrerar, inte efter.** CUTAC-armen var hela skälet att
+hämta GSE224563. Den föll på reproducerbarhet (0,13–0,17, negativ i de starkaste binsen). Hade
+jag förregistrerat först och mätt sedan skulle en förregistrerad analys ha dött på data som
+aldrig kunde bära den.
+
+**Ett QC-kriterium får justeras efter att siffrorna setts; ett hypoteskriterium får inte.** Min
+första användbarhetsregel krävde att konkordansen skulle *stiga* mot de starkaste binsen. Den
+förkastade H3K4me1-armar med konkordans 0,63–0,68, och var fel — områdesbegränsning sänker
+korrelationen i toppen även för äkta signal. Jag ändrade regeln och skrev att jag gjort det.
+Skillnaden mot efterhandsräddning är att en QC-regel handlar om datans användbarhet, inte om
+utfallet av hypotesen.
+
+**En replikering med förutsagd riktning är värd mer än ännu en analys av samma data.** Den
+kostade en förregistrering och en körning, och den avgjorde en fråga som fyra analyser på
+GSE150010 inte kunde avgöra. Att den positiva kontrollen passerade (+0,669) är det som gör
+utfallet tolkbart snarare än ett tekniskt haveri.
+
+**Dokumentera talet du inte lyfte fram.** Vid P21 låg replikeringens skillnad på −0,291, nära
+originalets −0,262. Det står i `decisions.md` med skälen till att det inte är en replikering —
+så att det inte kan plockas upp senare som om det vore ett fynd.
+
 ---
 
 ## 9. Ärlig sammanfattning
 
-Mognadsaxeln är mätt så långt GSE150010 tillåter. Nedstängningen av klass 2-enhancers finns, den
-är inte brus, och för Eh7 sker den tidigt som litteraturen anger. Men i H3K4me1 är den inte
-specifik för klass 2 — den är en del av en bred omställning av stödjecellens kromatin, och klass
-2-lika toppar följer den något *långsammare* än genomsnittet.
+*Omskriven 2026-11-24. Den ursprungliga versionen står i git-historiken.*
 
-Det avgör inte premissen. Det avgör att **H3K4me1 inte är måttet**, och att det mått som skulle
-avgöra saken inte finns i det publika materialet.
+Mognadsaxeln är mätt så långt publicerad data tillåter, i två dataset från två labb.
 
-Två förregistrerade NO-GO på en dag, plus två förkastade klustringar. Ingen av dem flyttade en
-tröskel i efterhand. Det är vad disciplinen är till för — och det är billigare att veta detta nu
-än efter att ha designat enhancers mot en premiss ingen mätt.
+**Vad som håller.** Nedstängningen av H3K4me1 vid klass 2-enhancerna finns i GSE150010, den är
+inte brus (över alla 20 permutationer), och för Eh7 sker den tidigt som litteraturen anger.
+Klass 1/2-uppdelningen har fysiskt stöd i mus via ATOH1 CUT&RUN. Klass 2-mängden är SC-selektiv
+och SOX-anrikad, belagt i två dataset och tre märken.
+
+**Vad som inte håller.** Att klass 2-lika toppar skulle *skilja sig* från matchad bakgrund i hur
+de tappar H3K4me1. Det var vårt mest konkreta mognadsfynd, det var statistiskt starkt inom ett
+dataset (n = 4 567, p = 0,001), och det replikerade inte i ett annat labbs data med riktningen
+förutsagd i förväg. Den troligaste förklaringen är en artefakt av GSE150010:s toppanrop.
+
+**Vad som ändå är konsistent över båda dataseten.** Premissen förutsäger att klass 2-enhancers
+stängs ned *snabbare* än omgivningen. Varken GSE150010 (−0,262) eller GSE224563 (−0,041) visar
+det. Det ena pekar svagt åt motsatt håll, det andra visar ingenting — men **inget av dem stöder
+premissens prediktion.** Det negativa utfallet om premissen håller alltså i två dataset; det är
+tolkningen av *varför* som föll.
+
+**Vad som därmed gäller.** Vi har ingen stabil *förklaring* till mognadsaxeln, och ingen
+mätning som stöder premissen. Det är en svagare position än igår, när jag trodde vi hade både ett
+robust negativt resultat och en mekanistisk tolkning av det. Den här positionen är mer korrekt.
+
+Och premissen är fortfarande inte prövad. Den kräver tillgänglighet eller acetylering i sorterade
+stödjeceller vid P6, och det finns inte publicerat — H3K27ac efter P1 existerar inte i GEO, och
+den enda tillgänglighetsmätningen vid mogna åldrar (CUTAC) bär ingen reproducerbar signal.
+
+**Räkningen på två dagar:** tre förregistrerade NO-GO, ett misslyckat replikeringsförsök, två
+förkastade klustringar, en återtagen hypotes, fyra förregistrerade kriterier som visade sig mäta
+fel sak, och en handfull egna fel som hittades innan de hann bli slutsatser.
+
+Ingen tröskel flyttades i efterhand. Det är vad disciplinen är till för. Och det är fortfarande
+billigare att veta detta nu än efter att ha designat enhancers mot en premiss ingen har mätt.
