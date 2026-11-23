@@ -1,0 +1,87 @@
+{
+  "prereg_commit": "93c812c",
+  "timestamp_utc": "2026-11-23T09:56:59+00:00",
+  "clusters": [
+    {
+      "kluster": 0,
+      "n": 439,
+      "annotering": "stodjecell",
+      "harcell": 0.8786473493612312,
+      "stodjecell": 6.0001812035195945,
+      "mesenkym": 0.21475752251509236,
+      "schwann": 0.2668216994449602
+    },
+    {
+      "kluster": 1,
+      "n": 57,
+      "annotering": "stodjecell",
+      "harcell": 0.7880118955730261,
+      "stodjecell": 3.6287341669085706,
+      "mesenkym": 1.2044995212119751,
+      "schwann": 0.5211493801293081
+    },
+    {
+      "kluster": 2,
+      "n": 143,
+      "annotering": "stodjecell",
+      "harcell": 0.24031367992240077,
+      "stodjecell": 5.0417130771460155,
+      "mesenkym": 0.2785486422692189,
+      "schwann": 0.18695729654996884
+    },
+    {
+      "kluster": 3,
+      "n": 385,
+      "annotering": "harcell",
+      "harcell": 4.456451376636585,
+      "stodjecell": 4.043363002180609,
+      "mesenkym": 0.24312568612894267,
+      "schwann": 0.2034906736758183
+    }
+  ],
+  "hc_cluster": 3,
+  "sc_cluster": 0,
+  "criteria_detail": {
+    "1_Ocm_minst_3x": {
+      "gene": "Ocm",
+      "hc": 0.1751,
+      "sc": 0.0037,
+      "ratio": 47.284,
+      "required": 3.0,
+      "passed": true
+    },
+    "2_Slc26a5_minst_3x": {
+      "gene": "Slc26a5",
+      "hc": 0.4229,
+      "sc": 0.1152,
+      "ratio": 3.67,
+      "required": 3.0,
+      "passed": true
+    },
+    "3_Hes5_minst_2x": {
+      "gene": "Hes5",
+      "hc": 1.1137,
+      "sc": 1.6672,
+      "ratio": 1.497,
+      "required": 2.0,
+      "passed": false
+    },
+    "4_Prox1_minst_1.5x": {
+      "gene": "Prox1",
+      "hc": 0.6482,
+      "sc": 0.8577,
+      "ratio": 1.323,
+      "required": 1.5,
+      "passed": false
+    }
+  },
+  "prereg_criteria": {
+    "1_Ocm_minst_3x": true,
+    "2_Slc26a5_minst_3x": true,
+    "3_Hes5_minst_2x": false,
+    "4_Prox1_minst_1.5x": false,
+    "5_ingen_icke_sensorisk_dominans": true,
+    "6_minst_150_celler": true
+  },
+  "verdict": "FORKASTAD"
+}
