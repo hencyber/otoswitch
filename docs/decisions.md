@@ -517,3 +517,23 @@ inte mot vara styrkor: deras Test C1/C2 ger `FAIL` for att `SmallCNN` inte slar 
 over oselegerade rutor vid Atoh1/Pou4f3 (vi matte aldrig oselegerade rutor), och deras Test A1
 ger `FAIL` pa replikatkonkordans i ATAC-facit. Bada ror svagheter vi redan listat i
 `sjalvgranskning.md`. De ar namnda hos oss som andrahandsuppgift, inte som resultat.
+
+---
+
+## 2026-11-23: Dataset S4D:s 82,5 % verifierad ur primarkallan
+
+Systerprojektet citerade "82,5 % (5 124 / 6 208) av klass 2-lika toppar tappar tillganglighet
+mellan P1 och P6". Siffran lastes nu ur var egen kopia av artikeln
+(`data/raw/pnas2024/pnas.202418098.pdf`, huvudtexten):
+
+> "revealed 6,208 Class 2-like peaks associated with 1,143 early HC [genes] ... 82.5 % of
+> Class 2-like peaks (5,124) lost accessibility in SCs (log2FC < -0.5) from P1 to P6"
+
+**Akta, och korrekt citerad.** Tva preciseringar: matningen galler **ATAC-tillganglighet**, inte
+H3K4me1, och artikelns text sager 1 143 gener medan `sd04.xlsx` ark "Dataset S4D" har 1 142
+datarader. Var egen H3K4me1-matning ger 64,3 % over 2 593 toppar pa chr6/chr18 - samma riktning,
+lagre magnitud, annat marke.
+
+Aven hamtat: `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (sha256 i MANIFEST.json) for TSS till
+S4D-generna och for TSS-avstand i den matchade bakgrunden. Enskilda API-anrop per gen gar inte
+for 1 142 gener; tabellen ar samma kalla och samma spar som `fetch_regions.py` anvander.
