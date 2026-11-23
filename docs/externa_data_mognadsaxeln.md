@@ -189,3 +189,74 @@ sätter trösklarna, inte en gissning.
   [GSE303887](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303887),
   [GSE305205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305205)
 - [Tao et al., Dev Cell 2021 (GSE150010), PubMed 34331868](https://pubmed.ncbi.nlm.nih.gov/34331868/)
+
+---
+
+## 7. Nedladdat och QC:at 2026-11-24
+
+Samtliga 14 bigWig hämtade (359,2 MB), `scripts/download_gse224563.py`, manifest med sha256 per
+fil. **14/14 sha256 OK**, och **14/14 har mm10-kromosomlängder** (chr1 = 195 471 971; mm39 skulle
+ge 195 154 279). Genombygget är alltså verifierat mot kromosomlängd, inte bara mot GEO:s etikett.
+
+NCBI gav `403` på fyra av fjorton filer under nedladdningen. Backoffen löste samtliga — ett `403`
+är hastighetsbegränsning, inte en saknad fil.
+
+### QC-utfallet ändrar planen
+
+`scripts/qc_gse224563.py`, replikatkonkordans på chr6+chr18, 1 kb-bins, bins > 0 i båda:
+
+| stadium | märke | n bins | alla | topp 25 % | topp 10 % |
+|---|---|---|---|---|---|
+| P1SC | **H3K4me1** | 80 175 | **0,633** | +0,480 | +0,328 |
+| P8SC | **H3K4me1** | 132 193 | **0,673** | +0,745 | +0,681 |
+| P21SC | **H3K4me1** | 48 367 | **0,684** | +0,513 | +0,423 |
+| P1HC | CUTAC | 206 812 | 0,125 | **−0,358** | **−0,357** |
+| P1SC | CUTAC | 48 178 | 0,169 | −0,138 | +0,046 |
+| P8SC | CUTAC | 116 789 | 0,163 | **−0,261** | **−0,202** |
+| P21SC | CUTAC | 5 597 | 0,128 | **−0,295** | **−0,338** |
+
+**H3K4me1 håller. CUTAC gör det inte.**
+
+H3K4me1 ger 0,633–0,684 — i princip identiskt med vår egen mätning på GSE150010 (0,629 / 0,560 /
+0,563), fast annat labb och annat protokoll. Två oberoende dataset, samma reproducerbarhetstak.
+Det är en stark ömsesidig validering av båda.
+
+CUTAC ger 0,125–0,169 totalt, och **negativ korrelation i de starkaste binsen** (−0,20 till
+−0,36). Det är inte låg styrka — det är signaturen av ingen delad signal: replikatens toppar
+ligger på olika ställen. P21SC CUTAC har dessutom bara 5 597 användbara bins mot P1HC:s 206 812,
+en 37-faldig skillnad, vilket stämmer med att P21-filerna är 2,3 och 6,7 MB mot upp till 63 MB.
+
+Kontrollen gjordes vid både 200 bp och 1 kb, och vid båda upplösningarna håller mönstret.
+**Det är alltså inte en artefakt av binningen** — det var den misstanke som motiverade kontrollen,
+eftersom CUTAC är punktat och H3K4me1 brett.
+
+### En rättelse av mitt eget användbarhetskriterium
+
+Första versionen krävde att konkordansen skulle **stiga** mot de starkaste binsen. Den regeln
+förkastade P1SC- och P21SC-H3K4me1 trots konkordans på 0,63 och 0,68, och den var fel: urvalet
+"hög i något av replikaten" ger områdesbegränsning, så korrelationen sjunker mot toppen även för
+äkta signal. Bara P8SC råkade stiga.
+
+Det diagnostiska är **negativ** korrelation. Kriteriet ändrades till "≥ 0,40 totalt och fortsatt
+positiv i topp 10 %", och ändringen är gjord efter att siffrorna setts. Det är tillåtet här —
+detta är en QC-regel om datans användbarhet, inte ett förregistrerat hypoteskriterium — men det
+ska stå, inte passera tyst.
+
+### Konsekvens
+
+| arm | status |
+|---|---|
+| **Replikering av vårt H3K4me1-resultat** (P1 → P8 → P21) | **Användbar.** Går att förregistrera. |
+| **Accessibility-axeln via CUTAC** | **Inte användbar** ur dessa bigWig. |
+
+Det var accessibility-armen som var hela skälet att leta efter datan. Den faller på
+reproducerbarhet, inte på biologi.
+
+**Kvarstående väg till tillgänglighet:** scMultiome ATAC-fragmentfilerna i samma serie — P1, P8,
+P70 wildtype och **P70 dövad**. Det är verkliga ATAC-fragment, aggregerbara per celltyp med egen
+klustring, och inte beroende av de CUTAC-bigWig som nu visat sig oanvändbara. Pris: ~1 GB per
+prov och en egen celltypningspipeline, med klustringens lärdom att hårcellssidan måste bära
+separationen (Ocm 47,3×).
+
+Att detta upptäcktes **före** förregistreringen och inte efter är hela poängen med att mäta
+replikatkonkordans först.
