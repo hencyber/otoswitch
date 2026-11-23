@@ -613,3 +613,32 @@ att flera prover saknade filer. Vid omkorning flyttade felen sig - ren hastighet
 GEO:s egen nedladdningssida (`/geo/download/?acc=GSM...`) bekraftade samtliga 14 filer. Samma sorts
 falska negativ som regel 12 finns for, och katalogslistning via FTP fungerade inte heller som
 kontroll. **Anvand GEO:s nedladdningssida, inte FTP-HEAD, for att avgora om en fil finns.**
+
+---
+
+## 2026-11-24: H3K4me1-resultatet replikerade INTE i GSE224563
+
+Forregistrering `a982bb0` med **riktningen forutsagd i forvag**. Utfall: P1 (positiv kontroll)
+PASS, R1/R2/R3 FAIL. Se `docs/replikering_h3k4me1_resultat.md`.
+
+Vid det forregistrerade primarmattet P8 ar skillnaden **-0,041** mot originalets **-0,262** -
+tecknet stammer, storleken ar en sjattedel, och p = 0,011 nar inte gransen 0,01.
+
+**Den positiva kontrollen passerar**, och det ar det som gor utfallet skarpt. Klass 2-lika
+toppar, definierade ur GSE150010:s ATAC, ar H3K4me1-anrikade i P1SC mot P1HC i GSE224563 med
+median +0,669. De tva labben sorterar jamforbara celler och SC-selektivitet overfors mellan
+marken. Det ar inte ett tekniskt misslyckande - det ar mognadsaxeln som inte replikerar.
+
+**Atgard, enligt forregistreringen:** klass 2-mangden far inte anvandas som om den forutsade
+dekommissionering. Vad som ar provat och haller ar dess celltypsselektivitet (P1 i bada dataset,
+plus SOX2-anrikning 35,3 % mot 26,3 %). Vad som inte haller ar kopplingen till mognad. Mangden
+ar darmed anvandbar som en SC-selektiv, SOX-anrikad regionmangd - inget mer. scATAC-sparet ska
+inte koras med den som mognadsprediktor.
+
+### En rad jag inte lyfte fram
+
+Vid P21 ar skillnaden -0,291 (p = 0,001), nastan exakt originalets -0,262. Det ar INTE en
+replikering: P8 var forregistrerat som primarmatt, och aldersmonstret ar omvant mellan
+dataseten (GSE150010 stark vid P6 och borta vid P21c; GSE224563 borta vid P8 och stark vid P21).
+Med fyra aldersjamforelser over tva dataset ar en slumpmassig likhet i storlek inget fynd.
+Noterat har sa att det inte kan plockas upp senare som om det vore ett.

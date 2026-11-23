@@ -1,0 +1,179 @@
+{
+  "test": "QC av GSE224563",
+  "series": "GSE224563",
+  "paper": "Nguyen et al., PNAS 2023, PMID 37549271",
+  "git_commit": "3df842f",
+  "timestamp_utc": "2026-11-23T23:23:04+00:00",
+  "sha256_ok": 16,
+  "sha256_bad": 0,
+  "genome_build_agreement": {
+    "expected": "mm10",
+    "files_matching": 16,
+    "files_total": 16
+  },
+  "bin_size": 1000,
+  "qc_chroms": [
+    "chr6",
+    "chr18"
+  ],
+  "per_file": {
+    "P1SC_H3K4me1_rep1": {
+      "mean_coverage": 6.1201723654069164,
+      "bases_covered": 2725521370,
+      "max": 9871
+    },
+    "P1SC_H3K4me1_rep2": {
+      "mean_coverage": 6.085580422737104,
+      "bases_covered": 2725440440,
+      "max": 10108
+    },
+    "P8SC_H3K4me1_rep1": {
+      "mean_coverage": 6.114228338814845,
+      "bases_covered": 2725440440,
+      "max": 6374
+    },
+    "P8SC_H3K4me1_rep2": {
+      "mean_coverage": 6.122211954483217,
+      "bases_covered": 2725440440,
+      "max": 4546
+    },
+    "P21SC_H3K4me1_rep1": {
+      "mean_coverage": 6.119701479148816,
+      "bases_covered": 2725440440,
+      "max": 7101
+    },
+    "P21SC_H3K4me1_rep2": {
+      "mean_coverage": 6.135766067960744,
+      "bases_covered": 2725440440,
+      "max": 6449
+    },
+    "P1HC_CUTAC_rep1": {
+      "mean_coverage": 5.974625589158379,
+      "bases_covered": 2725521370,
+      "max": 59963
+    },
+    "P1HC_CUTAC_rep2": {
+      "mean_coverage": 5.985459092255929,
+      "bases_covered": 2725440440,
+      "max": 20175
+    },
+    "P1SC_CUTAC_rep1": {
+      "mean_coverage": 5.921502798196736,
+      "bases_covered": 2725521370,
+      "max": 58346
+    },
+    "P1SC_CUTAC_rep2": {
+      "mean_coverage": 6.028180796102141,
+      "bases_covered": 2725521370,
+      "max": 149321
+    },
+    "P8SC_CUTAC_rep1": {
+      "mean_coverage": 5.9089435636318655,
+      "bases_covered": 2725440440,
+      "max": 61891
+    },
+    "P8SC_CUTAC_rep2": {
+      "mean_coverage": 6.109800475404995,
+      "bases_covered": 2725440440,
+      "max": 7091
+    },
+    "P21SC_CUTAC_rep1": {
+      "mean_coverage": 6.043229489175702,
+      "bases_covered": 2725440440,
+      "max": 20524
+    },
+    "P21SC_CUTAC_rep2": {
+      "mean_coverage": 6.029293670053564,
+      "bases_covered": 2725440440,
+      "max": 24755
+    },
+    "P1HC_H3K4me1_rep1": {
+      "mean_coverage": 6.133247426973675,
+      "bases_covered": 2725440440,
+      "max": 2027
+    },
+    "P1HC_H3K4me1_rep2": {
+      "mean_coverage": 6.136497433787253,
+      "bases_covered": 2725440440,
+      "max": 5458
+    }
+  },
+  "replicate_concordance": {
+    "P1HC_CUTAC": {
+      "spearman_all": 0.1254,
+      "spearman_top25": -0.358,
+      "spearman_top10": -0.3575,
+      "n_bins": 206812,
+      "top10_positive": false
+    },
+    "P1HC_H3K4me1": {
+      "spearman_all": 0.6767,
+      "spearman_top25": 0.3372,
+      "spearman_top10": 0.0816,
+      "n_bins": 50613,
+      "top10_positive": true
+    },
+    "P1SC_CUTAC": {
+      "spearman_all": 0.1689,
+      "spearman_top25": -0.1379,
+      "spearman_top10": 0.0455,
+      "n_bins": 48178,
+      "top10_positive": true
+    },
+    "P1SC_H3K4me1": {
+      "spearman_all": 0.6331,
+      "spearman_top25": 0.4802,
+      "spearman_top10": 0.328,
+      "n_bins": 80175,
+      "top10_positive": true
+    },
+    "P21SC_CUTAC": {
+      "spearman_all": 0.128,
+      "spearman_top25": -0.2949,
+      "spearman_top10": -0.3377,
+      "n_bins": 5597,
+      "top10_positive": false
+    },
+    "P21SC_H3K4me1": {
+      "spearman_all": 0.6836,
+      "spearman_top25": 0.5126,
+      "spearman_top10": 0.4231,
+      "n_bins": 48367,
+      "top10_positive": true
+    },
+    "P8SC_CUTAC": {
+      "spearman_all": 0.1631,
+      "spearman_top25": -0.261,
+      "spearman_top10": -0.2022,
+      "n_bins": 116789,
+      "top10_positive": false
+    },
+    "P8SC_H3K4me1": {
+      "spearman_all": 0.6727,
+      "spearman_top25": 0.7447,
+      "spearman_top10": 0.6805,
+      "n_bins": 132193,
+      "top10_positive": true
+    }
+  },
+  "usable_arms": [
+    "P1HC_H3K4me1",
+    "P1SC_H3K4me1",
+    "P21SC_H3K4me1",
+    "P8SC_H3K4me1"
+  ],
+  "rejected_arms": [
+    "P1HC_CUTAC",
+    "P1SC_CUTAC",
+    "P21SC_CUTAC",
+    "P8SC_CUTAC"
+  ],
+  "usability_rule": "spearman_all >= 0.40 och hogre konkordans i de starkaste binsen",
+  "reference_concordance_GSE150010_H3K4me1": {
+    "P1SC": 0.629,
+    "P6SC": 0.56,
+    "P21cSC": 0.563,
+    "P21uSC": 0.407
+  },
+  "note": "QC enbart. Inga klass 2-regioner och inga mognadskvoter berorda."
+}

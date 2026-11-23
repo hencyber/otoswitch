@@ -1,0 +1,58 @@
+{
+  "test": "Replikering av H3K4me1-resultatet i GSE224563",
+  "prereg_commit": "a982bb0",
+  "original_prereg": "ef05308",
+  "predicted_direction": "negative",
+  "original_difference": -0.262,
+  "git_commit": "a982bb0",
+  "timestamp_utc": "2026-11-23T23:25:49+00:00",
+  "genome_build": "mm10",
+  "quick_mode": true,
+  "contains_alphagenome_output": false,
+  "peakset": {
+    "n": 4567,
+    "sha256": "d2d0036444b77568cf90193e8df049553b34cf19931a981591b9cd952254a34a",
+    "file": "klass2_lika_toppar.bed",
+    "n_far": 21085,
+    "n_background": 4534,
+    "floor": 0.6739000379689016
+  },
+  "match_quality": {
+    "klass2_P1SC_median": 10.133921284325968,
+    "background_P1SC_median": 9.819641013645676
+  },
+  "P1": {
+    "median_log2_P1SC_P1HC": 0.6688013837431227
+  },
+  "R1": {
+    "klass2_median": -0.013168085368710523,
+    "background_median": 0.028070683431474924,
+    "difference": -0.04123876880018545,
+    "p": 0.019801980198019802
+  },
+  "R2": {
+    "window": [
+      0.131,
+      0.524
+    ],
+    "abs_difference": 0.04123876880018545
+  },
+  "R3": {
+    "far_median": -0.03327667132050962,
+    "difference": 0.020108585951799096,
+    "p": 0.13861386138613863
+  },
+  "secondary_P21": {
+    "difference": -0.2907314886742556,
+    "p": 0.009900990099009901
+  },
+  "n_permutations": 100,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "P1_celltypning_overensstammer": true,
+    "R1_riktningen_replikerar": false,
+    "R2_storleksordningen": false,
+    "R3_genassociationen": false
+  },
+  "verdict": "EJ REPLIKERAT (R1 faller)"
+}
