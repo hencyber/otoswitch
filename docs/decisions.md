@@ -357,3 +357,71 @@ syns. Regionerna ar omhamtade.
 **Lardom:** rimlighetskontroll pa storlek racker inte for att verifiera identitet. En
 koordinat ar verifierad forst nar genens namn bekraftats i en annotationsdatabas - inte nar
 den "ser rimlig ut".
+
+---
+
+## 2026-11-23: Data hamtad fran det parallella Flotoswitch-projektet
+
+Ett systerprojekt (`~/Skrivbord/Flotoswitch`, `github.com/hencyber/Flotoswitch`) hade redan
+laddat ned primardata som detta projekt saknar. Mappen och repot ar skrivskyddade for oss och
+har inte andrats.
+
+### Vad som hamtades
+
+| katalog | innehall | filer |
+|---|---|---|
+| `data/raw/GSE150010_histones` | H3K4me1, H3K27ac, H3K27me3, H3K4me3, ATOH1 CUT&RUN; P1HC, P1SC, **P6SC**, P21cSC, P21uSC, E17HC | 22 |
+| `data/raw/GSE150010_permissive` | P1SC 48 h permissiv/icke-permissiv ATAC och H3K27ac CUT&RUN | 6 |
+| `data/raw/ENCODE_brain_mm10` | ENCODE P0 mushjarna ATAC (`ENCSR310MLB`) och H3K27ac (`ENCSR094TTT`), IDR- och replikerade toppar | 4 |
+
+Allt ar mm10, samma bygge som vi redan anvander (regel 7). Varje fil bar `MANIFEST.json` med
+GSM/ENCFF-accession, kall-URL, md5, sha256, bygge och toppantal.
+
+### Verifiering
+
+Samtliga 32 sha256-summor rakmades om oberoende i detta repo mot manifestens varden: 32 OK,
+0 fel. Filnamnen kommer fran GEO:s egna suppl-filnamn, sa stadie-etiketterna (`P1SC`, `P6SC`,
+...) ar forfattarnas, inte patsatta i efterhand. Datan ar gitignorerad (regel 10).
+
+`ENST00001118702` ("TBX2-208") sag ut som ett paphittat Ensembl-ID. Det kontrollerades mot
+Ensembl REST och **ar aktat**: protein_coding, GRCh38, chr17, `ENSG00000121068`. Misstanken
+var fel, och det ar skalet att kontrollera i stallet for att pasta.
+
+### Vad som medvetet INTE hamtades
+
+- **Resultat, matt och slutsatser.** I Flotoswitch ligger forregistreringarna och resultaten i
+  *samma* commit (`d004f64`, hela repot har tre commits). Regel 4 vilar pa att git-tidsstampeln
+  visar att troskeln sattes fore berakningen. Den bevisningen finns inte dar, vilket inte
+  betyder att nagon troskel flyttades - bara att det inte gar att visa att den inte gjordes.
+  Varje siffra vi vill anvanda rakmas om har, under egen forregistrering.
+- **Tranade `SmallCNN v2/v3`-vikter.** 12 kanaler och annan arkitektur an var modell; inte
+  jamforbara med vara matt utan omtraning.
+- **AP3-artefakter** (MPRA-bibliotek, AAV-plasmider, Pareto-kandidater). Regel 1: stage-gaten
+  for AP3 ar inte oppnad.
+- **Human scRNA** (`GSE207817`, `GSE244056`, `GSE213796`, 301 MB). Tillhor AP2 och lamnas
+  kvar tills AP1 ar avklarad. Sokvagen ar kand nar gaten oppnas.
+
+### Varfor detta spelar roll for mognadsaxeln
+
+P1 -> P21 har varit outvarderat eftersom vi bara hade ATAC. Nu finns H3K4me1 for **P1SC, P6SC,
+P21cSC och P21uSC** - och litteraturen sager att klass 2 stangs mellan P1 och **P6**, inte P1
+och P21. P6-ledet ar det som gor axeln matbar.
+
+En forsta orienterande matning (signalviktad tackning vid vara mm10-koordinater, normaliserad
+mot filens medianpeak) pekar i vantad riktning:
+
+| stadium | klass 1 (n=6) | klass 2 (Eh5, Eh7) | kvot k2/k1 |
+|---|---|---|---|
+| P1SC | 2,625 | 3,257 | 1,241 |
+| P6SC | 1,192 | 1,370 | 1,150 |
+| P21cSC | 0,801 | 0,506 | 0,631 |
+| P21uSC | 1,406 | 1,082 | 0,770 |
+
+Eh7 enskilt: 3,53 (P1SC) -> 0,62 (P6SC) -> 0,30 (P21cSC).
+
+**Detta ar inte ett resultat.** Det ar en forhandsblick som visar att datan racker for att
+stalla fragan. Tva invandningar ar redan synliga: klass 1 sjunker ocksa (en global nedgang,
+darfor ar kvoten det intressanta maattet, inte nivan), och spridningen mellan replikat ar stor
+- P6SC-replikaten ger 0,454 mot 2,286 for klass 2, en femfaldig skillnad pa n=2 utan IDR.
+Siffrorna ovan far darfor inte citeras, och ingen troskel har satts utifran dem. Mognadsaxeln
+forregistreras separat, med nollfordelning och de kontrollarmar regel 2 kraver.
