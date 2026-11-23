@@ -74,3 +74,17 @@ inte bättre, bara snabbare. Båda riktningarna kräver samma bevisbörda.
 **Lärdom:** ett mätinstrument ska valideras innan det används för att ifrågasätta ett
 resultat. Och när upphovsmännen till ett dataset har publicerat sin egen markörpanel är det
 den man ska använda — inte en man själv kommit på.
+
+
+## Efterkontroll 2026-11-23: hårcellsidentiteten oberoende bekräftad
+
+Egen klustring av scATAC-datan (se `klustring_resultat_v2.md`) ger ett hårcellskluster där
+**Ocm skiljer 47 gånger** mot stödjecellsklustret (0,175 mot 0,004) och Slc26a5 3,67 gånger.
+
+Det bekräftar oberoende att datasetet innehåller en ren hårcellspopulation, och att
+revideringen ovan var rätt: HC-gruppen är hårceller.
+
+Samma analys visade också varför stödjecellssidan är svårmätt: **tillgänglighet vid
+stödjecellsgener skiljer inte celltyperna vid P2.** Hårceller har öppet kromatin vid Hes5
+(1,114 mot stödjecellernas 1,667) och Prox1 (0,648 mot 0,858). Den diskriminerande axeln i
+denna vävnad är hårcell mot icke-hårcell.
