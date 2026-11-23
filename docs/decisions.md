@@ -537,3 +537,42 @@ lagre magnitud, annat marke.
 Aven hamtat: `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (sha256 i MANIFEST.json) for TSS till
 S4D-generna och for TSS-avstand i den matchade bakgrunden. Enskilda API-anrop per gen gar inte
 for 1 142 gener; tabellen ar samma kalla och samma spar som `fetch_regions.py` anvander.
+
+---
+
+## 2026-11-23: GSE150010 har ingen P6 SC ATAC - en lucka i den publicerade dokumentationen
+
+PNAS 2024 anger i metoderna (SI Appendix, "Differentially accessible peaks near HC genes") att
+klass 2-lika toppar bestamdes med DiffBind pa "previously published HC and SC chromatin
+accessibility data(15)", och Fig. 6:s legend sager "Class 2 peaks are selectively accessible in
+P1 SCs versus P1 HCs and **P6 SCs**". Ref 15/39 ar GSE150010.
+
+**Vi gick igenom samtliga prover i GSE150010:** 81 stycken via GEO `targ=gsm`, och dess tre
+delserier GSE150000 (48), GSE150001 (7), GSE150002 (26) - 48+7+26 = 81, alltsa komplett tackning.
+P6SC finns **enbart** som `H3K4me1_CutnRun` och `H3K4me3_CutnRun`. **Ingen P6 SC ATAC-seq
+existerar i studien.**
+
+Antingen anvande forfattarna H3K4me1 vid P6 som tillganglighetsmatt utan att skriva det, eller
+data som aldrig deponerades. Det gar inte att avgora harifran, och det gar inte att losa med
+berakning: aven SRA saknar lasningarna, eftersom provet inte finns.
+
+Dessutom: GEO deponerade **bara `.narrowPeak`** for samtliga prover (inga BAM, inga bigWig), sa
+DiffBind gar inte att kora om. Ett forsok att emulera med `signalValue`-kvoter gav 22 000-28 000
+toppar nastan oberoende av troskel, mot artikelns 6 208 - orsaken ar att en topp som inte ar
+*anropad* i P1HC far vardet 0 i stallet for sin faktiska tackning. **Toppanrop kan inte emulera
+lasningsbaserad differentialanalys.**
+
+Lokalt finns varken bowtie2, bwa, hisat2, macs2, samtools, bedtools eller sra-toolkit.
+
+**Konsekvens for projektet:** artikelns 82,5 %-matning kan inte reproduceras av nagon utifran det
+publika materialet. Var mognadsmatning gors pa H3K4me1, det enda marke som finns vid P6, och far
+darfor inte jamforas med 82,5 % som om de matte samma sak. Se
+`docs/klass2_genomtackande_resultat.md`.
+
+### Rattelse till del 1
+
+Del 1 beskrev klass 1 som "harcellsenhancers som aldrig var SC-aktiva". Det galler
+ATOH1-**bindning** (Eh1-Eh3 binder, Eh5/Eh7 inte alls), men **inte tillganglighet**: i P1-ATAC ar
+Eh1 och Eh3 oppna i bade SC (11-23) och HC (7-14). Artikelns Fig. 6-legend bekraftar detta -
+klass 1 definieras av att stanga vid P6, inte av HC-selektivitet. Felet andrar inte del 1:s
+utfall, eftersom klass 1 inte anvandes som kontrastgrupp dar, men resonemanget var fel.
