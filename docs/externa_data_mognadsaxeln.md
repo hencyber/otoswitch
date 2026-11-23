@@ -1,0 +1,191 @@
+# Extern data för mognadsaxeln: vad som finns publicerat
+
+**Sökt:** 2026-11-23, efter att både del 1 och den genomtäckande klass 2-analysen gett NO-GO och
+syntesen konstaterat att det avgörande måttet saknas i GSE150010.
+
+Varje accession och varje filstorlek nedan är kontrollerad mot GEO:s egna poster, inte mot minnet
+eller mot en sammanfattning.
+
+---
+
+## Kort
+
+**Accessibility-axeln är löst.** GSE224563 (Nguyen et al., *PNAS* 2023) har sorterade
+stödjeceller vid **P1, P8 och P21** med både en tillgänglighetsmätning (CUTAC) och H3K4me1 —
+som **bigWig**, alltså kontinuerlig täckning, inte toppanrop. Samma genombygge som vårt (mm10).
+
+**H3K27ac-axeln är det inte.** Uttömmande sökning i GEO: H3K27ac från sorterade kokleära
+stödjeceller finns **enbart vid P1**. Ingenstans vid P6 eller senare.
+
+Dessutom: bigWig löser det andra hindret från klass 2-analysen — med kontinuerlig täckning
+behövs ingen pseudocount, och kvoter blir ändliga.
+
+---
+
+## 1. Hur sökningen gjordes
+
+GEO E-utilities mot `db=gds`, antal träffar:
+
+| sökning | träffar |
+|---|---|
+| `cochlea AND ATAC AND mouse[orgn]` | 66 |
+| `"organ of Corti" AND ATAC` | 12 |
+| `cochlea AND H3K27ac` | 37 |
+| `"inner ear" AND H3K27ac` | 14 |
+| `"supporting cell" AND H3K27ac` | 0 |
+
+Alla mus-serier i H3K27ac-träffarna gicks igenom på provnivå. Plus litteratursökning.
+
+---
+
+## 2. Huvudfyndet: GSE224563
+
+**Nguyen et al., "DNA methylation in the mouse cochlea promotes maturation of supporting cells
+and contributes to the failure of hair cell regeneration", *PNAS* 2023.**
+DOI `10.1073/pnas.2300839120`, PMID `37549271`. 52 prover, **mm10 / GRCm38**.
+
+### Mognadsaxeln i sorterade stödjeceller
+
+| märke | P1 SC | P8 SC | P21 SC |
+|---|---|---|---|
+| **CUTAC H3K4me2** (tillgänglighet) | ✓✓ | ✓✓ | ✓✓ |
+| **H3K4me1** | ✓✓ | ✓✓ | ✓✓ |
+| **H3K27me3** | ✓✓ | ✓✓ | ✓✓ |
+| **WGBS** (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |
+
+Två replikat per ruta. Dessutom P1 HC (CUTAC, H3K4me1, H3K4me3, H3K27me3, WGBS), E13.5
+prosensoriskt, och P0/P6 SC efter DAPT.
+
+### Verifierade filer — alla 14 vi behöver, alla bigWig
+
+| prov | GSM | storlek |
+|---|---|---|
+| P1_SC_H3K4me1 rep1 / rep2 | GSM7026018 / 19 | 15,4 / 30,2 Mb |
+| P8_SC_H3K4me1 rep1 / rep2 | GSM7026028 / 29 | 35,1 / 34,5 Mb |
+| P21_SC_H3K4me1 rep1 / rep2 | GSM7026030 / 31 | 15,6 / 13,2 Mb |
+| P1_HC_CUTAC rep1 / rep2 | GSM7026032 / 33 | 44,2 / 63,3 Mb |
+| P1_SC_CUTAC rep1 / rep2 | GSM7026034 / 35 | 30,3 / 9,0 Mb |
+| P8_SC_CUTAC rep1 / rep2 | GSM7026036 / 37 | 21,7 / 37,6 Mb |
+| P21_SC_CUTAC rep1 / rep2 | GSM7026038 / 39 | 2,3 / 6,7 Mb |
+
+**Totalt 359 MB.** `pyBigWig 0.3.30` finns redan i `.venv` — inga nya verktyg behövs.
+
+En anmärkning om verifieringen: NCBI:s FTP-spegel svarade `403` på slumpmässigt olika filer vid
+varje försök. Det såg först ut som saknade filer. Vid omkörning flyttade felen sig, vilket
+avslöjade ren hastighetsbegränsning — och GEO:s egen nedladdningssida
+(`/geo/download/?acc=GSM...`) bekräftade samtliga 14. **Ett `403` är inte ett besked om att en
+fil saknas.** Samma sorts falska negativ som regel 12 finns för.
+
+### Enkelcellsdata i samma serie
+
+| prov | fil |
+|---|---|
+| P1 cochlea scMultiome ATAC + RNA | `atac_fragments.tsv.gz`, 1 052 MB |
+| P8 cochlea scMultiome ATAC + RNA | fragmentfil |
+| **P70 wildtype** scMultiome ATAC + RNA | fragmentfil |
+| **P70 deafened** scMultiome ATAC + RNA | fragmentfil |
+
+Fragmentfiler, inte toppmatriser — alltså aggregerbart per celltyp med egen klustring.
+
+---
+
+## 3. Varför detta är precis vad som fattades
+
+Tre saker låser upp samtidigt.
+
+**1. Tillgänglighet vid P8 och P21 i sorterade stödjeceller.** Det var det som inte fanns.
+GSE150010 har ATAC vid P1 och P21 men **inte vid P6**, och H3K27ac bara vid P1. CUTAC vid P1, P8,
+P21 ger den axel vi försökte mäta. P8 ligger nära det P6-fönster litteraturen pekar på.
+
+**2. Oberoende replikering av vårt negativa resultat.** H3K4me1 vid P1, P8 och P21 SC — samma
+märke vi mätte, **annat labb, annat protokoll** (CUT&Tag mot CUT&RUN), egen sortering. Om vårt
+fynd (klass 2-lika toppar tappar *mindre* H3K4me1 än matchad bakgrund) håller där också, är det
+inte en artefakt av Tao et al:s toppanrop. Det är den starkaste kontroll som finns att få.
+
+**3. bigWig i stället för toppanrop.** Hela DiffBind-problemet i klass 2-analysen kom av att en
+topp utan anrop i P1HC fick värdet 0 i stället för sin faktiska täckning. Med kontinuerlig
+täckning försvinner det. Det är också den metod artikeln själv använde (`bigwigCompare`).
+
+**4. Vuxen och *dövad* vuxen stödjecell.** P70 wildtype mot P70 deafened scMultiome ATAC. Enligt
+artikelns sammanfattning återställer hårcellsförlust i en kroniskt dövad modell tillgängligheten
+**delvis**. Det är OtoSwitch:s faktiska målcell — den skadade vuxna stödjecellen — och den finns
+mätt.
+
+### Och artikelns egen formulering är värd att notera
+
+Sammanfattningen säger att förlusten av transdifferentieringsförmåga tidigare kopplats
+*"in part"* till H3K4me1-dekommissionering, och lägger fram DNA-metylering som det som ersätter
+H3K27me3-repression i mogna stödjeceller.
+
+Fältet har alltså självt flyttat sig bort från H3K4me1 som hela förklaringen. **Vårt negativa
+resultat ligger i linje med den rörelsen, inte emot den.** Det är ingen validering av vår
+mätning — men det gör utfallet mindre överraskande än det såg ut igår.
+
+---
+
+## 4. H3K27ac efter P1 finns inte
+
+Uttömmande genomgång av samtliga mus-serier i GEO med H3K27ac och koklea/inneröra:
+
+| serie | H3K27ac finns vid | sorterat? |
+|---|---|---|
+| GSE150010 (Tao) | P1 SC, P1 HC, P1 SC +48 h | ja |
+| GSE149254 (Yap/Tead) | E12,0 PG, E13,5 PG | ja |
+| GSE150386 / GSE150391 (POU4F3) | P1 HC | ja |
+| **GSE305205** (kromatinarkitektur) | **P0** hel koklea | nej |
+| **GSE303887** (SIX1 adult) | **vuxen** hel koklea, 1 replikat + IgG | **nej** |
+| GSE108130 (Six1) | embryo / koklea, ålder oklar | nej |
+
+**Sorterad stödjecell med H3K27ac finns bara vid P1.** Det enda vuxna H3K27ac är hel koklea i ett
+replikat (GSE303887) — där blandas hårceller, stödjeceller, *stria vascularis* och neuron, så det
+kan inte bära en stödjecellsspecifik fråga.
+
+Slutsatsen från syntesen står därmed: **den tvåstegshypotesen — priming kvar, acetylering borta —
+går inte att pröva med publicerad data.** Men CUTAC mäter tillgänglighet, vilket är det andra
+ledet i samma hypotes och närmare artikelns eget mått.
+
+---
+
+## 5. Vad detta inte löser
+
+1. **CUTAC är inte ATAC.** H3K4me2-riktad klyvning vid tillgängligt kromatin. Korrelerar med ATAC
+   men är ett eget mått, och måste behandlas så — inte tystas in som "ATAC".
+2. **Fortfarande ingen P6.** P8 i stället. Litteraturen placerar klass 2-stängningen mellan P1 och
+   P6; P8 ligger efter fönstret, inte i det.
+3. **Replikatobalansen är stor.** P21_SC_CUTAC rep1 är 2,3 Mb mot rep2:s 6,7 Mb; P1_SC_CUTAC rep1
+   30,3 Mb mot rep2:s 9,0 Mb. Filstorlek är inte djup, men en 3-faldig skillnad är en varningsflagga
+   som måste kvantifieras som replikatkonkordans innan något mäts — exakt som vi gjorde för
+   GSE150010 (0,56–0,63).
+4. **Annan sortering, annat labb.** Fördelen för replikering är nackdelen för jämförbarhet.
+   Batcheffekt mot GSE150010 kan inte uteslutas, så de två serierna får inte blandas i en och
+   samma mätning.
+5. **Ingen H3K27ac efter P1.** Se ovan.
+
+---
+
+## 6. Nästa steg, om det ska göras
+
+Egen förregistrering krävs, och den har två delar som ska hållas isär:
+
+**A. Replikering.** Håller vårt H3K4me1-resultat i GSE224563? Samma fråga, samma märke, annat
+labb. Här finns en förregistrerad förväntan att mäta mot — vilket är ovanligt och värdefullt:
+klass 2-lika toppar ska tappa *mindre* H3K4me1 än matchad bakgrund. En replikering med en
+riktning förutsagd i förväg är ett starkare test än någonting vi hittills kört.
+
+**B. Den nya frågan.** Stänger klass 2-lika toppar sin *tillgänglighet* (CUTAC) P1 → P8 → P21,
+mer än matchad bakgrund? Det är den fråga del 1 och klass 2-analysen inte kunde ställa.
+
+Ordningen spelar roll. A först: faller replikeringen vet vi inte vad vi mäter i B.
+
+Före bådadera: replikatkonkordans per prov och ålder, som i `maturity_part1`. Reproducerbarhetstaket
+sätter trösklarna, inte en gissning.
+
+## Källor
+
+- [Nguyen et al., PNAS 2023 (DOI 10.1073/pnas.2300839120)](https://www.pnas.org/doi/10.1073/pnas.2300839120)
+  · [PubMed 37549271](https://pubmed.ncbi.nlm.nih.gov/37549271/)
+- GEO: [GSE224563](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE224563),
+  [GSE182202](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE182202),
+  [GSE303887](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303887),
+  [GSE305205](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE305205)
+- [Tao et al., Dev Cell 2021 (GSE150010), PubMed 34331868](https://pubmed.ncbi.nlm.nih.gov/34331868/)

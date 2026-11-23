@@ -576,3 +576,40 @@ ATOH1-**bindning** (Eh1-Eh3 binder, Eh5/Eh7 inte alls), men **inte tillganglighe
 Eh1 och Eh3 oppna i bade SC (11-23) och HC (7-14). Artikelns Fig. 6-legend bekraftar detta -
 klass 1 definieras av att stanga vid P6, inte av HC-selektivitet. Felet andrar inte del 1:s
 utfall, eftersom klass 1 inte anvandes som kontrastgrupp dar, men resonemanget var fel.
+
+---
+
+## 2026-11-23: GSE224563 loser accessibility-axeln; H3K27ac efter P1 finns inte
+
+Systematisk GEO-sokning efter den data syntesen konstaterade saknas. Se
+`docs/externa_data_mognadsaxeln.md` for full inventering och verifierade filstorlekar.
+
+**Fyndet:** GSE224563 (Nguyen et al., *PNAS* 2023, PMID 37549271, mm10) har sorterade
+stodjeceller vid **P1, P8 och P21** med CUTAC H3K4me2 (tillganglighet), H3K4me1, H3K27me3 och
+WGBS - tva replikat per ruta, allt som **bigWig**. Plus scMultiome ATAC vid P1, P8, **P70
+wildtype och P70 dovad**.
+
+Tre hinder faller samtidigt: (1) tillganglighet vid mogna aldrar i sorterade stodjeceller, som
+GSE150010 saknar helt; (2) H3K4me1 vid samma tre aldrar fran **annat labb och annat protokoll**,
+alltsa en oberoende replikering av vart negativa resultat med riktningen forutsagd i forvag;
+(3) bigWig i stallet for toppanrop, vilket loser pseudocount-problemet som gjorde
+DiffBind-emuleringen omojlig. `pyBigWig 0.3.30` finns redan i `.venv`.
+
+**H3K27ac efter P1 finns inte.** Samtliga mus-serier i GEO med H3K27ac och koklea genomgangna pa
+provniva: sorterad stodjecell med H3K27ac finns enbart vid P1. Det enda vuxna H3K27ac ar hel
+koklea i ett replikat (GSE303887), dar hårceller, stodjeceller, *stria vascularis* och neuron
+blandas. Tvastegshypotesen i syntesens avsnitt 5 gar darfor inte att prova direkt - men CUTAC
+mater tillganglighet, det andra ledet i samma hypotes.
+
+**Notering om artikeln:** Nguyen et al. skriver sjalva att forlusten av transdifferentieringsformaga
+tidigare kopplats *"in part"* till H3K4me1-dekommissionering, och lagger fram DNA-metylering som
+det som ersatter H3K27me3-repression. Faltet har alltsa sjalvt flyttat sig bort fran H3K4me1 som
+hela forklaringen. Vart negativa resultat ligger i linje med den rorelsen.
+
+### Metodnotering: 403 ar inte "filen saknas"
+
+NCBI:s FTP-spegel svarade `403` pa slumpmassigt olika filer vid varje forsok. Forst sag det ut som
+att flera prover saknade filer. Vid omkorning flyttade felen sig - ren hastighetsbegransning - och
+GEO:s egen nedladdningssida (`/geo/download/?acc=GSM...`) bekraftade samtliga 14 filer. Samma sorts
+falska negativ som regel 12 finns for, och katalogslistning via FTP fungerade inte heller som
+kontroll. **Anvand GEO:s nedladdningssida, inte FTP-HEAD, for att avgora om en fil finns.**
