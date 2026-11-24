@@ -1,18 +1,22 @@
 # Syntes: mognadsaxeln
 
 **Skriven:** 2026-11-23, efter att både del 1 och den genomtäckande klass 2-analysen gett NO-GO.
-**Reviderad 2026-11-24** efter att replikeringsförsöket i GSE224563 fallit. Revideringen är
-markerad i texten; ingenting är tyst omskrivet, och de ursprungliga formuleringarna står i
-git-historiken.
+**Reviderad 2026-11-24** två gånger: först efter att replikeringsförsöket i GSE224563 fallit,
+sedan efter att multiome-grinden fallit. Revideringarna är markerade i texten; ingenting är tyst
+omskrivet, och de ursprungliga formuleringarna står i git-historiken.
 
 Sammanställer vad som är mätt, vad som är motbevisat, och var gränsen går.
 
 Alla siffror är hämtade ur `results/`-filerna, inte ur minnet. Källan står vid varje tabell.
 
-> **Revideringen i en mening:** fyndet att klass 2-lika toppar tappar *mindre* H3K4me1 än
+> **Revidering 1 i en mening:** fyndet att klass 2-lika toppar tappar *mindre* H3K4me1 än
 > matchad bakgrund (−0,262) **replikerade inte** i ett annat labbs data (−0,041 vid det
 > förregistrerade primärmåttet). Det står därmed som en observation i GSE150010, inte som en
 > egenskap hos klass 2-lika toppar — och tvåstegshypotesen i avsnitt 5 är **återtagen**.
+>
+> **Revidering 2 i en mening:** samtliga tre vägar till en tillgänglighetsmätning vid mogna
+> åldrar är nu prövade och stängda. Slutsatsen är inte "vi har inte hittat datan" utan
+> **"vi har letat systematiskt och den finns inte"** — se avsnitt 4 och 7.
 
 ---
 
@@ -214,11 +218,33 @@ skälet att leta efter datan, visade sig oanvändbar**: negativ korrelation mell
 starkaste binsen betyder att topparna ligger på olika ställen, alltså ingen delad signal.
 Kontrollerat vid både 200 bp och 1 kb, så det är inte en binningsartefakt.
 
-Tillgänglighetsaxeln är därför **fortfarande omätt**. Slutsatsen i detta avsnitt står kvar, men
-nu av två skäl i stället för ett: dels finns ingen P6 ATAC, dels bär den enda publicerade
-tillgänglighetsmätningen vid mogna åldrar ingen reproducerbar signal.
+**Revidering 2, samma dag: den tredje vägen är också stängd.** GSE224563 har scMultiome
+(RNA + toppar i samma celler) vid P1, P8, P70 wildtype och P70 dövad. De fyra h5-filerna hämtades
+som en avsiktlig grind före fragmentfilerna (199 MB mot 5 GB), och grinden föll:
 
-*Källor: `docs/externa_data_mognadsaxeln.md`, `results/qc_gse224563_*.json`.*
+| stadium | celler | Sox2+ | Pou4f3+ | Atoh1+ | Mpz+ | icke-sensorisk epitel |
+|---|---|---|---|---|---|---|
+| P8 | 9 673 | 7,5 % | 1,2 % | 0,6 % | **51,9 %** | 24 % |
+| P70 wildtype | **396** | 15,7 % | 0,3 % | **0,0 %** | 3,3 % | **41 %** |
+| P70 dövad | **754** | 30,6 % | 0,0 % | **0,0 %** | 2,9 % | **48 %** |
+
+Multiome-proven är **hel koklea, inte sorterad sensorisk epitel**. Över halva P8-provet är
+Schwannceller. Vid P70 finns inga hårceller alls, och proven är 396 respektive 754 celler.
+Fragmentfilerna hämtades inte: begränsningen sitter i cellpreparationen, inte i filformatet.
+
+### Sammanställt: alla tre vägar till tillgänglighet vid mogna åldrar
+
+| väg | status | varför |
+|---|---|---|
+| ATAC vid P6 i GSE150010 | **finns inte** | aldrig deponerat; 81 prover + 3 delserier genomgångna |
+| CUTAC vid P1/P8/P21, GSE224563 | **oanvändbar** | replikatkonkordans 0,13–0,17, negativ i de starkaste binsen |
+| scMultiome vid P1/P8/P70, GSE224563 | **bär inte frågan** | hel koklea, 396–754 celler vid P70, noll hårceller |
+
+**Tillgänglighetsaxeln är inte omätt av brist på letande.** Den är omätbar med publicerad data.
+Det är en starkare och mer användbar slutsats än "vi har inte hittat den".
+
+*Källor: `docs/externa_data_mognadsaxeln.md` avsnitt 7–8, `results/qc_gse224563_*.json`,
+`results/gate_multiome_*.json`.*
 
 ---
 
@@ -263,6 +289,7 @@ förregistreringsdisciplinen finns för att stoppa.
 | **Replikering av mognadsfyndet** | **EJ REPLIKERAT** (rev. 2026-11-24) | −0,041 mot originalets −0,262, p = 0,011 | `replikering_h3k4me1_...002627.json` |
 | **Klass 2-mängdens celltypsselektivitet** | **Belagd i två dataset** (rev. 2026-11-24) | SOX2 35,3 % mot 26,3 %; P1SC/P1HC **+0,669** i GSE224563 | samma två filer |
 | Tillgänglighetsaxeln (CUTAC) | **Omätbar** (rev. 2026-11-24) | replikatkonkordans 0,13–0,17, negativ i toppen | `qc_gse224563_*.json` |
+| Tillgänglighetsaxeln (scMultiome) | **Bär inte frågan** (rev. 2 2026-11-24) | 396/754 celler vid P70, 0,0 % Atoh1+, 51,9 % Mpz+ vid P8 | `gate_multiome_*.json` |
 | Egen scATAC-klustring | Förkastad, 2 försök | hårcellsidentitet fastställd: Ocm **47,3×** | `cluster_eval_v2.json` |
 
 Celltypsaxeln står. Mognadsaxeln gör det inte — och efter replikeringsförsöket står inte heller
@@ -295,12 +322,11 @@ ingen reproducerbar signal.
 
 Kvar, i ordning efter hur mycket de avgör:
 
-1. **scMultiome ATAC-fragmenten i GSE224563** — P1, P8, **P70 wildtype och P70 dövad**. Verkliga
-   ATAC-fragment, oberoende av de CUTAC-bigWig som föll. Det är den enda kvarvarande vägen till
-   tillgänglighet vid mogna åldrar i publicerad data, och P70-dövad är OtoSwitch:s faktiska
-   målcell. Pris: ~1 GB per prov plus en egen celltypningspipeline. **Och:** klass 2-mängden får
-   inte användas som mognadsprediktor där (avsnitt 6), så frågan måste ställas om regionerna
-   definieras på annat sätt.
+1. ~~**scMultiome ATAC-fragmenten i GSE224563**~~ — **struken 2026-11-24.** Jag skrev att det var
+   "den enda kvarvarande vägen till tillgänglighet vid mogna åldrar" och att P70-dövad var
+   "OtoSwitch:s faktiska målcell, mätt". Grinden visade att proven är hel koklea med 396–754
+   celler vid P70 och noll hårceller. **Datan finns men bär inte frågan.** Jag skrev påståendet
+   efter att ha läst provlistan och artikelns sammanfattning, före mätning i filerna.
 2. **Rå-FASTQ från SRA, omjusterad.** Löser DiffBind-problemet och en punkt på
    `sjalvgranskning.md`, och är nu mer motiverat än igår: replikeringens troligaste förklaring är
    att vårt fynd var en artefakt av GSE150010:s toppanrop. En omräkning från läsningar skulle
@@ -310,9 +336,13 @@ Kvar, i ordning efter hur mycket de avgör:
    gör det — lärdomen från klustringen. GSM4764088/89 ligger i samma GEO-serie, onedladdade.
    Egen förregistrering krävs.
 
-Ärligt om läget: ingen av dessa är billig, och ingen är säker. Det mest ärliga svaret på
-"vad skulle flytta frågan" är numera **nytt labbarbete** — H3K27ac eller ATAC i sorterade
-stödjeceller vid P6, vilket ingen har publicerat.
+Ärligt om läget efter revidering 2: av de ursprungliga tre vägarna är en struken och de andra två
+är dyra och osäkra. Det mest ärliga svaret på "vad skulle flytta frågan" är **nytt labbarbete** —
+H3K27ac eller ATAC i **sorterade** stödjeceller vid P6, vilket ingen har publicerat.
+
+Det är inte ett nederlag för analysen, utan dess resultat. Vi vet nu exakt vilket experiment som
+saknas och varför de tre publicerade alternativen inte räcker. Det är mer än projektet visste
+för två dagar sedan, och det är en sak man kan planera efter.
 
 ---
 
@@ -371,11 +401,30 @@ utfallet tolkbart snarare än ett tekniskt haveri.
 originalets −0,262. Det står i `decisions.md` med skälen till att det inte är en replikering —
 så att det inte kan plockas upp senare som om det vore ett fynd.
 
+### Tillagt vid revidering 2
+
+**Lägg grinden före kostnaden, inte efter.** Multiome-h5 (199 MB) hämtades före fragmentfilerna
+(5 GB) just för att h5 bär båda modaliteterna och därmed kan avgöra om fragmenten är värda något.
+Grinden föll, och 5 GB plus en celltypningspipeline sparades. Den ordningen var ett val, inte en
+tillfällighet, och den är generell: **hämta det som kan falsifiera förutsättningen först.**
+
+**Ett grindkriterium kan ge rätt svar av fel skäl.** Mitt krav var "≥ 3× anrikning mot övriga
+celler". Vid P70 annoterades alla sex kluster som stödjecell, vilket gör kvoten meningslös per
+konstruktion. Kontrollen mot absoluta markörnivåer bekräftade nejet men bytte orsak — från "ingen
+anrikning" till "fel vävnad och för få celler". Hade jag nöjt mig med kvoten hade jag haft rätt
+slutsats och fel förklaring, och den felaktiga förklaringen hade styrt nästa beslut.
+
+**Påstå inget om data förrän du räknat i den.** Två gånger på två dagar har jag skrivit något
+som lät säkert efter att ha läst en provlista eller en sammanfattning, och tvingats rätta det
+efter mätning: Flotoswitch-siffrorna, och att P70-dövad "finns mätt". Mönstret är tydligare än
+de enskilda felen. En provlista säger vad som samlades in, inte vad som går att mäta.
+
 ---
 
 ## 9. Ärlig sammanfattning
 
-*Omskriven 2026-11-24. Den ursprungliga versionen står i git-historiken.*
+*Omskriven 2026-11-24, uppdaterad samma dag efter multiome-grinden. Tidigare versioner står i
+git-historiken.*
 
 Mognadsaxeln är mätt så långt publicerad data tillåter, i två dataset från två labb.
 
@@ -399,13 +448,26 @@ tolkningen av *varför* som föll.
 mätning som stöder premissen. Det är en svagare position än igår, när jag trodde vi hade både ett
 robust negativt resultat och en mekanistisk tolkning av det. Den här positionen är mer korrekt.
 
-Och premissen är fortfarande inte prövad. Den kräver tillgänglighet eller acetylering i sorterade
-stödjeceller vid P6, och det finns inte publicerat — H3K27ac efter P1 existerar inte i GEO, och
-den enda tillgänglighetsmätningen vid mogna åldrar (CUTAC) bär ingen reproducerbar signal.
+**Och premissen är inte prövad — men nu vet vi varför.** Den kräver tillgänglighet eller
+acetylering i *sorterade* stödjeceller vid P6. Tre publicerade vägar prövades och alla tre är
+stängda: ATAC vid P6 deponerades aldrig, CUTAC vid P1/P8/P21 bär ingen reproducerbar signal
+(konkordans 0,13–0,17, negativ i toppen), och scMultiome vid P1/P8/P70 är hel koklea med 396–754
+celler vid P70 och noll hårceller. H3K27ac efter P1 existerar inte i GEO över huvud taget.
 
-**Räkningen på två dagar:** tre förregistrerade NO-GO, ett misslyckat replikeringsförsök, två
-förkastade klustringar, en återtagen hypotes, fyra förregistrerade kriterier som visade sig mäta
-fel sak, och en handfull egna fel som hittades innan de hann bli slutsatser.
+Det är skillnaden mellan "vi hittade den inte" och "den finns inte". Den andra formuleringen är
+den vi nu kan stå för, och den pekar på ett konkret experiment i stället för på fortsatt letande.
 
-Ingen tröskel flyttades i efterhand. Det är vad disciplinen är till för. Och det är fortfarande
-billigare att veta detta nu än efter att ha designat enhancers mot en premiss ingen har mätt.
+**Räkningen på två dagar:** tre förregistrerade NO-GO, ett misslyckat replikeringsförsök, en
+fallen grind, två förkastade klustringar, en återtagen hypotes, fyra förregistrerade kriterier
+som visade sig mäta fel sak, två egna påståenden rättade efter mätning, och en handfull fel som
+hittades innan de hann bli slutsatser.
+
+Ingen tröskel flyttades i efterhand. Det är vad disciplinen är till för.
+
+Och behållningen är inte noll. Vi har: klass 1/2-uppdelningen fysiskt belagd i mus, en
+SC-selektiv SOX-anrikad regionmängd validerad i två dataset, hårcellsidentitet fastställd med
+47,3× separation, en celltypsmodell som slår AlphaGenome 2 med +0,198 och generaliserar till ett
+annat labb — och ett exakt besked om vilket experiment som saknas för att pröva premissen.
+
+Det är fortfarande billigare att veta detta nu än efter att ha designat enhancers mot en premiss
+ingen har mätt.
