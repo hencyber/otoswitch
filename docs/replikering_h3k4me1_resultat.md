@@ -91,8 +91,15 @@ replikerar.
 Två slutsatser:
 
 1. **Vårt ursprungliga fynd står kvar som en observation i GSE150010, inte som en egenskap hos
-   klass 2-lika toppar.** Den troligaste förklaringen är nu alternativ 2 i förregistreringen:
-   en artefakt av toppanrop, djup eller sortering i just den studien. Det är samma svaghet som
+   klass 2-lika toppar.** ~~Den troligaste förklaringen är nu alternativ 2 i förregistreringen:
+   en artefakt av toppanrop, djup eller sortering i just den studien.~~
+
+   **Mätt 2026-11-24** (`docs/representationstest_resultat.md`): toppanropen förklarar bara
+   **16 %** av magnitudfallet. Att mäta på narrowPeak i stället för kontinuerlig täckning
+   förstorar effekten 1,65×, men för att nå −0,248 hade det krävts 5,2×. Resten — cirka 84 % —
+   ligger i labb, protokoll eller åldersskillnaden P6 mot P8, och det går inte att skilja dem
+   åt med publicerad data. **Gissningen om toppanrop var alltså mestadels fel**, och förklaringen
+   är öppen. Det är samma svaghet som
    `sjalvgranskning.md` redan listar — facit är andras toppanrop utan IDR.
 2. **Mognadsaxeln i H3K4me1 är därmed uttömd.** Två dataset, två olika labb, och de ger olika
    svar om när och om klass 2-lika toppar tappar priming. Det finns inget stabilt fynd att

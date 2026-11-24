@@ -809,3 +809,44 @@ tyst fel.
 
 Kontrollerat fore bytet: ingen kod, inget CI-steg och ingen konfiguration laser nagon av
 filerna (grep over *.py, *.yml, *.toml), och CI kor pa ubuntu-latest dar symlinkar fungerar.
+
+---
+
+## 2026-11-24: toppanropen forklarar bara 16 % av magnitudfallet - gissningen var mestadels fel
+
+Forregistrering `5ef6bdf`, resultat `docs/representationstest_resultat.md`.
+
+Projektet har sagt att replikeringens magnitudfall (-0,248 mot -0,048) "troligast" var en
+artefakt av GSE150010:s toppanrop. Det var en gissning. Nu matt, helt inom GSE224563 sa att
+labb, protokoll och aldrar ar konstanta och bara representationen varierar:
+
+| arm | skillnad |
+|---|---|
+| A kontinuerlig bigWig-tackning | **-0,0481** |
+| B samma data, troskladd sa att genomandelen matchar GSE150010:s toppteckning | **-0,0796** |
+| GSE150010 (narrowPeak) som referens | -0,248 |
+
+Trosklingen forstorar 1,65x. For att na -0,248 hade den behovt forstora 5,2x. **Representationen
+star for 16 % av gapet; resten ligger i labb, protokoll eller P6 mot P8.** Utfall:
+DELFORKLARING (P1 och R1 PASS, R2 FAIL).
+
+**Arm A gav -0,0481 - exakt replikeringens varde.** Samma data genom en annan kodvag, samma svar
+till fyra decimaler. Det var testets referenspunkt och det som gjorde resultatet avgorbart.
+
+### Varfor referenspunkten var avgorande
+
+Fyra konfigurationer gav fyra svar: arm A spann fran **+0,091 till -0,098**, arm B fran +0,011
+till -0,271, och andelen av gapet fran -51 % till 115 %. Vid n i hundratal ar en medianskillnad
+pa 0,05 inte skattbar - CI:erna overlappade genomgaende.
+
+Bara den fulla genomtackande korningen reproducerade arm A:s referensvarde. **Utan ett
+forspecificerat tal att traffa hade vilken som helst av de fyra kunnat valjas och motiveras i
+efterhand.** Det ar det konkreta skalet att en analys ska ha en inbyggd kontroll mot ett kant
+varde, inte bara forregistrerade trosklar.
+
+### En avvikelse jag gjorde och tog tillbaka
+
+Tva av korningarna begransades till chr6+chr18 - infort under felsokning for att matcha var
+trosklarna kalibrerats, men det stod INTE i forregistreringen och kapade n fran 4 378 till 463.
+Rattat genom att kalibrera trosklarna genomtackande i stallet; malfraktionerna (4,79 % / 4,06 %)
+ar de lasta.

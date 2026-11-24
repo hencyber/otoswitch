@@ -1,0 +1,70 @@
+{
+  "test": "Representationstest av magnitudfallet",
+  "prereg_commit": "5ef6bdf",
+  "git_commit": "5ef6bdf",
+  "timestamp_utc": "2026-11-24T10:04:45+00:00",
+  "genome_build": "mm10",
+  "mark": "H3K4me1",
+  "series": "GSE224563",
+  "contains_alphagenome_output": false,
+  "quick_mode": true,
+  "peakset_sha256": "d2c845d1c06112f58d0789c2a4a5ee5b312e907b95477ddd1edb8cd40c0e1fb1",
+  "n_peaks": 116,
+  "n_background": 114,
+  "target_fraction": {
+    "P1SC": 0.0479,
+    "P8SC": 0.0406
+  },
+  "thresholds": {
+    "P1SC": [
+      {
+        "file": "GSM7026018_P1_SC_H3K4me1_CutnTag_rep1.bw",
+        "threshold": 35.38884601593018,
+        "achieved_fraction": 0.04789592327335945
+      },
+      {
+        "file": "GSM7026019_P1_SC_H3K4me1_CutnTag_rep2.bw",
+        "threshold": 28.7509361743927,
+        "achieved_fraction": 0.04789592327335945
+      }
+    ],
+    "P8SC": [
+      {
+        "file": "GSM7026028_P8_SC_H3K4me1_CutnTag_rep1.bw",
+        "threshold": 35.307185812067985,
+        "achieved_fraction": 0.04060090335138372
+      },
+      {
+        "file": "GSM7026029_P8_SC_H3K4me1_CutnTag_rep2.bw",
+        "threshold": 37.23847549184799,
+        "achieved_fraction": 0.04060090335138372
+      }
+    ]
+  },
+  "arm_A_continuous": {
+    "klass2_median": 0.076572495811571,
+    "background_median": 0.17445147132184663,
+    "difference": -0.09787897551027563,
+    "ci_lower_99": -0.32380260157219953
+  },
+  "arm_B_peaklike": {
+    "klass2_median": 0.0797480321767475,
+    "background_median": 0.35039771676087017,
+    "difference": -0.27064968458412264,
+    "ci_lower_99": -0.49617029287854825
+  },
+  "gse150010_reference": -0.248,
+  "fraction_of_gap_explained": 1.1508761658209505,
+  "r2_window": [
+    0.131,
+    0.524
+  ],
+  "n_bootstrap": 100,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "P1_troskeln_traffar_malet": true,
+    "R1_representationen_forstorar": true,
+    "R2_forstoringen_racker": true
+  },
+  "verdict": "REPRESENTATIONEN FORKLARAR FALLET"
+}
