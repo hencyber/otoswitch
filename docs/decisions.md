@@ -642,3 +642,30 @@ replikering: P8 var forregistrerat som primarmatt, och aldersmonstret ar omvant 
 dataseten (GSE150010 stark vid P6 och borta vid P21c; GSE224563 borta vid P8 och stark vid P21).
 Med fyra aldersjamforelser over tva dataset ar en slumpmassig likhet i storlek inget fynd.
 Noterat har sa att det inte kan plockas upp senare som om det vore ett.
+
+---
+
+## 2026-11-24: multiome-grinden faller - fragmentfilerna hamtas inte
+
+De fyra multiome-h5 (199 MB) hamtades fore fragmentfilerna (5 GB) som en avsiktlig grind. 4/4
+sha256 OK. Grinden faller. Se `docs/externa_data_mognadsaxeln.md` avsnitt 8.
+
+**Orsak:** multiome-proven ar hel koklea, inte sorterad sensorisk epitel. Vid P8 ar **51,9 % av
+cellerna Mpz+** (Schwannceller). Vid P70 finns **inga harceller alls** (Pou4f3 och Atoh1 i 0,0 %
+av cellerna), och hela provet ar 396 respektive 754 celler varav 41-48 % icke-sensorisk epitel.
+
+Mitt forsta kriterium (">= 3x anrikning mot ovriga celler") gav ratt svar av fel skal: vid P70wt
+annoterades alla sex kluster som stodjecell, vilket gor en kvot mot ovriga meningslos. Kontrollen
+mot absoluta markornivaer bekraftade nejet men bytte orsak - fran "ingen anrikning" till "fel
+vavnadssammansattning och for fa celler".
+
+**Rattelse:** jag skrev i gar att P70-dovad ar "OtoSwitch:s faktiska malcell ... och den finns
+matt". Det var for optimistiskt, skrivet efter provlistan och artikelns sammanfattning men fore
+matning i filerna. Datan finns men bar inte fragan.
+
+**Notering om Hes5:** fran 0,3 % vid P70 far INTE dras slutsatsen att Sox2+-cellerna inte ar
+stodjeceller. Hes5 ar ett Notch-mal i neonatala stodjeceller och sjunker med mognaden - precis den
+sortens markorfelslut som regel 13 och klustringen redan straffat oss for.
+
+**Avgransning:** forfattarna identifierade uppenbarligen stodjeceller i dessa prover. Att vi inte
+kan det sager i forsta hand nagot om var panel och vart cellantal.

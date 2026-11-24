@@ -260,3 +260,77 @@ separationen (Ocm 47,3×).
 
 Att detta upptäcktes **före** förregistreringen och inte efter är hela poängen med att mäta
 replikatkonkordans först.
+
+---
+
+## 8. Multiome-grinden 2026-11-24: fragmentfilerna hämtas inte
+
+De fyra multiome-`.h5` hämtades först (199 MB), eftersom ett 10x multiome-h5 bär **båda**
+modaliteterna för samma celler — genuttryck för celltypning och en toppmatris för tillgänglighet.
+Fragmentfilerna är 5 GB och behövs bara om man vill anropa toppar vid egna regioner. Ordningen
+var en avsiktlig grind: går stödjeceller inte att identifiera finns ingen mognadsaxel att mäta,
+och 5 GB vore bortkastade.
+
+4/4 sha256 OK, båda modaliteterna närvarande (`Gene Expression`, `Peaks`), mm10.
+
+### Grinden faller
+
+`scripts/gate_multiome_celltypes.py`, driven av genuttryck (klustringens lärdom), Leiden på
+PCA, markörpanel per celltyp:
+
+| stadium | celler | stödjecell | hårcell |
+|---|---|---|---|
+| P1 | 10 043 | **OK** | **OK** |
+| P8 | 9 673 | EJ | EJ (22 celler) |
+| P70 wildtype | **396** | EJ | EJ |
+| P70 deafened | **754** | EJ | EJ |
+
+### Varför — och det är inte mitt kriterium som faller
+
+Mitt första kriterium var "≥ 3× anrikning mot övriga celler". Vid P70wt annoterades **alla sex
+kluster** som stödjecell, vilket gör en kvot mot övriga meningslös per konstruktion. Det var
+alltså värt att kontrollera om nejet var en artefakt. Absoluta markörnivåer:
+
+| stadium | celler | Sox2+ | Hes5+ | Pou4f3+ | Atoh1+ | Mpz+ | Epcam/Krt8 > 0,5 |
+|---|---|---|---|---|---|---|---|
+| P8 | 9 673 | 7,5 % | 2,3 % | 1,2 % | 0,6 % | **51,9 %** | 24 % |
+| P70wt | 396 | 15,7 % | 0,3 % | 0,3 % | **0,0 %** | 3,3 % | **41 %** |
+| P70deaf | 754 | 30,6 % | 0,1 % | 0,0 % | **0,0 %** | 2,9 % | **48 %** |
+
+Nejet är verkligt, men av en annan orsak än kriteriet antydde:
+
+1. **Multiome-proven är hel koklea, inte sorterad sensorisk epitel.** Vid P8 är **51,9 % av
+   cellerna Mpz+** — Schwannceller. Mesenkym och Schwann dominerar. Den sensoriska epitelen är
+   en liten minoritet.
+2. **Vid P70 finns inga hårceller alls** (Pou4f3 och Atoh1 i 0,0 % av cellerna). Det finns ingen
+   celltypsaxel att mäta där.
+3. **Cellantalet är för litet.** 396 och 754 celler totalt, varav Sox2+ 15,7 % och 30,6 % — alltså
+   ungefär 60 respektive 230 kandidater. Att jämföra med GSE157398:s 1 367 FACS-sorterade celler,
+   där vår egen klustring ändå förkastades två gånger.
+
+**Att Hes5 är frånvarande vid P70 är sannolikt väntad biologi, inte ett argument.** Hes5 är ett
+Notch-mål i neonatala stödjeceller och sjunker med mognaden. Det får inte användas som bevis för
+att Sox2+-cellerna inte är stödjeceller.
+
+**Och en ärlig avgränsning:** författarna identifierade uppenbarligen stödjeceller i dessa prover
+— det är grunden för deras slutsats om dövade möss. Att vi inte kan isolera en användbar
+population säger i första hand något om vår markörpanel och vårt cellantal, inte nödvändigtvis
+om deras analys. Påståendet här är begränsat: **med vår panel och vid dessa cellantal går det
+inte att få ut en stödjecellspopulation av användbar storlek.**
+
+### Beslut
+
+**Fragmentfilerna (~5 GB) hämtas inte.** Begränsningen sitter i cellpreparationen, inte i
+filformatet — fragment av samma celler löser varken frånvaron av hårceller vid P70 eller de 396
+cellerna.
+
+### Rättelse av avsnitt 3 och 6 i detta dokument
+
+Där skrev jag att scMultiome-fragmenten var "den enda kvarvarande vägen till tillgänglighet vid
+mogna åldrar" och att "P70-dövad är OtoSwitch:s faktiska målcell — den skadade vuxna
+stödjecellen — och den finns mätt".
+
+**Det var för optimistiskt.** Datan finns, men den bär inte den frågan: 754 celler hel koklea,
+48 % icke-sensorisk epitel, noll hårceller. Jag skrev det efter att ha läst provlistan och
+artikelns sammanfattning, innan jag hade mätt något i filerna. Det är precis den sortens
+andrahandsoptimism som regel 12 finns för.
