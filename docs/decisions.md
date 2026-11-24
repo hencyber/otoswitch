@@ -783,3 +783,29 @@ av samma sak, varav den ena buggig. Efter rattningen ger bada +3,551. **Tva olik
 fraga ar inte en konsistenskontroll - det ar ett fel som inte undersoktes.**
 
 Testsviten: 31 -> 85 tester.
+
+---
+
+## 2026-11-24: AGENTS.md ar en symlink till CLAUDE.md, inte en kopia
+
+En otrackad `AGENTS.md` dok upp i repot, byte-identisk med `CLAUDE.md` - sannolikt speglad av
+nagot verktyg. Tre alternativ, och valet handlar om vad som hander nar filerna glider ifran
+varandra.
+
+| alternativ | risk |
+|---|---|
+| gitignorera | Filen blir oversionerad och kan sta kvar med gamla regler nar CLAUDE.md andras. Ett verktyg som laser AGENTS.md foljer da **inaktuella projektregler**, tyst. |
+| committa som kopia | Tva filer med samma innehall som maste halls i synk for hand. Glidning ar inte en risk utan en tidsfraga. |
+| **symlink** | Ingen glidning ar mojlig. Bada filnamnen fungerar, en enda sanningskalla. |
+
+**Valt: symlink**, relativ, `AGENTS.md -> CLAUDE.md`. Git lagrar den som mode 120000.
+
+Skalet att det ar det *sakraste* och inte bara det snyggaste: projektets regler styr varje
+analys i repot. En andra kopia av dem som tystnar och blir gammal ar precis den sorts fel som ar
+svar att upptacka - ingen larmklocka ringer nar ett verktyg foljer fel regelfil. Skulle
+symlinken daremot inte fungera nagonstans (Windows-checkout, verktyg som inte foljer lankar)
+misslyckas den **synligt** i stallet for att tyst ge foraldrade regler. Hogt fel ar battre an
+tyst fel.
+
+Kontrollerat fore bytet: ingen kod, inget CI-steg och ingen konfiguration laser nagon av
+filerna (grep over *.py, *.yml, *.toml), och CI kor pa ubuntu-latest dar symlinkar fungerar.
