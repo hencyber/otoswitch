@@ -669,3 +669,29 @@ sortens markorfelslut som regel 13 och klustringen redan straffat oss for.
 
 **Avgransning:** forfattarna identifierade uppenbarligen stodjeceller i dessa prover. Att vi inte
 kan det sager i forsta hand nagot om var panel och vart cellantal.
+
+---
+
+## 2026-11-24: H3K27ac vid P1 bekraftar klass 1/2-uppdelningen - andra oberoende market
+
+Vid specificeringen av det saknade experimentet behovde jag ett forvantat utfall for
+celltypskontrollen, och citerade forst systerprojektets siffror. Enligt beslutet 2026-11-23 far
+deras matt inte anvandas, sa talen matees om ur primardata (GSE150010, genomnormaliserad H3K27ac,
+bada replikaten, vara mm10-koordinater):
+
+| element | klass | P1SC | P1HC | log2(SC/HC) |
+|---|---|---|---|---|
+| Eh5 | 2 | 1,541 | 0,122 | **+3,55** |
+| Eh7 | 2 | 1,331 | 0,066 | **+4,14** |
+| Eh1 | 1 | 0,308 | 5,383 | **-4,09** |
+| Eh3 | 1 | 0,000 | 4,565 | **-8,84** |
+
+**Klass 2 ar kraftigt SC-specifik i aktiv enhancer-markering, klass 1 kraftigt HC-specifik** -
+over 12 log2-enheters spann. Tillsammans med ATOH1 CUT&RUN (Eh1-Eh3 bundna, Eh5/Eh7 noll) ger
+**tva oberoende marken samma uppdelning**. Det ar projektets bast belagda biologiska fynd.
+
+**Och en notering om jamforbarhet:** Flotoswitch anger +5,69 / +6,02 for Eh5/Eh7 och -2,46 /
+-6,41 for Eh1/Eh3. Tecken och monster stammer exakt; magnituderna skiljer ~2 log2-enheter
+genomgaende. Sannolikt en annan normalisering. Att tva matningar pa samma rader kan vara
+konsistenta i riktning men inte i niva ar ett konkret argument for att alltid ange
+normaliseringen explicit.

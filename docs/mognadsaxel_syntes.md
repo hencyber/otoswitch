@@ -52,6 +52,23 @@ zebrafisk** — det stod uttryckligen som förbehåll i filen. ATOH1 CUT&RUN i E
 Klass 1 Eh1–Eh3 är ATOH1-bundna, klass 2 Eh5/Eh7 är det inte. Uppdelningen är inte längre en
 artöverföring.
 
+**Tillagt vid revidering 2: H3K27ac vid P1 ger samma uppdelning, oberoende av ATOH1-bindningen.**
+Egen mätning ur GSE150010, genomnormaliserad, båda replikaten:
+
+| element | klass | log2(P1SC/P1HC) H3K27ac |
+|---|---|---|
+| Eh5 | 2 | **+3,55** |
+| Eh7 | 2 | **+4,14** |
+| Eh1 | 1 | **−4,09** |
+| Eh3 | 1 | **−8,84** |
+
+Klass 2 är kraftigt stödjecellsspecifik i aktiv enhancer-markering, klass 1 kraftigt
+hårcellsspecifik — ett spann på över 12 log2-enheter. **Två oberoende märken ger samma
+uppdelning**, och det är nu projektets bäst belagda biologiska fynd.
+
+*Källa: egen mätning, verifierad mot primärdata. Systerprojektet anger samma tecken och mönster
+men magnituder ~2 log2-enheter högre, sannolikt annan normalisering; talen ovan är våra.*
+
 **Och en rättelse:** `Eh4` är märkt klass 1 men binder inte ATOH1. Klass 1 är inte homogen i mus,
 och tre av våra sex klass 1-element är Eh4-delar.
 
