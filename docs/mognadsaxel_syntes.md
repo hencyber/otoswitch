@@ -457,7 +457,13 @@ och SOX-anrikad, belagt i två dataset och tre märken.
 **Vad som inte håller.** **Storleken** på skillnaden mellan klass 2-lika toppar och matchad
 bakgrund. Vårt mått var −0,248 inom GSE150010 (n = 4 378, statistiskt starkt) men −0,048 i ett
 annat labbs data — samma tecken, 2,7× under det förregistrerade fönstret. Riktningen replikerar
-alltså, magnituden inte, och den senare är specifik för GSE150010:s toppanrop.
+alltså, magnituden inte.
+
+**Tillagt 2026-11-24:** varför magnituden inte replikerar är nu mätt, inte gissat
+(`docs/representationstest_resultat.md`). Att mäta på toppanrop i stället för kontinuerlig
+täckning förklarar **16 %** av gapet. Projektets tidigare formulering — att skillnaden var
+"specifik för GSE150010:s toppanrop" — var alltså mestadels fel. De återstående 84 % ligger i
+labb, protokoll eller P6 mot P8, och de två dataseten är genuint oense om storleken.
 
 **Vad som ändå är konsistent över båda dataseten.** Premissen förutsäger att klass 2-enhancers
 stängs ned *snabbare* än omgivningen. Varken GSE150010 (−0,262) eller GSE224563 (−0,041) visar

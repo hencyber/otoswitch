@@ -1,0 +1,70 @@
+{
+  "test": "Representationstest av magnitudfallet",
+  "prereg_commit": "5ef6bdf",
+  "git_commit": "5ef6bdf",
+  "timestamp_utc": "2026-11-24T10:19:09+00:00",
+  "genome_build": "mm10",
+  "mark": "H3K4me1",
+  "series": "GSE224563",
+  "contains_alphagenome_output": false,
+  "quick_mode": false,
+  "peakset_sha256": "d2c845d1c06112f58d0789c2a4a5ee5b312e907b95477ddd1edb8cd40c0e1fb1",
+  "n_peaks": 4378,
+  "n_background": 4354,
+  "target_fraction": {
+    "P1SC": 0.0479,
+    "P8SC": 0.0406
+  },
+  "thresholds": {
+    "P1SC": [
+      {
+        "file": "GSM7026018_P1_SC_H3K4me1_CutnTag_rep1.bw",
+        "threshold": 33.526260471343996,
+        "achieved_fraction": 0.04783186971360792
+      },
+      {
+        "file": "GSM7026019_P1_SC_H3K4me1_CutnTag_rep2.bw",
+        "threshold": 27.500881242752076,
+        "achieved_fraction": 0.047899833204683634
+      }
+    ],
+    "P8SC": [
+      {
+        "file": "GSM7026028_P8_SC_H3K4me1_CutnTag_rep1.bw",
+        "threshold": 34.011518931388856,
+        "achieved_fraction": 0.04059964302081391
+      },
+      {
+        "file": "GSM7026029_P8_SC_H3K4me1_CutnTag_rep2.bw",
+        "threshold": 36.04685939076424,
+        "achieved_fraction": 0.0406000227051216
+      }
+    ]
+  },
+  "arm_A_continuous": {
+    "klass2_median": -0.019835608688394978,
+    "background_median": 0.028228158599025048,
+    "difference": -0.048063767287420026,
+    "ci_lower_99": -0.09278192906575858
+  },
+  "arm_B_peaklike": {
+    "klass2_median": 0.0512885135485097,
+    "background_median": 0.13086745473025713,
+    "difference": -0.07957894118174744,
+    "ci_lower_99": -0.12271751085449648
+  },
+  "gse150010_reference": -0.248,
+  "fraction_of_gap_explained": 0.15762612642418003,
+  "r2_window": [
+    0.131,
+    0.524
+  ],
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "P1_troskeln_traffar_malet": true,
+    "R1_representationen_forstorar": true,
+    "R2_forstoringen_racker": false
+  },
+  "verdict": "DELFORKLARING"
+}
