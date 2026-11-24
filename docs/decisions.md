@@ -695,3 +695,38 @@ over 12 log2-enheters spann. Tillsammans med ATOH1 CUT&RUN (Eh1-Eh3 bundna, Eh5/
 genomgaende. Sannolikt en annan normalisering. Att tva matningar pa samma rader kan vara
 konsistenta i riktning men inte i niva ar ett konkret argument for att alltid ange
 normaliseringen explicit.
+
+---
+
+## 2026-11-24: kriterierna K0-K4 som kod; tva buggar hittade av testerna
+
+`src/otoswitch/criteria.py` (rena funktioner), `tests/test_criteria.py` (32 tester mot
+for hand raknade svar), `scripts/run_experiment_criteria.py` (korning + utvarderingsbarhet).
+Se `docs/experiment_som_saknas.md` avsnitt 10.
+
+**K0 ar korbar i dag** och kord: median log2(P1SC/P1HC) = +0,4878 over 4 567 toppar, med
+Eh5 +3,46, Eh7 +3,95, Eh1 -4,01, Eh3 -8,84. Inom 0,2 log2-enheter fran den oberoende
+matningen samma dag - tva implementationer som mots inom den toleransen.
+
+### Bugg 1: permutationstestet degenererar pa bimodal data
+
+`permutation_p` pa tva skarpt separerade konstanta fordelningar gav **p = 0,47 trots en
+skillnad pa 5,0**. Orsak: slas de ihop hamnar medianen av varje slumpad halva vid gransen
+mellan modera och hoppar mellan dem. K1 och K2 anvander darfor bootstrap-CI. Varning i
+docstringen, och ett test laser fast degenerationen sa att den inte tystas bort.
+
+**Paverkar INTE tidigare resultat.** Kontrollerat: klass 2-analysens log2(P1SC/P6SC)-
+fordelning har 89,5 % unika varden, vanligaste vardet i 5,8 % av fallen, jamna kvantiler.
+Kontinuerlig, inte bimodal. De rapporterade p-vardena star.
+
+### Bugg 2: "NO-GO" for ett experiment som aldrig gjorts
+
+`verdict()` behandlade ett **saknat** kriterium som ett **fallet**, sa en korning med bara
+K0 rapporterade "NO-GO (K1 faller)". Det hade kunnat lasas som ett vetenskapligt utfall.
+
+Fixat med uttrycklig precedens: K0 faller -> EJ TOLKBART; K1 faller -> NO-GO; saknas nagot
+obligatoriskt -> EJ UTVARDERAT. De tva forsta galler aven nar senare kriterier inte kordes.
+Regressionstest tillagt.
+
+Buggen fanns bara i rapporteringen, inte i matningen. **Ett kriterium som inte kunnat koras
+ar inte ett negativt resultat** - och koden far inte kunna pasta nagot annat.

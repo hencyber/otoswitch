@@ -262,3 +262,67 @@ efter två dagars analys fortfarande är oprövad.
 
 Regionerna är fastställda och versionshanterade. Kriterierna går att committa i förväg. Den
 beräkningsmässiga delen är byggd och testad — den väntar bara på ett mått som finns.
+
+---
+
+## 10. Kriterierna som körbar kod (2026-11-24)
+
+Kriterierna är nu implementerade, testade och delvis körda. Poängen: analysen är byggd
+**innan** datan finns, så ingen tröskel kan påverkas av att man sett siffrorna.
+
+| del | fil |
+|---|---|
+| K0–K4 som rena funktioner | `src/otoswitch/criteria.py` |
+| 32 tester mot för hand räknade svar | `tests/test_criteria.py` |
+| Körning och utvärderingsbarhet | `scripts/run_experiment_criteria.py` |
+
+Varje kriterium bär sitt misslyckandescenario **i koden**, så en rapport aldrig kan visa
+ett utfall utan att samtidigt visa vad kriteriet skulle ha fångat. Ett test kontrollerar
+att inget kriterium saknar sitt scenario.
+
+### K0 är körd på verklig data
+
+K0 behöver bara H3K27ac vid P1 SC och P1 HC, som finns. Det är en genomgående validering
+av hela kedjan — toppmängd, normalisering, kvoter, kriterielogik:
+
+```
+4567 toppar, median log2(P1SC/P1HC) = +0,4878
+  Eh5  klass 2   +3,455
+  Eh7  klass 2   +3,945
+  Eh1  klass 1   −4,009
+  Eh3  klass 1   −8,838
+PASS  K0_celltypskontroll
+Utfall: EJ UTVARDERAT (saknar K1, K2)
+```
+
+Talen ligger inom 0,2 log2-enheter från den oberoende mätning i avsnitt 6 (Eh5 +3,55,
+Eh7 +4,14, Eh1 −4,09, Eh3 −8,84). Skillnaden är en binningsdetalj — två implementationer
+som möts inom den toleransen är en rimlig konsistenskontroll.
+
+K1–K4 kan inte köras. När H3K27ac vid P6 och P21 finns körs de utan en rad ny kod.
+
+### Två verkliga buggar som testerna hittade
+
+**1. Permutationstestet degenererar på bimodal data.** `permutation_p` på två skarpt
+separerade fördelningar gav **p = 0,47 trots en skillnad på 5,0**: slås de ihop hamnar
+medianen av varje slumpad halva vid gränsen mellan modera och hoppar mellan dem.
+
+K1 och K2 använder därför **bootstrap-CI** i stället, vilket skattar osäkerheten i den
+observerade skillnaden. Varningen står i funktionens docstring och ett test låser fast
+degenerationen, så att den inte tystas bort.
+
+*Påverkar detta tidigare resultat?* Nej — kontrollerat. Klass 2-analysens
+log2(P1SC/P6SC)-fördelning har **89,5 % unika värden**, vanligaste värdet förekommer i
+5,8 % av fallen och kvantilerna är jämna. Den är kontinuerlig, inte bimodal, så
+permutationstestet var inte degenererat där. De rapporterade p-värdena står.
+
+**2. Utfallet sa "NO-GO" för ett experiment som aldrig gjorts.** `verdict()` behandlade
+ett **saknat** kriterium som ett **fallet**, så en körning med bara K0 rapporterade
+"NO-GO (K1 faller)". Det hade kunnat läsas som ett vetenskapligt resultat.
+
+Fixat med uttrycklig precedens: faller K0 → `EJ TOLKBART`; faller K1 → `NO-GO`; saknas
+något obligatoriskt → `EJ UTVARDERAT (saknar …)`. De två första gäller även om senare
+kriterier inte kördes, eftersom de beskeden är avgörande i sig. Regressionstest tillagt.
+
+Det är den allvarligaste buggen i dagens arbete, och den fanns bara i rapporteringen —
+inte i mätningen. **Ett kriterium som inte kunnat köras är inte ett negativt resultat.**
