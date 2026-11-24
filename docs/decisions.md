@@ -900,3 +900,44 @@ inte kant igen mina egna identifierarnamn hade jag raknat deras fas 5 som oberoe
 
 Argument for att varje resultatfil ska bara harkomst for sin **metod**, inte bara for sin data -
 pa samma satt som var CI redan kraver `git_commit` och `genome_build`.
+
+---
+
+## 2026-11-24: metyleringsaxeln provad mot EXTERNA DMR-anrop - klass 2 ar utarmade
+
+Forregistrering `f53153c`, resultat `docs/dmr_anrikning_resultat.md`.
+
+Granskningen av Flotoswitch avslojade att metylering finns vid P6. I stallet for ett fjarde
+kontinuerligt signaltest - och i stallet for att lita pa deras fas 5, som bygger pa var egen kod -
+anvandes **forfattarnas egna DMR-anrop**, deponerade i GSE224563: en extern regionmangd beraknad
+av dem, med deras metoder, pa deras data.
+
+| DMR-mangd | klass 2 | bakgrund | anrikning | p |
+|---|---|---|---|---|
+| **de novo SC-specific** | 0,55 % | 1,14 % | **0,48x** | 0,999 |
+| de novo HC-specific | 0,82 % | 1,76 % | 0,47x | 1,000 |
+| de novo common | 4,77 % | 5,59 % | 0,85x | 0,958 |
+| pre-established | 1,60 % | 1,17 % | **1,37x** | 0,057 |
+
+**E1 faller.** Klass 2-lika toppar ar inte anrikade i de novo SC-specifika DMR:er - de ar
+utarmade. Matchningen holl (ATAC-median 1,2550 mot 1,2128), och eftersom bakgrunden ocksa ar
+ATAC-oppna toppar ar den generella hypometyleringen av oppet kromatin kontrollerad.
+
+**E2 passerade men betyder ingenting**: bada varden ar utarmningar (0,48 mot 0,47), sa
+"SC mer an HC" ar sant pa tredje decimalen av tva nastan identiska negativa tal. Femte exemplet
+i projektet pa att ett kriterium kan passera av fel skal.
+
+`pre-established` ar enda mangden med anrikning (1,37x) men p = 0,057 mot forregistrerade 0,01 -
+inget resultat, noterat for att det ar det enda som pekar at annat hall.
+
+**Lagesbild:** fyra tester, tre marken, tva dataset, och nu en extern regiondefinition. Premissens
+prediktion har inte fatt stod i nagot av dem. Det ar inte samma sak som att premissen ar fel, men
+det ar fyra oberoende forsok att finna stodet dar det borde finnas.
+
+### Hazard: omkastade etiketter i GSE224563:s DAPT-prover
+
+GSM7026040 har titel `..._TDT_GFP_WGBS_rep1` men filnamn `..._TDT-cSC-...`; GSM7026042 har det
+omvanda. GSM7026044 har titeln `P6_SC_DAPT...` men `developmental stage: P0`, plus explant-kultur
+och Lfng-creERT2/Atoh1-GFP mot P6_SC:s in vivo NuTRAP. **Ingen DAPT-kontrast ar saker fran det
+publika materialet**, och den kontrast som skulle varit renast (GFP+ mot GFP- i samma explant) ar
+just den med omkastade etiketter. Skulle ha inverterat hela analysen om den anvants.

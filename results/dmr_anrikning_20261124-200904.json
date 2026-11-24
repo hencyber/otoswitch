@@ -1,0 +1,72 @@
+{
+  "test": "DMR-anrikning mot forfattarnas egna anrop",
+  "prereg_commit": "f53153c",
+  "external_source": "Nguyen et al., PNAS 2023, GSE224563",
+  "is_independent_of_our_methods": true,
+  "git_commit": "f53153c",
+  "timestamp_utc": "2026-11-24T19:09:04+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "quick_mode": false,
+  "peakset_sha256": "d2c845d1c06112f58d0789c2a4a5ee5b312e907b95477ddd1edb8cd40c0e1fb1",
+  "n_peaks": 4378,
+  "n_background": 4368,
+  "dmr_files": {
+    "GSE224563_DMR_de_novo_HC-specific.bed.gz": "eeb0ad6083f2a2c808c7a8173ab3e70897cbb9c98d4f703b8e2341f1eb766bc6",
+    "GSE224563_DMR_de_novo_SC-specific.bed.gz": "56d34876a525182975f55095a4ff403088e9e242edfd3bec8afcaa3c1e7a6b13",
+    "GSE224563_DMR_de_novo_common.bed.gz": "13a8d55940e36d00ceed6db7308d4080d6a52b7537ec6d0ef2c666492ebd71e0",
+    "GSE224563_DMR_pre-established.bed.gz": "e07faed73f8ea17122403f3b99caf6c4e7272728446679a9dcf1f1adad748439"
+  },
+  "primary_set": "DMR_de_novo_SC-specific",
+  "e1_min_fold": 2.0,
+  "results": {
+    "DMR_de_novo_SC-specific": {
+      "klass2_hits": 24,
+      "klass2_n": 4378,
+      "klass2_fraction": 0.00548195523069895,
+      "background_hits": 50,
+      "background_n": 4368,
+      "background_fraction": 0.011446886446886446,
+      "fold": 0.47890360895386025,
+      "p": 0.999000999000999
+    },
+    "DMR_de_novo_HC-specific": {
+      "klass2_hits": 36,
+      "klass2_n": 4378,
+      "klass2_fraction": 0.008222932846048425,
+      "background_hits": 77,
+      "background_n": 4368,
+      "background_fraction": 0.017628205128205128,
+      "fold": 0.46646455417583793,
+      "p": 1.0
+    },
+    "DMR_de_novo_common": {
+      "klass2_hits": 209,
+      "klass2_n": 4378,
+      "klass2_fraction": 0.04773869346733668,
+      "background_hits": 244,
+      "background_n": 4368,
+      "background_fraction": 0.055860805860805864,
+      "fold": 0.8546008732185517,
+      "p": 0.958041958041958
+    },
+    "DMR_pre-established": {
+      "klass2_hits": 70,
+      "klass2_n": 4378,
+      "klass2_fraction": 0.015989036089538604,
+      "background_hits": 51,
+      "background_n": 4368,
+      "background_fraction": 0.011675824175824176,
+      "fold": 1.3694139144922475,
+      "p": 0.056943056943056944
+    }
+  },
+  "n_permutations": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "E1_anrikning_i_de_novo_SC": false,
+    "E2_polaritet_SC_over_HC": true,
+    "E3_de_novo_over_forbefintligt": false
+  },
+  "verdict": "NO-GO (E1 faller)"
+}
