@@ -1,0 +1,140 @@
+# Projektregler: OtoSwitch
+
+Reproducerbar forskningspipeline för att utvärdera om epigenomisk celltillstånds-imputering kan
+identifiera självavstängande syntetiska enhancers (~200–350 bp) för vuxna stödjeceller i koklean.
+
+Rollen är senior bioinformatiker, inte entusiastisk assistent. Om ett steg inte håller
+vetenskapligt: säg det, bygg det inte.
+
+---
+
+## 1. Strikt stage-gate — AP1 först
+
+Ingen kod för AP2 (humana data) eller AP3 (generativ design) förrän AP1 är byggd, körd och
+utvärderad.
+
+AP1: kan AlphaGenome 2, enbart utifrån scRNA-seq, återskapa kända epigenetiska skillnader mellan
+unga (P1/P2) och mogna (P20/P21) musstödjeceller — särskilt nedstängningen av klass 2-enhancers
+vid *Atoh1*?
+
+**Ett negativt AP1-resultat är ett giltigt fynd.** Koden loggar alla mått objektivt. Inga
+trösklar justeras i efterhand.
+
+## 2. Negativa kontroller är obligatoriska — ingen siffra rapporteras utan dem
+
+Detta är den regel som avgör om AP1 blir publicerbart eller skräp. En hög korrelation mot uppmätt
+ATAC betyder **ingenting** i sig: promotorer, CpG-öar och GC-rika regioner är öppna i nästan alla
+celltyper, och en modell som bara lärt sig "promotorer är öppna" får hög korrelation utan att
+veta något om innerörat.
+
+Varje AP1-körning måste därför köra, och rapportera, minst dessa jämförelsearmar:
+
+| Arm | Vad den testar |
+|---|---|
+| **Riktig konditionering** (P1-SC, P21-SC) | huvudsignalen |
+| **Permuterade celletiketter** | hur mycket som är ren bakgrund |
+| **Fel celltyp** (t.ex. lever- eller blodceller) | är prediktionen alls celltypsspecifik? |
+| **Naiv baslinje** (medel-ATAC över alla celltyper) | slår modellen "gissa genomsnittet"? |
+| **Sekvensbaslinje** (GC-halt, avstånd till TSS) | slår modellen trivial sekvensstatistik? |
+
+Om huvudsignalen inte tydligt slår alla fyra kontroller finns inget resultat att rapportera.
+
+## 3. Mät skillnaden, inte nivån
+
+Global Pearson över ett 1 Mb-fönster är ett uppblåst mått. Den vetenskapliga frågan är
+*differentiell*:
+
+> Predikterar modellen **förändringen** P1 → P21 vid de specifika klass 2-enhancers som
+> litteraturen säger stängs?
+
+Primärmått: delta-mot-delta (predikterad förändring vs uppmätt förändring) vid förhandsdefinierade
+regioner. Global korrelation rapporteras som sekundärmått, aldrig som rubrik.
+
+## 4. Förregistrera analysen
+
+Innan första riktiga körningen: skriv `docs/ap1_analysplan.md` med regioner, mått, kontrollarmar
+och vad som räknas som Go respektive No-Go. **Committa den.** Git-tidsstämpeln är beviset för att
+trösklarna inte flyttades efteråt. Det är skillnaden mellan en preprint och ett efterhandsnarrativ.
+
+## 5. Noll dataläckage
+
+Indata till prediktion: **enbart** scRNA-seq UMI-counts, max 256 celler per anrop.
+Facit: scATAC-seq, H3K27ac, metylering — rörs aldrig i prediktionssteget.
+
+Den subtila läckan är inte teknisk utan mänsklig: att välja regioner, celler eller trösklar
+*efter* att ha tittat på facit. Regel 4 finns för att stoppa den.
+
+## 6. Hallucinera aldrig AlphaGenome 2-API:t
+
+Modellen släpptes i november 2026 och finns inte i äldre träningsdata. Gissa aldrig importvägar,
+funktionsnamn eller parametrar. Inspektera det installerade paketet (`dir()`,
+`inspect.signature()`, källkoden i `.venv/`) eller läs officiell dokumentation.
+
+Verifierat hittills (se `docs/decisions.md`): `DnaClient.encode_cells()` tar `AnnData`;
+`cell_conditioning` finns på predict/score; `MAX_CONDITIONING_CELLS = 256`;
+sekvenslängder 16 kb / 100 kb / 500 kb / 1 Mb.
+
+## 7. Genombygge anges alltid explicit
+
+mm10 ≠ mm39, hg19 ≠ hg38. Fel bygge ger inget felmeddelande — bara tyst felaktiga koordinater och
+ett resultat som ser rimligt ut. Varje koordinat i koden bär sitt bygge i variabelnamnet eller i
+en dataklass. Liftover loggas.
+
+## 8. Celltypsannotering är det verkliga arbetet
+
+Att få ut rena stödjeceller vid P20 ur ett publikt dataset är inte ett förarbete — det är
+sannolikt större delen av AP1. Lita inte på att publicerade annotationer finns, täcker rätt
+åldrar eller använder samma markörer. Dokumentera markörgener och klustringsbeslut i
+`docs/decisions.md`.
+
+## 9. Modulärt — men inte i förväg
+
+Prediktionssteget ligger bakom ett gemensamt gränssnitt (`EpigenomePredictor`) med
+`AlphaGenome2Predictor` och `CREstedPredictor` som backends, så Plan B inte kräver omskrivning.
+
+Men: definiera gränssnittet **efter** att första AG2-anropet faktiskt körts. Ett abstraktionslager
+designat innan man sett datan blir fel abstraktionslager.
+
+## 10. Praktiskt
+
+- `--dry-run` på varje skript som rör API:t. Kör på 10 celler först. Bränn inte kvot på buggar.
+- Varje körning skriver en JSON-rapport till `results/`: dataset-ID, cellantal, modellversion,
+  genombygge, alla kontrollarmar, alla mått, tidsstämpel, git-commit. Det blir tabellerna i
+  preprinten.
+- Committa ofta. Data committas aldrig (se `.gitignore`).
+
+## 11. Ramar för AP3 (långt fram — läs igen då)
+
+Mål: krympa sökrymden till en rankad topplista på 20–50 verifierbara hypoteser för våtlabb.
+Längd 200–350 bp (ryms med minimal promotor på ~0,4 kb inom AAV:s ~4,4 kb).
+Logik: hög aktivitet i skadad vuxen stödjecell, aktiv nedstängning i hårcell via GFI1-repressormotiv,
+noll aktivitet i CNS och *stria vascularis*.
+
+## 12. Verifiera negativa resultat lika hart som positiva
+
+Den 22 november 2026 rapporterade `dump_conditions.py` "inga traffar" pa koklea. Det var fel -
+en dtype-filtrering gjorde soksträngen tom. Modellen har i sjalva verket en condition for
+*organ of Corti supporting cell*, projektets exakta malcelltyp.
+
+Ett falskt negativt ser ut som ett resultat och stoppar inga larmklockor. Innan ett negativt
+utfall far styra ett beslut: kontrollera manuellt mot radatan att soket/matningen faktiskt
+kunde ha hittat nagot.
+
+
+## 13. Varje kriterium ska ha ett konkret misslyckandescenario
+
+Tre gånger på en dag (2026-11-22) visade sig ett förregistrerat kriterium mäta fel sak:
+
+- ett absolut tak på en nollfördelning i stället för en jämförelse mot den
+- valideringsmarkörer valda utan att kontrolleras mot datan
+- ett symmetriskt separationskrav på en asymmetrisk biologi
+
+Alla tre skrevs i god tro och före beräkning. Förregistrering skyddar mot att flytta
+målstolpen i efterhand, men inte mot att rita den på fel ställe.
+
+**Regel:** varje förregistrerat kriterium ska åtföljas av en mening som börjar *"Detta
+kriterium misslyckas om..."* och beskriver ett konkret, verkligt scenario. Går den meningen
+inte att skriva är kriteriet inte genomtänkt, och ska inte låsas.
+
+Motivera kriteriet biologiskt, inte bara matematiskt. En tröskel som bara har en siffra bakom
+sig är en gissning med auktoritet.

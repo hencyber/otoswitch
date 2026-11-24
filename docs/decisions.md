@@ -730,3 +730,56 @@ Regressionstest tillagt.
 
 Buggen fanns bara i rapporteringen, inte i matningen. **Ett kriterium som inte kunnat koras
 ar inte ett negativt resultat** - och koden far inte kunna pasta nagot annat.
+
+---
+
+## 2026-11-24: kodgranskning gav sex fynd; ett forregistrerat utfall andrades
+
+Full redovisning: `docs/granskning_20261124.md`. Sex bekraftade fynd i `src/otoswitch/` och
+`scripts/`, alla atgardade, samtliga mognadsanalyser omraknade.
+
+**Replikeringens utfall gick fran EJ REPLIKERAT till DELVIS REPLIKERAT.** R1 kravde p < 0,01
+och lag pa 0,011 - strax over. Med rattad kod ligger den pa 0,0030. Troskarna i `a982bb0` ar
+oforandrade; tva buggar i implementationen ar rattade.
+
+Slutsatsen blev mer precis, inte mer gynnsam: **riktningen replikerar (-0,048, samma tecken som
+originalets -0,248), storleken inte** (2,7x under R2-fonstret [0,131; 0,524]). R2 och R3 faller
+fortfarande.
+
+Att vara tydlig om granserna: jag andrade kod, inte trosklar, och en av buggarna innebar att
+koden inte ens implementerade det villkor som stod i forregistreringen. Men utfallet rorde sig
+over en troskel, och det ska lasas med den vetskapen. Gammal kod: `9875559`. Ny: HEAD.
+
+### De tva som betydde nagot
+
+**1. `maturity._profile` matte inte hela regionen.** `(end - start) // bin_size` ignorerade allt
+efter sista hela binen - i snitt 10,9 % av varje klass 2-lik topp, som mest 49,7 %. Eh5 (1096 bp)
+mattes som 1000 bp. Regioner smalare an bin_size gav dessutom tom profil och darmed NaN, vilket
+far kriterier att FAIL och ser ut som ett negativt vetenskapligt utfall i stallet for ett datafel.
+
+**2. Reproducerbarhetsvillkoret var asymmetriskt.** "Anropad i bada P1SC-replikaten" var
+implementerat som "anropad i replikat 1 och overlappande nagot i replikat 2". Mangden berodde pa
+filordningen: 81 980 mot 92 441 reproducerbara toppar. Nu `consensus_reproducible()`, symmetrisk
+av konstruktion.
+
+### Ovriga
+
+NaN gav ogiltig JSON i rapporterna (nu `null`); runnern dubblerade profilkoden och gav darfor
+andra svar an modulen; multiome-grindens kvot blev NaN vid ett enda kluster och lastes tyst som
+ett nej.
+
+### Vad omraknade siffror gav
+
+Klass 2: 4 567 -> 4 378 toppar, M1 -0,262 -> -0,248, SOX2 35,3/26,3 % -> 37,6/28,9 %. **Alla
+slutsatser oforandrade** (NO-GO). Del 1 oforandrat. Regel 12-kontrollen oforandrad (Eh5 76,0:e
+och Eh7 90,0:e percentilen, bada under 95). Celltypsaxeln helt oberord - den gar genom
+`measured.py`, dar 524288/128 = 4096 gar jamnt upp.
+
+### Rattelse av min egen formulering fran i gar
+
+Jag beskrev avvikelsen mellan runnern och den fristaende matningen (Eh5 +3,455 mot +3,55) som
+"en binningsdetalj" och "en rimlig konsistenskontroll". Det var fel. Det var tva implementationer
+av samma sak, varav den ena buggig. Efter rattningen ger bada +3,551. **Tva olika svar pa samma
+fraga ar inte en konsistenskontroll - det ar ett fel som inte undersoktes.**
+
+Testsviten: 31 -> 85 tester.

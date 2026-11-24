@@ -91,35 +91,52 @@ def main() -> int:
             m = labels == cl
             vals = {k: float(v[m].mean()) for k, v in scores.items()}
             best = max(vals, key=vals.get)
-            rest = {k: float(v[~m].mean()) for k, v in scores.items()}
-            ratio = vals[best] / max(rest[best], 1e-9)
+            # ~m kan vara tom om klustringen ger ett enda kluster. Da ar en kvot mot
+            # "ovriga celler" inte definierad, och float('nan') skulle tysta bli FAIL -
+            # ett falskt negativt av precis den sort regel 12 finns for. Vi markerar
+            # det i stallet explicit.
+            others = v_rest if (v_rest := (~m)).any() else None
+            rest = ({k: float(v[others].mean()) for k, v in scores.items()}
+                    if others is not None else None)
+            ratio = (vals[best] / max(rest[best], 1e-9)) if rest is not None else None
             rows.append({"kluster": cl, "n": int(m.sum()), "annotering": best,
                          "poang": round(vals[best], 4),
-                         "ratio_mot_ovriga": round(ratio, 2), **
+                         "ratio_mot_ovriga": (round(ratio, 2)
+                                              if ratio is not None else None), **
                          {k: round(v, 4) for k, v in vals.items()}})
 
         hdr = " ".join(f"{k[:9]:>9}" for k in scores)
         print(f"\n  {'kl':>3} {'n':>6} {hdr}  annotering  kvot")
         for r in rows:
             vals = " ".join(f"{r[k]:9.4f}" for k in scores)
+            kv = r["ratio_mot_ovriga"]
             print(f"  {r['kluster']:>3} {r['n']:6} {vals}  {r['annotering']:11} "
-                  f"{r['ratio_mot_ovriga']:5.2f}")
+                  + (f"{kv:5.2f}" if kv is not None else "  n/a"))
 
         def best_of(kind: str, rows: list = rows) -> dict | None:
             cand = [r for r in rows if r["annotering"] == kind]
             return max(cand, key=lambda r: r["poang"]) if cand else None
 
         hc, scl = best_of("harcell"), best_of("stodjecell")
-        ok_sc = bool(scl and scl["n"] >= MIN_CELLS and scl["ratio_mot_ovriga"] >= MIN_RATIO)
-        ok_hc = bool(hc and hc["n"] >= MIN_CELLS and hc["ratio_mot_ovriga"] >= MIN_RATIO)
-        print("\n  stodjecellskluster: "
-              + (f"{scl['kluster']} ({scl['n']} celler, {scl['ratio_mot_ovriga']:.2f}x)"
-                 if scl else "INGET")
-              + f"  -> {'OK' if ok_sc else 'EJ'}")
-        print("  harcellskluster:    "
-              + (f"{hc['kluster']} ({hc['n']} celler, {hc['ratio_mot_ovriga']:.2f}x)"
-                 if hc else "INGET")
-              + f"  -> {'OK' if ok_hc else 'EJ'}")
+
+        def identifiable(r: dict | None) -> bool:
+            """Ett oberakneligt varde far inte tyst bli ett nej - det ar inte samma sak."""
+            return bool(r and r["ratio_mot_ovriga"] is not None
+                        and r["n"] >= MIN_CELLS
+                        and r["ratio_mot_ovriga"] >= MIN_RATIO)
+
+        def describe(r: dict | None) -> str:
+            if r is None:
+                return "INGET"
+            kv = r["ratio_mot_ovriga"]
+            kvt = f"{kv:.2f}x" if kv is not None else "kvot ej berakningsbar"
+            return f"{r['kluster']} ({r['n']} celler, {kvt})"
+
+        ok_sc, ok_hc = identifiable(scl), identifiable(hc)
+        print(f"\n  stodjecellskluster: {describe(scl)}"
+              f"  -> {'OK' if ok_sc else 'EJ'}")
+        print(f"  harcellskluster:    {describe(hc)}"
+              f"  -> {'OK' if ok_hc else 'EJ'}")
 
         report[stage] = {"n_cells": int(ad.n_obs), "n_features": int(ad.n_vars),
                          "modalities": mods, "n_genes": int(gex.n_vars),

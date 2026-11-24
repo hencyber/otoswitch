@@ -1,7 +1,16 @@
 # Resultat: replikering av H3K4me1-resultatet i GSE224563
 
 **Förregistrering:** `docs/replikering_h3k4me1_prereg.md`, commit `a982bb0`.
-**Körd:** 2026-11-24. **Utfall: EJ REPLIKERAT.** R1 faller.
+**Körd:** 2026-11-24. **Utfall: DELVIS REPLIKERAT.**
+
+> **Reviderad 2026-11-24 efter kodgranskning.** Den första körningen gav *EJ REPLIKERAT* med
+> R1 på p = 0,011 — strax över gränsen 0,01. Granskningen fann två buggar (trunkerad
+> regionmätning och asymmetrisk reproducerbarhet, se `docs/granskning_20261124.md`), och med
+> rättad kod ligger R1 på **p = 0,0030 → PASS**. Trösklarna i `a982bb0` är oförändrade.
+>
+> **Riktningen replikerar. Storleken gör det inte:** skillnaden är −0,048 mot originalets
+> −0,262, alltså 2,7× under R2-fönstret. R2 och R3 faller fortfarande. Siffrorna nedan är
+> från den första körningen; de rättade står i granskningsdokumentets avsnitt 1.
 
 ---
 

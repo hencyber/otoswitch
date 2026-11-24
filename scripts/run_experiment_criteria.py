@@ -39,7 +39,7 @@ from otoswitch.criteria import (  # noqa: E402
     k4_canonical_elements,
     verdict,
 )
-from otoswitch.maturity import log_change  # noqa: E402
+from otoswitch.maturity import _profile, log_change  # noqa: E402
 
 PREREG_DOC = "docs/experiment_som_saknas.md"
 BIN = 100
@@ -76,23 +76,18 @@ def load(fn: str) -> tuple[dict[str, np.ndarray], float]:
 
 
 def score(stage: str, c: str, a: int, b: int, cache: dict) -> float:
+    """Genomnormaliserad medelsignal, via den DELADE profilfunktionen.
+
+    Tidigare aterimplementerades `maturity._profile` har, med en annan kantbehandling.
+    Samma storhet fick da tva olika varden: H3K27ac vid Eh5 blev +3,455 genom detta
+    skript men +3,55 genom den fristaende matningen. Nu finns en implementation.
+    """
     vals = []
     for fn in AVAILABLE[stage]:
         if fn not in cache:
             cache[fn] = load(fn)
         arrays, gscale = cache[fn]
-        arr = arrays.get(c)
-        if arr is None:
-            vals.append(0.0)
-            continue
-        n = max(1, (b - a) // BIN)
-        prof = np.zeros(n)
-        m = (arr[:, 1] > a) & (arr[:, 0] < b)
-        for s, e, v in arr[m]:
-            lo = max(0, int((s - a) // BIN))
-            hi = min(n, int(-(-(e - a) // BIN)))
-            if hi > lo:
-                np.maximum(prof[lo:hi], v, out=prof[lo:hi])
+        prof = _profile(arrays.get(c, np.empty((0, 3))), a, b, BIN)
         vals.append(float(prof.mean() / gscale))
     return float(np.mean(vals))
 

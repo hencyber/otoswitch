@@ -1,7 +1,14 @@
 # Resultat: genomtäckande klass 2-definition
 
 **Förregistrering:** `docs/klass2_genomtackande_prereg.md`, commit `ef05308`.
-**Körd:** 2026-11-23. **Utfall: NO-GO.** M1 faller — och i motsatt riktning mot hypotesen.
+**Körd:** 2026-11-23, **omräknad 2026-11-24** efter kodgranskning.
+**Utfall: NO-GO.** M1 faller — och i motsatt riktning mot hypotesen.
+
+> **Omräkningen ändrade inga slutsatser.** Två buggar rättade (se
+> `docs/granskning_20261124.md`): toppmängden går från 4 567 till **4 378**, M1-skillnaden
+> från −0,262 till **−0,248**, SOX2-anrikningen från 35,3/26,3 % till **37,6/28,9 %**
+> (p = 0,0010). V1, V2, V3 passerar; M1, M2 faller; M3 passerar. Siffrorna nedan är
+> förstakörningens.
 
 ---
 

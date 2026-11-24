@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from maturity_axis_part1 import load_tss  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch.maturity import log_change, region_score  # noqa: E402
+from otoswitch.maturity import consensus_reproducible, log_change, region_score  # noqa: E402
 
 PREREG = "ef05308"
 RAW = ROOT / "data" / "raw"
@@ -146,24 +146,27 @@ def main() -> int:
         return float(min(abs(mid - t[i - 1]), abs(mid - t[i])))
 
     # ---- definitionens fyra villkor ----
-    print("bygger toppmangder ...")
+    # Villkor 1 (reproducerbar i BADA P1SC-replikaten) byggs nu symmetriskt med
+    # consensus_reproducible. Tidigare itererades bara replikat 1:s toppar, vilket
+    # gjorde mangden beroende av filordningen (81 980 mot 92 441 reproducerbara
+    # toppar). Trosklarna ar oforandrade; bara implementationen ar rattad sa att den
+    # motsvarar det forregistrerade villkoret.
+    print("bygger toppmangder (symmetrisk konsensus) ...")
+    consensus = consensus_reproducible([sc[0][0], sc[1][0]])
+    print(f"  reproducerbara konsensusintervall: {len(consensus)}")
     klass2, far = [], []
-    for c, arr in sc[0][0].items():
-        for a_, b_, _ in arr:
-            a, b = int(a_), int(b_)
-            if not overlaps(sc[1][0], c, a, b):                 # 1 reproducerbar
-                continue
-            s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
-            if s < floor:                                       # 3 verklig topp
-                continue
-            h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
-            if log_change(s, h, floor) < RATIO_MIN:             # 4 SC-selektiv
-                continue
-            d = dist_to_s4d(c, a, b)
-            if d <= GENE_PAD:                                   # 2 genassocierad
-                klass2.append((c, a, b, s, h))
-            elif d > FAR_PAD:
-                far.append((c, a, b, s, h))
+    for c, a, b in consensus:
+        s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
+        if s < floor:                                       # 3 verklig topp
+            continue
+        h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
+        if log_change(s, h, floor) < RATIO_MIN:             # 4 SC-selektiv
+            continue
+        d = dist_to_s4d(c, a, b)
+        if d <= GENE_PAD:                                   # 2 genassocierad
+            klass2.append((c, a, b, s, h))
+        elif d > FAR_PAD:
+            far.append((c, a, b, s, h))
     print(f"  klass 2-lika: {len(klass2)}   (artikeln: 6 208, kvot "
           f"{len(klass2) / 6208:.2f})")
     print(f"  kontrollmangd > {FAR_PAD // 1000} kb fran S4D-TSS: {len(far)}")
@@ -196,18 +199,14 @@ def main() -> int:
     # bakgrund: reproducerbara P1SC-toppar som INTE ar klass 2-lika, kalibermatchade
     print("bygger kalibermatchad bakgrund ...")
     notk2 = []
-    for c, arr in sc[0][0].items():
-        for a_, b_, _ in arr:
-            a, b = int(a_), int(b_)
-            if not overlaps(sc[1][0], c, a, b):
-                continue
-            s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
-            if s < floor:
-                continue
-            h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
-            if log_change(s, h, floor) >= RATIO_MIN:
-                continue
-            notk2.append((c, a, b))
+    for c, a, b in consensus:                   # samma symmetriska konsensus
+        s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
+        if s < floor:
+            continue
+        h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
+        if log_change(s, h, floor) >= RATIO_MIN:
+            continue
+        notk2.append((c, a, b))
     print(f"  kandidater (ej klass 2-lika): {len(notk2)}")
     bgh = []
     by_chrom: dict[str, list] = {}

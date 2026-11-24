@@ -295,9 +295,16 @@ PASS  K0_celltypskontroll
 Utfall: EJ UTVARDERAT (saknar K1, K2)
 ```
 
-Talen ligger inom 0,2 log2-enheter från den oberoende mätning i avsnitt 6 (Eh5 +3,55,
-Eh7 +4,14, Eh1 −4,09, Eh3 −8,84). Skillnaden är en binningsdetalj — två implementationer
-som möts inom den toleransen är en rimlig konsistenskontroll.
+~~Talen ligger inom 0,2 log2-enheter från den oberoende mätningen. Skillnaden är en
+binningsdetalj — två implementationer som möts inom den toleransen är en rimlig
+konsistenskontroll.~~
+
+**Rättat 2026-11-24.** Det var inte en binningsdetalj utan en bugg: runnern
+återimplementerade `maturity._profile` med annan kantbehandling, och profilfunktionen
+mätte dessutom inte hela regionen. Efter rättningen ger runnern **Eh5 +3,551 och
+Eh7 +4,140** — identiskt med den fristående mätningen. Att kalla en avvikelse mellan två
+implementationer av samma sak för en "konsistenskontroll" var fel; det var två svar på
+samma fråga. Se `docs/granskning_20261124.md` fynd 5.
 
 K1–K4 kan inte köras. När H3K27ac vid P6 och P21 finns körs de utan en rad ny kod.
 

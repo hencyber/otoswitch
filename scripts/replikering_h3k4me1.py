@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from maturity_axis_part1 import load_tss  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch.maturity import log_change  # noqa: E402
+from otoswitch.maturity import consensus_reproducible, log_change  # noqa: E402
 
 PREREG = "a982bb0"
 RAW = ROOT / "data" / "raw"
@@ -157,25 +157,22 @@ def main() -> int:
         i = int(np.clip(np.searchsorted(t, mid), 1, len(t) - 1))
         return float(min(abs(mid - t[i - 1]), abs(mid - t[i])))
 
-    print("aterskapar klass 2-mangden ur de lasta villkoren ...")
+    print("aterskapar klass 2-mangden ur de lasta villkoren (symmetrisk konsensus) ...")
+    consensus = consensus_reproducible([sc[0][0], sc[1][0]])
     klass2, far, notk2 = [], [], []
-    for c, arr in sc[0][0].items():
-        for a_, b_, _ in arr:
-            a, b = int(a_), int(b_)
-            if not overlaps(sc[1][0], c, a, b):
-                continue
-            s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
-            if s < floor:
-                continue
-            h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
-            if log_change(s, h, floor) < RATIO_MIN:
-                notk2.append((c, a, b))
-                continue
-            d = dist(c, a, b)
-            if d <= GENE_PAD:
-                klass2.append((c, a, b))
-            elif d > FAR_PAD:
-                far.append((c, a, b))
+    for c, a, b in consensus:
+        s = float(np.mean([peak_sig(sc[k][0], sc[k][1], c, a, b) for k in (0, 1)]))
+        if s < floor:
+            continue
+        h = float(np.mean([peak_sig(hc[k][0], hc[k][1], c, a, b) for k in (0, 1)]))
+        if log_change(s, h, floor) < RATIO_MIN:
+            notk2.append((c, a, b))
+            continue
+        d = dist(c, a, b)
+        if d <= GENE_PAD:
+            klass2.append((c, a, b))
+        elif d > FAR_PAD:
+            far.append((c, a, b))
 
     bed = "\n".join(f"{c}\t{a}\t{b}" for c, a, b in sorted(klass2)) + "\n"
     bed_path = ROOT / "data" / "processed" / "klass2_lika_toppar.bed"

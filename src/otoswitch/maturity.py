@@ -65,8 +65,19 @@ def _load(raw: Path, filename: str) -> tuple[dict[str, np.ndarray], float]:
 
 
 def _profile(peaks: np.ndarray, start: int, end: int, bin_size: int) -> np.ndarray:
-    """Max signalValue per bin i [start, end). Bins utan topp far 0."""
-    n = (end - start) // bin_size
+    """Max signalValue per bin i [start, end). Bins utan topp far 0.
+
+    Antalet bins avrundas UPPAT, sa att hela regionen tacks. Med nedatavrundning
+    tappades alla baser efter sista hela binen tyst: i snitt 10,9 % av varje klass
+    2-lik topp och som mest 49,7 % (en 199 bp-topp mattes som 100 bp). Regioner
+    smalare an bin_size gav dessutom en tom profil, och `.mean()` pa den gav NaN
+    i stallet for ett varde eller ett tydligt fel.
+
+    Sista binen kan stracka sig forbi `end`, men `hit`-filtret nedan slapper bara
+    in toppar som overlappar [start, end), sa inget utanfor regionen raknas med.
+    """
+    span = max(0, end - start)
+    n = max(1, -(-span // bin_size))          # tak, aldrig tom
     out = np.zeros(n, dtype=float)
     if peaks.size == 0:
         return out
@@ -104,3 +115,42 @@ def region_score(raw: Path, stage: str, chrom: str, start: int, end: int,
 def log_change(early: float, late: float, pseudocount: float = PSEUDOCOUNT) -> float:
     """log2(tidigt / sent). Positivt = nedstangning med mognad."""
     return float(np.log2((early + pseudocount) / (late + pseudocount)))
+
+
+def _merge(intervals: np.ndarray) -> list[tuple[int, int]]:
+    """Sla ihop overlappande intervall. Forvantar sorterad (start, end)-array."""
+    out: list[list[int]] = []
+    for s, e in intervals:
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], int(e))
+        else:
+            out.append([int(s), int(e)])
+    return [(a, b) for a, b in out]
+
+
+def consensus_reproducible(
+    reps: list[dict[str, np.ndarray]],
+) -> list[tuple[str, int, int]]:
+    """Konsensusintervall som overlappar en topp i SAMTLIGA replikat.
+
+    Symmetrisk av konstruktion, och darmed oberoende av vilken fil som listas forst.
+
+    Den tidigare implementationen itererade over det forsta replikatets toppar och
+    kravde overlapp med det andra. Det gjorde mangden beroende av filordningen:
+    GSM4519366 forst gav 81 980 reproducerbara toppar, GSM4519367 forst gav 92 441 -
+    13 % skillnad. En topp som anropats i replikat 2 men inte i replikat 1 kunde
+    aldrig komma in, trots att forregistreringen formulerar villkoret symmetriskt
+    ("anropad i bada P1SC-replikaten").
+    """
+    chroms = sorted({c for r in reps for c in r})
+    out: list[tuple[str, int, int]] = []
+    for c in chroms:
+        present = [r[c] for r in reps if c in r and len(r[c])]
+        if len(present) != len(reps):
+            continue                       # kallad i alla replikat kravs
+        union = np.concatenate([a[:, :2] for a in present])
+        union = union[np.argsort(union[:, 0])]
+        for a, b in _merge(union):
+            if all(((arr[:, 1] > a) & (arr[:, 0] < b)).any() for arr in present):
+                out.append((c, a, b))
+    return out

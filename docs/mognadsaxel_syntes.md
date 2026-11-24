@@ -137,16 +137,20 @@ protokoll) med riktningen förutsagd i förväg, förregistrering `a982bb0`:
 
 | mått | GSE150010 (vårt) | GSE224563 | p |
 |---|---|---|---|
-| log2(P1SC / P6 resp. P8 SC) — **primärt** | **−0,262** | **−0,041** | 0,011 |
-| log2(P1SC / P21 SC) — sekundärt | −0,060 | −0,291 | 0,0010 |
+| log2(P1SC / P6 resp. P8 SC) — **primärt** | **−0,248** | **−0,048** | **0,0030** |
+| log2(P1SC / P21 SC) — sekundärt | −0,041 | −0,253 | 0,0010 |
+
+*Omräknat 2026-11-24 efter kodgranskning (`docs/granskning_20261124.md`). Trösklarna är
+oförändrade; två buggar i implementationen är rättade.*
 
 *Källa: `replikering_h3k4me1_20261124-002627.json`,
 `docs/replikering_h3k4me1_resultat.md`.*
 
-Vid det förregistrerade primärmåttet är effekten en sjättedel och når inte p < 0,01. Alla tre
-replikeringskriterier faller. **Åldersmönstret är dessutom omvänt** mellan dataseten: stark vid
-P6 och borta vid P21c i vårt, borta vid P8 och stark vid P21 i deras. Det är inte samma fenomen
-förskjutet i tid.
+**Reviderat 2026-11-24:** med rättad kod **passerar R1** (riktningen replikerar, p = 0,0030),
+medan R2 faller — effekten är 2,7× under det förregistrerade fönstret. Utfallet är därmed
+*delvis replikerat*, inte *ej replikerat*: **riktningen håller i två dataset, storleken bara i
+ett.** Åldersmönstret är fortfarande omvänt mellan dataseten (stark vid P6 och svag vid P21c i
+vårt, svag vid P8 och stark vid P21 i deras), så det är inte samma fenomen förskjutet i tid.
 
 Att P21-talet (−0,291) ligger nära vårt original (−0,262) är **ingen replikering**: P8 var
 förregistrerat som primärmått, och med fyra åldersjämförelser över två dataset är en slumpmässig
@@ -303,7 +307,7 @@ förregistreringsdisciplinen finns för att stoppa.
 | Extern validering, annat labb | **Godkänd** | ρ = 0,4709 / 0,4527 / 0,4532; Null A max 0,2232, Null B max 0,4599, p = 0,005 | `permutation_test_...230602.json` |
 | AlphaGenome 2 zero-shot, mus-koklea | **NO-GO** | ρ = 0,2393 [0,2133; 0,2642] mot naiv 0,1751 | `ap1_test1_...203552.json` |
 | **Mognadsaxeln** | **NO-GO i H3K4me1** | klass 2-lika +0,443 mot bakgrund +0,705 | `klass2_genomtackande_...232520.json` |
-| **Replikering av mognadsfyndet** | **EJ REPLIKERAT** (rev. 2026-11-24) | −0,041 mot originalets −0,262, p = 0,011 | `replikering_h3k4me1_...002627.json` |
+| **Replikering av mognadsfyndet** | **DELVIS REPLIKERAT** (rev. 2 2026-11-24) | riktningen håller (−0,048, p = 0,0030), storleken inte (R2 2,7× under fönstret) | `replikering_h3k4me1_...104338.json` |
 | **Klass 2-mängdens celltypsselektivitet** | **Belagd i två dataset** (rev. 2026-11-24) | SOX2 35,3 % mot 26,3 %; P1SC/P1HC **+0,669** i GSE224563 | samma två filer |
 | Tillgänglighetsaxeln (CUTAC) | **Omätbar** (rev. 2026-11-24) | replikatkonkordans 0,13–0,17, negativ i toppen | `qc_gse224563_*.json` |
 | Tillgänglighetsaxeln (scMultiome) | **Bär inte frågan** (rev. 2 2026-11-24) | 396/754 celler vid P70, 0,0 % Atoh1+, 51,9 % Mpz+ vid P8 | `gate_multiome_*.json` |
@@ -450,10 +454,10 @@ inte brus (över alla 20 permutationer), och för Eh7 sker den tidigt som litter
 Klass 1/2-uppdelningen har fysiskt stöd i mus via ATOH1 CUT&RUN. Klass 2-mängden är SC-selektiv
 och SOX-anrikad, belagt i två dataset och tre märken.
 
-**Vad som inte håller.** Att klass 2-lika toppar skulle *skilja sig* från matchad bakgrund i hur
-de tappar H3K4me1. Det var vårt mest konkreta mognadsfynd, det var statistiskt starkt inom ett
-dataset (n = 4 567, p = 0,001), och det replikerade inte i ett annat labbs data med riktningen
-förutsagd i förväg. Den troligaste förklaringen är en artefakt av GSE150010:s toppanrop.
+**Vad som inte håller.** **Storleken** på skillnaden mellan klass 2-lika toppar och matchad
+bakgrund. Vårt mått var −0,248 inom GSE150010 (n = 4 378, statistiskt starkt) men −0,048 i ett
+annat labbs data — samma tecken, 2,7× under det förregistrerade fönstret. Riktningen replikerar
+alltså, magnituden inte, och den senare är specifik för GSE150010:s toppanrop.
 
 **Vad som ändå är konsistent över båda dataseten.** Premissen förutsäger att klass 2-enhancers
 stängs ned *snabbare* än omgivningen. Varken GSE150010 (−0,262) eller GSE224563 (−0,041) visar

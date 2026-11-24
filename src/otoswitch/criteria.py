@@ -23,6 +23,21 @@ P_MAX = 0.01
 N_PERM_DEFAULT = 1_000
 
 
+def _jsonable(v):
+    """Gor ett varde sakert for json.dumps: NaN och inf blir None, dict/list rekursivt."""
+    if isinstance(v, bool) or v is None or isinstance(v, str):
+        return v
+    if isinstance(v, (int, np.integer)):
+        return int(v)
+    if isinstance(v, (float, np.floating)):
+        return float(v) if np.isfinite(v) else None
+    if isinstance(v, dict):
+        return {k: _jsonable(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple, np.ndarray)):
+        return [_jsonable(x) for x in v]
+    return v
+
+
 @dataclass
 class Outcome:
     """Utfallet för ett kriterium, med sitt misslyckandescenario."""
@@ -39,9 +54,18 @@ class Outcome:
                 f"{self.value:+.4f} (krav {self.threshold:+.3f})")
 
     def as_dict(self) -> dict:
+        """Serialiserbar form. Icke-finita tal blir None, inte NaN.
+
+        `json.dumps` skriver NaN som bart `NaN`, vilket inte ar giltig JSON enligt
+        RFC 8259: jq tolkar det som null, medan JavaScripts JSON.parse och R:s
+        jsonlite avvisar hela filen. Eftersom rapporterna i results/ ar avsedda att
+        bli preprintens tabeller far de inte kunna bli oparsbara. K3 ger NaN sa snart
+        medianen vid P1 inte overstiger P21 - ett fullt mojligt utfall.
+        """
         return {"name": self.name, "passed": bool(self.passed),
-                "value": float(self.value), "threshold": float(self.threshold),
-                "failure_scenario": self.failure_scenario, "detail": self.detail}
+                "value": _jsonable(self.value), "threshold": _jsonable(self.threshold),
+                "failure_scenario": self.failure_scenario,
+                "detail": {k: _jsonable(v) for k, v in self.detail.items()}}
 
 
 def permutation_p(a: np.ndarray, b: np.ndarray, rng: np.random.Generator,

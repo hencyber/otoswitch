@@ -1,0 +1,40 @@
+{
+  "test": "Regel 12-kontroll av mognadsaxeln del 1",
+  "is_preregistered_criterion": false,
+  "purpose": "avgora om K2:s FAIL beror pa biologi eller pa bakgrundskonstruktionen",
+  "may_only_strengthen_a_fail": true,
+  "git_commit": "07e0f10",
+  "timestamp_utc": "2026-11-24T09:44:14+00:00",
+  "genome_build": "mm10",
+  "mark": "H3K4me1",
+  "caliper": 0.25,
+  "pool": 120000,
+  "random_seed": 20261122,
+  "regions": [
+    {
+      "id": "Eh5",
+      "evaluable": true,
+      "target_p1sc": 2.5408083863157183,
+      "observed_log2_P1_P21c": 1.8317556378256394,
+      "n_candidates": 747,
+      "n_drawn": 200,
+      "background_p1sc_median": 2.237158476925488,
+      "background_median": 0.8871877216698638,
+      "background_p95": 7.69732404999565,
+      "percentile": 76.0
+    },
+    {
+      "id": "Eh7",
+      "evaluable": true,
+      "target_p1sc": 2.903456182988848,
+      "observed_log2_P1_P21c": 3.197499363095441,
+      "n_candidates": 615,
+      "n_drawn": 200,
+      "background_p1sc_median": 2.5352316976587685,
+      "background_median": 0.9580926504041736,
+      "background_p95": 4.476789243208476,
+      "percentile": 90.0
+    }
+  ],
+  "k2_fail_confirmed": true
+}
