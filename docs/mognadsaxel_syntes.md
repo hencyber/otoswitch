@@ -220,7 +220,23 @@ Dessutom: bara `.narrowPeak` är deponerat, inga BAM eller bigWig. DiffBind går
 | H3K27ac | ✓ | ✓ | **–** | **–** | **–** |
 | H3K27me3 | ✓ | ✓ | – | – | – |
 
-Mognadsaxeln kan alltså bara mätas i **H3K4me1**. Och H3K4me1 är priming, inte aktivitet.
+~~Mognadsaxeln kan alltså bara mätas i **H3K4me1**.~~ Och H3K4me1 är priming, inte aktivitet.
+
+> **Rättat 2026-11-24** (`docs/granskning_flotoswitch_v050.md` avsnitt 3). Påståendet var fel,
+> och det motsägs av vår egen inventering i `docs/externa_data_mognadsaxeln.md`, som noterar
+> WGBS vid P6. Korrekt är:
+>
+> | märke vid P6 | finns | mätt av oss |
+> |---|---|---|
+> | H3K4me1 | ja | ja |
+> | **DNA-metylering (WGBS)** | **ja** | **nej** |
+> | **H3K27me3** (P8, P21) | **ja** | **nej** |
+> | ATAC | nej | – |
+> | H3K27ac | nej | – |
+>
+> Det som inte finns vid P6 är **tillgänglighet och acetylering**. Jag generaliserade det
+> felaktigt till "bara H3K4me1". Metylering är dessutom det märke Nguyen et al. utpekar som
+> mekanismen, och det finns även en Notch-inhiberad perturbation (P6_SC_DAPT).
 
 **Revidering 2026-11-24.** Vi letade efter data utanför GSE150010 och hittade **GSE224563**
 (Nguyen et al., *PNAS* 2023, mm10): sorterade stödjeceller vid P1, P8 och P21 med H3K4me1,
@@ -476,10 +492,15 @@ mätning som stöder premissen. Det är en svagare position än igår, när jag 
 robust negativt resultat och en mekanistisk tolkning av det. Den här positionen är mer korrekt.
 
 **Och premissen är inte prövad — men nu vet vi varför.** Den kräver tillgänglighet eller
-acetylering i *sorterade* stödjeceller vid P6. Tre publicerade vägar prövades och alla tre är
-stängda: ATAC vid P6 deponerades aldrig, CUTAC vid P1/P8/P21 bär ingen reproducerbar signal
-(konkordans 0,13–0,17, negativ i toppen), och scMultiome vid P1/P8/P70 är hel koklea med 396–754
-celler vid P70 och noll hårceller. H3K27ac efter P1 existerar inte i GEO över huvud taget.
+acetylering i *sorterade* stödjeceller vid P6. Tre publicerade vägar till **tillgänglighet** prövades och alla
+tre är stängda: ATAC vid P6 deponerades aldrig, CUTAC vid P1/P8/P21 bär ingen reproducerbar
+signal (konkordans 0,13–0,17, negativ i toppen), och scMultiome vid P1/P8/P70 är hel koklea med
+396–754 celler vid P70 och noll hårceller. H3K27ac efter P1 existerar inte i GEO över huvud taget.
+
+**Rättelse 2026-11-24:** det gäller tillgänglighet och acetylering. **DNA-metylering vid P6 och
+H3K27me3 vid P8/P21 finns** (GSE224563, bigWig, mm10) och är omätta av oss. Metylering är det
+märke Nguyen et al. utpekar som mekanismen. Premissen är alltså oprövad i det märke som mest
+sannolikt bär den — inte för att datan saknas, utan för att vi inte mätt den.
 
 Det är skillnaden mellan "vi hittade den inte" och "den finns inte". Den andra formuleringen är
 den vi nu kan stå för, och den pekar på ett konkret experiment i stället för på fortsatt letande.

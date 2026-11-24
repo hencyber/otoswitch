@@ -850,3 +850,53 @@ Tva av korningarna begransades till chr6+chr18 - infort under felsokning for att
 trosklarna kalibrerats, men det stod INTE i forregistreringen och kapade n fran 4 378 till 463.
 Rattat genom att kalibrera trosklarna genomtackande i stallet; malfraktionerna (4,79 % / 4,06 %)
 ar de lasta.
+
+---
+
+## 2026-11-24: Flotoswitch v0.5.0 - kodflodet gar OtoSwitch -> Flotoswitch
+
+Full granskning: `docs/granskning_flotoswitch_v050.md`. Mappen och repot oforandrade; enbart
+lasningar.
+
+**Fyndet som andrar allt annat:** Flotoswitch v0.5.0:s `src/otoswitch/criteria.py` innehaller
+identifierare jag myntade i DETTA projekt i dag - `K0_celltypskontroll`, `K1_tappar_h3k27ac`,
+`K2_specifik_mot_bakgrund`, `failure_scenario` (7 forekomster i bada), `consensus_reproducible`,
+samma `REQUIRED`-tupel, plus var NaN-rattning och var kalibermatchning. Var fil skapades **10:08**
+(`07e0f10`), deras **18:02** (`9ad6b8c`) - atta timmar senare. Deras README anger att de laser
+`../OtoSwitch`.
+
+Att samma person kopierar sitt eget arbete mellan sina egna repon ar legitimt. Den epistemiska
+konsekvensen ar inte forhandlingsbar: **Flotoswitchs fas 5 kan inte vara oberoende bekraftelse av
+nagot i OtoSwitch.** Deras analyser anvander vara kriterier och vara trosklar.
+
+**Och jag var nara att rakna den som det.** Under granskningen beskrev jag forst deras fas 5-FAIL
+pa metylering som "oberoende konvergens" med vara H3K4me1-resultat. Det var fel - det ar var egen
+metod pa ett annat marke. Precis den cirkularitet regel 2 finns for.
+
+### Vad som ar vart att ta: pekaren till metyleringsaxeln
+
+Verifierat mot GEO, inte mot deras pastaende. GSE224563 har, som bigWig i mm10:
+
+- **WGBS** vid P1_HC, P1_SC, **P6_SC**, P21_SC och **P6_SC_DAPT** (10 filer)
+- **H3K27me3** CUT&Tag vid P1_HC, P1_SC, P8_SC, P21_SC (8 filer)
+
+**DNA-metylering finns vid P6** - exakt den alder litteraturen pekar pa, och det marke Nguyen et
+al. utpekar som mekanismen. Plus en Notch-inhiberad perturbation.
+
+### Rattelse av ett faktafel i var egen syntes
+
+`mognadsaxel_syntes.md` sa "mognadsaxeln kan alltsa bara matas i H3K4me1". Det ar fel. Det som
+inte finns vid P6 ar **tillganglighet och acetylering**; metylering och H3K27me3 finns.
+
+Varre: **var egen inventering motsager pastaendet.** `externa_data_mognadsaxeln.md` har raden
+`| WGBS (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |`. Vi noterade att datan fanns och skrev sedan en
+slutsats som bortsag fran det. Eget fel, men det var genomgangen av deras fas 5 som avslojade det.
+
+### Metodlardom
+
+**Kodateranvandning mellan egna projekt gor dem beroende, och beroendet ar osynligt i
+resultatfilerna.** Ingen av deras JSON-rapporter anger att kriterierna kommer harifran. Hade jag
+inte kant igen mina egna identifierarnamn hade jag raknat deras fas 5 som oberoende.
+
+Argument for att varje resultatfil ska bara harkomst for sin **metod**, inte bara for sin data -
+pa samma satt som var CI redan kraver `git_commit` och `genome_build`.
