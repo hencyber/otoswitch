@@ -1,0 +1,61 @@
+{
+  "test": "Genomtackande klass 2-definition",
+  "prereg_commit": "ef05308",
+  "git_commit": "ef05308",
+  "timestamp_utc": "2026-11-23T22:25:20+00:00",
+  "genome_build": "mm10",
+  "quick_mode": false,
+  "contains_alphagenome_output": false,
+  "definition": {
+    "floor": 0.6739000379689016,
+    "ratio_min": 0.585,
+    "gene_pad": 200000,
+    "far_pad": 500000,
+    "s4d_genes": 1142
+  },
+  "n_klass2": 4567,
+  "n_far": 21085,
+  "n_background": 4212,
+  "paper_n": 6208,
+  "ratio_to_paper": 0.7356636597938144,
+  "match_quality": {
+    "klass2_p1sc_h3k4me1_median": 1.2214557520319622,
+    "background_p1sc_h3k4me1_median": 1.260069199590896
+  },
+  "V3": {
+    "klass2_fraction": 0.35252901248084084,
+    "background_fraction": 0.26258309591642925,
+    "n_scanned_klass2": 4567,
+    "n_scanned_background": 4212,
+    "difference": 0.08994591656441159,
+    "p": 0.000999000999000999,
+    "paper_sox2_consensus": 0.4298,
+    "paper_sox3_consensus": 0.6508
+  },
+  "M1": {
+    "klass2_median": 0.4429868393261043,
+    "background_median": 0.7051324505211857,
+    "difference": -0.2621456111950814,
+    "p": 1.0
+  },
+  "M3": {
+    "far_median": 0.33752346347475387,
+    "difference": 0.1054633758513504,
+    "p": 0.000999000999000999
+  },
+  "secondary_P21c": {
+    "difference": -0.05959152461809136,
+    "p": 0.9790209790209791
+  },
+  "n_permutations": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "V1_Eh5_Eh7_ingar": true,
+    "V2_Eh1_Eh3_uteslutna": true,
+    "V3_SOX2_anrikad": true,
+    "M1_over_matchad_bakgrund": false,
+    "M2_skillnad_minst_0.5": false,
+    "M3_genassociation_bar_effekten": true
+  },
+  "verdict": "NO-GO (M1 faller)"
+}

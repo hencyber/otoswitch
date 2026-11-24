@@ -1,0 +1,734 @@
+{
+  "test": "Grind: celltypsidentifierbarhet i GSE224563 multiome",
+  "is_preregistered": false,
+  "purpose": "avgora om fragmentfilerna (~5 GB) ar varda att hamta",
+  "driven_by": "genuttryck (ej tillganglighet) - se klustring_resultat_v2.md",
+  "git_commit": "9da95dd",
+  "timestamp_utc": "2026-11-24T08:41:36+00:00",
+  "genome_build": "mm10",
+  "min_cells": 50,
+  "min_ratio": 3.0,
+  "panel": {
+    "harcell": [
+      "Ocm",
+      "Slc26a5",
+      "Otof",
+      "Myo15",
+      "Myo6",
+      "Myo7a",
+      "Pou4f3",
+      "Atoh1"
+    ],
+    "stodjecell": [
+      "Sox2",
+      "Hes5",
+      "Lfng",
+      "Prox1",
+      "Fgfr3",
+      "Sox10",
+      "Cdkn1b"
+    ],
+    "mesenkym": [
+      "Pou3f4",
+      "Tbx18"
+    ],
+    "schwann": [
+      "Fabp7",
+      "Mpz"
+    ]
+  },
+  "random_seed": 20261122,
+  "per_stage": {
+    "P1": {
+      "n_cells": 6065,
+      "n_features": 209675,
+      "modalities": [
+        "Gene Expression",
+        "Peaks"
+      ],
+      "n_genes": 32285,
+      "n_clusters": 16,
+      "clusters": [
+        {
+          "kluster": "0",
+          "n": 357,
+          "annotering": "mesenkym",
+          "poang": 1.2852,
+          "ratio_mot_ovriga": 30.64,
+          "harcell": 0.1599,
+          "stodjecell": 0.0518,
+          "mesenkym": 1.2852,
+          "schwann": 0.1389
+        },
+        {
+          "kluster": "1",
+          "n": 293,
+          "annotering": "stodjecell",
+          "poang": 0.3441,
+          "ratio_mot_ovriga": 0.91,
+          "harcell": 0.1374,
+          "stodjecell": 0.3441,
+          "mesenkym": 0.2043,
+          "schwann": 0.1459
+        },
+        {
+          "kluster": "2",
+          "n": 737,
+          "annotering": "stodjecell",
+          "poang": 0.4562,
+          "ratio_mot_ovriga": 1.25,
+          "harcell": 0.0793,
+          "stodjecell": 0.4562,
+          "mesenkym": 0.0126,
+          "schwann": 0.1592
+        },
+        {
+          "kluster": "3",
+          "n": 1326,
+          "annotering": "stodjecell",
+          "poang": 0.6441,
+          "ratio_mot_ovriga": 2.15,
+          "harcell": 0.1477,
+          "stodjecell": 0.6441,
+          "mesenkym": 0.0673,
+          "schwann": 0.2784
+        },
+        {
+          "kluster": "4",
+          "n": 693,
+          "annotering": "stodjecell",
+          "poang": 0.1169,
+          "ratio_mot_ovriga": 0.29,
+          "harcell": 0.1058,
+          "stodjecell": 0.1169,
+          "mesenkym": 0.0083,
+          "schwann": 0.0781
+        },
+        {
+          "kluster": "5",
+          "n": 183,
+          "annotering": "stodjecell",
+          "poang": 0.2004,
+          "ratio_mot_ovriga": 0.53,
+          "harcell": 0.1922,
+          "stodjecell": 0.2004,
+          "mesenkym": 0.0574,
+          "schwann": 0.0909
+        },
+        {
+          "kluster": "6",
+          "n": 339,
+          "annotering": "stodjecell",
+          "poang": 0.262,
+          "ratio_mot_ovriga": 0.69,
+          "harcell": 0.1212,
+          "stodjecell": 0.262,
+          "mesenkym": 0.0367,
+          "schwann": 0.1872
+        },
+        {
+          "kluster": "7",
+          "n": 515,
+          "annotering": "harcell",
+          "poang": 0.6548,
+          "ratio_mot_ovriga": 4.6,
+          "harcell": 0.6548,
+          "stodjecell": 0.5481,
+          "mesenkym": 0.0621,
+          "schwann": 0.2387
+        },
+        {
+          "kluster": "8",
+          "n": 148,
+          "annotering": "stodjecell",
+          "poang": 1.4041,
+          "ratio_mot_ovriga": 4.02,
+          "harcell": 0.1566,
+          "stodjecell": 1.4041,
+          "mesenkym": 0.0364,
+          "schwann": 0.054
+        },
+        {
+          "kluster": "9",
+          "n": 652,
+          "annotering": "harcell",
+          "poang": 0.1234,
+          "ratio_mot_ovriga": 0.64,
+          "harcell": 0.1234,
+          "stodjecell": 0.1013,
+          "mesenkym": 0.0109,
+          "schwann": 0.0473
+        },
+        {
+          "kluster": "10",
+          "n": 363,
+          "annotering": "schwann",
+          "poang": 0.1507,
+          "ratio_mot_ovriga": 0.83,
+          "harcell": 0.0818,
+          "stodjecell": 0.0987,
+          "mesenkym": 0.0084,
+          "schwann": 0.1507
+        },
+        {
+          "kluster": "11",
+          "n": 114,
+          "annotering": "harcell",
+          "poang": 1.1167,
+          "ratio_mot_ovriga": 6.64,
+          "harcell": 1.1167,
+          "stodjecell": 0.1505,
+          "mesenkym": 0.0,
+          "schwann": 0.061
+        },
+        {
+          "kluster": "12",
+          "n": 220,
+          "annotering": "stodjecell",
+          "poang": 0.2357,
+          "ratio_mot_ovriga": 0.62,
+          "harcell": 0.0818,
+          "stodjecell": 0.2357,
+          "mesenkym": 0.0183,
+          "schwann": 0.1028
+        },
+        {
+          "kluster": "13",
+          "n": 36,
+          "annotering": "stodjecell",
+          "poang": 1.2745,
+          "ratio_mot_ovriga": 3.45,
+          "harcell": 0.106,
+          "stodjecell": 1.2745,
+          "mesenkym": 0.0,
+          "schwann": 0.0235
+        },
+        {
+          "kluster": "14",
+          "n": 41,
+          "annotering": "schwann",
+          "poang": 1.7864,
+          "ratio_mot_ovriga": 10.58,
+          "harcell": 0.0795,
+          "stodjecell": 0.2041,
+          "mesenkym": 0.0,
+          "schwann": 1.7864
+        },
+        {
+          "kluster": "15",
+          "n": 48,
+          "annotering": "schwann",
+          "poang": 1.1927,
+          "ratio_mot_ovriga": 6.95,
+          "harcell": 0.0708,
+          "stodjecell": 0.9126,
+          "mesenkym": 0.0175,
+          "schwann": 1.1927
+        }
+      ],
+      "sc_cluster": {
+        "kluster": "8",
+        "n": 148,
+        "annotering": "stodjecell",
+        "poang": 1.4041,
+        "ratio_mot_ovriga": 4.02,
+        "harcell": 0.1566,
+        "stodjecell": 1.4041,
+        "mesenkym": 0.0364,
+        "schwann": 0.054
+      },
+      "hc_cluster": {
+        "kluster": "11",
+        "n": 114,
+        "annotering": "harcell",
+        "poang": 1.1167,
+        "ratio_mot_ovriga": 6.64,
+        "harcell": 1.1167,
+        "stodjecell": 0.1505,
+        "mesenkym": 0.0,
+        "schwann": 0.061
+      },
+      "sc_identifiable": true,
+      "hc_identifiable": true,
+      "missing_genes": {}
+    },
+    "P70deaf": {
+      "n_cells": 754,
+      "n_features": 145350,
+      "modalities": [
+        "Gene Expression",
+        "Peaks"
+      ],
+      "n_genes": 32292,
+      "n_clusters": 8,
+      "clusters": [
+        {
+          "kluster": "0",
+          "n": 49,
+          "annotering": "stodjecell",
+          "poang": 0.2922,
+          "ratio_mot_ovriga": 0.76,
+          "harcell": 0.1366,
+          "stodjecell": 0.2922,
+          "mesenkym": 0.0119,
+          "schwann": 0.0369
+        },
+        {
+          "kluster": "1",
+          "n": 143,
+          "annotering": "stodjecell",
+          "poang": 0.4506,
+          "ratio_mot_ovriga": 1.25,
+          "harcell": 0.1879,
+          "stodjecell": 0.4506,
+          "mesenkym": 0.0381,
+          "schwann": 0.0223
+        },
+        {
+          "kluster": "2",
+          "n": 56,
+          "annotering": "stodjecell",
+          "poang": 0.3683,
+          "ratio_mot_ovriga": 0.97,
+          "harcell": 0.2392,
+          "stodjecell": 0.3683,
+          "mesenkym": 0.0,
+          "schwann": 0.0222
+        },
+        {
+          "kluster": "3",
+          "n": 228,
+          "annotering": "stodjecell",
+          "poang": 0.3674,
+          "ratio_mot_ovriga": 0.96,
+          "harcell": 0.0865,
+          "stodjecell": 0.3674,
+          "mesenkym": 0.0108,
+          "schwann": 0.006
+        },
+        {
+          "kluster": "4",
+          "n": 15,
+          "annotering": "stodjecell",
+          "poang": 0.0859,
+          "ratio_mot_ovriga": 0.22,
+          "harcell": 0.0701,
+          "stodjecell": 0.0859,
+          "mesenkym": 0.0689,
+          "schwann": 0.0
+        },
+        {
+          "kluster": "5",
+          "n": 58,
+          "annotering": "stodjecell",
+          "poang": 0.5889,
+          "ratio_mot_ovriga": 1.63,
+          "harcell": 0.2177,
+          "stodjecell": 0.5889,
+          "mesenkym": 0.0563,
+          "schwann": 0.0
+        },
+        {
+          "kluster": "6",
+          "n": 158,
+          "annotering": "stodjecell",
+          "poang": 0.3915,
+          "ratio_mot_ovriga": 1.04,
+          "harcell": 0.2059,
+          "stodjecell": 0.3915,
+          "mesenkym": 0.0128,
+          "schwann": 0.0161
+        },
+        {
+          "kluster": "7",
+          "n": 47,
+          "annotering": "mesenkym",
+          "poang": 0.2669,
+          "ratio_mot_ovriga": 12.74,
+          "harcell": 0.0859,
+          "stodjecell": 0.102,
+          "mesenkym": 0.2669,
+          "schwann": 0.006
+        }
+      ],
+      "sc_cluster": {
+        "kluster": "5",
+        "n": 58,
+        "annotering": "stodjecell",
+        "poang": 0.5889,
+        "ratio_mot_ovriga": 1.63,
+        "harcell": 0.2177,
+        "stodjecell": 0.5889,
+        "mesenkym": 0.0563,
+        "schwann": 0.0
+      },
+      "hc_cluster": null,
+      "sc_identifiable": false,
+      "hc_identifiable": false,
+      "missing_genes": {}
+    },
+    "P70wt": {
+      "n_cells": 396,
+      "n_features": 110571,
+      "modalities": [
+        "Gene Expression",
+        "Peaks"
+      ],
+      "n_genes": 32292,
+      "n_clusters": 6,
+      "clusters": [
+        {
+          "kluster": "0",
+          "n": 139,
+          "annotering": "stodjecell",
+          "poang": 0.3462,
+          "ratio_mot_ovriga": 0.87,
+          "harcell": 0.2124,
+          "stodjecell": 0.3462,
+          "mesenkym": 0.0201,
+          "schwann": 0.0189
+        },
+        {
+          "kluster": "1",
+          "n": 85,
+          "annotering": "stodjecell",
+          "poang": 0.3492,
+          "ratio_mot_ovriga": 0.9,
+          "harcell": 0.1005,
+          "stodjecell": 0.3492,
+          "mesenkym": 0.0,
+          "schwann": 0.0207
+        },
+        {
+          "kluster": "2",
+          "n": 71,
+          "annotering": "stodjecell",
+          "poang": 0.4594,
+          "ratio_mot_ovriga": 1.27,
+          "harcell": 0.2443,
+          "stodjecell": 0.4594,
+          "mesenkym": 0.0538,
+          "schwann": 0.0486
+        },
+        {
+          "kluster": "3",
+          "n": 34,
+          "annotering": "stodjecell",
+          "poang": 0.2218,
+          "ratio_mot_ovriga": 0.56,
+          "harcell": 0.1443,
+          "stodjecell": 0.2218,
+          "mesenkym": 0.1375,
+          "schwann": 0.0
+        },
+        {
+          "kluster": "4",
+          "n": 35,
+          "annotering": "stodjecell",
+          "poang": 0.3935,
+          "ratio_mot_ovriga": 1.04,
+          "harcell": 0.2998,
+          "stodjecell": 0.3935,
+          "mesenkym": 0.0152,
+          "schwann": 0.0186
+        },
+        {
+          "kluster": "5",
+          "n": 32,
+          "annotering": "stodjecell",
+          "poang": 0.572,
+          "ratio_mot_ovriga": 1.58,
+          "harcell": 0.3163,
+          "stodjecell": 0.572,
+          "mesenkym": 0.0,
+          "schwann": 0.0
+        }
+      ],
+      "sc_cluster": {
+        "kluster": "5",
+        "n": 32,
+        "annotering": "stodjecell",
+        "poang": 0.572,
+        "ratio_mot_ovriga": 1.58,
+        "harcell": 0.3163,
+        "stodjecell": 0.572,
+        "mesenkym": 0.0,
+        "schwann": 0.0
+      },
+      "hc_cluster": null,
+      "sc_identifiable": false,
+      "hc_identifiable": false,
+      "missing_genes": {}
+    },
+    "P8": {
+      "n_cells": 9673,
+      "n_features": 118449,
+      "modalities": [
+        "Gene Expression",
+        "Peaks"
+      ],
+      "n_genes": 32292,
+      "n_clusters": 22,
+      "clusters": [
+        {
+          "kluster": "0",
+          "n": 565,
+          "annotering": "schwann",
+          "poang": 0.5069,
+          "ratio_mot_ovriga": 0.57,
+          "harcell": 0.1728,
+          "stodjecell": 0.1036,
+          "mesenkym": 0.2079,
+          "schwann": 0.5069
+        },
+        {
+          "kluster": "1",
+          "n": 433,
+          "annotering": "schwann",
+          "poang": 0.3331,
+          "ratio_mot_ovriga": 0.37,
+          "harcell": 0.1039,
+          "stodjecell": 0.1668,
+          "mesenkym": 0.0643,
+          "schwann": 0.3331
+        },
+        {
+          "kluster": "2",
+          "n": 334,
+          "annotering": "schwann",
+          "poang": 2.0591,
+          "ratio_mot_ovriga": 2.49,
+          "harcell": 0.2235,
+          "stodjecell": 0.1737,
+          "mesenkym": 0.8126,
+          "schwann": 2.0591
+        },
+        {
+          "kluster": "3",
+          "n": 1643,
+          "annotering": "schwann",
+          "poang": 1.1274,
+          "ratio_mot_ovriga": 1.38,
+          "harcell": 0.2371,
+          "stodjecell": 0.1648,
+          "mesenkym": 0.8772,
+          "schwann": 1.1274
+        },
+        {
+          "kluster": "4",
+          "n": 328,
+          "annotering": "mesenkym",
+          "poang": 1.2197,
+          "ratio_mot_ovriga": 1.93,
+          "harcell": 0.2405,
+          "stodjecell": 0.0663,
+          "mesenkym": 1.2197,
+          "schwann": 0.5044
+        },
+        {
+          "kluster": "5",
+          "n": 797,
+          "annotering": "schwann",
+          "poang": 2.7338,
+          "ratio_mot_ovriga": 3.89,
+          "harcell": 0.1586,
+          "stodjecell": 0.26,
+          "mesenkym": 0.1062,
+          "schwann": 2.7338
+        },
+        {
+          "kluster": "6",
+          "n": 378,
+          "annotering": "schwann",
+          "poang": 1.4981,
+          "ratio_mot_ovriga": 1.77,
+          "harcell": 0.0848,
+          "stodjecell": 0.1654,
+          "mesenkym": 0.0803,
+          "schwann": 1.4981
+        },
+        {
+          "kluster": "7",
+          "n": 167,
+          "annotering": "schwann",
+          "poang": 2.2934,
+          "ratio_mot_ovriga": 2.72,
+          "harcell": 0.1172,
+          "stodjecell": 0.1927,
+          "mesenkym": 0.0862,
+          "schwann": 2.2934
+        },
+        {
+          "kluster": "8",
+          "n": 249,
+          "annotering": "mesenkym",
+          "poang": 0.7483,
+          "ratio_mot_ovriga": 1.15,
+          "harcell": 0.1659,
+          "stodjecell": 0.0642,
+          "mesenkym": 0.7483,
+          "schwann": 0.2862
+        },
+        {
+          "kluster": "9",
+          "n": 962,
+          "annotering": "mesenkym",
+          "poang": 0.9627,
+          "ratio_mot_ovriga": 1.56,
+          "harcell": 0.1855,
+          "stodjecell": 0.0518,
+          "mesenkym": 0.9627,
+          "schwann": 0.2584
+        },
+        {
+          "kluster": "10",
+          "n": 392,
+          "annotering": "schwann",
+          "poang": 1.0514,
+          "ratio_mot_ovriga": 1.22,
+          "harcell": 0.0575,
+          "stodjecell": 0.041,
+          "mesenkym": 0.2602,
+          "schwann": 1.0514
+        },
+        {
+          "kluster": "11",
+          "n": 290,
+          "annotering": "schwann",
+          "poang": 0.3069,
+          "ratio_mot_ovriga": 0.35,
+          "harcell": 0.0922,
+          "stodjecell": 0.0641,
+          "mesenkym": 0.0702,
+          "schwann": 0.3069
+        },
+        {
+          "kluster": "12",
+          "n": 1298,
+          "annotering": "mesenkym",
+          "poang": 0.7737,
+          "ratio_mot_ovriga": 1.22,
+          "harcell": 0.2189,
+          "stodjecell": 0.0395,
+          "mesenkym": 0.7737,
+          "schwann": 0.2701
+        },
+        {
+          "kluster": "13",
+          "n": 414,
+          "annotering": "mesenkym",
+          "poang": 1.17,
+          "ratio_mot_ovriga": 1.86,
+          "harcell": 0.1785,
+          "stodjecell": 0.0397,
+          "mesenkym": 1.17,
+          "schwann": 0.3889
+        },
+        {
+          "kluster": "14",
+          "n": 372,
+          "annotering": "mesenkym",
+          "poang": 0.9494,
+          "ratio_mot_ovriga": 1.49,
+          "harcell": 0.1555,
+          "stodjecell": 0.04,
+          "mesenkym": 0.9494,
+          "schwann": 0.2801
+        },
+        {
+          "kluster": "15",
+          "n": 31,
+          "annotering": "schwann",
+          "poang": 0.2916,
+          "ratio_mot_ovriga": 0.33,
+          "harcell": 0.1202,
+          "stodjecell": 0.1511,
+          "mesenkym": 0.0692,
+          "schwann": 0.2916
+        },
+        {
+          "kluster": "16",
+          "n": 75,
+          "annotering": "schwann",
+          "poang": 2.3872,
+          "ratio_mot_ovriga": 2.78,
+          "harcell": 0.1686,
+          "stodjecell": 0.2759,
+          "mesenkym": 0.1695,
+          "schwann": 2.3872
+        },
+        {
+          "kluster": "17",
+          "n": 143,
+          "annotering": "schwann",
+          "poang": 1.1909,
+          "ratio_mot_ovriga": 1.38,
+          "harcell": 0.2165,
+          "stodjecell": 0.225,
+          "mesenkym": 0.6426,
+          "schwann": 1.1909
+        },
+        {
+          "kluster": "18",
+          "n": 207,
+          "annotering": "schwann",
+          "poang": 0.2784,
+          "ratio_mot_ovriga": 0.32,
+          "harcell": 0.1604,
+          "stodjecell": 0.0435,
+          "mesenkym": 0.0974,
+          "schwann": 0.2784
+        },
+        {
+          "kluster": "19",
+          "n": 535,
+          "annotering": "mesenkym",
+          "poang": 1.3158,
+          "ratio_mot_ovriga": 2.15,
+          "harcell": 0.2022,
+          "stodjecell": 0.0481,
+          "mesenkym": 1.3158,
+          "schwann": 0.5235
+        },
+        {
+          "kluster": "20",
+          "n": 22,
+          "annotering": "harcell",
+          "poang": 1.3426,
+          "ratio_mot_ovriga": 7.46,
+          "harcell": 1.3426,
+          "stodjecell": 0.0612,
+          "mesenkym": 0.069,
+          "schwann": 0.3836
+        },
+        {
+          "kluster": "21",
+          "n": 38,
+          "annotering": "schwann",
+          "poang": 0.1835,
+          "ratio_mot_ovriga": 0.21,
+          "harcell": 0.0121,
+          "stodjecell": 0.0503,
+          "mesenkym": 0.058,
+          "schwann": 0.1835
+        }
+      ],
+      "sc_cluster": null,
+      "hc_cluster": {
+        "kluster": "20",
+        "n": 22,
+        "annotering": "harcell",
+        "poang": 1.3426,
+        "ratio_mot_ovriga": 7.46,
+        "harcell": 1.3426,
+        "stodjecell": 0.0612,
+        "mesenkym": 0.069,
+        "schwann": 0.3836
+      },
+      "sc_identifiable": false,
+      "hc_identifiable": false,
+      "missing_genes": {}
+    }
+  },
+  "gate_passed": false
+}

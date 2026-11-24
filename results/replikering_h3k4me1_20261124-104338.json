@@ -1,0 +1,58 @@
+{
+  "test": "Replikering av H3K4me1-resultatet i GSE224563",
+  "prereg_commit": "a982bb0",
+  "original_prereg": "ef05308",
+  "predicted_direction": "negative",
+  "original_difference": -0.262,
+  "git_commit": "07e0f10",
+  "timestamp_utc": "2026-11-24T09:43:38+00:00",
+  "genome_build": "mm10",
+  "quick_mode": false,
+  "contains_alphagenome_output": false,
+  "peakset": {
+    "n": 4378,
+    "sha256": "d2c845d1c06112f58d0789c2a4a5ee5b312e907b95477ddd1edb8cd40c0e1fb1",
+    "file": "klass2_lika_toppar.bed",
+    "n_far": 19812,
+    "n_background": 4354,
+    "floor": 0.6739000379689016
+  },
+  "match_quality": {
+    "klass2_P1SC_median": 9.970284661435374,
+    "background_P1SC_median": 9.725780833278991
+  },
+  "P1": {
+    "median_log2_P1SC_P1HC": 0.6768724691032986
+  },
+  "R1": {
+    "klass2_median": -0.019835608688394978,
+    "background_median": 0.028228158599025048,
+    "difference": -0.048063767287420026,
+    "p": 0.002997002997002997
+  },
+  "R2": {
+    "window": [
+      0.131,
+      0.524
+    ],
+    "abs_difference": 0.048063767287420026
+  },
+  "R3": {
+    "far_median": -0.031458472558248865,
+    "difference": 0.011622863869853887,
+    "p": 0.21578421578421578
+  },
+  "secondary_P21": {
+    "difference": -0.2530444579810637,
+    "p": 0.000999000999000999
+  },
+  "n_permutations": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "P1_celltypning_overensstammer": true,
+    "R1_riktningen_replikerar": true,
+    "R2_storleksordningen": false,
+    "R3_genassociationen": false
+  },
+  "verdict": "DELVIS REPLIKERAT"
+}

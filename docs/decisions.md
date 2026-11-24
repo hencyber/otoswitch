@@ -357,3 +357,455 @@ syns. Regionerna ar omhamtade.
 **Lardom:** rimlighetskontroll pa storlek racker inte for att verifiera identitet. En
 koordinat ar verifierad forst nar genens namn bekraftats i en annotationsdatabas - inte nar
 den "ser rimlig ut".
+
+---
+
+## 2026-11-23: Data hamtad fran det parallella Flotoswitch-projektet
+
+Ett systerprojekt (`~/Skrivbord/Flotoswitch`, `github.com/hencyber/Flotoswitch`) hade redan
+laddat ned primardata som detta projekt saknar. Mappen och repot ar skrivskyddade for oss och
+har inte andrats.
+
+### Vad som hamtades
+
+| katalog | innehall | filer |
+|---|---|---|
+| `data/raw/GSE150010_histones` | H3K4me1, H3K27ac, H3K27me3, H3K4me3, ATOH1 CUT&RUN; P1HC, P1SC, **P6SC**, P21cSC, P21uSC, E17HC | 22 |
+| `data/raw/GSE150010_permissive` | P1SC 48 h permissiv/icke-permissiv ATAC och H3K27ac CUT&RUN | 6 |
+| `data/raw/ENCODE_brain_mm10` | ENCODE P0 mushjarna ATAC (`ENCSR310MLB`) och H3K27ac (`ENCSR094TTT`), IDR- och replikerade toppar | 4 |
+
+Allt ar mm10, samma bygge som vi redan anvander (regel 7). Varje fil bar `MANIFEST.json` med
+GSM/ENCFF-accession, kall-URL, md5, sha256, bygge och toppantal.
+
+### Verifiering
+
+Samtliga 32 sha256-summor rakmades om oberoende i detta repo mot manifestens varden: 32 OK,
+0 fel. Filnamnen kommer fran GEO:s egna suppl-filnamn, sa stadie-etiketterna (`P1SC`, `P6SC`,
+...) ar forfattarnas, inte patsatta i efterhand. Datan ar gitignorerad (regel 10).
+
+`ENST00001118702` ("TBX2-208") sag ut som ett paphittat Ensembl-ID. Det kontrollerades mot
+Ensembl REST och **ar aktat**: protein_coding, GRCh38, chr17, `ENSG00000121068`. Misstanken
+var fel, och det ar skalet att kontrollera i stallet for att pasta.
+
+### Vad som medvetet INTE hamtades
+
+- **Resultat, matt och slutsatser.** I Flotoswitch ligger forregistreringarna och resultaten i
+  *samma* commit (`d004f64`, hela repot har tre commits). Regel 4 vilar pa att git-tidsstampeln
+  visar att troskeln sattes fore berakningen. Den bevisningen finns inte dar, vilket inte
+  betyder att nagon troskel flyttades - bara att det inte gar att visa att den inte gjordes.
+  Varje siffra vi vill anvanda rakmas om har, under egen forregistrering.
+- **Tranade `SmallCNN v2/v3`-vikter.** 12 kanaler och annan arkitektur an var modell; inte
+  jamforbara med vara matt utan omtraning.
+- **AP3-artefakter** (MPRA-bibliotek, AAV-plasmider, Pareto-kandidater). Regel 1: stage-gaten
+  for AP3 ar inte oppnad.
+- **Human scRNA** (`GSE207817`, `GSE244056`, `GSE213796`, 301 MB). Tillhor AP2 och lamnas
+  kvar tills AP1 ar avklarad. Sokvagen ar kand nar gaten oppnas.
+
+### Varfor detta spelar roll for mognadsaxeln
+
+P1 -> P21 har varit outvarderat eftersom vi bara hade ATAC. Nu finns H3K4me1 for **P1SC, P6SC,
+P21cSC och P21uSC** - och litteraturen sager att klass 2 stangs mellan P1 och **P6**, inte P1
+och P21. P6-ledet ar det som gor axeln matbar.
+
+En forsta orienterande matning (signalviktad tackning vid vara mm10-koordinater, normaliserad
+mot filens medianpeak) pekar i vantad riktning:
+
+| stadium | klass 1 (n=6) | klass 2 (Eh5, Eh7) | kvot k2/k1 |
+|---|---|---|---|
+| P1SC | 2,625 | 3,257 | 1,241 |
+| P6SC | 1,192 | 1,370 | 1,150 |
+| P21cSC | 0,801 | 0,506 | 0,631 |
+| P21uSC | 1,406 | 1,082 | 0,770 |
+
+Eh7 enskilt: 3,53 (P1SC) -> 0,62 (P6SC) -> 0,30 (P21cSC).
+
+**Detta ar inte ett resultat.** Det ar en forhandsblick som visar att datan racker for att
+stalla fragan. Tva invandningar ar redan synliga: klass 1 sjunker ocksa (en global nedgang,
+darfor ar kvoten det intressanta maattet, inte nivan), och spridningen mellan replikat ar stor
+- P6SC-replikaten ger 0,454 mot 2,286 for klass 2, en femfaldig skillnad pa n=2 utan IDR.
+Siffrorna ovan far darfor inte citeras, och ingen troskel har satts utifran dem. Mognadsaxeln
+forregistreras separat, med nollfordelning och de kontrollarmar regel 2 kraver.
+
+---
+
+## 2026-11-23: Granskning av Flotoswitch — vad som holl, vad som inte gar att visa
+
+Genomgang av systerprojektet `~/Skrivbord/Flotoswitch` (14 500 rader kod, 741 rader docs, 3
+commits, allt daterat 2026-11-23). Mappen och repot ar skrivskyddade for oss och ar oforandrade.
+Notering: arbetstradet dar hade 30 ocommittade andringar innan vi borjade - lasning kan inte ha
+orsakat dem, men osparat arbete finns.
+
+### Det som holl, verifierat sjalvstandigt
+
+**1. ATOH1 CUT&RUN skiljer klass 1 fran klass 2 i mus.** Detta ar granskningens viktigaste fynd.
+Egen matning pa `GSM4519392/93_E17HC_ATOH1_CutnRun`, hogsta overlappande `signalValue` per
+element, bada replikaten:
+
+| element | klass | rep 1 | rep 2 |
+|---|---|---|---|
+| Eh1 | 1 | 35,7 | 50,6 |
+| Eh2 | 1 | 25,2 | 42,0 |
+| Eh3 | 1 | 57,6 | 77,3 |
+| Eh4 (3 delar) | 1 | **0,0** | **0,0** |
+| Eh5 | 2 | 0,0 | 0,0 |
+| Eh6 | - | 0,0 | 0,0 |
+| Eh7 | 2 | 0,0 | 0,0 |
+
+Hittills har klass 1/2-etiketten i `data/enhancers.json` varit **overford fran zebrafisk** - det
+star uttryckligen i filens `_provenance`. Nu finns fysiskt uppmatt ATOH1-bindning i mus som
+stodjer uppdelningen: klass 1 Eh1-Eh3 ar ATOH1-bundna, klass 2 Eh5/Eh7 ar det inte.
+
+**Och en rattelse:** `Eh4` ar markt klass 1 hos oss men binder inte ATOH1 alls. Klass 1 ar
+alltsa inte en homogen grupp i mus, och tre av vara sex klass 1-element ar Eh4-delar. Varje
+analys som anvander "klass 1" som kontrastgrupp hade varit halvt sammansatt av element som inte
+hor dit. Flotoswitch rapporterar hogre absoluttal (55,9 / 47,6 / 127,3) an vi far, formodligen
+annan aggregering an max - men nollorna ar exakta i bada matningarna och monstret ar identiskt.
+
+**2. Normaliseringsfallan.** Flotoswitch varnar att per-fonster-normalisering blaser upp Eh5 i
+tysta P21cSC-fonster, och har en separat `measure_genome_normalized_signal()` for det. Vi provade
+bada satten pa samma data:
+
+| element | per fonster, log2(P1SC/P21cSC) | genomnormaliserat |
+|---|---|---|
+| Eh5 | **-1,00** (stiger 2x) | **+1,93** (faller 3,8x) |
+| Eh7 | +0,15 | +3,03 |
+
+**Motsatt tecken pa projektets centrala pastaende.** Orsaken: hela Atoh1-lokuset tystas 6,8x fran
+P1SC till P21cSC (fonstermedel 0,234 -> 0,090 -> 0,034), och per-fonster-normalisering dividerar
+bort precis det.
+
+Vart `measured.py::population_signal` normaliserar per fonster. Det ar **ratt for celltypsaxeln**
+- P1SC och P1HC delar lokusets nivaa, sa fonstermedlet ar ren djupskillnad - och **fel for
+mognadsaxeln**. Funktionen andras inte, eftersom redan rapporterade celltypsresultat vilar pa
+den; mognadsaxeln far en egen vag. Se `docs/mognadsaxel_prereg.md` avsnitt 3.
+
+Siffrorna i foregaende anteckning (orienterande H3K4me1-tackning) anvande en tredje variant,
+skalning mot filens medianpeak. De ar darmed inte jamforbara med nagon av raderna ovan och far
+inte citeras.
+
+**3. Replikatkonkordans i H3K4me1-facit**, egen matning, chr6+chr18, 1 kb-bins, bins kallade i
+bada replikaten: P1SC 0,629 · P1HC 0,658 · P6SC 0,560 · P21cSC 0,563 · **P21uSC 0,407**.
+Detta ar reproducerbarhetstaket och det ar det som satter troskeln i forregistreringen, inte en
+gissning. P21uSC ar svagast i hela materialet.
+
+**4. `ENST00001118702` ("TBX2-208")** - kontrollerad mot Ensembl REST, akta (se foregaende
+anteckning).
+
+### Det som inte gar att visa, och darfor inte hamtas
+
+**Forregistreringarna och resultaten ligger i samma commit** (`d004f64`; repot har tre commits,
+alla samma dag). Regel 4 vilar helt pa att git-tidsstampeln visar att troskeln sattes fore
+berakningen. Den bevisningen finns inte. Det betyder inte att nagon troskel flyttades - bara att
+det inte gar att visa att den inte gjordes, och en siffra utan den bevisningen ar inte starkare
+an ett efterhandsnarrativ.
+
+Darfor hamtas inga matt, inga slutsatser och inga trosklar. Konkret galler det aven de
+pastaenden som ser mest anvandbara ut: `SmallCNN v2/v3`-resultaten, Test E1/E2/E3-siffrorna,
+`Lfng RE1-RE3`-koordinaterna (PNAS 2025, artikeln har vi inte - koordinater vi inte kan spara
+till primarkalla anvands inte), Dataset S4D:s 82,5 % (ska lasas ur vart eget `sd04.xlsx` innan
+den citeras), samt samtliga PMID-, FDA- och ClinicalTrials-uppgifter, varav flera ligger efter
+var kunskapsgrans och ingen ar kontrollerad har.
+
+Inte heller: tranade `SmallCNN v2/v3`-vikter (12 kanaler, annan arkitektur - inte jamforbara med
+vara matt), AP3-artefakter (MPRA-bibliotek, AAV-plasmider; regel 1, stage-gaten ar inte oppnad),
+eller human scRNA (AP2).
+
+### Noterat utan att hamtas
+
+Tva av Flotoswitchs egna utfall ar varda att komma ihag for att de pekar mot vara begransningar,
+inte mot vara styrkor: deras Test C1/C2 ger `FAIL` for att `SmallCNN` inte slar AG2 pa AUROC
+over oselegerade rutor vid Atoh1/Pou4f3 (vi matte aldrig oselegerade rutor), och deras Test A1
+ger `FAIL` pa replikatkonkordans i ATAC-facit. Bada ror svagheter vi redan listat i
+`sjalvgranskning.md`. De ar namnda hos oss som andrahandsuppgift, inte som resultat.
+
+---
+
+## 2026-11-23: Dataset S4D:s 82,5 % verifierad ur primarkallan
+
+Systerprojektet citerade "82,5 % (5 124 / 6 208) av klass 2-lika toppar tappar tillganglighet
+mellan P1 och P6". Siffran lastes nu ur var egen kopia av artikeln
+(`data/raw/pnas2024/pnas.202418098.pdf`, huvudtexten):
+
+> "revealed 6,208 Class 2-like peaks associated with 1,143 early HC [genes] ... 82.5 % of
+> Class 2-like peaks (5,124) lost accessibility in SCs (log2FC < -0.5) from P1 to P6"
+
+**Akta, och korrekt citerad.** Tva preciseringar: matningen galler **ATAC-tillganglighet**, inte
+H3K4me1, och artikelns text sager 1 143 gener medan `sd04.xlsx` ark "Dataset S4D" har 1 142
+datarader. Var egen H3K4me1-matning ger 64,3 % over 2 593 toppar pa chr6/chr18 - samma riktning,
+lagre magnitud, annat marke.
+
+Aven hamtat: `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (sha256 i MANIFEST.json) for TSS till
+S4D-generna och for TSS-avstand i den matchade bakgrunden. Enskilda API-anrop per gen gar inte
+for 1 142 gener; tabellen ar samma kalla och samma spar som `fetch_regions.py` anvander.
+
+---
+
+## 2026-11-23: GSE150010 har ingen P6 SC ATAC - en lucka i den publicerade dokumentationen
+
+PNAS 2024 anger i metoderna (SI Appendix, "Differentially accessible peaks near HC genes") att
+klass 2-lika toppar bestamdes med DiffBind pa "previously published HC and SC chromatin
+accessibility data(15)", och Fig. 6:s legend sager "Class 2 peaks are selectively accessible in
+P1 SCs versus P1 HCs and **P6 SCs**". Ref 15/39 ar GSE150010.
+
+**Vi gick igenom samtliga prover i GSE150010:** 81 stycken via GEO `targ=gsm`, och dess tre
+delserier GSE150000 (48), GSE150001 (7), GSE150002 (26) - 48+7+26 = 81, alltsa komplett tackning.
+P6SC finns **enbart** som `H3K4me1_CutnRun` och `H3K4me3_CutnRun`. **Ingen P6 SC ATAC-seq
+existerar i studien.**
+
+Antingen anvande forfattarna H3K4me1 vid P6 som tillganglighetsmatt utan att skriva det, eller
+data som aldrig deponerades. Det gar inte att avgora harifran, och det gar inte att losa med
+berakning: aven SRA saknar lasningarna, eftersom provet inte finns.
+
+Dessutom: GEO deponerade **bara `.narrowPeak`** for samtliga prover (inga BAM, inga bigWig), sa
+DiffBind gar inte att kora om. Ett forsok att emulera med `signalValue`-kvoter gav 22 000-28 000
+toppar nastan oberoende av troskel, mot artikelns 6 208 - orsaken ar att en topp som inte ar
+*anropad* i P1HC far vardet 0 i stallet for sin faktiska tackning. **Toppanrop kan inte emulera
+lasningsbaserad differentialanalys.**
+
+Lokalt finns varken bowtie2, bwa, hisat2, macs2, samtools, bedtools eller sra-toolkit.
+
+**Konsekvens for projektet:** artikelns 82,5 %-matning kan inte reproduceras av nagon utifran det
+publika materialet. Var mognadsmatning gors pa H3K4me1, det enda marke som finns vid P6, och far
+darfor inte jamforas med 82,5 % som om de matte samma sak. Se
+`docs/klass2_genomtackande_resultat.md`.
+
+### Rattelse till del 1
+
+Del 1 beskrev klass 1 som "harcellsenhancers som aldrig var SC-aktiva". Det galler
+ATOH1-**bindning** (Eh1-Eh3 binder, Eh5/Eh7 inte alls), men **inte tillganglighet**: i P1-ATAC ar
+Eh1 och Eh3 oppna i bade SC (11-23) och HC (7-14). Artikelns Fig. 6-legend bekraftar detta -
+klass 1 definieras av att stanga vid P6, inte av HC-selektivitet. Felet andrar inte del 1:s
+utfall, eftersom klass 1 inte anvandes som kontrastgrupp dar, men resonemanget var fel.
+
+---
+
+## 2026-11-23: GSE224563 loser accessibility-axeln; H3K27ac efter P1 finns inte
+
+Systematisk GEO-sokning efter den data syntesen konstaterade saknas. Se
+`docs/externa_data_mognadsaxeln.md` for full inventering och verifierade filstorlekar.
+
+**Fyndet:** GSE224563 (Nguyen et al., *PNAS* 2023, PMID 37549271, mm10) har sorterade
+stodjeceller vid **P1, P8 och P21** med CUTAC H3K4me2 (tillganglighet), H3K4me1, H3K27me3 och
+WGBS - tva replikat per ruta, allt som **bigWig**. Plus scMultiome ATAC vid P1, P8, **P70
+wildtype och P70 dovad**.
+
+Tre hinder faller samtidigt: (1) tillganglighet vid mogna aldrar i sorterade stodjeceller, som
+GSE150010 saknar helt; (2) H3K4me1 vid samma tre aldrar fran **annat labb och annat protokoll**,
+alltsa en oberoende replikering av vart negativa resultat med riktningen forutsagd i forvag;
+(3) bigWig i stallet for toppanrop, vilket loser pseudocount-problemet som gjorde
+DiffBind-emuleringen omojlig. `pyBigWig 0.3.30` finns redan i `.venv`.
+
+**H3K27ac efter P1 finns inte.** Samtliga mus-serier i GEO med H3K27ac och koklea genomgangna pa
+provniva: sorterad stodjecell med H3K27ac finns enbart vid P1. Det enda vuxna H3K27ac ar hel
+koklea i ett replikat (GSE303887), dar hårceller, stodjeceller, *stria vascularis* och neuron
+blandas. Tvastegshypotesen i syntesens avsnitt 5 gar darfor inte att prova direkt - men CUTAC
+mater tillganglighet, det andra ledet i samma hypotes.
+
+**Notering om artikeln:** Nguyen et al. skriver sjalva att forlusten av transdifferentieringsformaga
+tidigare kopplats *"in part"* till H3K4me1-dekommissionering, och lagger fram DNA-metylering som
+det som ersatter H3K27me3-repression. Faltet har alltsa sjalvt flyttat sig bort fran H3K4me1 som
+hela forklaringen. Vart negativa resultat ligger i linje med den rorelsen.
+
+### Metodnotering: 403 ar inte "filen saknas"
+
+NCBI:s FTP-spegel svarade `403` pa slumpmassigt olika filer vid varje forsok. Forst sag det ut som
+att flera prover saknade filer. Vid omkorning flyttade felen sig - ren hastighetsbegransning - och
+GEO:s egen nedladdningssida (`/geo/download/?acc=GSM...`) bekraftade samtliga 14 filer. Samma sorts
+falska negativ som regel 12 finns for, och katalogslistning via FTP fungerade inte heller som
+kontroll. **Anvand GEO:s nedladdningssida, inte FTP-HEAD, for att avgora om en fil finns.**
+
+---
+
+## 2026-11-24: H3K4me1-resultatet replikerade INTE i GSE224563
+
+Forregistrering `a982bb0` med **riktningen forutsagd i forvag**. Utfall: P1 (positiv kontroll)
+PASS, R1/R2/R3 FAIL. Se `docs/replikering_h3k4me1_resultat.md`.
+
+Vid det forregistrerade primarmattet P8 ar skillnaden **-0,041** mot originalets **-0,262** -
+tecknet stammer, storleken ar en sjattedel, och p = 0,011 nar inte gransen 0,01.
+
+**Den positiva kontrollen passerar**, och det ar det som gor utfallet skarpt. Klass 2-lika
+toppar, definierade ur GSE150010:s ATAC, ar H3K4me1-anrikade i P1SC mot P1HC i GSE224563 med
+median +0,669. De tva labben sorterar jamforbara celler och SC-selektivitet overfors mellan
+marken. Det ar inte ett tekniskt misslyckande - det ar mognadsaxeln som inte replikerar.
+
+**Atgard, enligt forregistreringen:** klass 2-mangden far inte anvandas som om den forutsade
+dekommissionering. Vad som ar provat och haller ar dess celltypsselektivitet (P1 i bada dataset,
+plus SOX2-anrikning 35,3 % mot 26,3 %). Vad som inte haller ar kopplingen till mognad. Mangden
+ar darmed anvandbar som en SC-selektiv, SOX-anrikad regionmangd - inget mer. scATAC-sparet ska
+inte koras med den som mognadsprediktor.
+
+### En rad jag inte lyfte fram
+
+Vid P21 ar skillnaden -0,291 (p = 0,001), nastan exakt originalets -0,262. Det ar INTE en
+replikering: P8 var forregistrerat som primarmatt, och aldersmonstret ar omvant mellan
+dataseten (GSE150010 stark vid P6 och borta vid P21c; GSE224563 borta vid P8 och stark vid P21).
+Med fyra aldersjamforelser over tva dataset ar en slumpmassig likhet i storlek inget fynd.
+Noterat har sa att det inte kan plockas upp senare som om det vore ett.
+
+---
+
+## 2026-11-24: multiome-grinden faller - fragmentfilerna hamtas inte
+
+De fyra multiome-h5 (199 MB) hamtades fore fragmentfilerna (5 GB) som en avsiktlig grind. 4/4
+sha256 OK. Grinden faller. Se `docs/externa_data_mognadsaxeln.md` avsnitt 8.
+
+**Orsak:** multiome-proven ar hel koklea, inte sorterad sensorisk epitel. Vid P8 ar **51,9 % av
+cellerna Mpz+** (Schwannceller). Vid P70 finns **inga harceller alls** (Pou4f3 och Atoh1 i 0,0 %
+av cellerna), och hela provet ar 396 respektive 754 celler varav 41-48 % icke-sensorisk epitel.
+
+Mitt forsta kriterium (">= 3x anrikning mot ovriga celler") gav ratt svar av fel skal: vid P70wt
+annoterades alla sex kluster som stodjecell, vilket gor en kvot mot ovriga meningslos. Kontrollen
+mot absoluta markornivaer bekraftade nejet men bytte orsak - fran "ingen anrikning" till "fel
+vavnadssammansattning och for fa celler".
+
+**Rattelse:** jag skrev i gar att P70-dovad ar "OtoSwitch:s faktiska malcell ... och den finns
+matt". Det var for optimistiskt, skrivet efter provlistan och artikelns sammanfattning men fore
+matning i filerna. Datan finns men bar inte fragan.
+
+**Notering om Hes5:** fran 0,3 % vid P70 far INTE dras slutsatsen att Sox2+-cellerna inte ar
+stodjeceller. Hes5 ar ett Notch-mal i neonatala stodjeceller och sjunker med mognaden - precis den
+sortens markorfelslut som regel 13 och klustringen redan straffat oss for.
+
+**Avgransning:** forfattarna identifierade uppenbarligen stodjeceller i dessa prover. Att vi inte
+kan det sager i forsta hand nagot om var panel och vart cellantal.
+
+---
+
+## 2026-11-24: H3K27ac vid P1 bekraftar klass 1/2-uppdelningen - andra oberoende market
+
+Vid specificeringen av det saknade experimentet behovde jag ett forvantat utfall for
+celltypskontrollen, och citerade forst systerprojektets siffror. Enligt beslutet 2026-11-23 far
+deras matt inte anvandas, sa talen matees om ur primardata (GSE150010, genomnormaliserad H3K27ac,
+bada replikaten, vara mm10-koordinater):
+
+| element | klass | P1SC | P1HC | log2(SC/HC) |
+|---|---|---|---|---|
+| Eh5 | 2 | 1,541 | 0,122 | **+3,55** |
+| Eh7 | 2 | 1,331 | 0,066 | **+4,14** |
+| Eh1 | 1 | 0,308 | 5,383 | **-4,09** |
+| Eh3 | 1 | 0,000 | 4,565 | **-8,84** |
+
+**Klass 2 ar kraftigt SC-specifik i aktiv enhancer-markering, klass 1 kraftigt HC-specifik** -
+over 12 log2-enheters spann. Tillsammans med ATOH1 CUT&RUN (Eh1-Eh3 bundna, Eh5/Eh7 noll) ger
+**tva oberoende marken samma uppdelning**. Det ar projektets bast belagda biologiska fynd.
+
+**Och en notering om jamforbarhet:** Flotoswitch anger +5,69 / +6,02 for Eh5/Eh7 och -2,46 /
+-6,41 for Eh1/Eh3. Tecken och monster stammer exakt; magnituderna skiljer ~2 log2-enheter
+genomgaende. Sannolikt en annan normalisering. Att tva matningar pa samma rader kan vara
+konsistenta i riktning men inte i niva ar ett konkret argument for att alltid ange
+normaliseringen explicit.
+
+---
+
+## 2026-11-24: kriterierna K0-K4 som kod; tva buggar hittade av testerna
+
+`src/otoswitch/criteria.py` (rena funktioner), `tests/test_criteria.py` (32 tester mot
+for hand raknade svar), `scripts/run_experiment_criteria.py` (korning + utvarderingsbarhet).
+Se `docs/experiment_som_saknas.md` avsnitt 10.
+
+**K0 ar korbar i dag** och kord: median log2(P1SC/P1HC) = +0,4878 over 4 567 toppar, med
+Eh5 +3,46, Eh7 +3,95, Eh1 -4,01, Eh3 -8,84. Inom 0,2 log2-enheter fran den oberoende
+matningen samma dag - tva implementationer som mots inom den toleransen.
+
+### Bugg 1: permutationstestet degenererar pa bimodal data
+
+`permutation_p` pa tva skarpt separerade konstanta fordelningar gav **p = 0,47 trots en
+skillnad pa 5,0**. Orsak: slas de ihop hamnar medianen av varje slumpad halva vid gransen
+mellan modera och hoppar mellan dem. K1 och K2 anvander darfor bootstrap-CI. Varning i
+docstringen, och ett test laser fast degenerationen sa att den inte tystas bort.
+
+**Paverkar INTE tidigare resultat.** Kontrollerat: klass 2-analysens log2(P1SC/P6SC)-
+fordelning har 89,5 % unika varden, vanligaste vardet i 5,8 % av fallen, jamna kvantiler.
+Kontinuerlig, inte bimodal. De rapporterade p-vardena star.
+
+### Bugg 2: "NO-GO" for ett experiment som aldrig gjorts
+
+`verdict()` behandlade ett **saknat** kriterium som ett **fallet**, sa en korning med bara
+K0 rapporterade "NO-GO (K1 faller)". Det hade kunnat lasas som ett vetenskapligt utfall.
+
+Fixat med uttrycklig precedens: K0 faller -> EJ TOLKBART; K1 faller -> NO-GO; saknas nagot
+obligatoriskt -> EJ UTVARDERAT. De tva forsta galler aven nar senare kriterier inte kordes.
+Regressionstest tillagt.
+
+Buggen fanns bara i rapporteringen, inte i matningen. **Ett kriterium som inte kunnat koras
+ar inte ett negativt resultat** - och koden far inte kunna pasta nagot annat.
+
+---
+
+## 2026-11-24: kodgranskning gav sex fynd; ett forregistrerat utfall andrades
+
+Full redovisning: `docs/granskning_20261124.md`. Sex bekraftade fynd i `src/otoswitch/` och
+`scripts/`, alla atgardade, samtliga mognadsanalyser omraknade.
+
+**Replikeringens utfall gick fran EJ REPLIKERAT till DELVIS REPLIKERAT.** R1 kravde p < 0,01
+och lag pa 0,011 - strax over. Med rattad kod ligger den pa 0,0030. Troskarna i `a982bb0` ar
+oforandrade; tva buggar i implementationen ar rattade.
+
+Slutsatsen blev mer precis, inte mer gynnsam: **riktningen replikerar (-0,048, samma tecken som
+originalets -0,248), storleken inte** (2,7x under R2-fonstret [0,131; 0,524]). R2 och R3 faller
+fortfarande.
+
+Att vara tydlig om granserna: jag andrade kod, inte trosklar, och en av buggarna innebar att
+koden inte ens implementerade det villkor som stod i forregistreringen. Men utfallet rorde sig
+over en troskel, och det ska lasas med den vetskapen. Gammal kod: `9875559`. Ny: HEAD.
+
+### De tva som betydde nagot
+
+**1. `maturity._profile` matte inte hela regionen.** `(end - start) // bin_size` ignorerade allt
+efter sista hela binen - i snitt 10,9 % av varje klass 2-lik topp, som mest 49,7 %. Eh5 (1096 bp)
+mattes som 1000 bp. Regioner smalare an bin_size gav dessutom tom profil och darmed NaN, vilket
+far kriterier att FAIL och ser ut som ett negativt vetenskapligt utfall i stallet for ett datafel.
+
+**2. Reproducerbarhetsvillkoret var asymmetriskt.** "Anropad i bada P1SC-replikaten" var
+implementerat som "anropad i replikat 1 och overlappande nagot i replikat 2". Mangden berodde pa
+filordningen: 81 980 mot 92 441 reproducerbara toppar. Nu `consensus_reproducible()`, symmetrisk
+av konstruktion.
+
+### Ovriga
+
+NaN gav ogiltig JSON i rapporterna (nu `null`); runnern dubblerade profilkoden och gav darfor
+andra svar an modulen; multiome-grindens kvot blev NaN vid ett enda kluster och lastes tyst som
+ett nej.
+
+### Vad omraknade siffror gav
+
+Klass 2: 4 567 -> 4 378 toppar, M1 -0,262 -> -0,248, SOX2 35,3/26,3 % -> 37,6/28,9 %. **Alla
+slutsatser oforandrade** (NO-GO). Del 1 oforandrat. Regel 12-kontrollen oforandrad (Eh5 76,0:e
+och Eh7 90,0:e percentilen, bada under 95). Celltypsaxeln helt oberord - den gar genom
+`measured.py`, dar 524288/128 = 4096 gar jamnt upp.
+
+### Rattelse av min egen formulering fran i gar
+
+Jag beskrev avvikelsen mellan runnern och den fristaende matningen (Eh5 +3,455 mot +3,55) som
+"en binningsdetalj" och "en rimlig konsistenskontroll". Det var fel. Det var tva implementationer
+av samma sak, varav den ena buggig. Efter rattningen ger bada +3,551. **Tva olika svar pa samma
+fraga ar inte en konsistenskontroll - det ar ett fel som inte undersoktes.**
+
+Testsviten: 31 -> 85 tester.
+
+---
+
+## 2026-11-24: AGENTS.md ar en symlink till CLAUDE.md, inte en kopia
+
+En otrackad `AGENTS.md` dok upp i repot, byte-identisk med `CLAUDE.md` - sannolikt speglad av
+nagot verktyg. Tre alternativ, och valet handlar om vad som hander nar filerna glider ifran
+varandra.
+
+| alternativ | risk |
+|---|---|
+| gitignorera | Filen blir oversionerad och kan sta kvar med gamla regler nar CLAUDE.md andras. Ett verktyg som laser AGENTS.md foljer da **inaktuella projektregler**, tyst. |
+| committa som kopia | Tva filer med samma innehall som maste halls i synk for hand. Glidning ar inte en risk utan en tidsfraga. |
+| **symlink** | Ingen glidning ar mojlig. Bada filnamnen fungerar, en enda sanningskalla. |
+
+**Valt: symlink**, relativ, `AGENTS.md -> CLAUDE.md`. Git lagrar den som mode 120000.
+
+Skalet att det ar det *sakraste* och inte bara det snyggaste: projektets regler styr varje
+analys i repot. En andra kopia av dem som tystnar och blir gammal ar precis den sorts fel som ar
+svar att upptacka - ingen larmklocka ringer nar ett verktyg foljer fel regelfil. Skulle
+symlinken daremot inte fungera nagonstans (Windows-checkout, verktyg som inte foljer lankar)
+misslyckas den **synligt** i stallet for att tyst ge foraldrade regler. Hogt fel ar battre an
+tyst fel.
+
+Kontrollerat fore bytet: ingen kod, inget CI-steg och ingen konfiguration laser nagon av
+filerna (grep over *.py, *.yml, *.toml), och CI kor pa ubuntu-latest dar symlinkar fungerar.
