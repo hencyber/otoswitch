@@ -167,3 +167,31 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 | 6 | slumpregionsarm | timmar | medel |
 
 Punkt 3 och 5 bör göras innan något av detta kallas ett resultat utanför repot.
+
+
+---
+
+## 10. Modellen hade aldrig mott en negativ klass — ÅTGÄRDAD 2026-11-25
+
+Plan B tränades på `peak_matrix.parquet`, alltså enbart toppar. Den hade aldrig sett en stängd
+region, och vi hade aldrig utvärderat den på någon. Påståendet ρ = 0,4255 handlade därmed om
+relativ signal **bland** toppar — betingat på att man redan vet var de är.
+
+Det var inte en teoretisk invändning. Projektets mål kräver ett orakel som kan bedöma en
+**konstruerad** sekvens, och en rangordnare av kända toppar duger inte till det.
+
+**Prövat** (`docs/bakgrundstest_resultat.md`, förregistrering `330b4d6`): 6 391 öppna mot 6 391
+stängda 1 kb-fönster på chr6/chr18, där stängt betyder ingen överlapp med någon topp i någon av
+trettio mätningsfiler.
+
+| arm | AUROC |
+|---|---|
+| modellen | **0,9594** [0,9562; 0,9627] |
+| GC-halt | 0,7910 [0,7837; 0,7984] |
+| permuterad | 0,4957 |
+
+Modellen generaliserar till en regionklass den aldrig tränats på. Luckan är stängd.
+
+**Men inte övertolkad:** slumpmässigt genom är ett lätt negativ, och den svåra uppgiften — att
+skilja en sekvens som ser ut som en enhancer från en som fungerar — är fortfarande oprövad och
+kräver MPRA-data.

@@ -941,3 +941,39 @@ omvanda. GSM7026044 har titeln `P6_SC_DAPT...` men `developmental stage: P0`, pl
 och Lfng-creERT2/Atoh1-GFP mot P6_SC:s in vivo NuTRAP. **Ingen DAPT-kontrast ar saker fran det
 publika materialet**, och den kontrast som skulle varit renast (GFP+ mot GFP- i samma explant) ar
 just den med omkastade etiketter. Skulle ha inverterat hela analysen om den anvants.
+
+---
+
+## 2026-11-25: modellen skiljer oppet fran stangt vid AUROC 0,96
+
+Forregistrering `330b4d6`, resultat `docs/bakgrundstest_resultat.md`.
+
+Plan B tranades enbart pa toppar och hade aldrig utvarderats pa en stangd region. Pastaendet
+rho = 0,4255 handlade darmed om relativ signal BLAND toppar. For projektets mal - en syntetisk
+enhancer - kravs ett orakel som kan bedoma en KONSTRUERAD sekvens, och en rangordnare av kanda
+toppar duger inte.
+
+6 391 oppna mot 6 391 stangda 1 kb-fonster pa chr6/chr18. Stangt = ingen overlapp med nagon topp
+i nagon av 30 matningsfiler (164 466 sammanslagna intervall).
+
+| arm | AUROC | 95 %-CI |
+|---|---|---|
+| **modellen** | **0,9594** | [0,9562; 0,9627] |
+| GC-halt | 0,7910 | [0,7837; 0,7984] |
+| permuterad | 0,4957 | - |
+
+**B1, B2, B3 passerar.** Modellen generaliserar till en regionklass den aldrig tranats pa. Forsta
+klart positiva forregistrerade utfallet pa tva dagar - och det galler verktyget, inte premissen.
+
+### Tva saker som inte ska overtolkas
+
+**Slumpmassigt genom ar ett latt negativ.** GC-halt ensam nar 0,79, vilket visar att negativen
+skiljer sig i bassammansattning. Den svara uppgiften for design - att skilja en sekvens som SER UT
+som en enhancer fran en som fungerar - testas inte och kraver MPRA.
+
+**B3 gav +0,5736 mot referensens 0,4255.** Det ar INTE en forbattring utan en delvis lattare
+regionmangd (konsensustoppar pa chr6/chr18 centrerade till 1 kb). Kriteriet var satt som ett
+intervall 0,25-0,65 just for att fanga bade sankning och orimlig hojning. Talet som galler ar
+fortfarande 0,4255 pa referensmangden.
+
+Stanger en lucka i `sjalvgranskning.md` (ny punkt 10).
