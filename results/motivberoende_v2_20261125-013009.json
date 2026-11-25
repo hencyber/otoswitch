@@ -1,0 +1,69 @@
+{
+  "test": "Motivberoende, amenderad enhet",
+  "prereg_commit": "f293f60",
+  "amends": "fa292ec (fyra element, ej utvarderingsbar)",
+  "git_commit": "f293f60",
+  "timestamp_utc": "2026-11-25T00:30:09+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "quick_mode": false,
+  "model_sha256": "26964cd7ebf4af579fd8756315097c166513e1f4c565d6988d3e4d28da4cb101",
+  "motif": "SOX2 MA0143.5",
+  "motif_sha256": "279c7f27aae671807adc213d72f290a8341079744062970515d774c9d27ca550",
+  "n_klass2_total": 4378,
+  "n_ablatable_A": 2018,
+  "n_ablatable_B": 1322,
+  "A": {
+    "median_d_sox": 0.2587176561355591,
+    "median_d_rand": 0.00731348991394043,
+    "median_difference": 0.2571617364883423,
+    "ci95": [
+      0.22470402717590332,
+      0.28918629661202433
+    ],
+    "median_d_shuffle": 1.9687976837158203
+  },
+  "B": {
+    "median_d_sox": 0.06356613337993622,
+    "median_d_rand": 0.0036136656999588013,
+    "median_difference": 0.06785580515861511
+  },
+  "canonical_elements_illustration": {
+    "Eh5": {
+      "klass": 2,
+      "n_sox": 1,
+      "wt": 3.4482460021972656,
+      "dsox": 3.153542995452881,
+      "drop": 0.29470300674438477
+    },
+    "Eh7": {
+      "klass": 2,
+      "n_sox": 0,
+      "wt": 2.5862483978271484,
+      "dsox": 2.5862483978271484,
+      "drop": 0.0
+    },
+    "Eh1": {
+      "klass": 1,
+      "n_sox": 0,
+      "wt": -0.5220000743865967,
+      "dsox": -0.5220000743865967,
+      "drop": 0.0
+    },
+    "Eh3": {
+      "klass": 1,
+      "n_sox": 1,
+      "wt": -0.541239321231842,
+      "dsox": -0.7177955508232117,
+      "drop": 0.17655622959136963
+    }
+  },
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "S1_sox_beroende": true,
+    "S2_polaritet": true,
+    "S3_golvet": true
+  },
+  "verdict": "DESIGNREGELN HALLER"
+}

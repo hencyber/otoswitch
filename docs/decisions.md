@@ -977,3 +977,43 @@ intervall 0,25-0,65 just for att fanga bade sankning och orimlig hojning. Talet 
 fortfarande 0,4255 pa referensmangden.
 
 Stanger en lucka i `sjalvgranskning.md` (ny punkt 10).
+
+---
+
+## 2026-11-25: modellens SC-selektivitet ar SOX-driven - designregeln haller
+
+Forregistrering `fa292ec` med tillagg `f293f60`, resultat `docs/motivberoende_resultat.md`.
+
+| mangd | n | d_sox | d_rand | skillnad | 95 %-CI |
+|---|---|---|---|---|---|
+| **A klass 2-lika** | 2 018 | 0,2587 | 0,0073 | **+0,2572** | [+0,2247; +0,2892] |
+| B matchad bakgrund | 1 322 | 0,0636 | 0,0036 | +0,0679 | - |
+
+Att forstora SOX2-stallen sanker log2(P1SC/P1HC) med 0,26; att forstora lika manga baser nagon
+annanstans sanker med 0,007. Effekten ar **3,8x storre i klass 2-lika toppar** an i matchade
+icke-klass-2. Dinukleotidblandning sanker 1,97 - golvet fungerar, modellen laser ordning.
+
+**S1', S2', S3' passerar.** Tredje positiva utfallet i rad pa verktygssidan:
+(1) slar AG2 med +0,198, (2) AUROC 0,9594 oppet mot stangt, (3) SOX-beroende regel.
+
+Det var den tredje som saknades for att design ska vara forsvarbar. En kandidat som ar bra av
+okant skal kan man inte forbattra, felsoka eller forsvara.
+
+### Originaldesignen var inte utvarderingsbar
+
+Forsta korningen gav NO-GO, ogiltigt: SOX2-traffar per element var 1, 0, 0, 1. Klass 2-toppar har
+0,64 traffar i snitt och 46,2 % har minst en, sa fyra element var for lite. Tillagget bytte
+ANALYSENHET till ~2 000 toppar med parad design. Inga trosklar andrade. Bada ligger i git i
+ordning.
+
+Sjatte gangen ett forregistrerat kriterium matt fel sak - forsta gangen orsaken var for lite data
+per enhet snarare an fel jamforelse.
+
+### En observation vard att komma ihag
+
+Eh7 har **noll** SOX2-traffar men behaller +2,586 i selektivitet. Dess selektivitet kommer alltsa
+fran nagot annat an SOX2 MA0143.5 - forenligt med att artikelns topprankade motiv ar **Sox3**, och
+att SOX-familjen delar karnmotivet CCWTTGT. En familjeomfattande ablation vore starkare.
+
+Modellen ger ocksa Eh5/Eh7 positiv och Eh1/Eh3 negativ selektivitet - samma polaritet som var
+H3K27ac-matning och som ATOH1 CUT&RUN. Tre oberoende matt pa samma uppdelning.
