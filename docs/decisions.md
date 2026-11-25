@@ -1058,3 +1058,39 @@ epitel.
 
 Sexkanalsmodellen kan anda ersatta fyrkanalsmodellen: den kostar inget i celltypsaxeln och
 rangordnar CNS-risk, aven om den inte kan intyga tystnad.
+
+## 2026-11-25: styrka forutsager promiskuitet - forregistreringens nasta steg var fel atgard
+
+Diagnos efter C3-felet, fore nasta forregistrering. `docs/exklusivitet_prereg.md` avsnitt 1.
+
+C3-forregistreringen angav nasta steg som "negativ vavnad som delar epitelial kontext med
+koklean". **Den diagnosen holl inte vid kontroll.** Uppmatt data pa chr6/chr18:
+
+| P1SC-styrka | n | andel med hjarna = 0 |
+|---|---|---|
+| p50-p75 | 7 545 | 85,1 % |
+| p90-p95 | 2 467 | 53,6 % |
+| p95-p99 | 1 966 | **32,3 %** |
+| p99-p100 | 490 | **21,0 %** |
+
+**Ju starkare kokleara topp, desto mer sannolikt oppen ocksa i hjarnan.** Bland de starkaste 5 %
+ar bara 30,1 % hjarnstangda.
+
+Modellen underanpassar alltsa inte - den har lart sig ett verkligt samband. Att den ger Eh5/Eh7
+hoga hjarnvarden ar den regeln tillampad, och Eh5/Eh7 (percentil 99,4 och 99,6, hjarna = 0)
+tillhor undantaget pa 21 %.
+
+**Mer negativ vavnad av samma slag fixar inte det.** Problemet ar inte att hjarnan ar ett daligt
+negativ, utan att vavnadsexklusivitet ar det sallsynta fallet bland starka enhancers.
+
+### Tva foljder
+
+**For designen:** en sekvens optimerad for hog SC-aktivitet kommer att likna den starka
+majoriteten, som oftast ar promiskuos. "Hog aktivitet + CNS-tystnad" ar darmed inte bara svart
+att verifiera - det kan vara intrinsiskt sallsynt, uppnatt av ~21-30 % av de starkaste naturliga
+kokleara enhancers. Designmalet maste optimera MOT promiskuitet, inte bara FOR aktivitet.
+
+**For nasta test:** fragan ar omformulerad. Inte "kan modellen saga nej" utan "gar
+vavnadsexklusivitet att forutsaga ur sekvens, med styrkan bortkontrollerad". Forregistrerat i
+`docs/exklusivitet_prereg.md` med P1SC-styrka som obligatorisk jamforelsearm - det ar den regel
+som faller C3, och slar sekvensen inte den har vi inget nytt.
