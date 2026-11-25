@@ -850,3 +850,94 @@ Tva av korningarna begransades till chr6+chr18 - infort under felsokning for att
 trosklarna kalibrerats, men det stod INTE i forregistreringen och kapade n fran 4 378 till 463.
 Rattat genom att kalibrera trosklarna genomtackande i stallet; malfraktionerna (4,79 % / 4,06 %)
 ar de lasta.
+
+---
+
+## 2026-11-24: Flotoswitch v0.5.0 - kodflodet gar OtoSwitch -> Flotoswitch
+
+Full granskning: `docs/granskning_flotoswitch_v050.md`. Mappen och repot oforandrade; enbart
+lasningar.
+
+**Fyndet som andrar allt annat:** Flotoswitch v0.5.0:s `src/otoswitch/criteria.py` innehaller
+identifierare jag myntade i DETTA projekt i dag - `K0_celltypskontroll`, `K1_tappar_h3k27ac`,
+`K2_specifik_mot_bakgrund`, `failure_scenario` (7 forekomster i bada), `consensus_reproducible`,
+samma `REQUIRED`-tupel, plus var NaN-rattning och var kalibermatchning. Var fil skapades **10:08**
+(`07e0f10`), deras **18:02** (`9ad6b8c`) - atta timmar senare. Deras README anger att de laser
+`../OtoSwitch`.
+
+Att samma person kopierar sitt eget arbete mellan sina egna repon ar legitimt. Den epistemiska
+konsekvensen ar inte forhandlingsbar: **Flotoswitchs fas 5 kan inte vara oberoende bekraftelse av
+nagot i OtoSwitch.** Deras analyser anvander vara kriterier och vara trosklar.
+
+**Och jag var nara att rakna den som det.** Under granskningen beskrev jag forst deras fas 5-FAIL
+pa metylering som "oberoende konvergens" med vara H3K4me1-resultat. Det var fel - det ar var egen
+metod pa ett annat marke. Precis den cirkularitet regel 2 finns for.
+
+### Vad som ar vart att ta: pekaren till metyleringsaxeln
+
+Verifierat mot GEO, inte mot deras pastaende. GSE224563 har, som bigWig i mm10:
+
+- **WGBS** vid P1_HC, P1_SC, **P6_SC**, P21_SC och **P6_SC_DAPT** (10 filer)
+- **H3K27me3** CUT&Tag vid P1_HC, P1_SC, P8_SC, P21_SC (8 filer)
+
+**DNA-metylering finns vid P6** - exakt den alder litteraturen pekar pa, och det marke Nguyen et
+al. utpekar som mekanismen. Plus en Notch-inhiberad perturbation.
+
+### Rattelse av ett faktafel i var egen syntes
+
+`mognadsaxel_syntes.md` sa "mognadsaxeln kan alltsa bara matas i H3K4me1". Det ar fel. Det som
+inte finns vid P6 ar **tillganglighet och acetylering**; metylering och H3K27me3 finns.
+
+Varre: **var egen inventering motsager pastaendet.** `externa_data_mognadsaxeln.md` har raden
+`| WGBS (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |`. Vi noterade att datan fanns och skrev sedan en
+slutsats som bortsag fran det. Eget fel, men det var genomgangen av deras fas 5 som avslojade det.
+
+### Metodlardom
+
+**Kodateranvandning mellan egna projekt gor dem beroende, och beroendet ar osynligt i
+resultatfilerna.** Ingen av deras JSON-rapporter anger att kriterierna kommer harifran. Hade jag
+inte kant igen mina egna identifierarnamn hade jag raknat deras fas 5 som oberoende.
+
+Argument for att varje resultatfil ska bara harkomst for sin **metod**, inte bara for sin data -
+pa samma satt som var CI redan kraver `git_commit` och `genome_build`.
+
+---
+
+## 2026-11-24: metyleringsaxeln provad mot EXTERNA DMR-anrop - klass 2 ar utarmade
+
+Forregistrering `f53153c`, resultat `docs/dmr_anrikning_resultat.md`.
+
+Granskningen av Flotoswitch avslojade att metylering finns vid P6. I stallet for ett fjarde
+kontinuerligt signaltest - och i stallet for att lita pa deras fas 5, som bygger pa var egen kod -
+anvandes **forfattarnas egna DMR-anrop**, deponerade i GSE224563: en extern regionmangd beraknad
+av dem, med deras metoder, pa deras data.
+
+| DMR-mangd | klass 2 | bakgrund | anrikning | p |
+|---|---|---|---|---|
+| **de novo SC-specific** | 0,55 % | 1,14 % | **0,48x** | 0,999 |
+| de novo HC-specific | 0,82 % | 1,76 % | 0,47x | 1,000 |
+| de novo common | 4,77 % | 5,59 % | 0,85x | 0,958 |
+| pre-established | 1,60 % | 1,17 % | **1,37x** | 0,057 |
+
+**E1 faller.** Klass 2-lika toppar ar inte anrikade i de novo SC-specifika DMR:er - de ar
+utarmade. Matchningen holl (ATAC-median 1,2550 mot 1,2128), och eftersom bakgrunden ocksa ar
+ATAC-oppna toppar ar den generella hypometyleringen av oppet kromatin kontrollerad.
+
+**E2 passerade men betyder ingenting**: bada varden ar utarmningar (0,48 mot 0,47), sa
+"SC mer an HC" ar sant pa tredje decimalen av tva nastan identiska negativa tal. Femte exemplet
+i projektet pa att ett kriterium kan passera av fel skal.
+
+`pre-established` ar enda mangden med anrikning (1,37x) men p = 0,057 mot forregistrerade 0,01 -
+inget resultat, noterat for att det ar det enda som pekar at annat hall.
+
+**Lagesbild:** fyra tester, tre marken, tva dataset, och nu en extern regiondefinition. Premissens
+prediktion har inte fatt stod i nagot av dem. Det ar inte samma sak som att premissen ar fel, men
+det ar fyra oberoende forsok att finna stodet dar det borde finnas.
+
+### Hazard: omkastade etiketter i GSE224563:s DAPT-prover
+
+GSM7026040 har titel `..._TDT_GFP_WGBS_rep1` men filnamn `..._TDT-cSC-...`; GSM7026042 har det
+omvanda. GSM7026044 har titeln `P6_SC_DAPT...` men `developmental stage: P0`, plus explant-kultur
+och Lfng-creERT2/Atoh1-GFP mot P6_SC:s in vivo NuTRAP. **Ingen DAPT-kontrast ar saker fran det
+publika materialet**, och den kontrast som skulle varit renast (GFP+ mot GFP- i samma explant) ar
+just den med omkastade etiketter. Skulle ha inverterat hela analysen om den anvants.

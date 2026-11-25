@@ -220,7 +220,32 @@ Dessutom: bara `.narrowPeak` är deponerat, inga BAM eller bigWig. DiffBind går
 | H3K27ac | ✓ | ✓ | **–** | **–** | **–** |
 | H3K27me3 | ✓ | ✓ | – | – | – |
 
-Mognadsaxeln kan alltså bara mätas i **H3K4me1**. Och H3K4me1 är priming, inte aktivitet.
+~~Mognadsaxeln kan alltså bara mätas i **H3K4me1**.~~ Och H3K4me1 är priming, inte aktivitet.
+
+> **Rättat 2026-11-24** (`docs/granskning_flotoswitch_v050.md` avsnitt 3). Påståendet var fel,
+> och det motsägs av vår egen inventering i `docs/externa_data_mognadsaxeln.md`, som noterar
+> WGBS vid P6. Korrekt är:
+>
+> | märke vid P6 | finns | mätt av oss |
+> |---|---|---|
+> | H3K4me1 | ja | ja |
+> | **DNA-metylering (WGBS)** | **ja** | **nej** |
+> | **H3K27me3** (P8, P21) | **ja** | **nej** |
+> | ATAC | nej | – |
+> | H3K27ac | nej | – |
+>
+> Det som inte finns vid P6 är **tillgänglighet och acetylering**. Jag generaliserade det
+> felaktigt till "bara H3K4me1". Metylering är dessutom det märke Nguyen et al. utpekar som
+> mekanismen.
+>
+> **Metyleringsaxeln är nu prövad** (`docs/dmr_anrikning_resultat.md`), och på det starkaste
+> sättet som är möjligt: mot författarnas **egna** DMR-anrop, alltså en extern regionmängd
+> oberoende av våra metoder. Klass 2-lika toppar är **utarmade** i de novo SC-specifika DMR:er
+> — **0,48×** mot matchad bakgrund, p = 0,999. E1 faller. Premissens mekanismhypotes får inget
+> stöd.
+>
+> *DAPT-kontrasterna kunde inte användas: GSM7026040/42 har titel och filnamn omkastade på TDT
+> mot TDT_GFP, och GSM7026044 har titeln P6 men `developmental stage: P0` plus explant-kultur.*
 
 **Revidering 2026-11-24.** Vi letade efter data utanför GSE150010 och hittade **GSE224563**
 (Nguyen et al., *PNAS* 2023, mm10): sorterade stödjeceller vid P1, P8 och P21 med H3K4me1,
@@ -311,6 +336,7 @@ förregistreringsdisciplinen finns för att stoppa.
 | **Klass 2-mängdens celltypsselektivitet** | **Belagd i två dataset** (rev. 2026-11-24) | SOX2 35,3 % mot 26,3 %; P1SC/P1HC **+0,669** i GSE224563 | samma två filer |
 | Tillgänglighetsaxeln (CUTAC) | **Omätbar** (rev. 2026-11-24) | replikatkonkordans 0,13–0,17, negativ i toppen | `qc_gse224563_*.json` |
 | Tillgänglighetsaxeln (scMultiome) | **Bär inte frågan** (rev. 2 2026-11-24) | 396/754 celler vid P70, 0,0 % Atoh1+, 51,9 % Mpz+ vid P8 | `gate_multiome_*.json` |
+| **Metyleringsaxeln** (extern DMR-mängd) | **NO-GO** (2026-11-24) | klass 2 **utarmade** 0,48× i de novo SC-specifika DMR:er | `dmr_anrikning_...200904.json` |
 | Egen scATAC-klustring | Förkastad, 2 försök | hårcellsidentitet fastställd: Ocm **47,3×** | `cluster_eval_v2.json` |
 
 Celltypsaxeln står. Mognadsaxeln gör det inte — och efter replikeringsförsöket står inte heller
@@ -476,10 +502,15 @@ mätning som stöder premissen. Det är en svagare position än igår, när jag 
 robust negativt resultat och en mekanistisk tolkning av det. Den här positionen är mer korrekt.
 
 **Och premissen är inte prövad — men nu vet vi varför.** Den kräver tillgänglighet eller
-acetylering i *sorterade* stödjeceller vid P6. Tre publicerade vägar prövades och alla tre är
-stängda: ATAC vid P6 deponerades aldrig, CUTAC vid P1/P8/P21 bär ingen reproducerbar signal
-(konkordans 0,13–0,17, negativ i toppen), och scMultiome vid P1/P8/P70 är hel koklea med 396–754
-celler vid P70 och noll hårceller. H3K27ac efter P1 existerar inte i GEO över huvud taget.
+acetylering i *sorterade* stödjeceller vid P6. Tre publicerade vägar till **tillgänglighet** prövades och alla
+tre är stängda: ATAC vid P6 deponerades aldrig, CUTAC vid P1/P8/P21 bär ingen reproducerbar
+signal (konkordans 0,13–0,17, negativ i toppen), och scMultiome vid P1/P8/P70 är hel koklea med
+396–754 celler vid P70 och noll hårceller. H3K27ac efter P1 existerar inte i GEO över huvud taget.
+
+**Rättelse 2026-11-24:** det gäller tillgänglighet och acetylering. **DNA-metylering vid P6 och
+H3K27me3 vid P8/P21 finns** (GSE224563, bigWig, mm10) och är omätta av oss. Metylering är det
+märke Nguyen et al. utpekar som mekanismen. Premissen är alltså oprövad i det märke som mest
+sannolikt bär den — inte för att datan saknas, utan för att vi inte mätt den.
 
 Det är skillnaden mellan "vi hittade den inte" och "den finns inte". Den andra formuleringen är
 den vi nu kan stå för, och den pekar på ett konkret experiment i stället för på fortsatt letande.
