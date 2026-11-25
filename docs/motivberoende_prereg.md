@@ -139,3 +139,74 @@ positivt S1 utan polaritet och utan golv skulle inte betyda något.
 JSON till `results/`: per element och störning — ändring i log2(P1SC/P1HC), antal utbytta baser,
 percentil i Δslump-fördelningen, antal SOX-träffar; S1–S3 med utfall; sha256 för modellvikter och
 motivmatris; genombygge; git-commit; tidsstämpel. Plus `docs/motivberoende_resultat.md`.
+
+---
+
+# Tillägg 2026-11-25: originaldesignen är inte utvärderingsbar
+
+Den förregistrerade designen ovan — ablation på fyra enskilda enhancers — **kan inte avgöra
+frågan**, och det upptäcktes vid första körningen.
+
+## Varför
+
+SOX2-träffar per element, 1 kb centrerat, `MA0143.5` vid 80 % av maxpoäng:
+
+| element | SOX2-träffar |
+|---|---|
+| Eh5 | **1** |
+| Eh7 | **0** |
+| Eh1 | 0 |
+| Eh3 | 1 |
+
+**Man kan inte ablatera ett motiv som inte finns.** Vid Eh7 är ΔSOX identiskt med WT per
+konstruktion, och percentilen 0 % är ett artefakt av det — inte ett besked om modellen.
+
+Förstakörningen gav därför `NO-GO FOR MOTIVBASERAD DESIGN`. **Det utfallet är ogiltigt** och
+rapporteras som *ej utvärderingsbart*, precis som skillnaden mellan saknat och fallet kriterium
+är inbyggd i `criteria.verdict()` sedan i dag.
+
+Orsaken är statistisk, inte biologisk: ett stickprov på 600 klass 2-toppar ger **0,64 SOX2-träffar
+per topp** i snitt, och 46,2 % har minst en. Att då välja fyra element och förvänta sig
+ablaterbara motiv i alla var ett designfel. Den tidigare SOX2-anrikningen (37,6 % mot 28,9 %,
+p = 0,001) kunde mätas just för att den aggregerade över 4 378 toppar.
+
+## Amenderad design
+
+**Analysenheten ändras från enskilt element till hela mängden.** Trösklarna är oförändrade.
+
+**Mängd A:** klass 2-lika toppar med ≥ 1 SOX2-träff (ca 2 021 av 4 378).
+**Mängd B:** kalibermatchade icke-klass-2-toppar med ≥ 1 SOX2-träff — polaritetskontroll.
+
+**Parad design.** För varje topp beräknas två sänkningar av `log2(P1SC/P1HC)`:
+
+- `d_sox` — alla SOX2-träffar ersatta med dinukleotidbevarande slumpsekvens
+- `d_rand` — lika många spann av samma längd ersatta, på positioner **utanför** träffarna
+
+Varje topp är därmed sin egen kontroll, vilket är starkare än att jämföra två fördelningar.
+
+### Amenderade kriterier
+
+**S1′** — median av `d_sox − d_rand` över mängd A ska vara **> 0**, med 95 %-bootstrap-CI
+(1 000 omdragningar) som **utesluter noll**.
+
+*Misslyckas om* SOX-ablation sänker lika mycket som att förstöra lika många baser någon
+annanstans. Då läser modellen inte SOX, och SOX-baserade designregler är regler modellen inte
+följer.
+
+**S2′** — medianen av `d_sox − d_rand` ska vara **större i mängd A än i mängd B**.
+
+*Misslyckas om* effekten är lika stor i icke-SC-selektiva toppar. Då är känsligheten för
+SOX-sekvens generell och inte kopplad till den selektivitet designen ska utnyttja.
+
+**S3′** — oförändrat: dinukleotidblandning ska sänka minst lika mycket som ΔSOX i mängd A
+(median).
+
+*Misslyckas om* en helt omblandad sekvens behåller sin selektivitet — då läser modellen
+bassammansättning, inte ordning.
+
+### Utfall
+
+Samma tre som ovan: designregeln håller / delvis / No-Go. **Ingen tröskel är ändrad** — bara
+enheten, från fyra element till ~2 000 toppar, av dokumenterat skäl.
+
+De fyra kanoniska elementen rapporteras fortfarande, men som **illustration**, inte som test.
