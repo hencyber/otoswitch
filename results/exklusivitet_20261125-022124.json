@@ -1,0 +1,85 @@
+{
+  "test": "Vavnadsexklusivitet ur sekvens",
+  "prereg_commit": "afa5d9f",
+  "git_commit": "afa5d9f",
+  "timestamp_utc": "2026-11-25T01:21:24+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "strength_percentile": 95.0,
+  "strength_threshold": 5.053688873860067,
+  "n": {
+    "train": 20610,
+    "val": 2370,
+    "test": 2637
+  },
+  "n_exclusive": {
+    "train": 5681,
+    "val": 621,
+    "test": 769
+  },
+  "pos_weight": 2.627882480621338,
+  "epochs": 1,
+  "best_val_loss": 0.5734763180907768,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.61177,
+      "val_loss": 0.57348
+    }
+  ],
+  "model_sha256": "63d545e1be10f70894828cc37621ac75c3f52355cdefaa30e520c6f3780239bc",
+  "arms": {
+    "sekvens": {
+      "auroc": 0.8707413615947739,
+      "ci95": [
+        0.8580018488482648,
+        0.8842752047922149
+      ]
+    },
+    "GC-halt": {
+      "auroc": 0.21681255447298,
+      "ci95": [
+        0.19927290766018166,
+        0.23397869405739227
+      ]
+    },
+    "P1SC-styrka": {
+      "auroc": 0.38067249939435793,
+      "ci95": [
+        0.3553411150003721,
+        0.40392584885444766
+      ]
+    },
+    "permuterad": {
+      "auroc": 0.5017932574633204,
+      "ci95": [
+        0.47857256343207555,
+        0.5271708869469998
+      ]
+    }
+  },
+  "E2": {
+    "Eh5": {
+      "score": 0.7921696901321411,
+      "percentile": 78.46037163443307,
+      "over_median": true
+    },
+    "Eh7": {
+      "score": 0.8964243531227112,
+      "percentile": 90.7470610542283,
+      "over_median": true
+    }
+  },
+  "E2_median": 0.31379231810569763,
+  "E3_rho_strength": -0.2327305105438801,
+  "precision_at_50_recall": 0.7071823204419889,
+  "base_rate": 0.29161927103996277,
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "E1_sekvensen_bar_signalen": true,
+    "E2_Eh5_Eh7_klassas_ratt": true,
+    "E3_styrkan_bortkontrollerad": true
+  },
+  "verdict": "EXKLUSIVITET AR FORUTSAGBAR"
+}

@@ -1,0 +1,140 @@
+{
+  "test": "Vavnadsexklusivitet ur sekvens",
+  "prereg_commit": "afa5d9f",
+  "git_commit": "afa5d9f",
+  "timestamp_utc": "2026-11-25T01:22:38+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "strength_percentile": 95.0,
+  "strength_threshold": 5.053688873860067,
+  "n": {
+    "train": 20610,
+    "val": 2370,
+    "test": 2637
+  },
+  "n_exclusive": {
+    "train": 5681,
+    "val": 621,
+    "test": 769
+  },
+  "pos_weight": 2.627882480621338,
+  "epochs": 12,
+  "best_val_loss": 0.5627466017686868,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.61177,
+      "val_loss": 0.57347
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.56466,
+      "val_loss": 0.56275
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.55393,
+      "val_loss": 1.28884
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5439,
+      "val_loss": 1.04841
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.51778,
+      "val_loss": 0.79463
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.54753,
+      "val_loss": 0.57927
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.49667,
+      "val_loss": 0.63157
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.45266,
+      "val_loss": 0.71861
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.39324,
+      "val_loss": 0.67054
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.3119,
+      "val_loss": 0.70883
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.25792,
+      "val_loss": 1.05463
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.22157,
+      "val_loss": 0.74464
+    }
+  ],
+  "model_sha256": "de7a886f7547e89ec42831229aea39600e546a173c7b7e64cba5cd0edd03d8c1",
+  "arms": {
+    "sekvens": {
+      "auroc": 0.8614304848199642,
+      "ci95": [
+        0.8481773618888881,
+        0.8747216451533844
+      ]
+    },
+    "GC-halt": {
+      "auroc": 0.21681255447298,
+      "ci95": [
+        0.19927290766018166,
+        0.23397869405739227
+      ]
+    },
+    "P1SC-styrka": {
+      "auroc": 0.38067249939435793,
+      "ci95": [
+        0.3553411150003721,
+        0.40392584885444766
+      ]
+    },
+    "permuterad": {
+      "auroc": 0.5008068266304303,
+      "ci95": [
+        0.47717194195289653,
+        0.5257859442742708
+      ]
+    }
+  },
+  "E2": {
+    "Eh5": {
+      "score": 0.8426003456115723,
+      "percentile": 89.68524838832006,
+      "over_median": true
+    },
+    "Eh7": {
+      "score": 0.892569363117218,
+      "percentile": 98.25559347743648,
+      "over_median": true
+    }
+  },
+  "E2_median": 0.43377920985221863,
+  "E3_rho_strength": -0.2616814433298252,
+  "precision_at_50_recall": 0.6586620926243568,
+  "base_rate": 0.29161927103996277,
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "E1_sekvensen_bar_signalen": true,
+    "E2_Eh5_Eh7_klassas_ratt": true,
+    "E3_styrkan_bortkontrollerad": true
+  },
+  "verdict": "EXKLUSIVITET AR FORUTSAGBAR"
+}

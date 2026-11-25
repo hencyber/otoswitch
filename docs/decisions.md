@@ -1094,3 +1094,42 @@ kokleara enhancers. Designmalet maste optimera MOT promiskuitet, inte bara FOR a
 vavnadsexklusivitet att forutsaga ur sekvens, med styrkan bortkontrollerad". Forregistrerat i
 `docs/exklusivitet_prereg.md` med P1SC-styrka som obligatorisk jamforelsearm - det ar den regel
 som faller C3, och slar sekvensen inte den har vi inget nytt.
+
+## 2026-11-25: vavnadsexklusivitet GAR att forutsaga ur sekvens - AP3:s sakerhetsarm ar byggbar
+
+Forregistrering `afa5d9f`, resultat `docs/exklusivitet_resultat.md`.
+
+| arm | AUROC | informationsinnehall |
+|---|---|---|
+| **sekvens** | **0,8614** [0,8482; 0,8747] | **0,3614** |
+| GC-halt | 0,2168 [0,1993; 0,2340] | 0,2832 |
+| P1SC-styrka | 0,3807 [0,3553; 0,4039] | 0,1193 |
+| permuterad | 0,5008 | 0,0008 |
+
+GC och styrka ligger UNDER 0,5 - bada forutsager promiskuitet. Darfor jamfors
+informationsinnehall, avstand fran 0,5. Sekvensens undre CI (0,8482) overstiger GC:s OVRE
+informationsgrans (0,8007) och styrkans (0,6447) - haller aven strangt.
+
+**E1, E2, E3 passerar.** Klassificeraren hittar Eh5 pa 89,7:e och Eh7 pa 98,3:e percentilen -
+precis de element regressionsmodellen missade i C3. Precision 0,659 vid 50 % kanslighet mot
+basandel 0,292, alltsa 2,3x lyft.
+
+**AP3:s sakerhetsarm ar darmed byggbar i princip** - inte genom att be regressionsmodellen saga
+nej, utan genom en egen exklusivitetsklassificerare. Det var fragan som blockerade.
+
+### Den invandning som vager tyngst
+
+**GC-halt ensam ger informationsinnehall 0,2832 av sekvensens 0,3614.** En stor del av signalen
+ar kompositionell: "exklusiv" ar till betydande del "inte GC-rik, inte CpG-oliknande".
+
+Foljden for design ar konkret: en optimerare som far poang for exklusivitet kan na dit genom att
+sanka GC-halten, utan att sekvensen blir CNS-tyst i en cell. **Modellen kan rankas mot, men den
+kan luras.** En designpipeline maste darfor hålla GC fix (eller matcha naturliga klass
+2-enhancers) och krava att poangen stiger INOM den begransningen.
+
+### Traningen var instabil, resultatet robust
+
+Basta epok ar 2. Valideringsforlusten svanger 0,56-1,29 medan traningsforlusten faller monotont -
+overanpassning pa 20 610 fonster. Men ett rokprov med EN epok gav AUROC 0,8707 mot den fulla
+korningens 0,8614, sa signalen lars nastan omedelbart och slutsatsen vilar inte pa ett lyckligt
+checkpointval.
