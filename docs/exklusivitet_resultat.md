@@ -62,6 +62,15 @@ Därför: en designpipeline måste hålla GC-halten fix (eller matcha den mot na
 2-enhancers) och kräva att exklusivitetspoängen stiger *inom* den begränsningen. Annars mäter
 man bassammansättning och kallar det säkerhet.
 
+> **Prövat 2026-11-25** (`docs/gc_kontroll_resultat.md`). Invändningen höll inte. Vid
+> GC-matchad utvärdering (680 par, GC:s egen AUROC 0,4993 — slantsingling) behåller
+> sekvensmodellen **AUROC 0,7723** [0,7462; 0,7972]. GC förklarar 0,089 av de 0,8614, inte
+> huvuddelen. Eh5 och Eh7 ligger kvar på 85,0:e och 96,7:e percentilen bland 500-tals toppar
+> med nära identisk GC-halt.
+>
+> Slutsatsen står alltså starkare än när den skrevs. Kravet på GC-matchad jämförelse i
+> designpipelinen kvarstår — men nu som en motiverad försiktighetsåtgärd, inte som en räddning.
+
 ---
 
 ## Träningen var instabil, och resultatet är ändå robust

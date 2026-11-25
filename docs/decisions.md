@@ -1133,3 +1133,32 @@ Basta epok ar 2. Valideringsforlusten svanger 0,56-1,29 medan traningsforlusten 
 overanpassning pa 20 610 fonster. Men ett rokprov med EN epok gav AUROC 0,8707 mot den fulla
 korningens 0,8614, sa signalen lars nastan omedelbart och slutsatsen vilar inte pa ett lyckligt
 checkpointval.
+
+## 2026-11-25: GC-invandningen provad - exklusivitetssignalen ar mer an bassammansattning
+
+Forregistrering `47199c7`, resultat `docs/gc_kontroll_resultat.md`.
+
+Jag rapporterade GC-beroendet som den tyngsta invandningen mot exklusivitetsresultatet. I stallet
+for att lata det sta som ett forbehall provades det.
+
+| mangd | sekvens-AUROC | GC-AUROC |
+|---|---|---|
+| omatchad (2 637) | 0,8614 | 0,2168 |
+| **GC-matchad (680 par)** | **0,7723** [0,7462; 0,7972] | **0,4993** |
+
+**G1, G2, G3 passerar.** Matchningen kontrollerades i stallet for att forutsattas: median-GC
+0,4495 i bada klasserna, storsta parskillnad 0,004, och GC:s egen AUROC blev 0,4993 - i praktiken
+slantsingling.
+
+GC forklarar **0,089** av de 0,8614, inte huvuddelen. Och Eh5/Eh7 ligger kvar pa 85,0:e och
+96,7:e percentilen bland 500-tals toppar med nara identisk GC-halt - klassificeraren hittar dem
+alltsa inte pa deras komposition.
+
+**Slutsatsen att AP3:s sakerhetsarm ar byggbar star, och star starkare** eftersom dess uttalade
+svaghet nu ar provad.
+
+Kravet pa GC-matchad jamforelse i designpipelinen kvarstar, men som en motiverad
+forsiktighetsatgard i stallet for en raddning.
+
+**Nasta naturliga steg:** vi vet att nagot utover GC finns, inte vad. En motivanalys av vad som
+skiljer exklusiva fran promiskuosa starka enhancers ar oprovad.
