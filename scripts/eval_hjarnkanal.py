@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from compare_headtohead import extra_windows  # noqa: E402
-from eval_planb import gc_content, predict  # noqa: E402
+from eval_planb import gc_content  # noqa: E402
 from train_planb_v2 import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
@@ -44,6 +44,27 @@ EH = {"Eh5": ("chr6", 64_910_151, 64_911_247, 2),
       "Eh3": ("chr6", 64_822_805, 64_823_797, 1)}
 
 
+def predict6(model, df: pd.DataFrame, device: str, batch: int = 256) -> np.ndarray:
+    """Som eval_planb.predict men med SEX utgangar.
+
+    Den delade `predict` dimensionerar utdata efter v1:s fyra kanaler och ror vi inte -
+    flera tidigare skript beror pa den.
+    """
+    from pyfaidx import Fasta
+    from train_planb import one_hot
+    fa = Fasta(str(ROOT / "data" / "raw" / "genome" / "mm10.fa"),
+               sequence_always_upper=True)
+    out = np.zeros((len(df), len(POPS)), dtype=np.float32)
+    model.eval()
+    with torch.no_grad():
+        for i in range(0, len(df), batch):
+            chunk = df.iloc[i:i + batch]
+            x = np.stack([one_hot(str(fa[r.chrom][r.start:r.end]))
+                          for r in chunk.itertuples()])
+            out[i:i + len(chunk)] = model(torch.from_numpy(x).to(device)).cpu().numpy()
+    return np.expm1(np.clip(out, 0, None))
+
+
 def main() -> int:
     rng = np.random.default_rng(C.RANDOM_SEED)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -59,7 +80,7 @@ def main() -> int:
     v2 = pd.read_parquet(MATRIX_V2)
     test = v2[v2.split == "test"].reset_index(drop=True)
     print(f"C1 pa undanhallna chr6/chr18: {len(test)} fonster")
-    p_test = predict(model, test, device)
+    p_test = predict6(model, test, device)
     pred_brain = p_test[:, i_brain]
     meas_brain = test.BRAIN_P0_ATAC.to_numpy()
     keep = (meas_brain > 0) | (pred_brain > 0)
@@ -115,7 +136,7 @@ def main() -> int:
         if len(sub) >= 10:
             frames.append(sub)
     ref = pd.concat(frames, ignore_index=True)
-    p_ref = predict(model, ref, device)
+    p_ref = predict6(model, ref, device)
     rho_c2 = spearman(log_ratio(p_ref[:, i_sc], p_ref[:, i_hc]),
                       log_ratio(ref.P1SC.to_numpy(), ref.P1HC.to_numpy()))
     lo2, hi2 = bootstrap_ci(log_ratio(p_ref[:, i_sc], p_ref[:, i_hc]),
@@ -130,7 +151,7 @@ def main() -> int:
     thr = float(np.percentile(pred_brain, C3_PERCENTILE))
     df_eh = pd.DataFrame([{"chrom": c, "start": (a + b) // 2 - 500,
                            "end": (a + b) // 2 + 500} for c, a, b, _ in EH.values()])
-    p_eh = predict(model, df_eh, device)
+    p_eh = predict6(model, df_eh, device)
     print(f"  25:e percentilen av predikterad hjarn-ATAC i testmangden: {thr:.4f}")
     print(f"  {'element':8} {'klass':6} {'hjarna':>9} {'P1SC':>9} "
           f"{'log2 SC/hjarna':>15} {'under p25':>10}")

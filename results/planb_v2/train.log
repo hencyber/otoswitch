@@ -1,0 +1,18 @@
+train 430607 | val 52433 | test rors inte har
+modell: 0.98 M parametrar pa cuda
+  epok  1/12  train 0.3035  val 0.3074  <- sparad
+  epok  2/12  train 0.2862  val 0.2816  <- sparad
+  epok  3/12  train 0.2721  val 0.2692  <- sparad
+  epok  4/12  train 0.2628  val 0.2665  <- sparad
+  epok  5/12  train 0.2558  val 0.2618  <- sparad
+  epok  6/12  train 0.2490  val 0.2573  <- sparad
+  epok  7/12  train 0.2426  val 0.2585
+  epok  8/12  train 0.2363  val 0.2552  <- sparad
+  epok  9/12  train 0.2300  val 0.2576
+  epok 10/12  train 0.2242  val 0.2573
+  epok 11/12  train 0.2201  val 0.2586
+  epok 12/12  train 0.2180  val 0.2584
+
+Basta valideringsforlust: 0.2552
+Sparat i /home/cybercore/Skrivbord/OtoSwitch/results/planb_v2
+Testmangden (chr6, chr18) ar fortfarande orord.

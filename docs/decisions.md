@@ -1017,3 +1017,44 @@ att SOX-familjen delar karnmotivet CCWTTGT. En familjeomfattande ablation vore s
 
 Modellen ger ocksa Eh5/Eh7 positiv och Eh1/Eh3 negativ selektivitet - samma polaritet som var
 H3K27ac-matning och som ATOH1 CUT&RUN. Tre oberoende matt pa samma uppdelning.
+
+## 2026-11-25: CNS-kanalen fungerar men kan inte intyga tystnad - AP3 oppnas inte
+
+Forregistrering `2b4901f`, resultat `docs/hjarnkanal_resultat.md`. Sexkanalsmodell tranad pa
+531 985 fonster (430 607 train), 975 238 parametrar, GPU, basta val-forlust 0,25516 vid epok 8.
+
+**C1 PASS:** hjarnkanalen ger rho = +0,5111 [0,5026; 0,5188] mot naiv 0,2371, GC 0,1814,
+permutation 0,0030. Icke-overlappande intervall.
+
+**C2 PASS:** celltypsaxeln oforandrad, rho = +0,4311 [0,3931; 0,4744] pa exakt de 1 809 fonster
+referensen anvande (0,4255). Sex utgangar kostade ingenting.
+
+**C3 FAIL:** Eh5 och Eh7 mater **exakt noll** i P0-hjarna men predikteras pa **65,8:e och
+75,9:e percentilen**.
+
+### Regel 12-kontroll: inte en troskelartefakt
+
+Modellen KAN predicera lagt (14,5 % av testfonstren far exakt 0) och separerar verkligt
+(median 0,0754 for uppmatt stangda mot 0,8749 for oppna - **11,6x**). Men bara 30,5 % av de
+uppmatt stangda hamnar under p25, och Eh5/Eh7 ligger over MEDIANEN. Aven ett krav pa "under
+medianen" hade fallit.
+
+**Trolig orsak:** Eh5/Eh7 ar starka, oppna, SOX-rika element. Modellen har lart sig att sadant
+ser ut som en enhancer, och enhancer-lik sekvens ger utslag i VARJE vavnadskanal. Att Eh1 far
+hogst varde av alla fyra och faktiskt ar det enda med uppmatt hjarnsignal visar att kanalen inte
+ar blind - men den kan inte saga nej.
+
+**Det ar precis det fellaget som gor AP3 oforsvarbart.** En designad enhancer ar maximalt
+enhancer-lik. En screening som inte kan saga nej ar ingen screening.
+
+### Foljd
+
+**AP3 oppnas inte.** Stage-gaten star, nu av ett matt skal i stallet for ett formellt.
+
+Nasta steg enligt forregistreringen: negativ vavnad som delar epitelial kontext med koklean.
+ENCODE P0 forebrain ar hel vavnad dominerad av neuroner och glia - en modell som ska lara sig
+"inte aktiv i CNS men aktiv i stodjecell" riskerar att i stallet lara sig skilja hjarna fran
+epitel.
+
+Sexkanalsmodellen kan anda ersatta fyrkanalsmodellen: den kostar inget i celltypsaxeln och
+rangordnar CNS-risk, aven om den inte kan intyga tystnad.
