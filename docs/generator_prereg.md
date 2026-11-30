@@ -206,7 +206,7 @@ två körningarna är jämförbara. Blir utfallet sämre rapporteras det som sä
 
 **Skrivet efter U3:s utfall, före nästa körning.** Se `designspec_prereg.md` avsnitt 11.
 
-A1-taket blir `T["D8"] - delta_a1` i de hårda villkoren, och målfunktionens mättnadspunkt
+A1-taket blir `T["D8"] - 2 * delta_a1` (avsnitt 12) i de hårda villkoren, och målfunktionens mättnadspunkt
 flyttas dit. Sökningen ska alltså stanna en uppmätt mätprecision **innanför** gränsen, inte på
 den.
 

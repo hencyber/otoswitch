@@ -54,6 +54,10 @@ GC_MIN_NEIGHBOURS = 50
 W_U, W_M, W_S = 2.0, 4.0, 20.0      # utriculus, exklusivitetsmarginal, straff
 SOX_MIN, SOX_MAX = 1, 3             # D9a, naturligt maximum
 SCAN_DEVICE = "cpu"                 # uppmatt, se docs/prestanda.md + regel 14
+# D11' (designspec_prereg.md avsnitt 12): marginalkravet ar 2*delta, och delta ar
+# maxet over HELA den naturliga karnmangden. Faktorn ar uppmatt: ett typiskt
+# 400-urval ger halva det fulla maxet, och min forsta skattning var fel 1,07-3,05x.
+MARGIN = 2.0
 P_POINT, P_SOX, P_SEG = 0.80, 0.15, 0.05
 TOP_N = 50
 HELD_OUT = ("chr6", "chr18")
@@ -108,7 +112,7 @@ def main() -> int:
         print("AVBRYTER: laset saknar delta. Kor scripts/matprecision.py forst.")
         return 1
     print(f"referenslaset verifierat: {lock['reference_content_sha256'][:16]}...")
-    print("D11 delta: " + "  ".join(f"{k} {v:.2e}" for k, v in D.items()))
+    print(f"D11' marginal {MARGIN:g}x delta: " + "  ".join(f"{k} {v:.2e}" for k, v in D.items()))
     tbl = pd.read_parquet(CORES_OUT)
     print(f"Forregistreringar: spec {PREREG_SPEC}, generator {PREREG_GEN}")
     print(f"referens: {ref['peakset']['n_used']} karnor, "
@@ -211,7 +215,7 @@ def main() -> int:
 
     def infeasible(a: dict[str, np.ndarray], sh: dict[str, np.ndarray]) -> np.ndarray:
         """D10: avstand till det tillatna omradet. Noll = tillaten variant."""
-        return (np.clip(a["a1"] - (T["D8"] - D["a1"]), 0, None)
+        return (np.clip(a["a1"] - (T["D8"] - MARGIN * D["a1"]), 0, None)
                 + np.clip(T["D4lo"] - a["a4"], 0, None)
                 + np.clip(a["a4"] - T["D4hi"], 0, None)
                 + np.clip(SOX_MIN - sh["n_sox"], 0, None)
@@ -332,23 +336,24 @@ def main() -> int:
         # GC, kopietal, tackning och upprepning raknas exakt ur sekvensen - U3 visade
         # avvikelse noll for alla fyra - och far darfor ingen marginal.
         for scope_name, th in (("", T), ("_g", Tg)):
-            df["D1" + scope_name] = df.a1 > th["D1"] + D["a1"]
-            df["D2" + scope_name] = (df.n_sox >= 1) & (df.dsox > th["D2"] + D["dsox"])
+            df["D1" + scope_name] = df.a1 > th["D1"] + MARGIN * D["a1"]
+            df["D2" + scope_name] = (df.n_sox >= 1) & (
+                df.dsox > th["D2"] + MARGIN * D["dsox"])
             df["D4" + scope_name] = (df.a4 >= th["D4lo"]) & (df.a4 <= th["D4hi"])
-            df["D5" + scope_name] = df.a5 <= th["D5"] - D["a5"]
-            df["D8" + scope_name] = df.a1 <= th["D8"] - D["a1"]
+            df["D5" + scope_name] = df.a5 <= th["D5"] - MARGIN * D["a5"]
+            df["D8" + scope_name] = df.a1 <= th["D8"] - MARGIN * D["a1"]
             df["D9b" + scope_name] = df.coverage <= th["D9b"]
             df["D9c" + scope_name] = df.repeat <= th["D9c"]
-        df["D3"] = df.a3 > df.a3_need + D["a3"]
+        df["D3"] = df.a3 > df.a3_need + MARGIN * D["a3"]
         df["D9a"] = (df.n_sox >= SOX_MIN) & (df.n_sox <= SOX_MAX)
         # Obestamd: ett modellbaserat varde ligger INOM +/-delta fran sin troskel, sa
         # utfallet skulle kunna vaxla med enhet eller batchstorlek.
         df["obestamd"] = (
-            (np.abs(df.a1 - T["D1"]) <= D["a1"])
-            | (np.abs(df.a1 - T["D8"]) <= D["a1"])
-            | (np.abs(df.dsox - T["D2"]) <= D["dsox"])
-            | (np.abs(df.a5 - T["D5"]) <= D["a5"])
-            | (np.abs(df.a3 - df.a3_need) <= D["a3"]))
+            (np.abs(df.a1 - T["D1"]) <= MARGIN * D["a1"])
+            | (np.abs(df.a1 - T["D8"]) <= MARGIN * D["a1"])
+            | (np.abs(df.dsox - T["D2"]) <= MARGIN * D["dsox"])
+            | (np.abs(df.a5 - T["D5"]) <= MARGIN * D["a5"])
+            | (np.abs(df.a3 - df.a3_need) <= MARGIN * D["a3"]))
         df["pass_held"] = (df.D1 & df.D2 & df.D3 & df.D4 & df.D5 & df.D8
                        & df.D9a & df.D9b & df.D9c)
         df["pass_genome"] = (df.D1_g & df.D2_g & df.D3 & df.D4_g & df.D5_g
@@ -442,7 +447,8 @@ def main() -> int:
            "budget": {"n_start": len(starts), "n_steps": n_steps, "k_var": K_VAR,
                       "families": {"R": fam.count("R"), "B": fam.count("B")}},
            "weights": {"utricle": W_U, "margin": W_M, "infeasible": W_S},
-           "delta_D11": D, "canonical": {"device": device, "batch": C.CANONICAL_BATCH},
+           "delta_D11": D, "margin_factor": MARGIN,
+           "canonical": {"device": device, "batch": C.CANONICAL_BATCH},
            "hard_constraints": {"sox_min": SOX_MIN, "sox_max": SOX_MAX,
                                 "a1_cap": T["D8"], "gc": [T["D4lo"], T["D4hi"]],
                                 "coverage": T["D9b"], "repeat": T["D9c"]},

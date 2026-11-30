@@ -1507,3 +1507,36 @@ filloggning.
 (marginal som minst exakt delta, 86,2 % inom 2 delta). D11 flyttade vaggen och sokningen
 flyttade till den nya vaggen. En robustare regel vore 2 delta, vilket kraver ny forregistrering
 och ny korning.
+
+## 2026-11-30 - 2 delta: korning 3:s lista ersatts, och varfor den maste det
+
+**Korning 4 under D11' (2 delta, delta over 4 378 karnor): 285 godkanda, 29 obestamda, D6
+passerar. Urvalet LEVERERBART med 8/10/12 over kopietal 1/2/3.**
+
+Det strangare kravet kostade 26 kandidater av 311 - inte halften, och inte det No-Go jag
+flaggade. Och det gav nagot tillbaka: stratum 1 vaxte fran 3 till 8 godkanda, eftersom ett lagre
+A1-tak gor kriterierna lattare att na med ett enda SOX-sate. Dos-responsseriens svagaste ande
+blev dess storsta forbattring.
+
+**Korning 3:s lista ersatts, och skalet ar inte kosmetiskt.** Matt mot det korrekta delta
+(2,190e-2, over 4 378 karnor) hade dess kandidater marginal 0,91x i median och 0,67x som minst -
+alltsa INNE i brusbandet, trots att de passerade D8. Utfallet var inte fel beraknat; det var
+ratt beraknat mot ett fel tal.
+
+Det enda som fangade det var att jag matte delta:s urvalsberoende INNAN jag hojde marginalen i
+stallet for efter. Hade jag bara satt 2 x delta(400) hade dSOX-marginalen blivit 7,56e-3 mot en
+faktisk spridning pa 1,16e-2 - fortfarande inne i bruset, i den arm dar underskattningen var
+storst (3,05x).
+
+**Kvarstaende, och det ar en principfraga:** 94,4 % av kandidaterna ligger inom 3 delta.
+Sokningen gar alltid till gransen, var den an satts - det ar vad en optimerare gor. Att hoja
+till 3 eller 4 delta flyttar bara vaggen igen och kostar A1 varje gang utan att gora marginalen
+mer motiverad. Stopppunkten ar inte "sa langt bort som mojligt" utan en marginal som ar motiverad
+av en matning, och det ar 2 delta nu: delta ar maxet over hela naturliga karnmangden och faktorn
+2 motsvarar maxstatistikens egen urvalsspridning. Ytterligare iterationer vore siffror utan nya
+skal.
+
+**Lardom:** nar ett resultat vilar pa en uppmatt storhet ska den storhetens EGEN
+skattningsosakerhet matas, inte antas liten. delta var ett max, och ett max vaxer med
+urvalsstorleken - det ar elementart, och jag anvande det anda i tre korningar innan jag
+kontrollerade det.
