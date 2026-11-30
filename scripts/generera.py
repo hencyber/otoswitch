@@ -400,6 +400,11 @@ def main() -> int:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     res.drop(columns=["seq"]).to_parquet(OUT_DIR / f"alla_{stamp}.parquet", index=False)
     top.to_csv(OUT_DIR / f"topplista_{stamp}.csv", index=False)
+    # Samtliga godkanda med sekvens. Forsta korningarna sparade bara topplistans 50,
+    # sa sekvenserna for 240 av 290 godkanda kandidater fanns inte kvar - huvudleveransen
+    # var delvis kastad. Parquetfilen behalls utan seq for att vara latt att lasa.
+    res[res.qualified & (res.arm == "kandidat")].to_csv(
+        OUT_DIR / f"godkanda_{stamp}.csv", index=False)
     if gfi_rows:
         pd.DataFrame(gfi_rows).to_csv(OUT_DIR / f"topplista_gfi1_{stamp}.csv",
                                       index=False)
