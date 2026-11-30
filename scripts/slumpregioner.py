@@ -214,6 +214,33 @@ def main() -> int:
             print(f"  {arm:16} rho {r:+.4f}  [{lo:+.4f}, {hi:+.4f}]")
         res[name]["kontroll_permuterad"] = {
             "rho": spearman(np.asarray(arms["modell"], dtype=float), perm), "ci95": None}
+
+        # DIAGNOS, inget kriterium: parad bootstrap av SKILLNADEN modell - naiv.
+        # R1 ar formulerat som icke-overlappande marginal-CI, vilket ar ett svagt
+        # test for tva korrelationer pa SAMMA data: de delar brus, och marginella
+        # intervall kan overlappa aven nar skillnaden ar entydig. Projektet anvander
+        # parad bootstrap pa andra stallen (planb_resultat: +0,198 [+0,142; +0,251]).
+        # Utfallet pa R1 avgors anda av R1:s egen formulering - detta rapporteras
+        # separat, som diagnos.
+        mdl = np.asarray(arms["modell"], dtype=float)
+        nai = np.asarray(arms["kontroll_naiv"], dtype=float)
+        diffs = []
+        for _ in range(n_boot):
+            i = rng.integers(0, len(meas), len(meas))
+            diffs.append(spearman(mdl[i], meas[i]) - spearman(nai[i], meas[i]))
+        d_lo, d_hi = float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))
+        d_obs = spearman(mdl, meas) - spearman(nai, meas)
+        res[name]["diagnos_parad_skillnad"] = {
+            "diff": d_obs, "ci95": [d_lo, d_hi],
+            "utesluter_noll": bool(d_lo > 0 or d_hi < 0)}
+        print(f"  {'DIAGNOS parad':16} skillnad {d_obs:+.4f}  [{d_lo:+.4f}, {d_hi:+.4f}]"
+              f"  {'utesluter noll' if (d_lo > 0 or d_hi < 0) else 'inkluderar noll'}")
+
+        # Per-fonster-varden sparas, sa att diagnoser inte kraver en ny korning.
+        pd.DataFrame({"chrom": win.chrom.to_numpy(), "start": win.start.to_numpy(),
+                      "uppmatt": meas, "modell": mdl, "naiv": nai,
+                      "gc": np.asarray(arms["kontroll_gc"], dtype=float)}).to_parquet(
+            C.RESULTS / f"slumpregioner_{name}.parquet", index=False)
         print(f"  {'kontroll_permuterad':16} rho "
               f"{res[name]['kontroll_permuterad']['rho']:+.4f}")
 

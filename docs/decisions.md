@@ -1540,3 +1540,40 @@ skal.
 skattningsosakerhet matas, inte antas liten. delta var ett max, och ett max vaxer med
 urvalsstorleken - det ar elementart, och jag anvande det anda i tre korningar innan jag
 kontrollerade det.
+
+## 2026-11-30 - Toppankringen flaterar: R1 foll, punkt 6 ar matt
+
+Punkt 6 i sjalvgranskningen, oppen sedan 22 november, ar nu matt. Invandningen holl, och mer an
+jag trodde.
+
+| arm | modell | naiv | parad skillnad |
+|---|---|---|---|
+| toppankrad, n = 37 204 | +0,4048 | +0,3164 | +0,0884 [+0,0803; +0,0963] |
+| slumpad med signal, n = 4 185 | +0,2991 | +0,2530 | +0,0461 [+0,0219; +0,0706] |
+| slumpad, allt, n = 20 000 | +0,0641 | +0,0441 | +0,0200 [+0,0092; +0,0310] |
+
+**En fjardedel av korrelationen forsvinner (+0,1057) utanfor toppankrade fonster, och marginalen
+mot naiv halveras.** R1 - icke-overlappande marginal-CI - FOLL.
+
+**R1 star kvar som misslyckat.** Den parade bootstrappen utesluter noll i alla tre armarna, sa
+modellen ar inte bara en oppenhetsdetektor - men marginal-CI var det test som forregistrerades,
+och att byta till parad bootstrap i efterhand och kalla kriteriet godkant vore precis vad regel
+4 finns for. Diagnosen rapporteras separat, som vid M1.
+
+Elfte gangen ett forregistrerat kriterium valt fel matredskap, och den gang det spelar mest
+roll: resultatet ar negativt, sa frestelsen att statistik-shoppa ar som storst.
+
+**Bindande foljd:** varje rho i projektet ska rapporteras med slumpregionsarmen vid sin sida.
+Formuleringen som ersatter ensamma "rho = 0,43" star i slumpregioner_resultat.md avsnitt 4.
+
+**Tva processfel av mig, bada tysta:**
+
+1. Pgrep-skyddet jag lade till for att forhindra dubbletter matchade sin EGEN kommandorad,
+   eftersom kommandot innehöll bade "[s]lumpregioner.py" och den oskyddade sokvagen
+   scripts/slumpregioner.py (i nohup-delen och i commit-meddelandet). Korningen startade aldrig,
+   processen rapporterade exit 0, och det sag lyckat ut. Tjugo minuter forlorade.
+2. Vantaren led av samma fel och hade vantat i evighet.
+
+Lardom: ett skydd mot ett hogljutt fel kan orsaka ett tystare. En korning som aldrig startar ser
+ut som en korning som gar bra. Monstret far forekomma i EN form i kommandot, och vantaren
+anvander nu "slumpreg[i]oner" i ett kommando som inte namner skriptet nagon annanstans.

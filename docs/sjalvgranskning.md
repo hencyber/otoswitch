@@ -102,7 +102,7 @@ från DeepMind skulle gå på först.
 Plan B ligger kvar på 0,426. AG2:s bästa variant är `max` (0,241) — fortfarande långt under.
 **Slutsatsen är robust mot aggregeringsvalet.** Invändningen är besvarad, inte bortförklarad.
 
-## 6. Utvärderingsregionerna är valda med hjälp av facit
+## 6. Utvärderingsregionerna är valda med hjälp av facit — MÄTT 2026-11-30
 
 **Problemet.** Konsensusfönstren byggdes från toppar i *alla* prover, inklusive
 testkromosomerna, och vi utvärderar bara där det finns uppmätt signal.
@@ -113,6 +113,23 @@ det är rent. Men *var* vi mäter bestäms av facit. Det är gängse praxis i f�
 
 **Åtgärd.** Deklarera i varje rapport. Komplettera med en arm över slumpade regioner utan
 hänsyn till toppar.
+
+**MÄTT 2026-11-30** (`docs/slumpregioner_resultat.md`, förregistrering `aacc427`). Invändningen
+höll, och mer än jag trodde:
+
+| arm | modell | naiv | parad skillnad |
+|---|---|---|---|
+| toppankrad, n = 37 204 | +0,4048 | +0,3164 | +0,0884 [+0,0803; +0,0963] |
+| **slumpad med signal, n = 4 185** | **+0,2991** | +0,2530 | **+0,0461 [+0,0219; +0,0706]** |
+| slumpad, allt, n = 20 000 | +0,0641 | +0,0441 | +0,0200 [+0,0092; +0,0310] |
+
+**En fjärdedel av korrelationen (+0,1057) försvinner utanför toppankrade fönster, och
+marginalen mot naiv halveras.** Det förregistrerade kriteriet R1 — icke-överlappande
+marginal-CI — **föll**. Den parade bootstrappen utesluter ändå noll i alla tre armarna, så
+modellen är inte bara en öppenhetsdetektor; men R1 står som misslyckat, eftersom det var det
+test som förregistrerades.
+
+Följden är bindande: varje ρ i projektet ska rapporteras med slumpregionsarmen vid sin sida.
 
 ## 7. Marginalen mot den naiva armen är liten
 
@@ -164,7 +181,7 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 | ~~4~~ | ~~GSE157398 som extern testmängd~~ | **klar** | ρ=0,459, generaliserar över labb |
 | 2 | IDR mellan replikat | dagar | högt |
 | 1 | räkna om täckning från rådata | veckor | högt men tungt |
-| 6 | slumpregionsarm | timmar | medel |
+| ~~6~~ | ~~slumpregionsarm~~ | **klar** | R1 FÖLL: ρ sjunker 0,1057 utanför toppar |
 
 Punkt 3 och 5 bör göras innan något av detta kallas ett resultat utanför repot.
 
