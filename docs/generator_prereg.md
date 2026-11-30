@@ -135,3 +135,26 @@ funktionell transkription, och ingen sekvens har mätts i en cell.
 
 En hög poäng betyder att sekvensen ser riktig ut **för den här modellen**. Det är en hypotes att
 testa, inte ett konstrukt som fungerar.
+
+---
+
+## 3.1 Tillägg 2026-11-30: tak i målfunktionen
+
+**Skrivet efter torrkörningen, före den riktiga körningen.** Torrkörningen (8 startpunkter,
+20 steg) drev A1 till +10,6 — över den högsta poäng någon naturlig klass 2-kärna har (+9,56).
+Se `designspec_prereg.md` avsnitt 9, som inför kriteriet D8.
+
+Målfunktionen blir
+
+```
+J = A1 − w_gc·utanför_korridor(GC) − w_u·överskott(A5) − w_e·underskott(A3) − w_hi·överskott(A1 över p95)
+```
+
+med `w_hi = 2` — samma vikt som utriculus-armen. Övriga vikter oförändrade.
+
+En girig sökning mot ett obegränsat mål hamnar med nödvändighet i modellens
+extrapolationsområde. Att upptäcka det i en torrkörning är vad torrkörningar finns för (regel
+10); att köra den riktiga budgeten med ett obegränsat mål och sedan förklara bort topplistan
+hade varit motsatsen.
+
+Budgeten i avsnitt 4 är oförändrad: 400 startpunkter, 250 steg, 8 varianter, en körning.

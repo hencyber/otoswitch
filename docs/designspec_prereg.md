@@ -361,3 +361,54 @@ Motivet som hela självavstängningstanken bygger på förekommer alltså prakti
 naturliga enhancers vi försöker efterlikna. En kandidat med ett inlagt GFI1-säte har därmed
 **ingen naturlig jämförelsefördelning alls** — vilket är det slutgiltiga skälet att D7 inte får
 grinda. Det rapporteras som antal, utan referens, och utan påstående om funktion.
+
+---
+
+## 9. Tillägg 2026-11-30: D8 — kandidaten ska ligga inom den naturliga fördelningen
+
+**Skrivet efter generatorns torrkörning, före den riktiga körningen.** Torrkörningen var en
+buggjakt på åtta startpunkter och tjugo steg (regel 10). Ingen kandidat ur den rapporteras, och
+inget tal ur den används.
+
+### Vad torrkörningen visade
+
+Den giriga klättringen drev A1 till **+10,6** på tjugo steg. Jämför de naturliga klass 2-kärnorna:
+
+| | undanhållen | genomtäckande |
+|---|---|---|
+| median | +1,691 | +1,807 |
+| p75 | +3,025 | +3,089 |
+| **p95** | **+5,062** | +5,197 |
+| p99 | +6,823 | +7,934 |
+| **max** | **+9,560** | +10,408 |
+
+**+10,6 överstiger den högsta poängen någon naturlig klass 2-kärna har.** D1 var formulerat som
+ett golv utan tak, och en girig sökning mot ett obegränsat mål hamnar med nödvändighet i
+modellens extrapolationsområde — där ingen av dess valideringar gjordes. AUROC 0,9594,
+ρ = +0,459 externt och ΔSOX +0,2572 mättes alla *inom* den naturliga fördelningen.
+
+Ett obegränsat mål gör dessutom D1 meningslöst: varje kandidat passerar ett golv på +1,691 med
+sexfaldig marginal, och topplistan rangordnas då efter hur långt ut ur distributionen varje
+sekvens kom.
+
+### D8 — tak vid naturlig p95
+
+Kandidatens A1 ska vara **≤ +5,062** (undanhållen referens; genomtäckande +5,197).
+
+*Detta kriterium misslyckas om* en kandidat vinner genom att lämna det område där oraklet är
+mätt — en sekvens vid A1 +10,6 mot en naturlig maxpoäng på +9,56 är inte en starkare enhancer,
+den är en artefakt som utnyttjar en modell utanför dess giltighet. Taket är satt vid p95 och inte
+vid maximum, eftersom 5 % av verkliga klass 2-kärnor ligger över det: tröskeln är nåbar av
+biologi, inte av extrapolation.
+
+Biologiskt skäl: `log2(P1SC/P1HC)` är en kvot mellan två uppmätta tillgänglighetsnivåer. Värden
+långt över vad någon uppmätt enhancer når motsvarar ingen observerad kromatinstruktur — de
+motsvarar att modellens aktiveringar drivits dit ingen träningsdata finns.
+
+### Följd för generatorns målfunktion
+
+Målfunktionen får en straffterm över p95 med samma vikt som utriculus-armen (se
+`generator_prereg.md` avsnitt 3.1). Sökningen ska klättra **till toppen av det naturliga
+intervallet**, inte förbi det.
+
+**Detta är en skärpning, inte en lättnad.** Antalet kandidater som kan passera minskar.

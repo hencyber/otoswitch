@@ -230,6 +230,10 @@ def main() -> int:
         return {"n": int(f.size), "n_total": int(v.size),
                 "p25": float(np.percentile(f, 25)), "median": float(np.median(f)),
                 "p75": float(np.percentile(f, 75)),
+                "p90": float(np.percentile(f, 90)),
+                "p95": float(np.percentile(f, 95)),
+                "p99": float(np.percentile(f, 99)),
+                "max": float(np.max(f)),
                 "mean": float(np.mean(f)),
                 "sd": float(np.std(f, ddof=1)) if f.size > 1 else None}
 
