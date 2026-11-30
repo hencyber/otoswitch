@@ -23,7 +23,20 @@ CONDITIONS = {
     "BRAIN": "UBERON:0000955",             # brain
 }
 
-# Uppmätt facit: population -> (filprefix, replikatfiler)
+# Uppmätt facit: population -> replikatfiler.
+#
+# VÄVNADEN ÄR INTE UTBYTBAR MELLAN POPULATIONERNA. Verifierat mot GEO:s
+# `Sample_source_name` 2026-11-30, efter att ha använts hela projektet utan kontroll:
+#
+#   P1SC    Cochlea   P1  stödjeceller   (Lfng-GFP)
+#   P1HC    Cochlea   P1  hårceller
+#   P21cSC  Cochlea   P21 stödjeceller   (Lfng-GFP)   <- "c" = cochlea
+#   P21uSC  UTRICULUS P21 stödjeceller   (Lfng-GFP)   <- "u" = utricle, INTE "untreated"
+#
+# P21uSC är alltså ett ANNAT ORGAN, inte ett andra moget kokleärt stadium. Det gör
+# armen P21cSC-mot-P21uSC till en vävnadskontrast, vilket är en starkare ortogonal
+# kontroll än två redundanta åldrar — men den får inte beskrivas som en åldersjämförelse.
+# Se docs/decisions.md 2026-11-30.
 MEASURED = {
     "P1SC": ["GSM4519366_P1SC_ATACseq_1.narrowPeak.gz",
              "GSM4519367_P1SC_ATACseq_2.narrowPeak.gz"],
@@ -34,6 +47,9 @@ MEASURED = {
     "P21uSC": ["GSM4519388_P21uSC_ATACseq_1.narrowPeak.gz",
                "GSM4519389_P21uSC_ATACseq_2.narrowPeak.gz"],
 }
+# Vävnadsursprung per population, för rapporter som behöver ange det explicit.
+TISSUE = {"P1SC": "cochlea", "P1HC": "cochlea",
+          "P21cSC": "cochlea", "P21uSC": "utricle"}
 SERIES = "GSE150010"
 
 # Analysparametrar. Fastlagda före första körningen - se docs/ap1_analysplan.md.

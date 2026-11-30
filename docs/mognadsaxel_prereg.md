@@ -152,7 +152,7 @@ Kontrollarmar, alla fem obligatoriska (regel 2):
 |---|---|
 | huvudsignal | P1SC → P6SC/P21cSC |
 | permuterade stadieetiketter | hur mycket är ren bakgrund |
-| ortogonal kontrast P21cSC vs P21uSC | två mogna stadier — fångar modellen "mognad" eller bara "skillnad"? |
+| ortogonal kontrast P21cSC vs P21uSC | **koklea mot utriculus vid samma ålder** — fångar modellen "mognad" eller bara "skillnad"? |
 | naiv baslinje: medel-H3K4me1 över alla stadier | slår vi "gissa genomsnittet"? |
 | sekvensbaslinje: GC-halt och avstånd till TSS | slår vi trivial sekvensstatistik? |
 

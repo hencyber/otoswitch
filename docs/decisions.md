@@ -1247,3 +1247,42 @@ Magnituden komprimeras aven med basta strategin: Eh5 ger +1,855 mot fullangdens 
 
 Punkt 2 och 3 ar den forvaxling som annars hade gett falsk trygghet: en kandidat som ser svag ut
 mot Eh5:s +3,448 kan vara likvardig.
+
+## 2026-11-30: P21uSC ar UTRICULUS, inte ett andra moget kokleart stadium
+
+Upptackt vid kontroll infor AP3:s designspecifikation, efter att ha anvants hela projektet utan
+verifiering. GEO:s `Sample_source_name`, bade ATAC och histoner:
+
+| population | organ | alder | celltyp |
+|---|---|---|---|
+| P1SC | Cochlea | P1 | stodjeceller (Lfng-GFP) |
+| P1HC | Cochlea | P1 | harceller |
+| P21cSC | **Cochlea** | P21 | stodjeceller | <- "c" = cochlea
+| P21uSC | **UTRICULUS** | P21 | stodjeceller | <- "u" = utricle, INTE "untreated"
+
+Jag har genomgaende beskrivit armen P21cSC-mot-P21uSC som "tva mogna stadier". Det ar fel - det
+ar tva ORGAN vid samma alder.
+
+### Paverkar det nagot resultat? Nej - och armen var battre an jag trodde
+
+Armen anvands som ortogonal kontroll i `maturity_axis_part1`, `klass2_genomtackande`,
+`external_validation` och `eval_planb`, overallt med samma syfte: en kontrast som INTE ska
+korrelera med huvudsignalen. Som koklea-mot-utriculus ar den en **vavnadskontrast**, vilket ar
+ett starkare sadant negativ an tva redundanta aldrar skulle vara. Kontrollen gjorde sitt jobb;
+beskrivningen var osaklig.
+
+Rattat i `config.py` (med `TISSUE`-karta), `docs/mognadsaxel_prereg.md` och
+`docs/mognadsaxel_resultat.md`. Utfall oforandrade.
+
+### Och det ar en tillgang for AP3
+
+Modellens fjarde kanal ar alltsa **utrikular stodjecell** - ett icke-kokleart sensoriskt organ.
+Regel 11 kraver kokleaspecificitet, och utriculus ar ett VASENTLIGT narmare negativ an hel
+framhjarna: samma celltyp, samma markor (Lfng-GFP), samma alder, annat organ.
+
+Designspecifikationen kan darfor fa en off-target-arm jag inte visste att vi hade. Hade jag
+skrivit specifikationen utan den har kontrollen hade den bade innehallit ett sakfel och missat en
+tillgang.
+
+**Lardom:** en forkortning i ett filnamn ar inte en verifierad etikett. Samma klass av fel som
+regel 7 finns for (mm10 mot mm39) - och den har levde i projektet i atta dagar.
