@@ -29,12 +29,7 @@ from pyfaidx import Fasta
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
-from designref import (  # noqa: E402
-    CORES_OUT,
-    MOTIF_FRAC_OF_MAX,
-    gc,
-    longest_repeat,
-)
+from designref import CORES_OUT, MOTIF_FRAC_OF_MAX, gc  # noqa: E402
 from designref import OUT as REF_JSON  # noqa: E402
 from inbaddning import embed, neutral_flank  # noqa: E402
 from motivberoende import dinuc_fill, find_hits, pwm_logodds, replace  # noqa: E402
@@ -197,7 +192,8 @@ def main() -> int:
                     cores, lo_sox, thr_sox, SCAN_DEVICE)]),
                 "cov": motifscan.coverage(cores, all_lo, MOTIF_FRAC_OF_MAX,
                                           SCAN_DEVICE),
-                "rep": np.array([float(longest_repeat(c)) for c in cores])}
+                "rep": np.array(encoding.longest_repeat_batch(cores),
+                                dtype=float)}
 
     def infeasible(a: dict[str, np.ndarray], sh: dict[str, np.ndarray]) -> np.ndarray:
         """D10: avstand till det tillatna omradet. Noll = tillaten variant."""

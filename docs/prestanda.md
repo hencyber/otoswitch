@@ -128,6 +128,29 @@ och `one_hot`. När skanningen försvann steg nästa post upp till ytan:
 "inte värt risken ännu". Den motiveringen gäller inte längre: `shape()` kostar nu
 187 ms × 8 varianter × 250 steg ≈ **6,2 min** av de 11, varav drygt två i `longest_repeat`.
 
+### Och vektorisering var fel svar två gånger om
+
+Mätt på 400 sekvenser × 300 bp, sju upprepningar, samma data:
+
+| | tid | |
+|---|---|---|
+| `designref.longest_repeat` (Python, facit) | 59,0 ms | — |
+| per sekvens, numpy | **84,2 ms** | **0,70× — långsammare** |
+| **batch över sekvenser** | **22,9 ms** | **2,58×** |
+
+Den första versionen jag skrev vektoriserade *inom* en sekvens: glidande fönster, matmul,
+`np.unique`, per anrop. Den blev **långsammare** än Python-loopen. Skälet är att binärsökningen
+bara gör ~5 varv och att mängdloopen avbryter vid första dubletten — numpys uppstartskostnad per
+anrop hinner aldrig betala sig på 300 element.
+
+Vinsten låg i att batcha **över** sekvenser: 400 × 300 koder i bas 5 på en gång, sortera varje
+rad, jämföra grannar. Den förkastade versionen finns inte i koden, bara i den här tabellen och i
+modulens docstring — men mätningen är värd att behålla, för den är det tredje exemplet samma dag
+på att "vektorisera" och "snabbare" inte är samma sak.
+
+`longest_repeat` för en enstaka sekvens delegerar nu till referensimplementationen, eftersom den
+vinner i det fallet.
+
 Lärdomen är generell nog att vara värd att skriva ner: **en profil är bara giltig för den
 implementation den mättes på.** Att fixa flaskhalsen gör nästa post till flaskhals, och en andel
 som var försumbar kan bli dominerande utan att koden ändrats.

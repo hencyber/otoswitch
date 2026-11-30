@@ -242,7 +242,7 @@ def main() -> int:
         pfm = json.loads((MOTIF_DIR / meta["file"]).read_text())["pfm"]
         all_lo[name] = pwm_logodds(pfm)
     cov = motifscan.coverage(cores_seq, all_lo, MOTIF_FRAC_OF_MAX, SCAN_DEVICE)
-    rep = np.array([float(longest_repeat(c["core"])) for c in cores])
+    rep = np.array(encoding.longest_repeat_batch(cores_seq), dtype=float)
     print(f"  motivtackning: median {np.median(cov):.4f}  p95 {np.percentile(cov, 95):.4f}")
     print(f"  langsta upprepning: median {np.median(rep):.0f} bp  "
           f"p95 {np.percentile(rep, 95):.0f} bp")
