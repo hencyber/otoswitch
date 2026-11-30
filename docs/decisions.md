@@ -1432,3 +1432,78 @@ en sparad sha256.
 **Lardom:** det som ett resultat vilar pa ska vara last och kontrollerbart, inte underforstatt.
 Att jag kontrollerade manuellt varje gang ar inte en kontroll - det ar ett beroende av att jag
 inte glommer.
+
+## 2026-11-30 - D8:s utfall ar brus for 39 % av kandidaterna
+
+U3 i urvalsforregistreringen krävde att varje rad raknas om fran sekvensen. Den foll - och
+fangade nagot helt annat an den var skriven for.
+
+**Modellen ar deterministisk per enhet och batchindelning, men inte oberoende av batchen.**
+Samma anrop tva ganger ger bitidentiskt svar; cuda mot cpu ger 3,9e-3 i A1, och batch 512 mot
+batch 8 ger 7,2e-4. Over sex konfigurationer (cuda/cpu x batch 8/64/256/512) ar A1:s spridning
+median 3,0e-3, p95 6,6e-3, max 1,1e-2. cuDNN valjer algoritm och reduktionsordning efter
+tensorns form.
+
+**Och D8:s marginal ar mindre an det.** Taket ar +5,062261; kandidaternas marginal till det ar
+median 4,97e-3 och minst 1,19e-5. **114 av 290 (39,3 %) har mindre marginal till taket an sin
+egen numeriska spridning.** For dem avgors D8 av vilken enhet och batchstorlek som rakade
+poangsatta dem. Det ar inte ett utfall.
+
+Orsaken ar strukturell: malfunktionen pressar A1 mot taket, sa varje kandidat hamnar i gransens
+omedelbara narhet - och da maste matprecisionen vara mycket finare an marginalen.
+
+**Andra fyndet: dSOX ar inte en egenskap hos kandidaten.** Ablationsutfyllnaderna dras ur en
+delad slumpstrom i listans ordning, sa en kandidat som ar nummer 7 av 400 far andra utfyllnader
+an som nummer 7 av 30. Avvikelsen blev 0,88. Samma klass av fel som jag fixade tidigare samma
+dag genom att medelvardesbilda fem dragningar - medelvardet gjorde talet stabilare men inte
+oberoende av ordningen, och det andra kontrollerade jag inte.
+
+Jag sanker INTE D8:s tak och justerar INTE U3:s tolerans. Bagge hade gjort listan leveransbar pa
+papperet.
+
+**Lardom, och den galler regel 13:** ett kriterium behover tva saker, inte ett - ett konkret
+misslyckandescenario OCH en marginal som ar storre an matprecisionen. D8 mater ratt sak, i ratt
+riktning, med ett biologiskt motiverat tak, och anda var 39 % av utfallen brus. Regel 13 tackte
+det forsta men inte det andra, och jag kontrollerade aldrig det andra forran ett
+valideringskriterium tvingade mig.
+
+U3 var skriven for att fanga "ett fel mellan korningen och filen" och var forvantad att passera.
+Det ar argumentet for att skriva valideringskriterier aven nar man ar saker pa utfallet.
+
+## 2026-11-30 - Urvalet leveransbart, U3 omojligt, min forutsagelse fel
+
+**Korning 3 under D11: 311 godkanda, 21 obestamda, 0 av 800 kontrollsekvenser godkanda.**
+Kandidaternas marginal till A1-taket ar nu 1,35x delta i median mot korning 2:s 0,34x.
+
+**Min forutsagelse var fel i riktning.** Jag skrev i forregistreringen att antalet godkanda
+skulle falla kraftigt, eftersom 80 % av korning 2:s kandidater lag inom delta fran taket.
+Antalet STEG, fran 290 till 311. Jag resonerade som om de gamla kandidaterna skulle omprovas
+under den nya regeln - men en ny sokning kordes, och eftersom det harda villkoret nu ar taket
+minus delta flyttade sokningen sig innanfor gransen i stallet for att fastna i brusbandet. Det
+var avsikten med andringen, men forutsagelsen stod i git fore korningen och var fel.
+
+**U3 var ett omojligt krav, inte ett hart.** Toleransen 1e-5 ar 0,0007x delta for A1 - alltsa
+reproducerbarhet tusen ganger finare an modellens egen numeriska precision. Tva korningar foll
+pa det. Samma defekt som D8: en troskel satt utan att jamforas med matprecisionen. Tionde
+gangen i projektet ett forregistrerat kriterium mater fel sak.
+
+U3' ersatter med tolerans delta. Uppmjukningen efter ett misslyckande ar en berattigad
+invandning och U3:s misslyckande star kvar i protokollet. Forsvaret: delta mattes pa naturliga
+karnor och lastes i reference_lock.json FORE korningen, U3:s 1e-5 skrevs innan delta var matt,
+och U3' kraver fortfarande reproducerbarhet till hardvarans grans plus exakthet for allt
+sekvensbaserat. dSOX ligger pa 0,98x delta.
+
+**U3 fangade en verklig bugg innan den mjukades upp.** Forsta omrakningen gav dSOX-avvikelse
+1,164 - urval.py sadde ablationen ur den GAMLA delade strommen medan generera.py sar ur
+sekvensens hash. Kontrollen jamforde tva definitioner av samma matt. Efter rattelsen 3,71e-3.
+Det ar precis vad U3 fanns for, och inget annat kriterium hade hittat det.
+
+**Tva processfel av mig, bada noterade:** jag startade korningen tva ganger (18:12:25 och
+18:13:15) sa de konkurrerade om GPU och CPU i en timme, och jag kunde inte uppskatta aterstaende
+tid eftersom stdout var buffrad. Harefter: pgrep-kontroll fore start, och python -u vid
+filloggning.
+
+**Kvarstaende invandning som inte ar lost:** kandidaterna ligger PA det nya harda villkoret
+(marginal som minst exakt delta, 86,2 % inom 2 delta). D11 flyttade vaggen och sokningen
+flyttade till den nya vaggen. En robustare regel vore 2 delta, vilket kraver ny forregistrering
+och ny korning.

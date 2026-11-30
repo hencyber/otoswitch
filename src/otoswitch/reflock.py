@@ -77,6 +77,9 @@ def build(ref: dict, extra: dict | None = None) -> dict:
         "oracle_sha256": ref.get("oracle", {}).get("sha256"),
         "exclusivity_sha256": ref.get("exclusivity_model", {}).get("sha256"),
         "dsox_draws": ref.get("diagnostics", {}).get("dsox_draws"),
+        "canonical_device": ref.get("canonical", {}).get("device"),
+        "canonical_batch": ref.get("canonical", {}).get("batch"),
+        "delta": ref.get("delta"),
         "thresholds": thresholds(ref),
         **(extra or {}),
     }
@@ -100,11 +103,14 @@ def verify(ref: dict, *, tol: float = 0.0) -> dict:
     lock = load()
     problems: list[str] = []
 
-    for key, label in (("peakset_sha256", "peakmangdens sha256"),
+    for key, label in (("canonical_device", "kanonisk enhet"),
+                       ("canonical_batch", "kanonisk batchstorlek"),
+                       ("peakset_sha256", "peakmangdens sha256"),
                        ("flank_sha256", "flankens sha256"),
                        ("oracle_sha256", "oraklets checkpoint"),
                        ("exclusivity_sha256", "exklusivitetsmodellen"),
-                       ("dsox_draws", "antal ablationsdragningar")):
+                       ("dsox_draws", "antal ablationsdragningar"),
+                       ("delta", "delta per arm (D11)")):
         want = lock.get(key)
         got = build(ref).get(key)
         if want is not None and got != want:

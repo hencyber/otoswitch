@@ -1,0 +1,26 @@
+{
+  "test": "Modellens numeriska spridning (delta for D11)",
+  "prereg_commit": "c028822",
+  "git_commit": "c028822",
+  "timestamp_utc": "2026-11-30T17:09:28+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "measured_on": "naturliga klass 2-karnor",
+  "n_cores": 400,
+  "configs": [
+    "cuda/512",
+    "cuda/256",
+    "cuda/64",
+    "cuda/8",
+    "cpu/512",
+    "cpu/64"
+  ],
+  "n_abl_draws": 5,
+  "delta": {
+    "a1": 0.014690399169921875,
+    "a3": 0.0004559159278869629,
+    "a5": 0.01519775390625,
+    "dsox": 0.0037817955017089844
+  },
+  "random_seed": 20261122
+}

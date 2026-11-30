@@ -1,0 +1,135 @@
+{
+  "test": "AP3: generering och filtrering av 300 bp kandidater",
+  "prereg_commits": {
+    "spec": "0ea5a87",
+    "generator": "0ea5a87"
+  },
+  "git_commit": "c028822",
+  "timestamp_utc": "2026-11-30T17:11:57+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "dry_run": true,
+  "budget": {
+    "n_start": 8,
+    "n_steps": 20,
+    "k_var": 8,
+    "families": {
+      "R": 4,
+      "B": 4
+    }
+  },
+  "weights": {
+    "utricle": 2.0,
+    "margin": 4.0,
+    "infeasible": 20.0
+  },
+  "delta_D11": {
+    "a1": 0.014690399169921875,
+    "a3": 0.0004559159278869629,
+    "a5": 0.01519775390625,
+    "dsox": 0.0037817955017089844
+  },
+  "canonical": {
+    "device": "cuda",
+    "batch": 512
+  },
+  "hard_constraints": {
+    "sox_min": 1,
+    "sox_max": 3,
+    "a1_cap": 5.062261581420898,
+    "gc": [
+      0.44333333333333336,
+      0.5166666666666667
+    ],
+    "coverage": 0.08126666666666665,
+    "repeat": 28.379999999999995
+  },
+  "thresholds_held_out": {
+    "D1": 1.6911540031433105,
+    "D8": 5.062261581420898,
+    "D2": 0.8680352568626404,
+    "D4lo": 0.44333333333333336,
+    "D4hi": 0.5166666666666667,
+    "D5": 0.6057325601577759,
+    "D9b": 0.08126666666666665,
+    "D9c": 28.379999999999995
+  },
+  "thresholds_genome": {
+    "D1": 1.8072402477264404,
+    "D8": 5.197088718414307,
+    "D2": 0.9001507759094238,
+    "D4lo": 0.45,
+    "D4hi": 0.5233333333333333,
+    "D5": 0.7029048204421997,
+    "D9b": 0.08333333333333333,
+    "D9c": 30.229999999999563
+  },
+  "flank_sha256": "ea015a80b613ee7b43d71a31ee7aaf4b339b67182dc04667eeea165193a7fec7",
+  "reference_content_sha256": "f793f1157623b5b108ff6735940a93006ba2a0deef6d8febde1614c33c463502",
+  "reference_lock_verified": true,
+  "reference_json_sha256": "7c7fa583be2f2e4bf7480531893255ce4526e96da4bc3267f9043e0ab5d43723",
+  "oracle_sha256": "26964cd7ebf4af579fd8756315097c166513e1f4c565d6988d3e4d28da4cb101",
+  "exclusivity_sha256": "de7a886f7547e89ec42831229aea39600e546a173c7b7e64cba5cd0edd03d8c1",
+  "summary": {
+    "kandidat": {
+      "n": 8,
+      "D1": 8,
+      "D2": 8,
+      "D3": 3,
+      "D4": 5,
+      "D5": 8,
+      "D8": 7,
+      "D9a": 8,
+      "D9b": 6,
+      "D9c": 8,
+      "pass_held": 1,
+      "flagged": 0,
+      "obestamd": 1,
+      "qualified": 1,
+      "qualified_frac": 0.125
+    },
+    "K-blandad": {
+      "n": 8,
+      "D1": 1,
+      "D2": 0,
+      "D3": 3,
+      "D4": 4,
+      "D5": 6,
+      "D8": 8,
+      "D9a": 1,
+      "D9b": 8,
+      "D9c": 8,
+      "pass_held": 0,
+      "flagged": 0,
+      "obestamd": 0,
+      "qualified": 0,
+      "qualified_frac": 0.0
+    },
+    "K-slump": {
+      "n": 8,
+      "D1": 0,
+      "D2": 0,
+      "D3": 0,
+      "D4": 4,
+      "D5": 5,
+      "D8": 8,
+      "D9a": 0,
+      "D9b": 8,
+      "D9c": 8,
+      "pass_held": 0,
+      "flagged": 0,
+      "obestamd": 0,
+      "qualified": 0,
+      "qualified_frac": 0.0
+    }
+  },
+  "D6_pass": true,
+  "n_qualified": 1,
+  "gfi1_arm": {
+    "n": 1,
+    "a1_median_without": 4.971415042877197,
+    "a1_median_with": 4.959635257720947
+  },
+  "verdict": "DELVIS",
+  "random_seed": 20261122
+}
