@@ -158,3 +158,44 @@ extrapolationsområde. Att upptäcka det i en torrkörning är vad torrkörninga
 hade varit motsatsen.
 
 Budgeten i avsnitt 4 är oförändrad: 400 startpunkter, 250 steg, 8 varianter, en körning.
+
+---
+
+## 3.2 Tillägg 2026-11-30: hårda villkor och ny målfunktion
+
+**Skrivet efter den första riktiga körningen, före den andra.** Se
+`designspec_prereg.md` avsnitt 10 (D9, D10).
+
+### Hårda villkor
+
+En variant förkastas direkt om den bryter mot något av:
+
+| villkor | gräns |
+|---|---|
+| A1-tak (D8) | ≤ +5,062 |
+| GC-korridor (D4) | 0,443 – 0,517 |
+| SOX2-kopietal (D9a) | 1 – 3 |
+| motivtäckning (D9b) | ≤ 0,0813 |
+| inre upprepning (D9c) | ≤ 28 bp |
+
+En startpunkt som inte uppfyller villkoren behåller sin otillåtna status till dess ett
+tillåtet drag hittas; sökningen rör sig då mot det tillåtna området via straff, och inom det
+via målfunktionen nedan. Startpunkter som aldrig blir tillåtna rapporteras som sådana.
+
+### Målfunktion
+
+```
+J = min(A1, A1_tak) + w_m·(A3 − GC-grannarnas median) − w_u·överskott(A5) − w_s·avstånd_till_tillåtet
+```
+
+med `w_m = 4`, `w_u = 2`, `w_s = 20`.
+
+`min(A1, tak)` mättas vid taket, varpå den enda återstående vinsten ligger i
+exklusivitetsmarginalen. Det är avsiktligt: i första körningen var A1 mättat med sd 0,0004 över
+400 kandidater, så måttet bar ingen information att rangordna på. ΔSOX ingår fortfarande **inte**
+i målfunktionen — den utvärderas efteråt, som kriterium, så att D2′ förblir ett test.
+
+### Budget — oförändrad
+
+400 startpunkter, 250 steg, 8 varianter, **en körning**. Samma budget som den första, så att de
+två körningarna är jämförbara. Blir utfallet sämre rapporteras det som sämre.

@@ -412,3 +412,94 @@ Målfunktionen får en straffterm över p95 med samma vikt som utriculus-armen (
 intervallet**, inte förbi det.
 
 **Detta är en skärpning, inte en lättnad.** Antalet kandidater som kan passera minskar.
+
+---
+
+## 10. Tillägg 2026-11-30: D9 och D10 — kandidaten ska se ut som en enhancer
+
+**Skrivet efter den första riktiga generatorkörningen** (`docs/ap3_generering_resultat.md`,
+commit `66cb1fe`), **före den andra.** Den första körningen är rapporterad i sin helhet med sitt
+förregistrerade utfall (GO, 173 godkända) och sin diskvalificerande diagnos. Ingen tröskel i
+D1–D8 ändras här; D9 och D10 **läggs till**, vilket gör kravet strängare.
+
+### Vad den första körningen visade
+
+| | kandidater | naturliga klass 2-kärnor |
+|---|---|---|
+| SOX2-säten, median | **5** | 0 |
+| SOX2-säten, max | **13** | **3** |
+| motivtäckning (8 faktorer) | ≥ 0,12 | median 0,020, p99 **0,081** |
+| längsta inre upprepning | — | median 8 bp, p99 **28 bp** |
+
+D8 satte ett tak på **poängen**. Kandidaterna höll sig under det — och nådde dit genom att
+stapla fem till tretton kopior av SOX2-konsensus, vilket ingen uppmätt klass 2-enhancer gör.
+**Ett tak på utfallet hindrar inte en modell från att nås via en väg ingen biologi tar.**
+
+Delta-slump-kontrollen (`scripts/dsox_kontroll.py`) visade samtidigt att beroendet *per säte* är
+naturlikt: kvoten ΔSOX/Δ-slump är 4,1× för kandidater och 4,2× för naturliga. Problemet är
+alltså inte att mätningen är falsk, utan att kandidaterna ligger utanför den naturliga
+fördelningen i **sekvensens form**. D1–D8 mäter bara modellens utfall.
+
+### D9 — inom naturlig sekvensform
+
+Tre delkrav, alla mätta på kandidatens 300 bp-kärna.
+
+**D9a — motivkopietal.** Antal SOX2-säten (`MA0143.5`, 80 % av maxpoäng) ska vara **1–3**.
+Övre gränsen är det **största antal som observerats i någon av 4 378 naturliga klass 2-kärnor**.
+
+*Detta kriterium misslyckas om* en kandidat behöver fler kopior än någon naturlig enhancer har
+för att nå D1 och D2′. Då är designen beroende av en konstruktion biologin inte uppvisar, och
+modellen extrapolerar i grammatik även när dess poäng ligger inom intervallet. Biologiskt skäl:
+enhancerstyrka är inte linjär i antal bindningsställen — den beror på avstånd, fasning och
+samverkan mellan olika faktorer. En stapel identiska säten är den konstruktion som är mest
+sannolik att en modell överskattar och minst sannolik att bete sig som förutsagt i en cell.
+
+**D9b — motivtäckning.** Andelen baser täckta av någon konsensusträff bland projektets åtta
+faktorer (ATOH1, GFI1, HES1, HEY1, IKZF2, POU4F3, SOX2, TBX2) ska vara **≤ 0,0813**
+(undanhållen p99; genomtäckande 0,0833).
+
+*Detta kriterium misslyckas om* sökningen kringgår D9a genom att stapla ett **annat** motiv i
+stället. D9a stänger en dörr; D9b stänger rummet. Biologiskt skäl: naturliga klass 2-kärnor har
+2,0 % täckning i median och 43 % av dem har ingen konsensusträff alls — en enhancer är mestadels
+icke-konsensus.
+
+**D9c — inre upprepning.** Längsta delsträng som förekommer minst två gånger i kärnan ska vara
+**≤ 28 bp** (undanhållen p99; genomtäckande 30 bp).
+
+*Detta kriterium misslyckas om* sökningen staplar en upprepning som inte är något känt motiv —
+alltså utnyttjar modellen med ett mönster våra åtta matriser inte ser. Biologiskt skäl: långa
+exakta interna upprepningar är ovanliga i uppmätta enhancers (median 8 bp) och är dessutom
+praktiskt problematiska: de rekombinerar i AAV-produktion.
+
+**Varför p99 och inte p95 för D9b och D9c.** Vid p95 skiljer sig de två referenserna märkbart
+(täckning 0,053 mot 0,060; upprepning 14 mot 15 bp), och kriteriet blir en knivsegg där
+flaggregeln utlöses på nästan varje kandidat — så som D8 gjorde, med 181 flaggade av 400. Vid p99
+ligger referenserna inom 2 % av varandra. Dessutom skulle p95-täckning (0,053) vara
+*inkonsistent* med D9a: tre tillåtna SOX-säten är 21 av 300 baser, alltså 0,070.
+
+### D10 — taket som hård gräns, inte som straff
+
+A1-taket (D8), GC-korridoren (D4) och D9a–c gäller som **hårda villkor under sökningen**: en
+variant som bryter mot något av dem förkastas, i stället för att straffas.
+
+*Detta kriterium misslyckas om* en straffterm visar sig räcka — alltså om nästan alla varianter
+ändå hamnar innanför. Första körningen avgjorde den frågan: **186 av 400 låg över A1-taket** när
+det var ett straff med vikt 2. Det höll sökningen *nära* gränsen, inte innanför.
+
+Följden för målfunktionen beskrivs i `generator_prereg.md` avsnitt 3.2. Kort: när A1 är hårt
+begränsat är ytterligare A1 värdelöst, och sökningen ska i stället maximera
+exklusivitetsmarginalen. I första körningen var A1 mättat vid taket med sd 0,0004 över alla 400
+kandidater — måttet bar ingen information, och rangordningen vilade på en marginal som spände
+0,05 enheter.
+
+### Go / No-Go, oförändrat i form
+
+Go kräver fortfarande D0, ≥ 20 godkända kandidater och D6. **Kraven är nu strängare, så ett
+sämre utfall är det förväntade.** Faller antalet under 20 rapporteras det, och sökrymden utökas
+inte i samma körning.
+
+**Det troliga utfallet ska sägas i förväg:** D2′ kräver ΔSOX > +0,868 med **högst tre** säten,
+medan de naturliga kärnor som har 1–3 säten har just +0,868 som betingad median. Ungefär hälften
+av verkliga klass 2-enhancers skulle alltså falla på D2′ under D9a:s tak. Att kandidaterna klarar
+det är inte självklart, och ett No-Go här är ett giltigt resultat om den syntetiska designen inte
+kan göra bättre än biologin inom biologins egen formbegränsning.
