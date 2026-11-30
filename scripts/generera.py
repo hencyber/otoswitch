@@ -91,7 +91,11 @@ def main() -> int:
     n_start = 8 if args.dry_run else N_START
     n_steps = 20 if args.dry_run else N_STEPS
     rng = np.random.default_rng(C.RANDOM_SEED)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    # Kanonisk poangsattning (avsnitt 11.1). Ingen tyst fallback till cpu.
+    device = C.CANONICAL_DEVICE
+    if device == "cuda" and not torch.cuda.is_available():
+        print("AVBRYTER: kanonisk enhet ar cuda, men cuda ar inte tillgangligt.")
+        return 1
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     ref = json.loads(REF_JSON.read_text())
@@ -99,7 +103,12 @@ def main() -> int:
     # over. Utan detta stopp kan en korning rapportera sig som forregistrerad mot
     # tal som inte langre ar de forregistrerade. Avbryter, utan tolerans.
     lock = reflock.verify(ref)
+    D = lock["delta"]
+    if not D:
+        print("AVBRYTER: laset saknar delta. Kor scripts/matprecision.py forst.")
+        return 1
     print(f"referenslaset verifierat: {lock['reference_content_sha256'][:16]}...")
+    print("D11 delta: " + "  ".join(f"{k} {v:.2e}" for k, v in D.items()))
     tbl = pd.read_parquet(CORES_OUT)
     print(f"Forregistreringar: spec {PREREG_SPEC}, generator {PREREG_GEN}")
     print(f"referens: {ref['peakset']['n_used']} karnor, "
@@ -151,8 +160,8 @@ def main() -> int:
     def raw(m, seqs: list[str], n_out: int) -> np.ndarray:
         out = np.zeros((len(seqs), n_out), dtype=np.float32)
         with torch.no_grad():
-            for i in range(0, len(seqs), 512):
-                x = encoding.one_hot_batch(seqs[i:i + 512])
+            for i in range(0, len(seqs), C.CANONICAL_BATCH):
+                x = encoding.one_hot_batch(seqs[i:i + C.CANONICAL_BATCH])
                 out[i:i + x.shape[0]] = m(torch.from_numpy(x).to(device)).cpu().numpy()
         return out
 
@@ -202,7 +211,7 @@ def main() -> int:
 
     def infeasible(a: dict[str, np.ndarray], sh: dict[str, np.ndarray]) -> np.ndarray:
         """D10: avstand till det tillatna omradet. Noll = tillaten variant."""
-        return (np.clip(a["a1"] - T["D8"], 0, None)
+        return (np.clip(a["a1"] - (T["D8"] - D["a1"]), 0, None)
                 + np.clip(T["D4lo"] - a["a4"], 0, None)
                 + np.clip(a["a4"] - T["D4hi"], 0, None)
                 + np.clip(SOX_MIN - sh["n_sox"], 0, None)
@@ -297,11 +306,14 @@ def main() -> int:
         hl = motifscan.scan(cores, lo_sox, thr_sox, SCAN_DEVICE)
         n = np.array([len(h) for h in hl])
         base = arms(cores)["a1"]
-        rng_a = np.random.default_rng(C.RANDOM_SEED + 1)
         draws = []
-        for _ in range(N_ABL):
-            abl = [replace(s, h, rng_a) if h else s
-                   for s, h in zip(cores, hl, strict=True)]
+        for d in range(N_ABL):
+            # Sadd ur SEKVENSENS egen hash: dSOX ska vara en egenskap hos kandidaten,
+            # inte hos listan den star i. Avvikelsen var 0,88 innan (avsnitt 11.3).
+            abl = []
+            for s_, h in zip(cores, hl, strict=True):
+                r = np.random.default_rng([int.from_bytes(s_.encode()[:8], "big"), d])
+                abl.append(replace(s_, h, r) if h else s_)
             draws.append(arms(abl)["a1"])
         return base - np.mean(np.stack(draws), axis=0), n
 
@@ -316,22 +328,33 @@ def main() -> int:
                            "coverage": sh["cov"], "repeat": sh["rep"],
                            "n_gfi1": [len(h) for h in motifscan.scan(
                                cores, lo_gfi, thr_gfi, SCAN_DEVICE)]})
+        # D11: ett modellbaserat troskelutfall raknas bara med minst delta marginal.
+        # GC, kopietal, tackning och upprepning raknas exakt ur sekvensen - U3 visade
+        # avvikelse noll for alla fyra - och far darfor ingen marginal.
         for scope_name, th in (("", T), ("_g", Tg)):
-            df["D1" + scope_name] = df.a1 > th["D1"]
-            df["D2" + scope_name] = (df.n_sox >= 1) & (df.dsox > th["D2"])
+            df["D1" + scope_name] = df.a1 > th["D1"] + D["a1"]
+            df["D2" + scope_name] = (df.n_sox >= 1) & (df.dsox > th["D2"] + D["dsox"])
             df["D4" + scope_name] = (df.a4 >= th["D4lo"]) & (df.a4 <= th["D4hi"])
-            df["D5" + scope_name] = df.a5 <= th["D5"]
-            df["D8" + scope_name] = df.a1 <= th["D8"]
+            df["D5" + scope_name] = df.a5 <= th["D5"] - D["a5"]
+            df["D8" + scope_name] = df.a1 <= th["D8"] - D["a1"]
             df["D9b" + scope_name] = df.coverage <= th["D9b"]
             df["D9c" + scope_name] = df.repeat <= th["D9c"]
-        df["D3"] = df.a3 > df.a3_need
+        df["D3"] = df.a3 > df.a3_need + D["a3"]
         df["D9a"] = (df.n_sox >= SOX_MIN) & (df.n_sox <= SOX_MAX)
+        # Obestamd: ett modellbaserat varde ligger INOM +/-delta fran sin troskel, sa
+        # utfallet skulle kunna vaxla med enhet eller batchstorlek.
+        df["obestamd"] = (
+            (np.abs(df.a1 - T["D1"]) <= D["a1"])
+            | (np.abs(df.a1 - T["D8"]) <= D["a1"])
+            | (np.abs(df.dsox - T["D2"]) <= D["dsox"])
+            | (np.abs(df.a5 - T["D5"]) <= D["a5"])
+            | (np.abs(df.a3 - df.a3_need) <= D["a3"]))
         df["pass_held"] = (df.D1 & df.D2 & df.D3 & df.D4 & df.D5 & df.D8
                        & df.D9a & df.D9b & df.D9c)
         df["pass_genome"] = (df.D1_g & df.D2_g & df.D3 & df.D4_g & df.D5_g
                              & df.D8_g & df.D9a & df.D9b_g & df.D9c_g)
         df["flagged"] = df.pass_held != df.pass_genome
-        df["qualified"] = df.pass_held & ~df.flagged
+        df["qualified"] = df.pass_held & ~df.flagged & ~df.obestamd
         return df
 
     res = pd.concat([evaluate(cur, "kandidat"), evaluate(k_shuf, "K-blandad"),
@@ -339,7 +362,7 @@ def main() -> int:
 
     print(f"\n{'arm':12} {'n':>5} {'D1':>5} {'D2':>5} {'D3':>5} {'D4':>5} {'D5':>5} "
           f"{'D8':>5} {'D9a':>5} {'D9b':>5} {'D9c':>5} {'pass':>6} {'flagg':>6} "
-          f"{'godk':>6}")
+          f"{'obest':>6} {'godk':>6}")
     summary = {}
     for label, d in res.groupby("arm", sort=False):
         summary[label] = {
@@ -347,13 +370,14 @@ def main() -> int:
             **{k: int(d[k].sum()) for k in
                ("D1", "D2", "D3", "D4", "D5", "D8", "D9a", "D9b", "D9c")},
             "pass_held": int(d.pass_held.sum()), "flagged": int(d.flagged.sum()),
+            "obestamd": int(d.obestamd.sum()),
             "qualified": int(d.qualified.sum()),
             "qualified_frac": float(d.qualified.mean())}
         s = summary[label]
         print(f"  {label:10} {s['n']:5} {s['D1']:5} {s['D2']:5} {s['D3']:5} "
               f"{s['D4']:5} {s['D5']:5} {s['D8']:5} {s['D9a']:5} {s['D9b']:5} "
               f"{s['D9c']:5} {s['pass_held']:6} {s['flagged']:6} "
-              f"{s['qualified']:6}")
+              f"{s['obestamd']:6} {s['qualified']:6}")
 
     cand_frac = summary["kandidat"]["qualified_frac"]
     ctrl = max(summary["K-blandad"]["qualified_frac"],
@@ -418,6 +442,7 @@ def main() -> int:
            "budget": {"n_start": len(starts), "n_steps": n_steps, "k_var": K_VAR,
                       "families": {"R": fam.count("R"), "B": fam.count("B")}},
            "weights": {"utricle": W_U, "margin": W_M, "infeasible": W_S},
+           "delta_D11": D, "canonical": {"device": device, "batch": C.CANONICAL_BATCH},
            "hard_constraints": {"sox_min": SOX_MIN, "sox_max": SOX_MAX,
                                 "a1_cap": T["D8"], "gc": [T["D4lo"], T["D4hi"]],
                                 "coverage": T["D9b"], "repeat": T["D9c"]},

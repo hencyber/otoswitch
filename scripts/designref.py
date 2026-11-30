@@ -207,18 +207,21 @@ def main() -> int:
     sox = json.loads((MOTIF_DIR / "SOX2_MA0143.5.json").read_text())["pfm"]
     lo_sox = pwm_logodds(sox)
     thr_sox = MOTIF_FRAC_OF_MAX * float(lo_sox.max(axis=0).sum())
-    # dSOX medelvardesbildas over N_ABL oberoende utfyllnader. Med EN dragning flyttade
-    # sig den betingade medianen fran +0,876 till +0,797 enbart for att rng-tillstandet
-    # bytte - 9 % Monte-Carlo-brus pa ett tal som ska vara en troskel.
-    rng_abl = np.random.default_rng(C.RANDOM_SEED + 1)
+    # dSOX medelvardesbildas over N_ABL utfyllnader. Med EN dragning flyttade sig den
+    # betingade medianen fran +0,876 till +0,797 enbart for att rng-tillstandet bytte.
+    # Medelvardet gjorde talet stabilare men inte oberoende av LISTANS ORDNING - darfor
+    # sas varje karnas utfyllnad nu ur sin egen sekvens (avsnitt 11.3).
     cores_seq = [c["core"] for c in cores]
     hitlists = motifscan.scan(cores_seq, lo_sox, thr_sox, SCAN_DEVICE)
     n_sox = np.array([len(h) for h in hitlists])
     draws = []
     for d in range(N_ABL):
-        abl = [embed(replace(c["core"], h, rng_abl) if h else c["core"],
-                     STRATEGY, flank, rng_abl)
-               for c, h in zip(cores, hitlists, strict=True)]
+        # Sadd ur SEKVENSENS egen hash, inte ur en delad strom: dSOX ska vara en
+        # egenskap hos karnan, inte hos listan den star i (avsnitt 11.3).
+        abl = []
+        for core, h in zip(cores_seq, hitlists, strict=True):
+            r = np.random.default_rng([int.from_bytes(core.encode()[:8], "big"), d])
+            abl.append(embed(replace(core, h, r) if h else core, STRATEGY, flank, r))
         draws.append(a1_a5(abl)[0])
         print(f"  ablationsdragning {d + 1}/{N_ABL}")
     stack = np.stack(draws)
@@ -349,6 +352,11 @@ def main() -> int:
                               "sha256": sha256(EXCL_MODEL)},
         "embedding": {"strategy": STRATEGY, "full_length": FULL, "core_length": CORE,
                       "flank_gc": gc(flank)},
+        # Kanonisk konfiguration och delta med i utdatan, sa att laset kan lasa dem
+        # och avbryta en korning som anvander nagot annat (avsnitt 11.1-11.2).
+        "canonical": {"device": C.CANONICAL_DEVICE, "batch": C.CANONICAL_BATCH},
+        "delta": (json.loads(C.DELTA_JSON.read_text())["delta"]
+                  if C.DELTA_JSON.exists() else None),
         "motifs": {"sox2": "MA0143.5", "gfi1": "MA0038.3",
                    "threshold_frac_of_max": MOTIF_FRAC_OF_MAX,
                    "median_sox_hits_per_core": float(np.median(n_sox)),

@@ -76,3 +76,11 @@ GENES_B = ["Atoh1", "Pou4f3", "Gfi1", "Lfng"]
 # Inklusionsregel, fastlagd i förväg: ett bin analyseras bara om minst en av de två
 # jämförda uppmätta populationerna har signal > 0 där. Annars är log-kvoten ren brus.
 MIN_MEASURED_SIGNAL = 0.0
+
+# Kanonisk poangsattning (designspec_prereg.md avsnitt 11.1). Modellen ar deterministisk
+# per enhet och batchindelning men INTE oberoende av batchen - cuDNN valjer algoritm efter
+# tensorns form. A1 varierade 1,5e-2 over cuda/cpu x batch 8-512. Lases darfor, verifieras
+# mot reference_lock.json, och en korning med annan konfiguration avbryts.
+CANONICAL_DEVICE = "cuda"
+CANONICAL_BATCH = 512
+DELTA_JSON = DATA / "processed" / "delta.json"
