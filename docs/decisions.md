@@ -1398,3 +1398,37 @@ med dSOX +1,778 mot troskeln +0,868. Bland de godkanda finns 6 med ett sate och 
 stratifierat urval over kopietal skulle ge vatlabbet en dos-responsserie. Det urvalet gors INTE
 nu: rangordningen var forregistrerad pa exklusivitetsmarginalen, och att byta urvalsregel efter
 att ha sett utfallet ar vad regel 4 finns for att hindra. Det kraver egen forregistrering.
+
+## 2026-11-30 - Referensen las: trosklarna lag i en gitignorerad fil
+
+Samtliga trosklar i D1-D9 lases ur `data/processed/designref.json`. Den filen ar
+**gitignorerad** (`data/processed/*`) och varje korning av `designref.py` skriver over den.
+En andring i hur ett arm-matt beraknas, en annan peakmangd eller ett annat fro gav darmed nya
+trosklar - och `generera.py` laste dem utan att nagot stoppade den.
+
+Det ar inte ett hypotetiskt problem. Under dagen flyttade sig den betingade dSOX-medianen fran
++0,876 till +0,797 enbart for att en slumpgenerator bytte tillstand, och motivtackningen och
+upprepningsmattet lades till i efterhand. Varje sadan andring skrev over trosklarna tyst. Att
+korningarna anda blev korrekta berodde pa att jag kontrollerade manuellt varje gang - inte pa
+att nagot hindrade felet.
+
+**reference_lock.json** i repo-roten ar nu committat och innehaller innehallshashen over
+referensens `reference`-trad, de 18 grindande talen (bada referenserna), samt peakmangdens,
+flankens och bada modellernas sha256. `reflock.verify()` jamfor **utan tolerans** och avbryter
+med namnet pa den troskel som flyttat sig. `generera.py` kor det innan nagot annat;
+`designref.py` kontrollerar och kraver `--update-lock` for att skriva om laset, sa att en
+avsedd andring syns i en diff.
+
+Tolerans ar noll med avsikt: trosklarna beraknas med samma fro och samma kod, sa de ska vara
+bitidentiska. En tolerans hade dolt precis den drift laset finns for att fanga.
+
+**Vakten ar provad genom att utlosa den, inte genom att den var tyst.** 16 test kraver att
+verify() AVBRYTER vid flyttad troskel (aven 1e-9), bytt peakmangd, bytt modell, bytt flank,
+andrat antal ablationsdragningar, saknad eller tillkommen troskel och saknat las. Dessutom
+provat i den riktiga pipelinen: med D1-golvet manipulerat +0,5 vagrar `generera.py` starta och
+namner bade talet och atgarden. Referensen aterstalldes darefter och hashen kontrollerades mot
+en sparad sha256.
+
+**Lardom:** det som ett resultat vilar pa ska vara last och kontrollerbart, inte underforstatt.
+Att jag kontrollerade manuellt varje gang ar inte en kontroll - det ar ett beroende av att jag
+inte glommer.

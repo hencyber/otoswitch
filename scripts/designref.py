@@ -39,7 +39,7 @@ from motivberoende import find_hits, pwm_logodds, replace  # noqa: E402
 from train_planb import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch import encoding, motifscan  # noqa: E402
+from otoswitch import encoding, motifscan, reflock  # noqa: E402
 from otoswitch.metrics import spearman  # noqa: E402
 
 PREREG = "29c09c8"
@@ -132,6 +132,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true",
                     help="40 toppar, for att hitta buggar utan att branna tid")
+    ap.add_argument("--update-lock", action="store_true",
+                    help="skriv om reference_lock.json. Ska synas i en diff: det "
+                         "ar detta som andrar vad kriterierna betyder.")
     args = ap.parse_args()
     rng = np.random.default_rng(C.RANDOM_SEED)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -376,6 +379,20 @@ def main() -> int:
     out["embedding"]["flank_sha256"] = flank_sha
 
     OUT.write_text(json.dumps(out, indent=2) + "\n")
+
+    # ---- laset: committad kontroll av att trosklarna inte andrats tyst ----
+    if args.dry_run:
+        print("\ntorrkorning: laset rors inte och kontrolleras inte")
+    elif args.update_lock:
+        path = reflock.write(out, {"updated_by": "scripts/designref.py --update-lock"})
+        print(f"\nLASET UPPDATERAT: {path.name} - granska diffen innan commit")
+    else:
+        try:
+            reflock.verify(out)
+            print("\nlaset stammer: trosklarna ar identiska med reference_lock.json")
+        except reflock.ReferenceMismatch as e:
+            print(f"\n{'!' * 72}\n{e}\n{'!' * 72}")
+            return 1
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     (C.RESULTS / f"designref_{stamp}.json").write_text(json.dumps(out, indent=2) + "\n")
     print(f"\nSparat: {OUT.relative_to(ROOT)} och results/designref_{stamp}.json")
