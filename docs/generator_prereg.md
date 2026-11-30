@@ -199,3 +199,21 @@ i målfunktionen — den utvärderas efteråt, som kriterium, så att D2′ för
 
 400 startpunkter, 250 steg, 8 varianter, **en körning**. Samma budget som den första, så att de
 två körningarna är jämförbara. Blir utfallet sämre rapporteras det som sämre.
+
+---
+
+## 3.3 Tillägg 2026-11-30: sikta innanför taket
+
+**Skrivet efter U3:s utfall, före nästa körning.** Se `designspec_prereg.md` avsnitt 11.
+
+A1-taket blir `T["D8"] - delta_a1` i de hårda villkoren, och målfunktionens mättnadspunkt
+flyttas dit. Sökningen ska alltså stanna en uppmätt mätprecision **innanför** gränsen, inte på
+den.
+
+Övriga hårda villkor (GC-korridor, D9a–c) rör sekvensegenskaper som räknas exakt och behöver
+ingen marginal — U3 visade avvikelse noll för samtliga fyra.
+
+D5:s tak och D1:s och D2′:s golv får samma marginalkrav via D11, men de har marginaler tusenfalt
+över δ och förväntas inte bita.
+
+Budgeten är oförändrad: 400 startpunkter, 250 steg, 8 varianter, en körning.

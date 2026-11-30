@@ -503,3 +503,78 @@ medan de naturliga kärnor som har 1–3 säten har just +0,868 som betingad med
 av verkliga klass 2-enhancers skulle alltså falla på D2′ under D9a:s tak. Att kandidaterna klarar
 det är inte självklart, och ett No-Go här är ett giltigt resultat om den syntetiska designen inte
 kan göra bättre än biologin inom biologins egen formbegränsning.
+
+---
+
+## 11. Tillägg 2026-11-30: kanonisk poängsättning, D11 marginalkrav, ΔSOX per sekvens
+
+**Skrivet efter att U3 fällde urvalet** (`docs/urval_resultat.md`, commit `d28521b`),
+**före någon ny körning.** Ingen tröskel i D1–D10 ändras. D11 läggs till, och två
+mätdefinitioner skärps. Allt tre gör kraven strängare.
+
+### Vad U3 visade
+
+Modellen är deterministisk per enhet och batchindelning, men **inte oberoende av batchen** —
+cuDNN väljer algoritm efter tensorns form. A1:s spridning över cuda/cpu × batch 8/64/256/512:
+median 3,0 · 10⁻³, p95 6,6 · 10⁻³, max **1,1 · 10⁻²**.
+
+D8:s tak är +5,062 261 och kandidaternas marginal till det är median 4,97 · 10⁻³.
+
+| | andel av de 290 godkända |
+|---|---|
+| marginal mindre än kandidatens **egen** spridning | **39,3 %** (114) |
+| marginal mindre än den **värsta uppmätta** spridningen | **80,0 %** (232) |
+
+För dem avgörs D8 av vilken enhet och batchstorlek som råkade poängsätta dem.
+
+### 11.1 Kanonisk poängsättning
+
+Enhet och batchstorlek låses, skrivs in i `reference_lock.json` och verifieras vid varje
+körning. En körning med annan enhet eller batchstorlek **avbryts**.
+
+*Detta kriterium misslyckas om* ett resultat beror på var det kördes. Då är ingen siffra i
+projektet jämförbar mellan två körningar, och reproducerbarhetskontrollen jag gjort tidigare
+samma dag var ett sammanträffande snarare än ett bevis — den använde råkade samma konfiguration.
+
+### 11.2 D11 — marginalkrav
+
+Ett tröskelutfall räknas **bara** när värdet ligger minst **δ** från tröskeln. Kandidater inom
+±δ rapporteras som **obestämda** — varken godkända eller underkända.
+
+δ mäts av `scripts/matprecision.py` som den **största** spridningen per arm över cuda/cpu ×
+batch 8/64/256/512, och mäts på de **naturliga referenskärnorna**, aldrig på kandidater. Skälet
+är att δ annars kunde väljas efter hur kandidaterna råkade falla ut. δ committas i låset.
+
+*Detta kriterium misslyckas om* δ visar sig vara så stort att nästan alla kandidater blir
+obestämda. Då är modellens mätprecision otillräcklig för de trösklar vi satt, och slutsatsen är
+att **modellen inte kan avgöra frågan** — inte att trösklarna ska flyttas. Det vore ett giltigt
+No-Go.
+
+Biologiskt skäl: en enhancer vars klassning växlar med beräkningsmiljön är inte en biologisk
+observation. Ett tak på aktiviteten finns för att hindra extrapolation; ett tak som bara träffas
+inom mätbruset hindrar ingenting.
+
+### 11.3 ΔSOX blir en egenskap hos sekvensen
+
+Ablationsutfyllnaderna sås från **sekvensens egen sha256** i stället för ur en delad slumpström.
+ΔSOX blir då oberoende av listans ordning och storlek.
+
+*Detta kriterium misslyckas om* ΔSOX efter ändringen fortfarande skiljer sig mellan en körning
+på 400 och en på 30 kandidater. Då sitter ordningsberoendet någon annanstans än i slumpströmmen,
+och D2′ kan inte användas.
+
+**Detta ändrar ΔSOX-värdena, och därmed A2′:s betingade median — alltså D2′:s tröskel.** Låset
+ska därför uppdateras medvetet med `--update-lock`, och den nya tröskeln rapporteras. Det är en
+*omdefinition av måttet*, inte en justering av en tröskel efter ett utfall: den gamla
+definitionen gav olika tal för samma sekvens beroende på vilken lista den stod i, och var därför
+inte en definition.
+
+### 11.4 Följd för generatorn
+
+Målfunktionen ska sikta **innanför** A1-taket med minst δ marginal, inte mot taket. Se
+`generator_prereg.md` avsnitt 3.3.
+
+**Det väntade utfallet ska sägas i förväg:** 80 % av de nuvarande kandidaterna ligger inom δ från
+taket. Ett marginalkrav kommer därför att göra de flesta av dem obestämda, och den nya sökningen
+måste nöja sig med lägre A1. Antalet godkända kommer att falla, troligen kraftigt. Det är priset
+för att varje kvarvarande rad betyder något.
