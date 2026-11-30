@@ -1,0 +1,45 @@
+{
+  "test": "Oppet mot stangt kromatin",
+  "prereg_commit": "330b4d6",
+  "git_commit": "330b4d6",
+  "timestamp_utc": "2026-11-25T00:18:11+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "quick_mode": true,
+  "model_sha256": "26964cd7ebf4af579fd8756315097c166513e1f4c565d6988d3e4d28da4cb101",
+  "test_chroms": [
+    "chr18",
+    "chr6"
+  ],
+  "window_width": 1000,
+  "closed_definition": "ingen overlapp med nagon topp i nagon av GSE150010:s ATAC-, histon- eller CUT&RUN-filer",
+  "n_open": 799,
+  "n_closed": 799,
+  "auroc": {
+    "model": {
+      "auroc": 0.957738161437717,
+      "ci95": [
+        0.9478645733168413,
+        0.9655460919261611
+      ]
+    },
+    "gc": {
+      "auroc": 0.7938787689868907,
+      "ci95": [
+        0.7758047851736036,
+        0.809284467240171
+      ]
+    },
+    "permuted": 0.5121780824278157
+  },
+  "b3_differential_rho": 0.5594067751735671,
+  "b3_reference_rho": 0.4255,
+  "n_bootstrap": 100,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "B1_slar_GC": true,
+    "B2_auroc_minst_0.70": true,
+    "B3_befintligt_rho_star": true
+  },
+  "verdict": "VERKTYGET HALLER"
+}

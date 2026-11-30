@@ -1,0 +1,65 @@
+{
+  "test": "GC-kontroll av exklusivitetssignalen",
+  "prereg_commit": "47199c7",
+  "git_commit": "47199c7",
+  "timestamp_utc": "2026-11-25T01:36:40+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "model_sha256": "de7a886f7547e89ec42831229aea39600e546a173c7b7e64cba5cd0edd03d8c1",
+  "model_retrained": false,
+  "strength_threshold": 5.053688873860067,
+  "gc_tolerance": 0.005,
+  "n_test": 2637,
+  "n_pairs": 680,
+  "unmatched": {
+    "sequence": [
+      0.8614304848199642,
+      0.8474084800975205,
+      0.8745011620462049
+    ],
+    "gc": [
+      0.21681255447298,
+      0.19955376697371374,
+      0.2335625465681663
+    ]
+  },
+  "matched": {
+    "sequence": [
+      0.7723269896193772,
+      0.7462298423419703,
+      0.7971820017786778
+    ],
+    "gc": [
+      0.49932417820069197,
+      0.46804008487188786,
+      0.5271630847602436
+    ]
+  },
+  "auroc_loss_from_matching": 0.08910349520058702,
+  "G3": {
+    "Eh5": {
+      "score": 0.8426003456115723,
+      "gc": 0.429,
+      "n_similar": 499,
+      "median_similar": 0.705586850643158,
+      "percentile": 84.96993987975952,
+      "over_median": true
+    },
+    "Eh7": {
+      "score": 0.892569363117218,
+      "gc": 0.433,
+      "n_similar": 516,
+      "median_similar": 0.6947452425956726,
+      "percentile": 96.70542635658916,
+      "over_median": true
+    }
+  },
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "G1_matchningen_fungerar": true,
+    "G2_signalen_overlever": true,
+    "G3_kanoniska_haller": true
+  },
+  "verdict": "SIGNALEN AR MER AN GC"
+}

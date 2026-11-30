@@ -1,0 +1,93 @@
+{
+  "test": "Sexkanalsmodell med CNS",
+  "prereg_commit": "2b4901f",
+  "git_commit": "16d4ee0",
+  "timestamp_utc": "2026-11-25T01:06:47+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "populations": [
+    "P1SC",
+    "P1HC",
+    "P21cSC",
+    "P21uSC",
+    "BRAIN_P0_ATAC",
+    "BRAIN_P0_H3K27ac"
+  ],
+  "model_sha256": "1c0f9c6ed72e39cba9d7ca808fd1ccfdb5e900984f97acb8adc5b6c5fb13ca70",
+  "n_test_windows": 48945,
+  "n_c1_used": 41981,
+  "C1": {
+    "rho": {
+      "hjarnkanalen": 0.5110625237253785,
+      "kontroll_naiv": 0.23707967918929987,
+      "kontroll_gc": 0.18141781814320498,
+      "kontroll_permutation": 0.003011254079365171
+    },
+    "ci95": {
+      "hjarnkanalen": [
+        0.5026,
+        0.5188
+      ],
+      "kontroll_naiv": [
+        0.227,
+        0.2472
+      ],
+      "kontroll_gc": [
+        0.1721,
+        0.191
+      ]
+    }
+  },
+  "C2": {
+    "n_windows": 1809,
+    "rho": 0.43112890670980397,
+    "ci95": [
+      0.39305747995498763,
+      0.47440048925003775
+    ],
+    "reference_ci": [
+      0.3839,
+      0.4664
+    ]
+  },
+  "C3": {
+    "p25_threshold": 0.025671985000371933,
+    "elements": {
+      "Eh5": {
+        "klass": 2,
+        "brain": 0.23934584856033325,
+        "p1sc": 3.7591705322265625,
+        "log2_sc_over_brain": 3.9180269813061677,
+        "under_p25": false
+      },
+      "Eh7": {
+        "klass": 2,
+        "brain": 0.4163311719894409,
+        "p1sc": 4.471908092498779,
+        "log2_sc_over_brain": 3.3940666151881604,
+        "under_p25": false
+      },
+      "Eh1": {
+        "klass": 1,
+        "brain": 3.794227123260498,
+        "p1sc": 2.3508660793304443,
+        "log2_sc_over_brain": -0.6882871751171761,
+        "under_p25": false
+      },
+      "Eh3": {
+        "klass": 1,
+        "brain": 0.8141472339630127,
+        "p1sc": 0.6357134580612183,
+        "log2_sc_over_brain": -0.35200800173210794,
+        "under_p25": false
+      }
+    }
+  },
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "C1_hjarnkanalen_fungerar": true,
+    "C2_ingen_degradering": true,
+    "C3_kontrollvardet": false
+  },
+  "verdict": "NO-GO (CNS kan inte forutsagas)"
+}

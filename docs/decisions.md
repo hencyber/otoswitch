@@ -941,3 +941,224 @@ omvanda. GSM7026044 har titeln `P6_SC_DAPT...` men `developmental stage: P0`, pl
 och Lfng-creERT2/Atoh1-GFP mot P6_SC:s in vivo NuTRAP. **Ingen DAPT-kontrast ar saker fran det
 publika materialet**, och den kontrast som skulle varit renast (GFP+ mot GFP- i samma explant) ar
 just den med omkastade etiketter. Skulle ha inverterat hela analysen om den anvants.
+
+---
+
+## 2026-11-25: modellen skiljer oppet fran stangt vid AUROC 0,96
+
+Forregistrering `330b4d6`, resultat `docs/bakgrundstest_resultat.md`.
+
+Plan B tranades enbart pa toppar och hade aldrig utvarderats pa en stangd region. Pastaendet
+rho = 0,4255 handlade darmed om relativ signal BLAND toppar. For projektets mal - en syntetisk
+enhancer - kravs ett orakel som kan bedoma en KONSTRUERAD sekvens, och en rangordnare av kanda
+toppar duger inte.
+
+6 391 oppna mot 6 391 stangda 1 kb-fonster pa chr6/chr18. Stangt = ingen overlapp med nagon topp
+i nagon av 30 matningsfiler (164 466 sammanslagna intervall).
+
+| arm | AUROC | 95 %-CI |
+|---|---|---|
+| **modellen** | **0,9594** | [0,9562; 0,9627] |
+| GC-halt | 0,7910 | [0,7837; 0,7984] |
+| permuterad | 0,4957 | - |
+
+**B1, B2, B3 passerar.** Modellen generaliserar till en regionklass den aldrig tranats pa. Forsta
+klart positiva forregistrerade utfallet pa tva dagar - och det galler verktyget, inte premissen.
+
+### Tva saker som inte ska overtolkas
+
+**Slumpmassigt genom ar ett latt negativ.** GC-halt ensam nar 0,79, vilket visar att negativen
+skiljer sig i bassammansattning. Den svara uppgiften for design - att skilja en sekvens som SER UT
+som en enhancer fran en som fungerar - testas inte och kraver MPRA.
+
+**B3 gav +0,5736 mot referensens 0,4255.** Det ar INTE en forbattring utan en delvis lattare
+regionmangd (konsensustoppar pa chr6/chr18 centrerade till 1 kb). Kriteriet var satt som ett
+intervall 0,25-0,65 just for att fanga bade sankning och orimlig hojning. Talet som galler ar
+fortfarande 0,4255 pa referensmangden.
+
+Stanger en lucka i `sjalvgranskning.md` (ny punkt 10).
+
+---
+
+## 2026-11-25: modellens SC-selektivitet ar SOX-driven - designregeln haller
+
+Forregistrering `fa292ec` med tillagg `f293f60`, resultat `docs/motivberoende_resultat.md`.
+
+| mangd | n | d_sox | d_rand | skillnad | 95 %-CI |
+|---|---|---|---|---|---|
+| **A klass 2-lika** | 2 018 | 0,2587 | 0,0073 | **+0,2572** | [+0,2247; +0,2892] |
+| B matchad bakgrund | 1 322 | 0,0636 | 0,0036 | +0,0679 | - |
+
+Att forstora SOX2-stallen sanker log2(P1SC/P1HC) med 0,26; att forstora lika manga baser nagon
+annanstans sanker med 0,007. Effekten ar **3,8x storre i klass 2-lika toppar** an i matchade
+icke-klass-2. Dinukleotidblandning sanker 1,97 - golvet fungerar, modellen laser ordning.
+
+**S1', S2', S3' passerar.** Tredje positiva utfallet i rad pa verktygssidan:
+(1) slar AG2 med +0,198, (2) AUROC 0,9594 oppet mot stangt, (3) SOX-beroende regel.
+
+Det var den tredje som saknades for att design ska vara forsvarbar. En kandidat som ar bra av
+okant skal kan man inte forbattra, felsoka eller forsvara.
+
+### Originaldesignen var inte utvarderingsbar
+
+Forsta korningen gav NO-GO, ogiltigt: SOX2-traffar per element var 1, 0, 0, 1. Klass 2-toppar har
+0,64 traffar i snitt och 46,2 % har minst en, sa fyra element var for lite. Tillagget bytte
+ANALYSENHET till ~2 000 toppar med parad design. Inga trosklar andrade. Bada ligger i git i
+ordning.
+
+Sjatte gangen ett forregistrerat kriterium matt fel sak - forsta gangen orsaken var for lite data
+per enhet snarare an fel jamforelse.
+
+### En observation vard att komma ihag
+
+Eh7 har **noll** SOX2-traffar men behaller +2,586 i selektivitet. Dess selektivitet kommer alltsa
+fran nagot annat an SOX2 MA0143.5 - forenligt med att artikelns topprankade motiv ar **Sox3**, och
+att SOX-familjen delar karnmotivet CCWTTGT. En familjeomfattande ablation vore starkare.
+
+Modellen ger ocksa Eh5/Eh7 positiv och Eh1/Eh3 negativ selektivitet - samma polaritet som var
+H3K27ac-matning och som ATOH1 CUT&RUN. Tre oberoende matt pa samma uppdelning.
+
+## 2026-11-25: CNS-kanalen fungerar men kan inte intyga tystnad - AP3 oppnas inte
+
+Forregistrering `2b4901f`, resultat `docs/hjarnkanal_resultat.md`. Sexkanalsmodell tranad pa
+531 985 fonster (430 607 train), 975 238 parametrar, GPU, basta val-forlust 0,25516 vid epok 8.
+
+**C1 PASS:** hjarnkanalen ger rho = +0,5111 [0,5026; 0,5188] mot naiv 0,2371, GC 0,1814,
+permutation 0,0030. Icke-overlappande intervall.
+
+**C2 PASS:** celltypsaxeln oforandrad, rho = +0,4311 [0,3931; 0,4744] pa exakt de 1 809 fonster
+referensen anvande (0,4255). Sex utgangar kostade ingenting.
+
+**C3 FAIL:** Eh5 och Eh7 mater **exakt noll** i P0-hjarna men predikteras pa **65,8:e och
+75,9:e percentilen**.
+
+### Regel 12-kontroll: inte en troskelartefakt
+
+Modellen KAN predicera lagt (14,5 % av testfonstren far exakt 0) och separerar verkligt
+(median 0,0754 for uppmatt stangda mot 0,8749 for oppna - **11,6x**). Men bara 30,5 % av de
+uppmatt stangda hamnar under p25, och Eh5/Eh7 ligger over MEDIANEN. Aven ett krav pa "under
+medianen" hade fallit.
+
+**Trolig orsak:** Eh5/Eh7 ar starka, oppna, SOX-rika element. Modellen har lart sig att sadant
+ser ut som en enhancer, och enhancer-lik sekvens ger utslag i VARJE vavnadskanal. Att Eh1 far
+hogst varde av alla fyra och faktiskt ar det enda med uppmatt hjarnsignal visar att kanalen inte
+ar blind - men den kan inte saga nej.
+
+**Det ar precis det fellaget som gor AP3 oforsvarbart.** En designad enhancer ar maximalt
+enhancer-lik. En screening som inte kan saga nej ar ingen screening.
+
+### Foljd
+
+**AP3 oppnas inte.** Stage-gaten star, nu av ett matt skal i stallet for ett formellt.
+
+Nasta steg enligt forregistreringen: negativ vavnad som delar epitelial kontext med koklean.
+ENCODE P0 forebrain ar hel vavnad dominerad av neuroner och glia - en modell som ska lara sig
+"inte aktiv i CNS men aktiv i stodjecell" riskerar att i stallet lara sig skilja hjarna fran
+epitel.
+
+Sexkanalsmodellen kan anda ersatta fyrkanalsmodellen: den kostar inget i celltypsaxeln och
+rangordnar CNS-risk, aven om den inte kan intyga tystnad.
+
+## 2026-11-25: styrka forutsager promiskuitet - forregistreringens nasta steg var fel atgard
+
+Diagnos efter C3-felet, fore nasta forregistrering. `docs/exklusivitet_prereg.md` avsnitt 1.
+
+C3-forregistreringen angav nasta steg som "negativ vavnad som delar epitelial kontext med
+koklean". **Den diagnosen holl inte vid kontroll.** Uppmatt data pa chr6/chr18:
+
+| P1SC-styrka | n | andel med hjarna = 0 |
+|---|---|---|
+| p50-p75 | 7 545 | 85,1 % |
+| p90-p95 | 2 467 | 53,6 % |
+| p95-p99 | 1 966 | **32,3 %** |
+| p99-p100 | 490 | **21,0 %** |
+
+**Ju starkare kokleara topp, desto mer sannolikt oppen ocksa i hjarnan.** Bland de starkaste 5 %
+ar bara 30,1 % hjarnstangda.
+
+Modellen underanpassar alltsa inte - den har lart sig ett verkligt samband. Att den ger Eh5/Eh7
+hoga hjarnvarden ar den regeln tillampad, och Eh5/Eh7 (percentil 99,4 och 99,6, hjarna = 0)
+tillhor undantaget pa 21 %.
+
+**Mer negativ vavnad av samma slag fixar inte det.** Problemet ar inte att hjarnan ar ett daligt
+negativ, utan att vavnadsexklusivitet ar det sallsynta fallet bland starka enhancers.
+
+### Tva foljder
+
+**For designen:** en sekvens optimerad for hog SC-aktivitet kommer att likna den starka
+majoriteten, som oftast ar promiskuos. "Hog aktivitet + CNS-tystnad" ar darmed inte bara svart
+att verifiera - det kan vara intrinsiskt sallsynt, uppnatt av ~21-30 % av de starkaste naturliga
+kokleara enhancers. Designmalet maste optimera MOT promiskuitet, inte bara FOR aktivitet.
+
+**For nasta test:** fragan ar omformulerad. Inte "kan modellen saga nej" utan "gar
+vavnadsexklusivitet att forutsaga ur sekvens, med styrkan bortkontrollerad". Forregistrerat i
+`docs/exklusivitet_prereg.md` med P1SC-styrka som obligatorisk jamforelsearm - det ar den regel
+som faller C3, och slar sekvensen inte den har vi inget nytt.
+
+## 2026-11-25: vavnadsexklusivitet GAR att forutsaga ur sekvens - AP3:s sakerhetsarm ar byggbar
+
+Forregistrering `afa5d9f`, resultat `docs/exklusivitet_resultat.md`.
+
+| arm | AUROC | informationsinnehall |
+|---|---|---|
+| **sekvens** | **0,8614** [0,8482; 0,8747] | **0,3614** |
+| GC-halt | 0,2168 [0,1993; 0,2340] | 0,2832 |
+| P1SC-styrka | 0,3807 [0,3553; 0,4039] | 0,1193 |
+| permuterad | 0,5008 | 0,0008 |
+
+GC och styrka ligger UNDER 0,5 - bada forutsager promiskuitet. Darfor jamfors
+informationsinnehall, avstand fran 0,5. Sekvensens undre CI (0,8482) overstiger GC:s OVRE
+informationsgrans (0,8007) och styrkans (0,6447) - haller aven strangt.
+
+**E1, E2, E3 passerar.** Klassificeraren hittar Eh5 pa 89,7:e och Eh7 pa 98,3:e percentilen -
+precis de element regressionsmodellen missade i C3. Precision 0,659 vid 50 % kanslighet mot
+basandel 0,292, alltsa 2,3x lyft.
+
+**AP3:s sakerhetsarm ar darmed byggbar i princip** - inte genom att be regressionsmodellen saga
+nej, utan genom en egen exklusivitetsklassificerare. Det var fragan som blockerade.
+
+### Den invandning som vager tyngst
+
+**GC-halt ensam ger informationsinnehall 0,2832 av sekvensens 0,3614.** En stor del av signalen
+ar kompositionell: "exklusiv" ar till betydande del "inte GC-rik, inte CpG-oliknande".
+
+Foljden for design ar konkret: en optimerare som far poang for exklusivitet kan na dit genom att
+sanka GC-halten, utan att sekvensen blir CNS-tyst i en cell. **Modellen kan rankas mot, men den
+kan luras.** En designpipeline maste darfor hålla GC fix (eller matcha naturliga klass
+2-enhancers) och krava att poangen stiger INOM den begransningen.
+
+### Traningen var instabil, resultatet robust
+
+Basta epok ar 2. Valideringsforlusten svanger 0,56-1,29 medan traningsforlusten faller monotont -
+overanpassning pa 20 610 fonster. Men ett rokprov med EN epok gav AUROC 0,8707 mot den fulla
+korningens 0,8614, sa signalen lars nastan omedelbart och slutsatsen vilar inte pa ett lyckligt
+checkpointval.
+
+## 2026-11-25: GC-invandningen provad - exklusivitetssignalen ar mer an bassammansattning
+
+Forregistrering `47199c7`, resultat `docs/gc_kontroll_resultat.md`.
+
+Jag rapporterade GC-beroendet som den tyngsta invandningen mot exklusivitetsresultatet. I stallet
+for att lata det sta som ett forbehall provades det.
+
+| mangd | sekvens-AUROC | GC-AUROC |
+|---|---|---|
+| omatchad (2 637) | 0,8614 | 0,2168 |
+| **GC-matchad (680 par)** | **0,7723** [0,7462; 0,7972] | **0,4993** |
+
+**G1, G2, G3 passerar.** Matchningen kontrollerades i stallet for att forutsattas: median-GC
+0,4495 i bada klasserna, storsta parskillnad 0,004, och GC:s egen AUROC blev 0,4993 - i praktiken
+slantsingling.
+
+GC forklarar **0,089** av de 0,8614, inte huvuddelen. Och Eh5/Eh7 ligger kvar pa 85,0:e och
+96,7:e percentilen bland 500-tals toppar med nara identisk GC-halt - klassificeraren hittar dem
+alltsa inte pa deras komposition.
+
+**Slutsatsen att AP3:s sakerhetsarm ar byggbar star, och star starkare** eftersom dess uttalade
+svaghet nu ar provad.
+
+Kravet pa GC-matchad jamforelse i designpipelinen kvarstar, men som en motiverad
+forsiktighetsatgard i stallet for en raddning.
+
+**Nasta naturliga steg:** vi vet att nagot utover GC finns, inte vad. En motivanalys av vad som
+skiljer exklusiva fran promiskuosa starka enhancers ar oprovad.

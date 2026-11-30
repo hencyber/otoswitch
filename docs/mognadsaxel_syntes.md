@@ -329,6 +329,11 @@ förregistreringsdisciplinen finns för att stoppa.
 | axel | status | starkaste tal | källa |
 |---|---|---|---|
 | **Celltypsaxeln** (SC mot HC, P1) | **Mätt och validerad** | Plan B ρ = 0,4255 mot AG2 0,2279, parad skillnad **+0,1976** [+0,1418; +0,2513] | `planb_headtohead_...212435.json` |
+| **Modellen: öppet mot stängt kromatin** | **VERKTYGET HÅLLER** (2026-11-25) | AUROC **0,9594** [0,9562; 0,9627] mot GC-haltens 0,7910 | `bakgrundstest_...011834.json` |
+| **Modellen: SOX-beroende selektivitet** | **DESIGNREGELN HÅLLER** (2026-11-25) | ΔSOX −0,2572 [−0,2892; −0,2247] mot slumpnollans −0,007; **3,8×** över bakgrund | `motivberoende_v2_...013009.json` |
+| **Modellen: CNS-kanal** | **NO-GO** (2026-11-25) | kanalen fungerar (ρ = 0,5111, 11,6× separation) men placerar Eh5/Eh7 på 65,8:e och 75,9:e percentilen trots uppmätt noll | `hjarnkanal_...020647.json` |
+| **Vävnadsexklusivitet ur sekvens** | **FÖRUTSÄGBAR** (2026-11-25) | AUROC **0,8614** [0,8482; 0,8747] mot GC:s 0,7832 och styrkans 0,6193; hittar Eh5/Eh7 på 89,7:e och 98,3:e percentilen | `exklusivitet_...022238.json` |
+| **— GC-kontroll av samma signal** | **MER ÄN GC** (2026-11-25) | vid GC-matchning (GC-AUROC 0,4993) behålls **0,7723** [0,7462; 0,7972] | `gc_kontroll_...023640.json` |
 | Extern validering, annat labb | **Godkänd** | ρ = 0,4709 / 0,4527 / 0,4532; Null A max 0,2232, Null B max 0,4599, p = 0,005 | `permutation_test_...230602.json` |
 | AlphaGenome 2 zero-shot, mus-koklea | **NO-GO** | ρ = 0,2393 [0,2133; 0,2642] mot naiv 0,1751 | `ap1_test1_...203552.json` |
 | **Mognadsaxeln** | **NO-GO i H3K4me1** | klass 2-lika +0,443 mot bakgrund +0,705 | `klass2_genomtackande_...232520.json` |

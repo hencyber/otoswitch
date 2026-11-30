@@ -1,0 +1,77 @@
+{
+  "test": "Motivberoende i modellens SC-selektivitet",
+  "prereg_commit": "fa292ec",
+  "git_commit": "fa292ec",
+  "timestamp_utc": "2026-11-25T00:26:49+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "quick_mode": true,
+  "model_sha256": "26964cd7ebf4af579fd8756315097c166513e1f4c565d6988d3e4d28da4cb101",
+  "motif": "SOX2 MA0143.5",
+  "motif_sha256": "279c7f27aae671807adc213d72f290a8341079744062970515d774c9d27ca550",
+  "motif_threshold_frac_of_max": 0.8,
+  "window_width": 1000,
+  "n_random": 20,
+  "percentile_threshold": 95.0,
+  "elements": {
+    "Eh5": {
+      "klass": 2,
+      "n_sox_hits": 1,
+      "n_bases": 7,
+      "wt": 3.448148250579834,
+      "dsox": 3.2934937477111816,
+      "drop_sox": 0.15465450286865234,
+      "drop_random_median": -0.015065431594848633,
+      "drop_random_p95": 0.19285179376602174,
+      "percentile_vs_random": 80.0,
+      "shuffled": -1.1470592021942139,
+      "drop_shuffled": 4.595207452774048
+    },
+    "Eh7": {
+      "klass": 2,
+      "n_sox_hits": 0,
+      "n_bases": 0,
+      "wt": 2.586242437362671,
+      "dsox": 2.586242437362671,
+      "drop_sox": 0.0,
+      "drop_random_median": 0.0,
+      "drop_random_p95": 0.0,
+      "percentile_vs_random": 0.0,
+      "shuffled": -1.0954527854919434,
+      "drop_shuffled": 3.6816952228546143
+    },
+    "Eh1": {
+      "klass": 1,
+      "n_sox_hits": 0,
+      "n_bases": 0,
+      "wt": -0.5219785571098328,
+      "dsox": -0.5219785571098328,
+      "drop_sox": 0.0,
+      "drop_random_median": 0.0,
+      "drop_random_p95": 0.0,
+      "percentile_vs_random": 0.0,
+      "shuffled": -0.18505635857582092,
+      "drop_shuffled": -0.33692219853401184
+    },
+    "Eh3": {
+      "klass": 1,
+      "n_sox_hits": 1,
+      "n_bases": 7,
+      "wt": -0.5413852334022522,
+      "dsox": -0.5229467153549194,
+      "drop_sox": -0.018438518047332764,
+      "drop_random_median": 0.009778082370758057,
+      "drop_random_p95": 0.11223569214344024,
+      "percentile_vs_random": 35.0,
+      "shuffled": -5.340023040771484,
+      "drop_shuffled": 4.798637807369232
+    }
+  },
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "S1_sox_beroende_klass2": false,
+    "S2_polaritet": false,
+    "S3_golvet": true
+  },
+  "verdict": "NO-GO FOR MOTIVBASERAD DESIGN (S1 faller)"
+}
