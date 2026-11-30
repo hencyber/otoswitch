@@ -36,7 +36,7 @@ from motivberoende import dinuc_fill, find_hits, pwm_logodds, replace  # noqa: E
 from train_planb import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch import encoding, motifscan  # noqa: E402
+from otoswitch import encoding, motifscan, reflock  # noqa: E402
 
 PREREG_SPEC, PREREG_GEN = "0ea5a87", "0ea5a87"   # D9/D10-tillagget
 GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
@@ -95,6 +95,11 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     ref = json.loads(REF_JSON.read_text())
+    # Trosklarna kommer ur en GITIGNORERAD fil som varje designref-korning skriver
+    # over. Utan detta stopp kan en korning rapportera sig som forregistrerad mot
+    # tal som inte langre ar de forregistrerade. Avbryter, utan tolerans.
+    lock = reflock.verify(ref)
+    print(f"referenslaset verifierat: {lock['reference_content_sha256'][:16]}...")
     tbl = pd.read_parquet(CORES_OUT)
     print(f"Forregistreringar: spec {PREREG_SPEC}, generator {PREREG_GEN}")
     print(f"referens: {ref['peakset']['n_used']} karnor, "
@@ -417,8 +422,8 @@ def main() -> int:
            # tidsstampel och commit. En harkomstkontroll som alltid utloser lases inte
            # av nagon. Innehallshashen over "reference"-tradet andras bara nar ett
            # troskelvarde faktiskt andras - det ar den som ar vard att jamfora.
-           "reference_content_sha256": hashlib.sha256(
-               json.dumps(ref["reference"], sort_keys=True).encode()).hexdigest(),
+           "reference_content_sha256": reflock.content_hash(ref),
+           "reference_lock_verified": True,
            "reference_json_sha256": sha(REF_JSON.read_bytes()),
            "oracle_sha256": sha(MODEL.read_bytes()),
            "exclusivity_sha256": sha(EXCL_MODEL.read_bytes()),
