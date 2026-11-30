@@ -1,0 +1,123 @@
+{
+  "test": "Slumpregionsarmen (punkt 6 i sjalvgranskningen)",
+  "prereg_commit": "aacc427",
+  "git_commit": "aacc427",
+  "timestamp_utc": "2026-11-30T18:50:25+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "dry_run": true,
+  "test_chroms": [
+    "chr6",
+    "chr18"
+  ],
+  "normalisation": {
+    "source": "konsensusfonster",
+    "constants": {
+      "P1SC": [
+        2.8971606301493464,
+        1.5212303075650628
+      ],
+      "P1HC": [
+        0.9859992549413986,
+        2.082117779542656
+      ]
+    },
+    "note": "slumpfonstren normaliseras INTE over sig sjalva"
+  },
+  "n_random_requested": 500,
+  "frac_zero_both_pops": 0.81,
+  "arms": {
+    "A_toppankrad": {
+      "n": 2000,
+      "modell": {
+        "rho": 0.4471314064248229,
+        "ci95": [
+          0.406152390216421,
+          0.48670856814347047
+        ]
+      },
+      "kontroll_naiv": {
+        "rho": 0.33148647115766067,
+        "ci95": [
+          0.2896273191048449,
+          0.3705157396323669
+        ]
+      },
+      "kontroll_gc": {
+        "rho": 0.09146568374919169,
+        "ci95": [
+          0.04609137957071497,
+          0.13121965751505313
+        ]
+      },
+      "kontroll_permuterad": {
+        "rho": 0.028341849916310915,
+        "ci95": null
+      }
+    },
+    "B_slump_med_signal": {
+      "n": 95,
+      "modell": {
+        "rho": 0.46390280525891714,
+        "ci95": [
+          0.25762172545346035,
+          0.5967314993519186
+        ]
+      },
+      "kontroll_naiv": {
+        "rho": 0.3912699582553095,
+        "ci95": [
+          0.17960870907762916,
+          0.5352985271091476
+        ]
+      },
+      "kontroll_gc": {
+        "rho": -0.03802731248064306,
+        "ci95": [
+          -0.2247339485331788,
+          0.16179951185660507
+        ]
+      },
+      "kontroll_permuterad": {
+        "rho": 0.02559288998014509,
+        "ci95": null
+      }
+    },
+    "C_slump_allt": {
+      "n": 500,
+      "modell": {
+        "rho": 0.09666318246614172,
+        "ci95": [
+          0.00982092282584935,
+          0.18845237121961245
+        ]
+      },
+      "kontroll_naiv": {
+        "rho": 0.08528275578194004,
+        "ci95": [
+          -0.009959414399142164,
+          0.20462952137675572
+        ]
+      },
+      "kontroll_gc": {
+        "rho": -0.0664871609734757,
+        "ci95": [
+          -0.14036649374438173,
+          0.04148298979475496
+        ]
+      },
+      "kontroll_permuterad": {
+        "rho": 0.010915683324702267,
+        "ci95": null
+      }
+    }
+  },
+  "prereg_criteria": {
+    "R1_slar_naiv_utan_toppankring": false,
+    "R2_arm_C_tolkbar": true,
+    "R3_degradering_kvantifierad": true
+  },
+  "verdict": "FALLER (regionvalet flaterar)",
+  "n_bootstrap": 100,
+  "random_seed": 20261122
+}
