@@ -1286,3 +1286,29 @@ tillgang.
 
 **Lardom:** en forkortning i ett filnamn ar inte en verifierad etikett. Samma klass av fel som
 regel 7 finns for (mm10 mot mm39) - och den har levde i projektet i atta dagar.
+
+## 2026-11-30 - Peakmangdens sha256 i tre dokument ar foraldrad
+
+Vid skrivandet av `docs/designspec_prereg.md` kontrollerade jag hashen for
+`data/processed/klass2_lika_toppar.bed` i stallet for att kopiera den fran ett tidigare
+dokument. Den stammer inte.
+
+| kalla | sha256 | n toppar |
+|---|---|---|
+| `replikering_h3k4me1_resultat.md`, `dmr_anrikning_prereg.md`, `experiment_som_saknas.md` | `d2d0036444b77568...` | 4 567 |
+| **filen pa disk, matt 2026-11-30** | **`d2c845d1c06112f5...`** | **4 378** |
+
+Forklaringen finns i resultat-JSON:erna: `replikering_h3k4me1_20261124-002627.json` anger
+`d2d00364...`, och omkorningen samma dag, `replikering_h3k4me1_20261124-104338.json`, anger
+`d2c845d1...`. Filen genererades om mellan korningarna och krympte fran 4 567 till 4 378
+toppar. Samtliga senare JSON:er (`representationstest`, `dmr_anrikning`) anvander den nya.
+
+Dokumenten beskriver korningar som faktiskt anvande den version de citerar. De rattas darfor
+**inte** i efterhand - det vore att skriva om vad som mattes. Men varje nytt dokument maste
+ange den verifierade nuvarande hashen, och `designspec_prereg.md` avsnitt 2.1 forklarar
+skillnaden pa plats.
+
+**Lardom:** en hash kopierad fran ett tidigare dokument ar ingen kontroll av filen, bara en
+kopia av en tidigare kontroll. Filen hade bytt innehall utan att nagon citering foljde med.
+Samma klass av fel som P21uSC-etiketten: ett varde som sag verifierat ut for att det stod
+nedskrivet.
