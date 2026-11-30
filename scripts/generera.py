@@ -416,7 +416,14 @@ def main() -> int:
                                 "a1_cap": T["D8"], "gc": [T["D4lo"], T["D4hi"]],
                                 "coverage": T["D9b"], "repeat": T["D9c"]},
            "thresholds_held_out": T, "thresholds_genome": Tg,
-           "flank_sha256": fsha, "reference_json_sha256": sha(REF_JSON.read_bytes()),
+           "flank_sha256": fsha,
+           # Filhashen andras vid varje referenskorning, eftersom JSON:en bar sin egen
+           # tidsstampel och commit. En harkomstkontroll som alltid utloser lases inte
+           # av nagon. Innehallshashen over "reference"-tradet andras bara nar ett
+           # troskelvarde faktiskt andras - det ar den som ar vard att jamfora.
+           "reference_content_sha256": hashlib.sha256(
+               json.dumps(ref["reference"], sort_keys=True).encode()).hexdigest(),
+           "reference_json_sha256": sha(REF_JSON.read_bytes()),
            "oracle_sha256": sha(MODEL.read_bytes()),
            "exclusivity_sha256": sha(EXCL_MODEL.read_bytes()),
            "summary": summary, "D6_pass": d6, "n_qualified": n_ok,

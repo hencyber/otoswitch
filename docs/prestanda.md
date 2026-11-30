@@ -111,10 +111,43 @@ Torrkörningens 2,2× underskattar vinsten: den domineras av uppstart — modell
 flankhämtningen som läser alla tolv narrowPeak-filer — medan motivskanningen är 81 % av tiden
 först i en full körning.
 
-## Förväntad effekt på nästa generatorkörning
+## Uppmätt effekt på generatorkörningen
 
-| | nu | efter |
-|---|---|---|
-| motivskanning | 1,24 h | 4,6 min |
-| one_hot | 2,8 min | 0,2 min |
-| **total körtid** | **~1,5 h** | **~12 min** |
+Projektionen ovan sa "~12 min". Den uppmätta körtiden blev **11 min 6 s** (17:27:39–17:38:45),
+mot den första D9-körningens **~1,5 h** — alltså ungefär **8×**. Samma budget, samma frö.
+
+**Men siffran hamnade rätt av delvis fel skäl.** Projektionen räknade bara med motivskanningen
+och `one_hot`. När skanningen försvann steg nästa post upp till ytan:
+
+| per 400 sekvenser | andel av `shape()` efter bytet |
+|---|---|
+| motivskanning (numpy) | 118,8 ms | 64 % |
+| **`longest_repeat`** | **68,2 ms** | **36 %** |
+
+`longest_repeat` var **2,0 %** av den gamla profilen, och jag lät den stå med motiveringen
+"inte värt risken ännu". Den motiveringen gäller inte längre: `shape()` kostar nu
+187 ms × 8 varianter × 250 steg ≈ **6,2 min** av de 11, varav drygt två i `longest_repeat`.
+
+Lärdomen är generell nog att vara värd att skriva ner: **en profil är bara giltig för den
+implementation den mättes på.** Att fixa flaskhalsen gör nästa post till flaskhals, och en andel
+som var försumbar kan bli dominerande utan att koden ändrats.
+
+## Reproducerbarhet, som föll ut gratis
+
+Körningen med den nya koden gav **exakt** samma resultat som körning 2 med den gamla:
+
+| | |
+|---|---|
+| resultat-JSON | identisk i alla fält utom ett (se nedan) |
+| topplistans 50 rader | **identiska** |
+| `alla_*.parquet`, 1 200 rader | **identiska** |
+
+Det enda fältet som skilde var `reference_json_sha256` — och det var ett fel i mätaren, inte i
+mätningen. `designref.json` bär sin egen tidsstämpel och git-commit, så **filhashen ändras vid
+varje referenskörning även när varje tröskelvärde är oförändrat**. Kontrollerat: de två
+referenskörningarna skiljer sig i precis `git_commit` och `timestamp_utc`, och en sha256 över
+`reference`-trädet är identisk (`ce8de55dcdcfb593…`).
+
+En härkomstkontroll som alltid utlöser läses inte av någon. `generera.py` loggar därför nu
+`reference_content_sha256` över `reference`-trädet, som ändras bara när ett tröskelvärde faktiskt
+ändras. Filhashen behålls, men är inte längre det man jämför.
