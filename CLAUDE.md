@@ -138,3 +138,26 @@ inte att skriva är kriteriet inte genomtänkt, och ska inte låsas.
 
 Motivera kriteriet biologiskt, inte bara matematiskt. En tröskel som bara har en siffra bakom
 sig är en gissning med auktoritet.
+
+## 14. GPU först — men uppmätt, inte antaget
+
+Allt numeriskt arbete som kan köras på GPU ska köras där. En körning som står och väntar på en
+enda CPU-kärna medan RTX 4070 står oanvänt kostar timmar per experiment, och varje körning är
+förregistrerad — lång körtid blir färre prövade hypoteser.
+
+Praktiskt:
+
+1. **Skriv vektoriserat och enhetsagnostiskt.** Inga Python-loopar över baser eller positioner i
+   het kod. En PWM-skanning är en korrelation; en GC-halt är en summa; en ablation är en
+   indexering. Skriv dem så.
+2. **Mät enhetsvalet, antag det inte.** Den 30 november 2026 var `cuda` *långsammare* än numpy
+   för motivskanning över 300 bp — 173 ms mot 137 ms — eftersom konvolutionen var så liten att
+   överföringen och den återstående Python-loopen dominerade. Samma dag hade jag påstått att en
+   PWM-skanning är "precis vad GPU:n finns för". Välj enhet efter en mätning vid den
+   batchstorlek som faktiskt används, och skriv in talen.
+3. **Säkert betyder exakt.** En snabbare implementation ska ge **bitidentiskt** samma svar som
+   den den ersätter, bevisat med test — inte "inom rimliga gränser". Mellanresultat styr
+   förregistrerade kriterier: en motivträff mer eller mindre flyttar D9:s kopietal och
+   ΔSOX-ablationen utan att någon ser det. Referensimplementationen behålls som facit i testet.
+4. **Byt aldrig mätimplementation mitt i en pågående körning.** Kör klart, byt, kör nästa. Annars
+   är körningen inte reproducerbar.

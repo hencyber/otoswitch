@@ -1,0 +1,97 @@
+# Prestanda: var tiden går, och vilken enhet som faktiskt är snabbast
+
+Regel 14 kräver att enhetsvalet är uppmätt och att talen skrivs in. Detta är talen.
+
+**Mätt:** 2026-11-30, RTX 4070 Laptop (8 GB), 400 sekvenser per anrop.
+
+---
+
+## Profilen som startade detta
+
+Den andra AP3-körningen var CPU-bunden: `nvidia-smi` visade **0 %** GPU-utnyttjande medan
+processen låg på 100 % av en kärna. Modellen låg hela tiden på `cuda` (1 078 MiB allokerat) —
+problemet var att CPU:n inte hann mata den.
+
+Per 400 sekvenser, alltså en åttondel av ett sökningssteg:
+
+| steg | tid | andel |
+|---|---|---|
+| **motivskanning, 8 motiv, Python-loop** | **2 745,5 ms** | **81,2 %** |
+| ablation (`replace` + `find_hits`) | 223,0 ms | 6,6 % |
+| `dinuc_fill` (300 bp) | 130,9 ms | 3,9 % |
+| motivskanning, 8 motiv, numpy | 118,8 ms | 3,5 % |
+| `longest_repeat` | 68,2 ms | 2,0 % |
+| `one_hot` (1 000 bp) | 62,0 ms | 1,8 % |
+| **modell framåt (400 × 1 000, GPU)** | **31,8 ms** | **0,9 %** |
+| `gc` | 1,9 ms | 0,1 % |
+
+**Det arbete som redan låg på GPU var 0,9 % av tiden.** GPU:n stod inte oanvänd för att arbete
+låg på fel enhet, utan för att 99 % av tiden gick i Python-loopar som aldrig lämnade CPU:n.
+
+---
+
+## Enhetsvalet: GPU vann inte alltid
+
+### Motivskanning (`otoswitch.motifscan`)
+
+400 sekvenser × 8 motiv, båda strängarna:
+
+| | tid | mot Python |
+|---|---|---|
+| Python-trippelloop (`find_hits`) | 2 228 ms | — |
+| **numpy** | **137 ms** | **16,3×** |
+| cuda | 173 ms | 12,9× |
+
+**`cuda` är långsammare än numpy här.** Konvolutionen är för liten — 8 kärnor på 300 positioner —
+så överföringen till enheten och den återstående Python-loopen över träffarna dominerar. Jag hade
+påstått att en PWM-skanning är "precis vad GPU:n finns för"; mätningen sa något annat.
+
+Vinsten låg i att **ta bort loopen**, inte i att byta hårdvara. Vid större batchar eller fler
+motiv kan bilden ändras, och då ska den mätas om vid den batchstorlek som används.
+
+### One-hot-kodning (`otoswitch.encoding`)
+
+400 sekvenser × 1 000 bp med 4 % N:
+
+| | tid | |
+|---|---|---|
+| `train_planb.one_hot` (loop över tecken) | 42,3 ms | — |
+| **`one_hot_batch`** (tabellslagning) | **3,6 ms** | **11,8×** |
+
+Över en full körning: 2,8 min → 0,2 min. Kodningen är en tabellslagning, inte en beräkning, så
+den hör på CPU — tensorn ska till enheten ändå, en gång, i batch. Att flytta slagningen till
+GPU skulle lägga till en överföring utan att ta bort arbete.
+
+---
+
+## Vad som inte går att flytta
+
+| | varför |
+|---|---|
+| `dinuc_fill` (131 ms) | en Markovkedja: varje bas beror på den föregående. Går inte att vektorisera utan att ändra slumpströmmen, och då ändras varje tidigare rapporterat ΔSOX. |
+| `longest_repeat` (68 ms) | binärsökning över k-mer-mängder. Vektoriserbar med hashning, men 2 % av tiden — inte värt risken ännu. |
+| modellanropen (32 ms) | ligger redan på GPU. |
+
+---
+
+## Säkerheten: exakt likhet, bevisad med test
+
+Båda de snabbare implementationerna har sin referens som facit i testsviten, och kravet är
+**bitidentiskt** — inte "inom rimliga gränser". Mellanresultaten styr förregistrerade kriterier:
+en motivträff mer eller mindre flyttar D9:s kopietal och ΔSOX-ablationen utan att någon ser det.
+
+| modul | referens | test | täcker |
+|---|---|---|---|
+| `otoswitch.motifscan` | `motivberoende.find_hits` | `tests/test_motifscan.py`, 8 test | 300 och 1 000 bp, sekvenser med N, låg tröskel (avduplicering mellan strängar), konsensusträff, täckningsmåttet, kortare än motivet, tom lista |
+| `otoswitch.encoding` | `train_planb.one_hot` | `tests/test_encoding.py`, 11 test | 300/999/1 000/1 500 bp, N blir all-noll, gemener, oväntade tecken, klippning, nollfyllnad, batch mot en-och-en, tom batch |
+
+Ingen av dem används av en körning som redan startat. Regel 14 punkt 4: byt aldrig
+mätimplementation mitt i en körning — kör klart, byt, kör nästa.
+
+## Förväntad effekt på nästa generatorkörning
+
+| | nu | efter |
+|---|---|---|
+| motivskanning | 1,24 h | 4,6 min |
+| one_hot | 2,8 min | 0,2 min |
+| **total körtid** | **~1,5 h** | **~12 min** |
