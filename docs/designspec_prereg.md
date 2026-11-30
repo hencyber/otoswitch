@@ -578,3 +578,71 @@ Målfunktionen ska sikta **innanför** A1-taket med minst δ marginal, inte mot 
 taket. Ett marginalkrav kommer därför att göra de flesta av dem obestämda, och den nya sökningen
 måste nöja sig med lägre A1. Antalet godkända kommer att falla, troligen kraftigt. Det är priset
 för att varje kvarvarande rad betyder något.
+
+---
+
+## 12. Tillägg 2026-11-30: D11′ — marginalen blir 2δ, och δ mäts på hela mängden
+
+**Skrivet efter att δ självt validerats, före nästa körning.** Ingen tröskel i D1–D10 ändras.
+D11 skärps.
+
+### Varför D11 inte räckte
+
+Kandidaterna i körning 3 låg **på** det hårda villkoret: marginalen till A1-taket var som
+minst exakt δ, och 86,2 % låg inom 2δ. Jag noterade invändningen i
+`ap3_generering_v2_resultat.md` och föreslog 2δ. **Innan jag genomförde det prövade jag om δ
+självt var välskattat — och det var det inte.**
+
+δ var ett **maxvärde över 400** naturliga kärnor. Ett max växer per konstruktion med
+urvalsstorleken. Mätt över samtliga **4 378** kärnor × sex konfigurationer:
+
+| arm | δ (n = 400) | **δ (n = 4 378)** | underskattning | typiskt 400-max |
+|---|---|---|---|---|
+| A1 | 1,469 · 10⁻² | **2,190 · 10⁻²** | **1,49×** | 1,169 · 10⁻² |
+| A3 | 4,559 · 10⁻⁴ | **5,533 · 10⁻⁴** | 1,21× | 4,816 · 10⁻⁴ |
+| A5 | 1,520 · 10⁻² | **1,630 · 10⁻²** | 1,07× | 7,689 · 10⁻³ |
+| **ΔSOX** | 3,782 · 10⁻³ | **1,155 · 10⁻²** | **3,05×** | 5,245 · 10⁻³ |
+
+Delmängdsanalysen (500 dragningar om 400 ur den fulla spridningsfördelningen) visar att ett
+*typiskt* 400-urval ger ungefär **halva** det fulla maxet för A1 och ΔSOX, medan p95 av
+400-urvalens max träffar det fulla maxet.
+
+**Och den gissning jag var på väg att göra hade varit otillräcklig:**
+
+| arm | 2 × δ(400) | δ(4 378) | räcker? |
+|---|---|---|---|
+| A1 | 2,938 · 10⁻² | 2,190 · 10⁻² | ja |
+| A3 | 9,118 · 10⁻⁴ | 5,533 · 10⁻⁴ | ja |
+| A5 | 3,040 · 10⁻² | 1,630 · 10⁻² | ja |
+| **ΔSOX** | **7,564 · 10⁻³** | **1,155 · 10⁻²** | **NEJ** |
+
+Att ta 2δ på det gamla δ hade alltså gett en marginal **mindre än den faktiska spridningen** för
+ΔSOX. Det är skälet att detta mättes i stället för valdes.
+
+### D11′
+
+1. **δ definieras som maxet över hela den naturliga kärnmängden** (4 378) × sex konfigurationer
+   (cuda/cpu × batch 8/64/256/512). Fortfarande aldrig mätt på kandidater.
+2. **Marginalkravet är 2δ**, inte δ.
+
+*Detta kriterium misslyckas om* 2δ gör nästan alla kandidater obestämda. Då är modellens
+mätprecision otillräcklig för de trösklar vi satt, och slutsatsen är att **modellen inte kan
+avgöra frågan** — inte att trösklarna ska flyttas. Det vore ett giltigt No-Go.
+
+Motivet för faktorn 2 är **uppmätt, inte vald**: maxstatistikens egen urvalsspridning är ungefär
+en faktor 2 (typiskt 400-urval ger halva det fulla maxet), och min första skattning var fel med
+1,07–3,05×. Faktor 2 på det **fulla** maxet täcker ett steg av samma storlek igen. Kandidaternas
+fördelning är dessutom inte den naturliga, och den skillnaden är inte mätbar förrän kandidaterna
+finns — marginalen ska därför bära mer än en exakt punktskattning.
+
+### Väntad följd
+
+A1-taket i de hårda villkoren blir **+5,0623 − 2 × 2,190 · 10⁻² = +5,0185**, alltså 0,044 lägre än
+i körning 3. D2′:s golv blir +0,868 + 2 × 1,155 · 10⁻² = **+0,891**; kandidaternas ΔSOX låg på
+median 3,1, så det väntas inte bita. A3 och A5 har marginaler tusenfalt över sina δ.
+
+Antalet godkända kan falla, och **U3′:s tolerans blir samtidigt generösare** eftersom den är
+δ — vilket ska sägas rakt ut: körning 3:s uppmätta ΔSOX-avvikelse 3,71 · 10⁻³ låg på 0,98 × δ(400)
+men bara 0,32 × δ(4 378). U3′ blir alltså lättare att passera av samma mätning som gör D11
+strängare. Det är inte en motsägelse — det är samma tal använt i två riktningar — men det är ett
+skäl att inte läsa U3′ som ett starkt bevis.

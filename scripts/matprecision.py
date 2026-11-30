@@ -52,6 +52,8 @@ CONFIGS = [("cuda", 512), ("cuda", 256), ("cuda", 64), ("cuda", 8),
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=400)
+    ap.add_argument("--no-write-delta", action="store_true",
+                    help="mat utan att skriva om data/processed/delta.json")
     args = ap.parse_args()
     rng = np.random.default_rng(C.RANDOM_SEED)
 
@@ -122,14 +124,37 @@ def main() -> int:
         res[f"{dev}/{bs}"] = measure(dev, bs)
         print(f"  matt: {dev} batch {bs}")
 
-    print(f"\n{'arm':8} {'median':>11} {'p95':>11} {'MAX = delta':>13}")
-    delta = {}
+    print(f"\n{'arm':8} {'median':>11} {'p95':>11} {'p99':>11} {'MAX':>11}")
+    delta, spreads = {}, {}
     for arm in ("a1", "a3", "a5", "dsox"):
         v = np.stack([res[k][arm] for k in res])
         spread = v.max(axis=0) - v.min(axis=0)
+        spreads[arm] = spread
         delta[arm] = float(spread.max())
         print(f"  {arm:6} {np.median(spread):11.3e} "
-              f"{np.percentile(spread, 95):11.3e} {spread.max():13.3e}")
+              f"{np.percentile(spread, 95):11.3e} "
+              f"{np.percentile(spread, 99):11.3e} {spread.max():11.3e}")
+
+    # Vaxer delta med urvalsstorleken? Ett MAX gor det per konstruktion, och darfor
+    # underskattar ett delta matt pa 400 karnor maxet over en storre mangd. Matt genom
+    # att dra delmangder ur den fulla matningen - inga nya modellanrop.
+    print(f"\n{'arm':8} {'delta(n=400) median':>21} {'p95':>11} "
+          f"{'delta(full)':>12} {'kvot p95':>9}")
+    growth = {}
+    rs = np.random.default_rng(C.RANDOM_SEED)
+    for arm, spread in spreads.items():
+        if spread.size <= 400:
+            continue
+        sub = [float(spread[rs.choice(spread.size, 400, replace=False)].max())
+               for _ in range(500)]
+        growth[arm] = {"sub400_median": float(np.median(sub)),
+                       "sub400_p95": float(np.percentile(sub, 95)),
+                       "full": delta[arm],
+                       "ratio_full_over_sub400_p95": delta[arm] / float(
+                           np.percentile(sub, 95))}
+        g = growth[arm]
+        print(f"  {arm:6} {g['sub400_median']:21.3e} {g['sub400_p95']:11.3e} "
+              f"{g['full']:12.3e} {g['ratio_full_over_sub400_p95']:8.2f}x")
 
     out = {"test": "Modellens numeriska spridning (delta for D11)",
            "prereg_commit": PREREG,
@@ -139,13 +164,24 @@ def main() -> int:
            "genome_build": C.GENOME_BUILD, "contains_alphagenome_output": False,
            "measured_on": "naturliga klass 2-karnor", "n_cores": len(cores),
            "configs": [f"{d}/{b}" for d, b in CONFIGS], "n_abl_draws": N_ABL,
-           "delta": delta, "random_seed": C.RANDOM_SEED}
+           "delta": delta, "delta_sample_growth": growth,
+           "spread_percentiles": {a: {"median": float(np.median(v)),
+                                      "p95": float(np.percentile(v, 95)),
+                                      "p99": float(np.percentile(v, 99)),
+                                      "max": float(v.max())}
+                                  for a, v in spreads.items()},
+           "random_seed": C.RANDOM_SEED}
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     p = C.RESULTS / f"matprecision_{stamp}.json"
     p.write_text(json.dumps(out, indent=2) + "\n")
-    (ROOT / "data" / "processed" / "delta.json").write_text(
-        json.dumps(out, indent=2) + "\n")
-    print(f"\nSparat: {p.relative_to(ROOT)} och data/processed/delta.json")
+    if not args.no_write_delta:
+        (ROOT / "data" / "processed" / "delta.json").write_text(
+            json.dumps(out, indent=2) + "\n")
+    print(f"\nSparat: {p.relative_to(ROOT)}"
+          + ("" if args.no_write_delta
+             else " och data/processed/delta.json"))
+    if args.no_write_delta:
+        print("  (--no-write-delta: data/processed/delta.json ar OROR)")
     return 0
 
 
