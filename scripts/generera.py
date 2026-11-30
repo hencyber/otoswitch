@@ -29,7 +29,13 @@ from pyfaidx import Fasta
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
-from designref import CORES_OUT, MOTIF_FRAC_OF_MAX, gc  # noqa: E402
+from designref import (  # noqa: E402
+    CORES_OUT,
+    MOTIF_FRAC_OF_MAX,
+    gc,
+    longest_repeat,
+    motif_coverage,
+)
 from designref import OUT as REF_JSON  # noqa: E402
 from inbaddning import embed, neutral_flank  # noqa: E402
 from motivberoende import dinuc_fill, find_hits, pwm_logodds, replace  # noqa: E402
@@ -37,7 +43,7 @@ from train_planb import POPS, SmallCNN, one_hot  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
 
-PREREG_SPEC, PREREG_GEN = "29c09c8", "b892f27"
+PREREG_SPEC, PREREG_GEN = "0ea5a87", "0ea5a87"   # D9/D10-tillagget
 GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
 BED = ROOT / "data" / "processed" / "klass2_lika_toppar.bed"
 MODEL = ROOT / "results" / "planb" / "model_best.pt"
@@ -50,7 +56,8 @@ N_START, N_STEPS, K_VAR = 400, 250, 8
 N_ABL = 5                      # samma som referensen
 GC_WINDOW = 0.02
 GC_MIN_NEIGHBOURS = 50
-W_GC, W_U, W_E, W_HI = 20.0, 2.0, 4.0, 2.0
+W_U, W_M, W_S = 2.0, 4.0, 20.0      # utriculus, exklusivitetsmarginal, straff
+SOX_MIN, SOX_MAX = 1, 3             # D9a, naturligt maximum
 P_POINT, P_SOX, P_SEG = 0.80, 0.15, 0.05
 TOP_N = 50
 HELD_OUT = ("chr6", "chr18")
@@ -105,16 +112,22 @@ def main() -> int:
          "D8": thr("A1_selektivitet", "p95"),
          "D2": thr("A2_dsox_med_sox", "median"),
          "D4lo": thr("A4_gc", "p25"), "D4hi": thr("A4_gc", "p75"),
-         "D5": thr("A5_p21usc", "p75")}
+         "D5": thr("A5_p21usc", "p75"),
+         "D9b": thr("A7_motivtackning", "p99"),
+         "D9c": thr("A8_langsta_upprepning", "p99")}
     Tg = {"D1": thr("A1_selektivitet", "median", "genomtackande"),
           "D8": thr("A1_selektivitet", "p95", "genomtackande"),
           "D2": thr("A2_dsox_med_sox", "median", "genomtackande"),
           "D4lo": thr("A4_gc", "p25", "genomtackande"),
           "D4hi": thr("A4_gc", "p75", "genomtackande"),
-          "D5": thr("A5_p21usc", "p75", "genomtackande")}
+          "D5": thr("A5_p21usc", "p75", "genomtackande"),
+          "D9b": thr("A7_motivtackning", "p99", "genomtackande"),
+          "D9c": thr("A8_langsta_upprepning", "p99", "genomtackande")}
     print(f"trosklar (undanhallen): D1>{T['D1']:+.3f} D2'>{T['D2']:+.3f} "
           f"D4 {T['D4lo']:.3f}-{T['D4hi']:.3f} D5<={T['D5']:+.3f} "
-          f"D8<={T['D8']:+.3f}")
+          f"D8<={T['D8']:+.3f}\n"
+          f"  D9a SOX {SOX_MIN}-{SOX_MAX}  D9b tackning<={T['D9b']:.4f}  "
+          f"D9c upprepning<={T['D9c']:.0f} bp")
 
     # ---- modeller ----
     ck = torch.load(MODEL, map_location=device, weights_only=False)
@@ -177,15 +190,30 @@ def main() -> int:
         i = int(_bin(np.array([g]))[0])
         return float(_need[i]), int(_cnt[i]), _scope[i]
 
-    def objective(a: dict[str, np.ndarray]) -> np.ndarray:
-        gc_pen = (np.clip(T["D4lo"] - a["a4"], 0, None)
-                  + np.clip(a["a4"] - T["D4hi"], 0, None))
+    def shape(cores: list[str]) -> dict[str, np.ndarray]:
+        """D9:s matt: kopietal, motivtackning, inre upprepning."""
+        return {"n_sox": np.array([len(find_hits(c, lo_sox, thr_sox)) for c in cores]),
+                "cov": np.array([motif_coverage(c, all_lo) for c in cores]),
+                "rep": np.array([float(longest_repeat(c)) for c in cores])}
+
+    def infeasible(a: dict[str, np.ndarray], sh: dict[str, np.ndarray]) -> np.ndarray:
+        """D10: avstand till det tillatna omradet. Noll = tillaten variant."""
+        return (np.clip(a["a1"] - T["D8"], 0, None)
+                + np.clip(T["D4lo"] - a["a4"], 0, None)
+                + np.clip(a["a4"] - T["D4hi"], 0, None)
+                + np.clip(SOX_MIN - sh["n_sox"], 0, None)
+                + np.clip(sh["n_sox"] - SOX_MAX, 0, None)
+                + np.clip(sh["cov"] - T["D9b"], 0, None)
+                + np.clip(sh["rep"] - T["D9c"], 0, None) / 100.0)
+
+    def objective(a: dict[str, np.ndarray],
+                  sh: dict[str, np.ndarray]) -> np.ndarray:
+        need = np.nan_to_num(_need[_bin(a["a4"])], nan=0.0)
+        margin = a["a3"] - need                      # exklusivitetsmarginalen
         u_pen = np.clip(a["a5"] - T["D5"], 0, None)
-        hi_pen = np.clip(a["a1"] - T["D8"], 0, None)   # D8: tak vid naturlig p95
-        need = _need[_bin(a["a4"])]
-        e_pen = np.clip(np.nan_to_num(need, nan=0.0) - a["a3"], 0, None)
-        return (a["a1"] - W_GC * gc_pen - W_U * u_pen - W_E * e_pen
-                - W_HI * hi_pen)
+        # min(A1, tak) mattas vid taket - darefter ligger all vinst i marginalen.
+        return (np.minimum(a["a1"], T["D8"]) + W_M * margin - W_U * u_pen
+                - W_S * infeasible(a, sh))
 
     # ---- startpunkter ----
     sox_pfm = json.loads((MOTIF_DIR / "SOX2_MA0143.5.json").read_text())["pfm"]
@@ -197,6 +225,11 @@ def main() -> int:
     thr_gfi = MOTIF_FRAC_OF_MAX * float(lo_gfi.max(axis=0).sum())
     gfi_seq = sox_consensus(gfi_pfm)
     print(f"SOX2-konsensus {sox_seq}, GFI1-konsensus {gfi_seq}")
+    all_lo = {}
+    for name, meta in json.loads(
+            (MOTIF_DIR / "index.json").read_text())["factors"].items():
+        all_lo[name] = pwm_logodds(
+            json.loads((MOTIF_DIR / meta["file"]).read_text())["pfm"])
 
     gc_med = float(ref["reference"]["genomtackande"]["A4_gc"]["median"])
     starts, fam = [], []
@@ -221,25 +254,32 @@ def main() -> int:
 
     # ---- girig klattring, alla startpunkter parallellt over varianter ----
     cur = list(starts)
-    cur_a = arms(cur)
-    cur_j = objective(cur_a)
-    print(f"start: J median {np.median(cur_j):+.3f}")
+    cur_a, cur_s = arms(cur), shape(cur)
+    cur_j = objective(cur_a, cur_s)
+    print(f"start: J median {np.median(cur_j):+.3f}, "
+          f"tillatna {int((infeasible(cur_a, cur_s) == 0).sum())}/{len(cur)}")
     for step in range(n_steps):
-        best_j, best_seq, best_a = cur_j.copy(), list(cur), dict(cur_a)
+        best_j, best_seq = cur_j.copy(), list(cur)
+        best_a, best_s = dict(cur_a), dict(cur_s)
         for _ in range(K_VAR):
             cand = [mutate(s, rng, sox_seq) for s in cur]
-            a = arms(cand)
-            j = objective(a)
+            a, sh = arms(cand), shape(cand)
+            j = objective(a, sh)
             take = j > best_j
             for i in np.nonzero(take)[0]:
                 best_seq[i] = cand[i]
                 for k in best_a:
                     best_a[k][i] = a[k][i]
+                for k in best_s:
+                    best_s[k][i] = sh[k][i]
             best_j = np.where(take, j, best_j)
-        cur, cur_j, cur_a = best_seq, best_j, best_a
+        cur, cur_j, cur_a, cur_s = best_seq, best_j, best_a, best_s
         if (step + 1) % max(1, n_steps // 10) == 0:
+            ok = int((infeasible(cur_a, cur_s) == 0).sum())
             print(f"  steg {step + 1:4}/{n_steps}  J median {np.median(cur_j):+.3f}"
-                  f"  A1 median {np.median(cur_a['a1']):+.3f}")
+                  f"  A1 {np.median(cur_a['a1']):+.3f}"
+                  f"  SOX {np.median(cur_s['n_sox']):.0f}"
+                  f"  tillatna {ok}/{len(cur)}")
 
     # ---- kontrollarmar, samma filter ----
     print("\nkontrollarmar ...")
@@ -263,11 +303,13 @@ def main() -> int:
 
     def evaluate(cores: list[str], label: str) -> pd.DataFrame:
         a = arms(cores)
+        sh = shape(cores)
         d2, nsox = dsox(cores)
         need, nn, scope = zip(*[a3_neighbour_median(g) for g in a["a4"]], strict=True)
         df = pd.DataFrame({"arm": label, "seq": cores, "a1": a["a1"], "a3": a["a3"],
                            "a4": a["a4"], "a5": a["a5"], "dsox": d2, "n_sox": nsox,
                            "a3_need": need, "n_neighbours": nn, "neighbour_scope": scope,
+                           "coverage": sh["cov"], "repeat": sh["rep"],
                            "n_gfi1": [len(find_hits(s, lo_gfi, thr_gfi)) for s in cores]})
         for scope_name, th in (("", T), ("_g", Tg)):
             df["D1" + scope_name] = df.a1 > th["D1"]
@@ -275,10 +317,14 @@ def main() -> int:
             df["D4" + scope_name] = (df.a4 >= th["D4lo"]) & (df.a4 <= th["D4hi"])
             df["D5" + scope_name] = df.a5 <= th["D5"]
             df["D8" + scope_name] = df.a1 <= th["D8"]
+            df["D9b" + scope_name] = df.coverage <= th["D9b"]
+            df["D9c" + scope_name] = df.repeat <= th["D9c"]
         df["D3"] = df.a3 > df.a3_need
-        df["pass_held"] = df.D1 & df.D2 & df.D3 & df.D4 & df.D5 & df.D8
+        df["D9a"] = (df.n_sox >= SOX_MIN) & (df.n_sox <= SOX_MAX)
+        df["pass_held"] = (df.D1 & df.D2 & df.D3 & df.D4 & df.D5 & df.D8
+                       & df.D9a & df.D9b & df.D9c)
         df["pass_genome"] = (df.D1_g & df.D2_g & df.D3 & df.D4_g & df.D5_g
-                         & df.D8_g)
+                             & df.D8_g & df.D9a & df.D9b_g & df.D9c_g)
         df["flagged"] = df.pass_held != df.pass_genome
         df["qualified"] = df.pass_held & ~df.flagged
         return df
@@ -287,19 +333,22 @@ def main() -> int:
                      evaluate(k_rand, "K-slump")], ignore_index=True)
 
     print(f"\n{'arm':12} {'n':>5} {'D1':>5} {'D2':>5} {'D3':>5} {'D4':>5} {'D5':>5} "
-          f"{'D8':>5} {'passerar':>9} {'flaggade':>9} {'godkanda':>9}")
+          f"{'D8':>5} {'D9a':>5} {'D9b':>5} {'D9c':>5} {'pass':>6} {'flagg':>6} "
+          f"{'godk':>6}")
     summary = {}
     for label, d in res.groupby("arm", sort=False):
         summary[label] = {
             "n": int(len(d)),
-            **{k: int(d[k].sum()) for k in ("D1", "D2", "D3", "D4", "D5", "D8")},
+            **{k: int(d[k].sum()) for k in
+               ("D1", "D2", "D3", "D4", "D5", "D8", "D9a", "D9b", "D9c")},
             "pass_held": int(d.pass_held.sum()), "flagged": int(d.flagged.sum()),
             "qualified": int(d.qualified.sum()),
             "qualified_frac": float(d.qualified.mean())}
         s = summary[label]
         print(f"  {label:10} {s['n']:5} {s['D1']:5} {s['D2']:5} {s['D3']:5} "
-              f"{s['D4']:5} {s['D5']:5} {s['D8']:5} {s['pass_held']:9} "
-              f"{s['flagged']:9} {s['qualified']:9}")
+              f"{s['D4']:5} {s['D5']:5} {s['D8']:5} {s['D9a']:5} {s['D9b']:5} "
+              f"{s['D9c']:5} {s['pass_held']:6} {s['flagged']:6} "
+              f"{s['qualified']:6}")
 
     cand_frac = summary["kandidat"]["qualified_frac"]
     ctrl = max(summary["K-blandad"]["qualified_frac"],
@@ -358,8 +407,10 @@ def main() -> int:
            "dry_run": bool(args.dry_run),
            "budget": {"n_start": len(starts), "n_steps": n_steps, "k_var": K_VAR,
                       "families": {"R": fam.count("R"), "B": fam.count("B")}},
-           "weights": {"gc": W_GC, "utricle": W_U, "exclusivity": W_E,
-                       "a1_ceiling": W_HI},
+           "weights": {"utricle": W_U, "margin": W_M, "infeasible": W_S},
+           "hard_constraints": {"sox_min": SOX_MIN, "sox_max": SOX_MAX,
+                                "a1_cap": T["D8"], "gc": [T["D4lo"], T["D4hi"]],
+                                "coverage": T["D9b"], "repeat": T["D9c"]},
            "thresholds_held_out": T, "thresholds_genome": Tg,
            "flank_sha256": fsha, "reference_json_sha256": sha(REF_JSON.read_bytes()),
            "oracle_sha256": sha(MODEL.read_bytes()),

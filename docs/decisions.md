@@ -1379,3 +1379,22 @@ korning, och nya trosklar kraver ny forregistrering.
 **Lardom, nionde gangen ett forregistrerat kriterium matt fel sak - men pa en ny niva:** ett tak
 pa UTFALLET hindrar inte en modell fran att nas via en vag ingen biologi tar. Att begransa
 poangen ar inte samma sak som att begransa sekvensen.
+
+## 2026-11-30 - AP3 korning 2: motivstapeln borta, men allt ligger pa granserna
+
+290 av 400 godkanda, D6 passerar (1 av 800 kontrollsekvenser). SOX-kopietal 3 i median mot
+forra korningens 5 (max 13). Delta-slump-kontrollen: kvoten dSOX/delta-slump ar 3,65x for
+kandidater och 4,16x for naturliga - beroendet ar naturlikt, inte uppblast. Topplistan ar 50
+oberoende sekvenser (parvis identitet 0,2533).
+
+**Invandningen som star kvar:** varje bindande villkor ar mattat. A1 ligger pa taket (sd
+0,0074), kopietalet pa taket (3 av 3 tillatna i 229 av 290). Naturliga karnor har 0 saten i
+median och 1 % har tva eller fler - kandidaterna ligger vid 99,9:e percentilen av naturligt
+kopietal. Formellt innanfor holjet, i dess yttersta horn. D9c och D4 ar INTE mattade, sa
+mattnaden uppstar dar malfunktionen har nagot att vinna, inte overallt.
+
+**Och taket pa tre ar inte nodvandigt:** kandidater med ETT sate klarar D2' i 100 % av fallen,
+med dSOX +1,778 mot troskeln +0,868. Bland de godkanda finns 6 med ett sate och 55 med tva. Ett
+stratifierat urval over kopietal skulle ge vatlabbet en dos-responsserie. Det urvalet gors INTE
+nu: rangordningen var forregistrerad pa exklusivitetsmarginalen, och att byta urvalsregel efter
+att ha sett utfallet ar vad regel 4 finns for att hindra. Det kraver egen forregistrering.

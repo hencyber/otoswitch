@@ -69,6 +69,35 @@ def gc(seq: str) -> float:
     return float(sum(s.count(b) for b in "GC") / n) if n else float("nan")
 
 
+
+def motif_coverage(seq: str, los: dict[str, np.ndarray]) -> float:
+    """Andel baser tackta av NAGON konsensustraff. Union, sa overlapp raknas en gang."""
+    mask = np.zeros(len(seq), dtype=bool)
+    for lo in los.values():
+        t = MOTIF_FRAC_OF_MAX * float(lo.max(axis=0).sum())
+        for a, b in find_hits(seq, lo, t):
+            mask[a:b] = True
+    return float(mask.mean())
+
+
+def longest_repeat(seq: str, kmax: int = 150) -> int:
+    """Langsta delstrang som forekommer minst tva ganger i sekvensen."""
+    lo_k, hi_k, best = 4, min(kmax, len(seq) // 2), 0
+    while lo_k <= hi_k:
+        k = (lo_k + hi_k) // 2
+        seen, dup = set(), False
+        for i in range(len(seq) - k + 1):
+            kmer = seq[i:i + k]
+            if kmer in seen:
+                dup = True
+                break
+            seen.add(kmer)
+        if dup:
+            best, lo_k = k, k + 1
+        else:
+            hi_k = k - 1
+    return best
+
 def load_cores(fa: Fasta, n_limit: int | None, rng: np.random.Generator) -> list[dict]:
     """Varje klass 2-lik topp som (fullangd 1 000 bp, central 300 bp-karna)."""
     rows = []
@@ -192,6 +221,21 @@ def main() -> int:
     thr_gfi = MOTIF_FRAC_OF_MAX * float(lo_gfi.max(axis=0).sum())
     a6 = np.array([len(find_hits(c["core"], lo_gfi, thr_gfi)) for c in cores])
 
+    # ---- D9:s referens: motivtackning och inre upprepning ----
+    # Ett tak pa POANGEN hindrade inte att kandidaterna blev motivstaplar. Dessa tva
+    # mater sekvensens form i stallet for modellens utfall. Se ap3_generering_resultat.md.
+    print("D9-referens: motivtackning (8 faktorer) och langsta inre upprepning ...")
+    all_lo = {}
+    for name, meta in json.loads(
+            (MOTIF_DIR / "index.json").read_text())["factors"].items():
+        pfm = json.loads((MOTIF_DIR / meta["file"]).read_text())["pfm"]
+        all_lo[name] = pwm_logodds(pfm)
+    cov = np.array([motif_coverage(c["core"], all_lo) for c in cores])
+    rep = np.array([float(longest_repeat(c["core"])) for c in cores])
+    print(f"  motivtackning: median {np.median(cov):.4f}  p95 {np.percentile(cov, 95):.4f}")
+    print(f"  langsta upprepning: median {np.median(rep):.0f} bp  "
+          f"p95 {np.percentile(rep, 95):.0f} bp")
+
     # ---- Regel 12: ar nollorna i A2 och A6 verkliga, eller en troskelartefakt? ----
     # En nolla som beror pa en for strang troskel ser ut som ett fynd och stoppar
     # inga larmklockor. Svepet gor kontrollen reproducerbar i stallet for muntlig.
@@ -219,7 +263,9 @@ def main() -> int:
     # ---- percentilerna, bada referenserna ----
     held = np.array([c["chrom"] in HELD_OUT for c in cores])
     arms = {"A1_selektivitet": a1, "A2_dsox": a2, "A3_exklusivitet": a3_core,
-            "A4_gc": a4, "A5_p21usc": a5, "A6_gfi1_traffar": a6.astype(float)}
+            "A4_gc": a4, "A5_p21usc": a5, "A6_gfi1_traffar": a6.astype(float),
+            "A7_motivtackning": cov, "A8_langsta_upprepning": rep,
+            "A9_sox_kopietal": n_sox.astype(float)}
 
     def dist(v: np.ndarray) -> dict:
         """NaN = "ingen matning for den karnan", inte noll. Droppas, raknas separat."""
@@ -296,6 +342,8 @@ def main() -> int:
         "diagnostics": {"excl_rho_core_vs_full": rho_excl,
                         "dsox_draws": N_ABL,
                         "dsox_mean_sd_between_draws": a2_spread},
+        "d9_reference": {"motifs": sorted(all_lo), "note":
+                         "motivtackning = andel baser tackta av nagon konsensustraff"},
         "gc_neighbours": {"window": GC_WINDOW, "min_required": GC_MIN_NEIGHBOURS,
                           "median": int(np.median(neigh)), "min": min(neigh),
                           "n_below_min": thin},
@@ -308,7 +356,8 @@ def main() -> int:
         "chrom": [c["chrom"] for c in cores],
         "start": [c["start"] for c in cores], "end": [c["end"] for c in cores],
         "held_out": held, "gc": a4, "a1": a1, "a3": a3_core, "a5": a5,
-        "dsox": a2, "n_sox": n_sox, "n_gfi1": a6})
+        "dsox": a2, "n_sox": n_sox, "n_gfi1": a6,
+        "coverage": cov, "repeat": rep})
     tbl.to_parquet(CORES_OUT, index=False)
     out["cores_table"] = str(CORES_OUT.relative_to(ROOT))
     out["embedding"]["flank_sha256"] = flank_sha

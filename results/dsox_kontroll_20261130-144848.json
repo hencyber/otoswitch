@@ -1,0 +1,29 @@
+{
+  "test": "dSOX med delta-slump-kontroll (diagnos)",
+  "ar_kriterium": false,
+  "git_commit": "d6b5479",
+  "timestamp_utc": "2026-11-30T13:48:48+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "source": "topplista_20261130-144823.csv",
+  "n_draws": 5,
+  "candidates": {
+    "n": 50,
+    "sites_median": 3.0,
+    "sites_max": 3,
+    "bases_median": 21.0,
+    "dsox_median": 3.414825439453125,
+    "drand_median": 0.9355294704437256,
+    "difference_median": 2.1331138610839844
+  },
+  "natural": {
+    "n": 102,
+    "sites_median": 1.0,
+    "sites_max": 3,
+    "bases_median": 7.0,
+    "dsox_median": 0.8959442377090454,
+    "drand_median": 0.21560966968536377,
+    "difference_median": 0.6684933304786682
+  },
+  "random_seed": 20261122
+}
