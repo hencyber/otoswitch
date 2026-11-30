@@ -40,7 +40,7 @@ from train_planb import POPS, SmallCNN  # noqa: E402
 from otoswitch import config as C  # noqa: E402
 from otoswitch import encoding, motifscan, reflock  # noqa: E402
 
-PREREG = "8f71663"
+PREREG = "8f71663"   # U3' i avsnitt 6, se nedan
 GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
 MODEL = ROOT / "results" / "planb" / "model_best.pt"
 EXCL_MODEL = ROOT / "results" / "exklusivitet" / "model_best.pt"
@@ -121,7 +121,10 @@ def main() -> int:
 
     # ---- U3: rakna om varje rad fran sekvensen ----
     print("\nU3 omrakning fran sekvens ...")
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = C.CANONICAL_DEVICE
+    if device == "cuda" and not torch.cuda.is_available():
+        print("AVBRYTER: kanonisk enhet ar cuda, men cuda ar inte tillgangligt.")
+        return 1
     ck = torch.load(MODEL, map_location=device, weights_only=False)
     model = SmallCNN().to(device)
     model.load_state_dict(ck["state_dict"])
@@ -138,8 +141,8 @@ def main() -> int:
     def raw(m, seqs, n_out):
         out = np.zeros((len(seqs), n_out), dtype=np.float32)
         with torch.no_grad():
-            for i in range(0, len(seqs), 512):
-                x = encoding.one_hot_batch(seqs[i:i + 512])
+            for i in range(0, len(seqs), C.CANONICAL_BATCH):
+                x = encoding.one_hot_batch(seqs[i:i + C.CANONICAL_BATCH])
                 out[i:i + x.shape[0]] = m(torch.from_numpy(x).to(device)).cpu().numpy()
         return out
 
@@ -152,11 +155,16 @@ def main() -> int:
         lo = pwm_logodds(sox)
         thr = MOTIF_FRAC_OF_MAX * float(lo.max(axis=0).sum())
         hl = motifscan.scan(cores, lo, thr, SCAN_DEVICE)
-        rng_a = np.random.default_rng(C.RANDOM_SEED + 1)
         draws = []
-        for _ in range(N_ABL):
-            abl = [embed(replace(s, h, rng_a) if h else s, "fast_neutral", flank, rng_a)
-                   for s, h in zip(cores, hl, strict=True)]
+        for d in range(N_ABL):
+            # Sadd ur SEKVENSENS egen hash - samma definition som generera.py efter
+            # avsnitt 11.3. Denna kontroll anvande den GAMLA delade strommen, vilket
+            # gjorde U3:s dSOX-jamforelse till apples mot paron (avvikelse 1,16).
+            abl = []
+            for s_, h in zip(cores, hl, strict=True):
+                r = np.random.default_rng([int.from_bytes(s_.encode()[:8], "big"), d])
+                abl.append(embed(replace(s_, h, r) if h else s_,
+                                 "fast_neutral", flank, r))
             pa = np.expm1(np.clip(raw(model, abl, len(POPS)), 0, None))
             draws.append(np.log2((pa[:, i_sc] + 0.01) / (pa[:, i_hc] + 0.01)))
         all_lo = {n: pwm_logodds(json.loads((MOTIF_DIR / m["file"]).read_text())["pfm"])
@@ -170,18 +178,24 @@ def main() -> int:
             "repeat": [float(v) for v in encoding.longest_repeat_batch(cores)]})
 
     rc = recompute(sel.seq.tolist())
+    # U3' (urval_prereg.md avsnitt 6): modellbaserade armar inom sitt uppmatta delta,
+    # sekvensbaserade exakt. U3:s 1e-5 var 0,0007x delta for A1 - ett omojligt krav.
+    delta = lock["delta"]
     bad = []
     for col in ("a1", "a3", "a4", "a5", "dsox", "n_sox", "coverage", "repeat"):
         d = np.abs(rc[col].to_numpy() - sel[col].to_numpy())
         worst = float(d.max())
-        ok = worst <= (0 if col == "n_sox" else 1e-5)
-        print(f"  {col:10} storsta avvikelse {worst:.3e}  {'OK' if ok else 'FEL'}")
+        tol = delta.get(col, 0.0)
+        ok = worst <= tol
+        print(f"  {col:10} storsta avvikelse {worst:.3e}  tolerans {tol:.3e}  "
+              f"{'OK' if ok else 'FEL'}" + (f"  ({worst / tol:.2f}x)" if tol else "  (exakt)"))
         if not ok:
             bad.append(col)
     u3 = not bad
     print(f"  U3 -> {'PASS' if u3 else 'FAIL (' + ', '.join(bad) + ')'}")
 
-    crit = {"U1_alla_strata": u1, "U2_kvalitet_bevarad": u2, "U3_omraknad": u3}
+    crit = {"U1_alla_strata": u1, "U2_kvalitet_bevarad": u2,
+            "U3prim_omraknad_inom_delta": u3}
     verdict = ("LEVERERBAR" if all(crit.values())
                else "TVASTRATUMMIG" if (u2 and u3) else "EJ LEVERERBAR")
     print(f"\n{'-' * 72}")

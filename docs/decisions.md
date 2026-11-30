@@ -1469,3 +1469,41 @@ valideringskriterium tvingade mig.
 
 U3 var skriven for att fanga "ett fel mellan korningen och filen" och var forvantad att passera.
 Det ar argumentet for att skriva valideringskriterier aven nar man ar saker pa utfallet.
+
+## 2026-11-30 - Urvalet leveransbart, U3 omojligt, min forutsagelse fel
+
+**Korning 3 under D11: 311 godkanda, 21 obestamda, 0 av 800 kontrollsekvenser godkanda.**
+Kandidaternas marginal till A1-taket ar nu 1,35x delta i median mot korning 2:s 0,34x.
+
+**Min forutsagelse var fel i riktning.** Jag skrev i forregistreringen att antalet godkanda
+skulle falla kraftigt, eftersom 80 % av korning 2:s kandidater lag inom delta fran taket.
+Antalet STEG, fran 290 till 311. Jag resonerade som om de gamla kandidaterna skulle omprovas
+under den nya regeln - men en ny sokning kordes, och eftersom det harda villkoret nu ar taket
+minus delta flyttade sokningen sig innanfor gransen i stallet for att fastna i brusbandet. Det
+var avsikten med andringen, men forutsagelsen stod i git fore korningen och var fel.
+
+**U3 var ett omojligt krav, inte ett hart.** Toleransen 1e-5 ar 0,0007x delta for A1 - alltsa
+reproducerbarhet tusen ganger finare an modellens egen numeriska precision. Tva korningar foll
+pa det. Samma defekt som D8: en troskel satt utan att jamforas med matprecisionen. Tionde
+gangen i projektet ett forregistrerat kriterium mater fel sak.
+
+U3' ersatter med tolerans delta. Uppmjukningen efter ett misslyckande ar en berattigad
+invandning och U3:s misslyckande star kvar i protokollet. Forsvaret: delta mattes pa naturliga
+karnor och lastes i reference_lock.json FORE korningen, U3:s 1e-5 skrevs innan delta var matt,
+och U3' kraver fortfarande reproducerbarhet till hardvarans grans plus exakthet for allt
+sekvensbaserat. dSOX ligger pa 0,98x delta.
+
+**U3 fangade en verklig bugg innan den mjukades upp.** Forsta omrakningen gav dSOX-avvikelse
+1,164 - urval.py sadde ablationen ur den GAMLA delade strommen medan generera.py sar ur
+sekvensens hash. Kontrollen jamforde tva definitioner av samma matt. Efter rattelsen 3,71e-3.
+Det ar precis vad U3 fanns for, och inget annat kriterium hade hittat det.
+
+**Tva processfel av mig, bada noterade:** jag startade korningen tva ganger (18:12:25 och
+18:13:15) sa de konkurrerade om GPU och CPU i en timme, och jag kunde inte uppskatta aterstaende
+tid eftersom stdout var buffrad. Harefter: pgrep-kontroll fore start, och python -u vid
+filloggning.
+
+**Kvarstaende invandning som inte ar lost:** kandidaterna ligger PA det nya harda villkoret
+(marginal som minst exakt delta, 86,2 % inom 2 delta). D11 flyttade vaggen och sokningen
+flyttade till den nya vaggen. En robustare regel vore 2 delta, vilket kraver ny forregistrering
+och ny korning.

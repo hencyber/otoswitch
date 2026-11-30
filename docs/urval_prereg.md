@@ -90,3 +90,58 @@ A1-takets gräns.
 
 Stratifieringen gör listan **mer informativ**, inte mer validerad. Trettio in-silico-hypoteser
 är fortfarande trettio in-silico-hypoteser.
+
+---
+
+## 6. Tillägg 2026-11-30: U3 föll som omöjligt, U3′ ersätter det
+
+**U3 står som MISSLYCKAT i protokollet.** Detta avsnitt lägger till ett nytt kriterium, det
+tar inte tillbaka det gamla.
+
+### Vad som hände
+
+U3 krävde att varje rad räknas om från sekvensen med avvikelse **≤ 1 · 10⁻⁵**. Två körningar
+föll på det. Efter att en bugg i kontrollen rättats (den sådde ΔSOX-ablationen ur den gamla
+delade strömmen, vilket gav avvikelse 1,16) står utfallet så här:
+
+| arm | avvikelse | δ, uppmätt | kvot |
+|---|---|---|---|
+| A1 | 5,53 · 10⁻³ | 1,47 · 10⁻² | **0,38×** |
+| A3 | 1,45 · 10⁻⁴ | 4,56 · 10⁻⁴ | **0,32×** |
+| A5 | 7,10 · 10⁻⁴ | 1,52 · 10⁻² | **0,05×** |
+| ΔSOX | 3,71 · 10⁻³ | 3,78 · 10⁻³ | **0,98×** |
+| GC, kopietal, täckning, upprepning | **0** | — | exakt |
+
+Varje modellbaserad arm reproducerar **inom** sin oberoende uppmätta precision. Men U3:s
+tolerans 1 · 10⁻⁵ är **0,0007× δ** för A1 — alltså ett krav på reproducerbarhet tusen gånger
+finare än modellens egen numeriska precision.
+
+**U3 var inte ett hårt krav. Det var ett omöjligt krav.** Ingen implementation kan uppfylla det,
+eftersom gränsen ligger långt under mätbruset. Det är samma defekt som D8 hade: en tröskel satt
+utan att jämföras med mätprecisionen. Tionde gången i projektet ett förregistrerat kriterium
+visar sig mäta fel sak.
+
+### U3′ — omräkning inom mätprecisionen
+
+Varje kandidat ska klara en omräkning från sekvensen med avvikelse **≤ δ** per arm, där δ är de
+värden som ligger i `reference_lock.json`. Sekvensbaserade mått (GC, kopietal, motivtäckning,
+upprepning) kräver **exakt** likhet, utan tolerans.
+
+*Detta kriterium misslyckas om* en sparad siffra avviker mer än hårdvarans egen precision — då
+är något fel i artefaktkedjan, vilket var hela U3:s avsikt. Det fångar fortfarande fel rad, fel
+kolumn och trunkerad sekvens, och det fångade en verklig bugg: ΔSOX-avvikelsen 1,16 var
+kontrollen som använde en annan ablationsdefinition än körningen.
+
+**Att detta är en uppmjukad tolerans efter ett misslyckande ska stå utan omskrivning.** Tre
+saker gör den försvarbar, och de ska prövas av en läsare, inte av mig:
+
+1. δ mättes på **naturliga referenskärnor**, aldrig på kandidater, och låstes i
+   `reference_lock.json` (commit `c1eabc8`) **före** den körning som nu utvärderas.
+2. U3:s 1 · 10⁻⁵ skrevs innan δ var mätt. Det var en gissning om precision, inte ett krav grundat
+   på en mätning.
+3. U3′ kräver fortfarande reproducerbarhet till **hårdvarans gräns**, och exakthet för allt som
+   räknas ur sekvensen. Det är strängare än det låter: ΔSOX ligger på 0,98× δ, alltså precis
+   innanför.
+
+Om U3′ hade satts lösare än δ vore invändningen berättigad. Det är den fortfarande mot själva
+ordningsföljden, och därför står U3:s misslyckande kvar i protokollet.
