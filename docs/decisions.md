@@ -1344,3 +1344,38 @@ stoppat AP3.
 
 **Lardom:** regel 12 galler aven nar proxyn ar negativ. Ett lagt vardes pa ett ombudsmatt far
 inte doma ut ett verktyg nar den direkta matningen finns, ar billig och svarar pa fragan.
+
+## 2026-11-30 - AP3-korningen: GO pa papperet, nej i sak
+
+Generatorn korde den lasta budgeten en gang. 173 av 400 kandidater godkanda, D6 passerar med
+0 av 800 kontrollsekvenser godkanda. Det forregistrerade utfallet ar GO.
+
+**Listan ska inte till vatlabb.** Kandidaterna bar 5 SOX2-saten i median, max 13. Ingen naturlig
+klass 2-karna bar fler an 3. Tretton saten ar 91 av 300 baser ren konsensus - en motivstapel,
+inte en enhancer. D2' kravde SOX-beroende, inte ett kopietal inom naturligt intervall, och en
+girig sokning hittar forstas att fler kopior ger mer.
+
+**Kontrollen andrade min forsta slutsats.** Jag misstankte att dSOX var ett artefaktmatt: fem
+saten ablerar 35 bp, ett ablerar 7. motivberoende.py hade redan ratt kontroll - delta-slump med
+lika manga baser utanfor satena - och jag hade utelamnat den. Kord i efterhand:
+
+| | dSOX | delta-slump | kvot |
+|---|---|---|---|
+| kandidater | +4,674 | +1,147 | **4,1x** |
+| naturliga | +0,896 | +0,216 | **4,2x** |
+
+Per sate ar kandidaterna naturlika. Misstanken holl inte, och kritiken blev skarpare i stallet
+for svagare: problemet ar kopietalet, inte matningen.
+
+**D8 stoppade extrapolation i poang men inte i sekvens.** A1 ligger pa taket +5,062 for samtliga
+400 med fyra decimalers precision (sd 0,0004). Taket gjorde sitt jobb som filter, men som
+styrning var straffvikten for svag (186 av 400 over taket under sokning), och A1 forlorade all
+sarskiljande formaga. Rangordningen vilar nu pa en A3-marginal som spanner 0,05.
+
+Nya kriterier kravs, och ingetdera far laggas till i denna korning: D9 motivkopietal inom
+naturligt intervall, D10 hard projektion i stallet for straff. Budgeten var last till en
+korning, och nya trosklar kraver ny forregistrering.
+
+**Lardom, nionde gangen ett forregistrerat kriterium matt fel sak - men pa en ny niva:** ett tak
+pa UTFALLET hindrar inte en modell fran att nas via en vag ingen biologi tar. Att begransa
+poangen ar inte samma sak som att begransa sekvensen.
