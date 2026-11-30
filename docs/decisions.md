@@ -1162,3 +1162,47 @@ forsiktighetsatgard i stallet for en raddning.
 
 **Nasta naturliga steg:** vi vet att nagot utover GC finns, inte vad. En motivanalys av vad som
 skiljer exklusiva fran promiskuosa starka enhancers ar oprovad.
+
+## 2026-11-30: exklusivitet ar distal och CpG-fattig - signalen ar forklarlig
+
+Forregistrering `9b15e63`, resultat `docs/exklusivitet_motiv_resultat.md`. 679 GC-matchade par.
+
+| matt | exklusiva | promiskuosa | skillnad | p | utfall |
+|---|---|---|---|---|---|
+| SOX2-traffar (median) | 0,0000 | 0,0000 | +0,0000 | 1,0000 | FAIL |
+| **CpG obs/forv** | **0,2111** | **0,3472** | **-0,1352** | **0,0010** | PASS |
+| **log10 TSS-avstand** | **4,4681** | **3,2279** | **+0,6807** | **0,0010** | PASS |
+
+**2 av 3 -> signalen ar forklarlig.** Promiskuosa starka enhancers ligger i median **1,7 kb**
+fran en TSS, exklusiva **29 kb**. Och de promiskuosa ar CpG-rikare vid samma GC-halt, alltsa
+CpG-oliknande. Det som gor en stark kokleara region oppen ocksa i hjarnan ar att den ar en
+promotor, inte en vavnadsspecifik enhancer.
+
+### M1 foll pa fel statistik, inte pa fel hypotes
+
+Medianen ar 0 i bada klasserna eftersom halften av regionerna saknar SOX2-traff. Regel
+12-kontroll med statistik som tal nollorna:
+
+- medel-traffar 0,649 mot 0,489
+- andel med >= 1 traff 48,6 % mot 37,8 %
+- parat teckentest pa 390 oavgjorda par: exklusiv hade mer i 237 (60,8 %), **p < 0,0001**
+
+**SOX2 AR anrikat i exklusiva.** Men forregistreringen angav ett mediantest, och det foll. Att i
+efterhand byta statistik och kalla kriteriet godkant vore precis det regel 4 finns for att
+hindra - utfallet star pa 2 av 3. Diagnosen rapporteras separat, for att skriva "SOX2 skiljer
+inte klasserna" vore sakligt fel.
+
+Sjunde gangen ett forregistrerat kriterium matt fel sak, och forsta gangen felet var valet av
+TESTSTATISTIK snarare an av jamforelse, region eller enhet.
+
+### Designregeln ar nu tvadelad och belagd
+
+| egenskap | regel | belagd |
+|---|---|---|
+| SC-selektivitet | SOX-grammatik | dSOX +0,2572, 3,8x over bakgrund |
+| CNS-exklusivitet | distal, CpG-fattig | 29 kb mot 1,7 kb; CpG 0,21 mot 0,35 |
+
+Och de ar INTE oberoende - SOX2 ar anrikat i bada, vilket gor designproblemet lattare an M1:s
+misslyckandescenario forutsatte. Konkret: en kandidat ska bara SOX-grammatik OCH se distal och
+CpG-fattig ut. Att maximera SOX utan att halla CpG nere riskerar en promotorliknande sekvens -
+alltsa precis den promiskuosa klassen.
