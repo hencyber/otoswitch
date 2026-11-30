@@ -36,9 +36,10 @@ from motivberoende import find_hits, pwm_logodds, replace  # noqa: E402
 
 # Fyrakanalsmodellen - se rattelsen i designspec_prereg.md avsnitt 3.
 # Inbaddningsvalideringen (rho = 0,8219) mattes pa denna checkpoint.
-from train_planb import POPS, SmallCNN, one_hot  # noqa: E402
+from train_planb import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
+from otoswitch import encoding, motifscan  # noqa: E402
 from otoswitch.metrics import spearman  # noqa: E402
 
 PREREG = "29c09c8"
@@ -56,6 +57,10 @@ MOTIF_FRAC_OF_MAX = 0.80            # samma troskel som motivberoende.py
 GC_WINDOW = 0.02                    # D3:s matchningsfonster
 GC_MIN_NEIGHBOURS = 50              # under detta: genomtackande mangd, enligt prereg
 N_ABL = 5                           # ablationsdragningar per karna, medelvardesbildas
+# Enhet for motivskanningen. Uppmatt pa 400 sekvenser x 8 motiv: numpy 137 ms,
+# cuda 173 ms - konvolutionen ar for liten for att overforingen ska betala sig.
+# Se docs/prestanda.md och regel 14. Mats om vid annan batchstorlek.
+SCAN_DEVICE = "cpu"
 STRATEGY = "fast_neutral"           # last i inbaddning_resultat.md
 
 
@@ -71,7 +76,11 @@ def gc(seq: str) -> float:
 
 
 def motif_coverage(seq: str, los: dict[str, np.ndarray]) -> float:
-    """Andel baser tackta av NAGON konsensustraff. Union, sa overlapp raknas en gang."""
+    """Andel baser tackta av NAGON konsensustraff. Union, sa overlapp raknas en gang.
+
+    Behalls for enstaka sekvenser och som referens i test; i het kod anvands
+    motifscan.coverage, som ar bitidentisk och 16x snabbare.
+    """
     mask = np.zeros(len(seq), dtype=bool)
     for lo in los.values():
         t = MOTIF_FRAC_OF_MAX * float(lo.max(axis=0).sum())
@@ -150,7 +159,7 @@ def main() -> int:
         out = np.zeros((len(seqs), n_out), dtype=np.float32)
         with torch.no_grad():
             for i in range(0, len(seqs), 256):
-                x = np.stack([one_hot(s) for s in seqs[i:i + 256]])
+                x = encoding.one_hot_batch(seqs[i:i + 256])
                 out[i:i + x.shape[0]] = m(torch.from_numpy(x).to(device)).cpu().numpy()
         return out
 
@@ -199,7 +208,8 @@ def main() -> int:
     # sig den betingade medianen fran +0,876 till +0,797 enbart for att rng-tillstandet
     # bytte - 9 % Monte-Carlo-brus pa ett tal som ska vara en troskel.
     rng_abl = np.random.default_rng(C.RANDOM_SEED + 1)
-    hitlists = [find_hits(c["core"], lo_sox, thr_sox) for c in cores]
+    cores_seq = [c["core"] for c in cores]
+    hitlists = motifscan.scan(cores_seq, lo_sox, thr_sox, SCAN_DEVICE)
     n_sox = np.array([len(h) for h in hitlists])
     draws = []
     for d in range(N_ABL):
@@ -219,7 +229,8 @@ def main() -> int:
     gfi = json.loads((MOTIF_DIR / "GFI1_MA0038.3.json").read_text())["pfm"]
     lo_gfi = pwm_logodds(gfi)
     thr_gfi = MOTIF_FRAC_OF_MAX * float(lo_gfi.max(axis=0).sum())
-    a6 = np.array([len(find_hits(c["core"], lo_gfi, thr_gfi)) for c in cores])
+    a6 = np.array([len(h) for h in
+                   motifscan.scan(cores_seq, lo_gfi, thr_gfi, SCAN_DEVICE)])
 
     # ---- D9:s referens: motivtackning och inre upprepning ----
     # Ett tak pa POANGEN hindrade inte att kandidaterna blev motivstaplar. Dessa tva
@@ -230,7 +241,7 @@ def main() -> int:
             (MOTIF_DIR / "index.json").read_text())["factors"].items():
         pfm = json.loads((MOTIF_DIR / meta["file"]).read_text())["pfm"]
         all_lo[name] = pwm_logodds(pfm)
-    cov = np.array([motif_coverage(c["core"], all_lo) for c in cores])
+    cov = motifscan.coverage(cores_seq, all_lo, MOTIF_FRAC_OF_MAX, SCAN_DEVICE)
     rep = np.array([float(longest_repeat(c["core"])) for c in cores])
     print(f"  motivtackning: median {np.median(cov):.4f}  p95 {np.percentile(cov, 95):.4f}")
     print(f"  langsta upprepning: median {np.median(rep):.0f} bp  "
@@ -247,8 +258,10 @@ def main() -> int:
         mx = float(lo_m.max(axis=0).sum())
         sweep[nm] = {"width_bp": int(lo_m.shape[1]), "max_score": mx, "fractions": {}}
         for fr in (0.65, 0.70, 0.75, 0.80, 0.85):
-            h300 = [len(find_hits(cores[i]["core"], lo_m, fr * mx)) for i in sw_idx]
-            h1000 = [len(find_hits(cores[i]["full"], lo_m, fr * mx)) for i in sw_idx]
+            h300 = [len(h) for h in motifscan.scan(
+                [cores[i]["core"] for i in sw_idx], lo_m, fr * mx, SCAN_DEVICE)]
+            h1000 = [len(h) for h in motifscan.scan(
+                [cores[i]["full"] for i in sw_idx], lo_m, fr * mx, SCAN_DEVICE)]
             sweep[nm]["fractions"][f"{fr:.2f}"] = {
                 "frac_ge1_300bp": float(np.mean(np.array(h300) > 0)),
                 "mean_hits_300bp": float(np.mean(h300)),

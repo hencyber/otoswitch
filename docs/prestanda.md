@@ -88,6 +88,29 @@ en motivträff mer eller mindre flyttar D9:s kopietal och ΔSOX-ablationen utan 
 Ingen av dem används av en körning som redan startat. Regel 14 punkt 4: byt aldrig
 mätimplementation mitt i en körning — kör klart, byt, kör nästa.
 
+## Inkopplat 2026-11-30, med likheten bevisad på två nivåer
+
+`designref.py` och `generera.py` använder nu `otoswitch.encoding` och `otoswitch.motifscan`.
+Enhetsvalet är `SCAN_DEVICE = "cpu"`, med mätningen skriven i källkoden — regel 14 punkt 2.
+
+**Nivå 1, komponenterna:** 19 test kräver bitidentisk utdata mot `motivberoende.find_hits`
+respektive `train_planb.one_hot`.
+
+**Nivå 2, hela pipelinen.** Jag körde den gamla och den nya koden mot varandra och jämförde
+utdatan fält för fält:
+
+| | gammal | ny | utdata |
+|---|---|---|---|
+| `designref.py`, 4 378 kärnor | — | **14,2 s** | **bitidentisk** mot den committade referensen från före bytet |
+| `generera.py --dry-run` | 16,3 s | **7,3 s** | **JSON och topplista identiska** |
+
+Jämförelsen gjordes genom att hämta den gamla `generera.py` ur git, köra båda med samma frö och
+diffa resultat-JSON (alla fält utom tidsstämpel och commit) samt topplistans CSV. Ingen skillnad.
+
+Torrkörningens 2,2× underskattar vinsten: den domineras av uppstart — modellinläsning och
+flankhämtningen som läser alla tolv narrowPeak-filer — medan motivskanningen är 81 % av tiden
+först i en full körning.
+
 ## Förväntad effekt på nästa generatorkörning
 
 | | nu | efter |
