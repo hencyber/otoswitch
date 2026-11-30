@@ -77,3 +77,61 @@ def test_batch_matchar_en_och_en() -> None:
 
 def test_tom_batch() -> None:
     assert encoding.one_hot_batch([]).shape == (0, 4, encoding.SEQ_LEN)
+
+
+designref = pytest.importorskip("designref")
+
+
+@pytest.mark.parametrize("length", [50, 300, 1000])
+def test_longest_repeat_identisk(length: int) -> None:
+    for s in _seqs(10, length, seed=length + 1):
+        assert encoding.longest_repeat(s) == designref.longest_repeat(s), s[:30]
+
+
+def test_longest_repeat_med_n() -> None:
+    """N far egen kod: 'ANA' och 'ACA' ar inte samma upprepning."""
+    for s in _seqs(10, 300, seed=23, alpha="ACGTN"):
+        assert encoding.longest_repeat(s) == designref.longest_repeat(s)
+
+
+def test_longest_repeat_konstruerad_upprepning() -> None:
+    rng = np.random.default_rng(29)
+    for k in (10, 25, 30, 40):
+        unik = "".join(rng.choice(list("ACGT"), 40))
+        motiv = "".join(rng.choice(list("ACGT"), k))
+        s = motiv + unik + motiv + "".join(rng.choice(list("ACGT"), 200 - k))
+        assert encoding.longest_repeat(s) == designref.longest_repeat(s), k
+        assert encoding.longest_repeat(s) >= k
+
+
+def test_longest_repeat_homopolymer() -> None:
+    s = "A" * 300
+    assert encoding.longest_repeat(s) == designref.longest_repeat(s)
+
+
+def test_longest_repeat_kort_sekvens() -> None:
+    for s in ("", "A", "ACGT", "ACGTACGT"):
+        assert encoding.longest_repeat(s) == designref.longest_repeat(s)
+
+
+@pytest.mark.parametrize("length", [50, 300, 1000])
+def test_longest_repeat_batch_identisk(length: int) -> None:
+    seqs = _seqs(12, length, seed=length + 101, alpha="ACGTN")
+    assert encoding.longest_repeat_batch(seqs) == [
+        designref.longest_repeat(s) for s in seqs]
+
+
+def test_longest_repeat_batch_lang_upprepning_over_kmax() -> None:
+    """En upprepning langre an kmax maste falla tillbaka pa den exakta versionen."""
+    rng = np.random.default_rng(31)
+    motiv = "".join(rng.choice(list("ACGT"), 80))
+    s = motiv + "".join(rng.choice(list("ACGT"), 140)) + motiv
+    assert encoding.longest_repeat_batch([s], kmax=60) == [designref.longest_repeat(s)]
+    assert designref.longest_repeat(s) >= 80
+
+
+def test_longest_repeat_batch_olika_langder_och_tom() -> None:
+    assert encoding.longest_repeat_batch([]) == []
+    seqs = ["ACGTACGT", "A" * 40, "ACGT" * 30]
+    assert encoding.longest_repeat_batch(seqs) == [
+        designref.longest_repeat(s) for s in seqs]

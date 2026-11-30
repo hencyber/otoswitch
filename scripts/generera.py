@@ -29,19 +29,14 @@ from pyfaidx import Fasta
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
-from designref import (  # noqa: E402
-    CORES_OUT,
-    MOTIF_FRAC_OF_MAX,
-    gc,
-    longest_repeat,
-    motif_coverage,
-)
+from designref import CORES_OUT, MOTIF_FRAC_OF_MAX, gc  # noqa: E402
 from designref import OUT as REF_JSON  # noqa: E402
 from inbaddning import embed, neutral_flank  # noqa: E402
 from motivberoende import dinuc_fill, find_hits, pwm_logodds, replace  # noqa: E402
-from train_planb import POPS, SmallCNN, one_hot  # noqa: E402
+from train_planb import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
+from otoswitch import encoding, motifscan  # noqa: E402
 
 PREREG_SPEC, PREREG_GEN = "0ea5a87", "0ea5a87"   # D9/D10-tillagget
 GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
@@ -58,6 +53,7 @@ GC_WINDOW = 0.02
 GC_MIN_NEIGHBOURS = 50
 W_U, W_M, W_S = 2.0, 4.0, 20.0      # utriculus, exklusivitetsmarginal, straff
 SOX_MIN, SOX_MAX = 1, 3             # D9a, naturligt maximum
+SCAN_DEVICE = "cpu"                 # uppmatt, se docs/prestanda.md + regel 14
 P_POINT, P_SOX, P_SEG = 0.80, 0.15, 0.05
 TOP_N = 50
 HELD_OUT = ("chr6", "chr18")
@@ -151,7 +147,7 @@ def main() -> int:
         out = np.zeros((len(seqs), n_out), dtype=np.float32)
         with torch.no_grad():
             for i in range(0, len(seqs), 512):
-                x = np.stack([one_hot(s) for s in seqs[i:i + 512]])
+                x = encoding.one_hot_batch(seqs[i:i + 512])
                 out[i:i + x.shape[0]] = m(torch.from_numpy(x).to(device)).cpu().numpy()
         return out
 
@@ -192,9 +188,12 @@ def main() -> int:
 
     def shape(cores: list[str]) -> dict[str, np.ndarray]:
         """D9:s matt: kopietal, motivtackning, inre upprepning."""
-        return {"n_sox": np.array([len(find_hits(c, lo_sox, thr_sox)) for c in cores]),
-                "cov": np.array([motif_coverage(c, all_lo) for c in cores]),
-                "rep": np.array([float(longest_repeat(c)) for c in cores])}
+        return {"n_sox": np.array([len(h) for h in motifscan.scan(
+                    cores, lo_sox, thr_sox, SCAN_DEVICE)]),
+                "cov": motifscan.coverage(cores, all_lo, MOTIF_FRAC_OF_MAX,
+                                          SCAN_DEVICE),
+                "rep": np.array(encoding.longest_repeat_batch(cores),
+                                dtype=float)}
 
     def infeasible(a: dict[str, np.ndarray], sh: dict[str, np.ndarray]) -> np.ndarray:
         """D10: avstand till det tillatna omradet. Noll = tillaten variant."""
@@ -290,7 +289,7 @@ def main() -> int:
 
     def dsox(cores: list[str]) -> tuple[np.ndarray, np.ndarray]:
         """dSOX som medelvarde over N_ABL utfyllnader - samma som referensen."""
-        hl = [find_hits(s, lo_sox, thr_sox) for s in cores]
+        hl = motifscan.scan(cores, lo_sox, thr_sox, SCAN_DEVICE)
         n = np.array([len(h) for h in hl])
         base = arms(cores)["a1"]
         rng_a = np.random.default_rng(C.RANDOM_SEED + 1)
@@ -310,7 +309,8 @@ def main() -> int:
                            "a4": a["a4"], "a5": a["a5"], "dsox": d2, "n_sox": nsox,
                            "a3_need": need, "n_neighbours": nn, "neighbour_scope": scope,
                            "coverage": sh["cov"], "repeat": sh["rep"],
-                           "n_gfi1": [len(find_hits(s, lo_gfi, thr_gfi)) for s in cores]})
+                           "n_gfi1": [len(h) for h in motifscan.scan(
+                               cores, lo_gfi, thr_gfi, SCAN_DEVICE)]})
         for scope_name, th in (("", T), ("_g", Tg)):
             df["D1" + scope_name] = df.a1 > th["D1"]
             df["D2" + scope_name] = (df.n_sox >= 1) & (df.dsox > th["D2"])
@@ -412,7 +412,14 @@ def main() -> int:
                                 "a1_cap": T["D8"], "gc": [T["D4lo"], T["D4hi"]],
                                 "coverage": T["D9b"], "repeat": T["D9c"]},
            "thresholds_held_out": T, "thresholds_genome": Tg,
-           "flank_sha256": fsha, "reference_json_sha256": sha(REF_JSON.read_bytes()),
+           "flank_sha256": fsha,
+           # Filhashen andras vid varje referenskorning, eftersom JSON:en bar sin egen
+           # tidsstampel och commit. En harkomstkontroll som alltid utloser lases inte
+           # av nagon. Innehallshashen over "reference"-tradet andras bara nar ett
+           # troskelvarde faktiskt andras - det ar den som ar vard att jamfora.
+           "reference_content_sha256": hashlib.sha256(
+               json.dumps(ref["reference"], sort_keys=True).encode()).hexdigest(),
+           "reference_json_sha256": sha(REF_JSON.read_bytes()),
            "oracle_sha256": sha(MODEL.read_bytes()),
            "exclusivity_sha256": sha(EXCL_MODEL.read_bytes()),
            "summary": summary, "D6_pass": d6, "n_qualified": n_ok,
