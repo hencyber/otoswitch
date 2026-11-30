@@ -48,12 +48,14 @@ MODEL = ROOT / "results" / "planb" / "model_best.pt"
 EXCL_MODEL = ROOT / "results" / "exklusivitet" / "model_best.pt"
 MOTIF_DIR = ROOT / "data" / "motifs"
 OUT = ROOT / "data" / "processed" / "designref.json"
+CORES_OUT = ROOT / "data" / "processed" / "designref_cores.parquet"
 
 FULL, CORE = 1000, 300
 HELD_OUT = ("chr6", "chr18")        # modellens undanhallna kromosomer
 MOTIF_FRAC_OF_MAX = 0.80            # samma troskel som motivberoende.py
 GC_WINDOW = 0.02                    # D3:s matchningsfonster
 GC_MIN_NEIGHBOURS = 50              # under detta: genomtackande mangd, enligt prereg
+N_ABL = 5                           # ablationsdragningar per karna, medelvardesbildas
 STRATEGY = "fast_neutral"           # last i inbaddning_resultat.md
 
 
@@ -137,9 +139,13 @@ def main() -> int:
     print(f"\n{len(cores)} klass 2-lika toppar inlasta "
           f"({sum(c['chrom'] in HELD_OUT for c in cores)} pa {list(HELD_OUT)})")
 
+    # Egen rng for flanken, sa att varje skript far EXAKT samma flank oavsett hur
+    # manga slumpdragningar som gjorts innan. Hashen loggas, och generatorn
+    # verifierar mot den i stallet for att forutsatta att den blev samma.
     print("hamtar fast neutral flank (chr19, stangd i alla tolv matningar) ...")
-    flank = neutral_flank(fa, rng)
-    print(f"  {len(flank)} bp, GC {gc(flank):.3f}")
+    flank = neutral_flank(fa, np.random.default_rng(C.RANDOM_SEED))
+    flank_sha = hashlib.sha256(flank.encode()).hexdigest()
+    print(f"  {len(flank)} bp, GC {gc(flank):.3f}, sha256 {flank_sha[:16]}...")
 
     emb = [embed(c["core"], STRATEGY, flank, rng) for c in cores]
 
@@ -160,16 +166,24 @@ def main() -> int:
     sox = json.loads((MOTIF_DIR / "SOX2_MA0143.5.json").read_text())["pfm"]
     lo_sox = pwm_logodds(sox)
     thr_sox = MOTIF_FRAC_OF_MAX * float(lo_sox.max(axis=0).sum())
-    abl, n_sox = [], []
-    for c in cores:
-        hits = find_hits(c["core"], lo_sox, thr_sox)
-        n_sox.append(len(hits))
-        core_abl = replace(c["core"], hits, rng) if hits else c["core"]
-        abl.append(embed(core_abl, STRATEGY, flank, rng))
-    a1_abl, _ = a1_a5(abl)
-    a2 = a1 - a1_abl
+    # dSOX medelvardesbildas over N_ABL oberoende utfyllnader. Med EN dragning flyttade
+    # sig den betingade medianen fran +0,876 till +0,797 enbart for att rng-tillstandet
+    # bytte - 9 % Monte-Carlo-brus pa ett tal som ska vara en troskel.
+    rng_abl = np.random.default_rng(C.RANDOM_SEED + 1)
+    hitlists = [find_hits(c["core"], lo_sox, thr_sox) for c in cores]
+    n_sox = np.array([len(h) for h in hitlists])
+    draws = []
+    for d in range(N_ABL):
+        abl = [embed(replace(c["core"], h, rng_abl) if h else c["core"],
+                     STRATEGY, flank, rng_abl)
+               for c, h in zip(cores, hitlists, strict=True)]
+        draws.append(a1_a5(abl)[0])
+        print(f"  ablationsdragning {d + 1}/{N_ABL}")
+    stack = np.stack(draws)
+    a2 = a1 - stack.mean(axis=0)
+    a2_spread = float(np.mean(np.std(stack, axis=0, ddof=1)))
+    print(f"  medelspridning mellan dragningar: {a2_spread:.4f}")
 
-    n_sox = np.array(n_sox)
 
     # ---- A6 GFI1-saten ----
     print("A6 GFI1-saten ...")
@@ -183,7 +197,8 @@ def main() -> int:
     # inga larmklockor. Svepet gor kontrollen reproducerbar i stallet for muntlig.
     print("regel 12: troskelsvep for bada motiven ...")
     sweep = {}
-    sw_idx = rng.choice(len(cores), min(500, len(cores)), replace=False)
+    sw_idx = np.random.default_rng(C.RANDOM_SEED + 2).choice(
+        len(cores), min(500, len(cores)), replace=False)
     for nm, lo_m in (("SOX2_MA0143.5", lo_sox), ("GFI1_MA0038.3", lo_gfi)):
         mx = float(lo_m.max(axis=0).sum())
         sweep[nm] = {"width_bp": int(lo_m.shape[1]), "max_score": mx, "fractions": {}}
@@ -215,6 +230,10 @@ def main() -> int:
         return {"n": int(f.size), "n_total": int(v.size),
                 "p25": float(np.percentile(f, 25)), "median": float(np.median(f)),
                 "p75": float(np.percentile(f, 75)),
+                "p90": float(np.percentile(f, 90)),
+                "p95": float(np.percentile(f, 95)),
+                "p99": float(np.percentile(f, 99)),
+                "max": float(np.max(f)),
                 "mean": float(np.mean(f)),
                 "sd": float(np.std(f, ddof=1)) if f.size > 1 else None}
 
@@ -274,12 +293,26 @@ def main() -> int:
                    "frac_cores_with_sox": float(np.mean(n_sox > 0)),
                    "frac_cores_with_gfi1": float(np.mean(a6 > 0)),
                    "threshold_sweep": sweep},
-        "diagnostics": {"excl_rho_core_vs_full": rho_excl},
+        "diagnostics": {"excl_rho_core_vs_full": rho_excl,
+                        "dsox_draws": N_ABL,
+                        "dsox_mean_sd_between_draws": a2_spread},
         "gc_neighbours": {"window": GC_WINDOW, "min_required": GC_MIN_NEIGHBOURS,
                           "median": int(np.median(neigh)), "min": min(neigh),
                           "n_below_min": thin},
         "reference": refs, "random_seed": C.RANDOM_SEED,
     }
+    # Per-karna-tabellen: D3 kraver medianen bland GC-GRANNAR, alltsa varje karnas
+    # egen (GC, A3) och inte bara en sammanfattning. Data, darfor ocommittad.
+    import pandas as pd
+    tbl = pd.DataFrame({
+        "chrom": [c["chrom"] for c in cores],
+        "start": [c["start"] for c in cores], "end": [c["end"] for c in cores],
+        "held_out": held, "gc": a4, "a1": a1, "a3": a3_core, "a5": a5,
+        "dsox": a2, "n_sox": n_sox, "n_gfi1": a6})
+    tbl.to_parquet(CORES_OUT, index=False)
+    out["cores_table"] = str(CORES_OUT.relative_to(ROOT))
+    out["embedding"]["flank_sha256"] = flank_sha
+
     OUT.write_text(json.dumps(out, indent=2) + "\n")
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     (C.RESULTS / f"designref_{stamp}.json").write_text(json.dumps(out, indent=2) + "\n")

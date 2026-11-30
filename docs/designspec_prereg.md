@@ -310,7 +310,7 @@ nolloperation, och ΔSOX blir exakt noll. En percentil av en fördelning som til
 består av nollor bär ingen information om magnitud.
 
 Kontrollerat mot rådatan innan slutsatsen fick stå (regel 12): träffandelen är 47,6 % vid 65 %
-av maxpoäng och 22,6 % vid 80 % (500 slumpade kärnor), mot 76,0 % respektive 43,8 % över hela
+av maxpoäng och 27,2 % vid 80 % (500 slumpade kärnor), mot 75,8 % respektive 47,6 % över hela
 1 000 bp-fönstret.
 Nollorna är alltså verkliga — en kort kärna hinner inte innehålla ett säte lika ofta — och inte
 en för strängt satt tröskel.
@@ -324,7 +324,14 @@ detta: ett mediantest på en räknevariabel där båda medianerna var noll.
 En kandidat ska
 
 1. ha **minst en** SOX2-träff (`MA0143.5`, 80 % av maxpoäng) i sin kärna, och
-2. ha ΔSOX över **medianen bland de naturliga kärnor som har minst en träff**.
+2. ha ΔSOX över **medianen bland de naturliga kärnor som har minst en träff** — **+0,868**
+   (undanhållen referens, n = 102; genomtäckande +0,892, n = 1 051).
+
+ΔSOX medelvärdesbildas över **fem oberoende ablationsutfyllnader** per kärna. Med en enda
+dragning flyttade sig den betingade medianen mellan +0,797 och +0,876 bara för att
+rng-tillståndet bytte — 9 % Monte-Carlo-brus på ett tal som ska vara en tröskel. Spridningen
+mellan dragningar är 0,0724 per kärna, så fem dragningar ger ≈ 0,032 på medelvärdet.
+Upptäckt och åtgärdat före generering.
 
 *Detta kriterium misslyckas om* kandidater når hög A1-poäng utan att prediktionen hänger på
 SOX-säten — oförändrat från D2. Biologiskt skäl oförändrat.
@@ -354,3 +361,54 @@ Motivet som hela självavstängningstanken bygger på förekommer alltså prakti
 naturliga enhancers vi försöker efterlikna. En kandidat med ett inlagt GFI1-säte har därmed
 **ingen naturlig jämförelsefördelning alls** — vilket är det slutgiltiga skälet att D7 inte får
 grinda. Det rapporteras som antal, utan referens, och utan påstående om funktion.
+
+---
+
+## 9. Tillägg 2026-11-30: D8 — kandidaten ska ligga inom den naturliga fördelningen
+
+**Skrivet efter generatorns torrkörning, före den riktiga körningen.** Torrkörningen var en
+buggjakt på åtta startpunkter och tjugo steg (regel 10). Ingen kandidat ur den rapporteras, och
+inget tal ur den används.
+
+### Vad torrkörningen visade
+
+Den giriga klättringen drev A1 till **+10,6** på tjugo steg. Jämför de naturliga klass 2-kärnorna:
+
+| | undanhållen | genomtäckande |
+|---|---|---|
+| median | +1,691 | +1,807 |
+| p75 | +3,025 | +3,089 |
+| **p95** | **+5,062** | +5,197 |
+| p99 | +6,823 | +7,934 |
+| **max** | **+9,560** | +10,408 |
+
+**+10,6 överstiger den högsta poängen någon naturlig klass 2-kärna har.** D1 var formulerat som
+ett golv utan tak, och en girig sökning mot ett obegränsat mål hamnar med nödvändighet i
+modellens extrapolationsområde — där ingen av dess valideringar gjordes. AUROC 0,9594,
+ρ = +0,459 externt och ΔSOX +0,2572 mättes alla *inom* den naturliga fördelningen.
+
+Ett obegränsat mål gör dessutom D1 meningslöst: varje kandidat passerar ett golv på +1,691 med
+sexfaldig marginal, och topplistan rangordnas då efter hur långt ut ur distributionen varje
+sekvens kom.
+
+### D8 — tak vid naturlig p95
+
+Kandidatens A1 ska vara **≤ +5,062** (undanhållen referens; genomtäckande +5,197).
+
+*Detta kriterium misslyckas om* en kandidat vinner genom att lämna det område där oraklet är
+mätt — en sekvens vid A1 +10,6 mot en naturlig maxpoäng på +9,56 är inte en starkare enhancer,
+den är en artefakt som utnyttjar en modell utanför dess giltighet. Taket är satt vid p95 och inte
+vid maximum, eftersom 5 % av verkliga klass 2-kärnor ligger över det: tröskeln är nåbar av
+biologi, inte av extrapolation.
+
+Biologiskt skäl: `log2(P1SC/P1HC)` är en kvot mellan två uppmätta tillgänglighetsnivåer. Värden
+långt över vad någon uppmätt enhancer når motsvarar ingen observerad kromatinstruktur — de
+motsvarar att modellens aktiveringar drivits dit ingen träningsdata finns.
+
+### Följd för generatorns målfunktion
+
+Målfunktionen får en straffterm över p95 med samma vikt som utriculus-armen (se
+`generator_prereg.md` avsnitt 3.1). Sökningen ska klättra **till toppen av det naturliga
+intervallet**, inte förbi det.
+
+**Detta är en skärpning, inte en lättnad.** Antalet kandidater som kan passera minskar.

@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""AP3: generera och filtrera 300 bp kandidatenhancers.
+
+Forregistreringar: docs/designspec_prereg.md (29c09c8, kriterier D0-D7),
+docs/generator_prereg.md (b892f27, sokningen).
+
+Trosklarna kommer ur data/processed/designref.json och rors inte har. Budgeten ar
+last i forregistreringen: 400 startpunkter, 250 steg, 8 varianter. En korning.
+
+    python scripts/generera.py --dry-run     # 8 startpunkter, 20 steg
+    python scripts/generera.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from pyfaidx import Fasta
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from designref import CORES_OUT, MOTIF_FRAC_OF_MAX, gc  # noqa: E402
+from designref import OUT as REF_JSON  # noqa: E402
+from inbaddning import embed, neutral_flank  # noqa: E402
+from motivberoende import dinuc_fill, find_hits, pwm_logodds, replace  # noqa: E402
+from train_planb import POPS, SmallCNN, one_hot  # noqa: E402
+
+from otoswitch import config as C  # noqa: E402
+
+PREREG_SPEC, PREREG_GEN = "29c09c8", "b892f27"
+GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
+BED = ROOT / "data" / "processed" / "klass2_lika_toppar.bed"
+MODEL = ROOT / "results" / "planb" / "model_best.pt"
+EXCL_MODEL = ROOT / "results" / "exklusivitet" / "model_best.pt"
+MOTIF_DIR = ROOT / "data" / "motifs"
+OUT_DIR = ROOT / "results" / "ap3"
+
+CORE, FULL = 300, 1000
+N_START, N_STEPS, K_VAR = 400, 250, 8
+N_ABL = 5                      # samma som referensen
+GC_WINDOW = 0.02
+GC_MIN_NEIGHBOURS = 50
+W_GC, W_U, W_E, W_HI = 20.0, 2.0, 4.0, 2.0
+P_POINT, P_SOX, P_SEG = 0.80, 0.15, 0.05
+TOP_N = 50
+HELD_OUT = ("chr6", "chr18")
+
+
+def sha(x: str | bytes) -> str:
+    return hashlib.sha256(x.encode() if isinstance(x, str) else x).hexdigest()
+
+
+def sox_consensus(pfm: dict) -> str:
+    m = np.array([pfm[b] for b in "ACGT"], dtype=float)
+    return "".join("ACGT"[i] for i in m.argmax(axis=0))
+
+
+def mutate(seq: str, rng: np.random.Generator, sox: str) -> str:
+    u = rng.random()
+    s = list(seq)
+    if u < P_POINT:
+        for _ in range(int(rng.integers(1, 4))):
+            i = int(rng.integers(len(s)))
+            s[i] = "ACGT"[int(rng.integers(4))]
+        return "".join(s)
+    if u < P_POINT + P_SOX:
+        i = int(rng.integers(len(seq) - len(sox)))
+        return seq[:i] + sox + seq[i + len(sox):]
+    a = int(rng.integers(len(seq) - 40))
+    w = int(rng.integers(20, 41))
+    return seq[:a] + dinuc_fill(w, rng, seq[a:a + w]) + seq[a + w:]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    n_start = 8 if args.dry_run else N_START
+    n_steps = 20 if args.dry_run else N_STEPS
+    rng = np.random.default_rng(C.RANDOM_SEED)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    ref = json.loads(REF_JSON.read_text())
+    tbl = pd.read_parquet(CORES_OUT)
+    print(f"Forregistreringar: spec {PREREG_SPEC}, generator {PREREG_GEN}")
+    print(f"referens: {ref['peakset']['n_used']} karnor, "
+          f"dSOX over {ref['diagnostics']['dsox_draws']} dragningar")
+
+    # ---- trosklarna, lasta: lasta ur referensen, aldrig skrivna har ----
+    def thr(arm: str, stat: str, scope: str = "undanhallen") -> float:
+        return float(ref["reference"][scope][arm][stat])
+
+    T = {"D1": thr("A1_selektivitet", "median"),
+         "D8": thr("A1_selektivitet", "p95"),
+         "D2": thr("A2_dsox_med_sox", "median"),
+         "D4lo": thr("A4_gc", "p25"), "D4hi": thr("A4_gc", "p75"),
+         "D5": thr("A5_p21usc", "p75")}
+    Tg = {"D1": thr("A1_selektivitet", "median", "genomtackande"),
+          "D8": thr("A1_selektivitet", "p95", "genomtackande"),
+          "D2": thr("A2_dsox_med_sox", "median", "genomtackande"),
+          "D4lo": thr("A4_gc", "p25", "genomtackande"),
+          "D4hi": thr("A4_gc", "p75", "genomtackande"),
+          "D5": thr("A5_p21usc", "p75", "genomtackande")}
+    print(f"trosklar (undanhallen): D1>{T['D1']:+.3f} D2'>{T['D2']:+.3f} "
+          f"D4 {T['D4lo']:.3f}-{T['D4hi']:.3f} D5<={T['D5']:+.3f} "
+          f"D8<={T['D8']:+.3f}")
+
+    # ---- modeller ----
+    ck = torch.load(MODEL, map_location=device, weights_only=False)
+    model = SmallCNN().to(device)
+    model.load_state_dict(ck["state_dict"])
+    model.eval()
+    i_sc, i_hc, i_u = POPS.index("P1SC"), POPS.index("P1HC"), POPS.index("P21uSC")
+    eck = torch.load(EXCL_MODEL, map_location=device, weights_only=False)
+    excl = SmallCNN(n_out=1).to(device)
+    excl.load_state_dict(eck["state_dict"])
+    excl.eval()
+
+    fa = Fasta(str(GENOME), sequence_always_upper=True)
+    flank = neutral_flank(fa, np.random.default_rng(C.RANDOM_SEED))
+    fsha = sha(flank)
+    assert fsha == ref["embedding"]["flank_sha256"], (
+        "flanken ar inte densamma som referensen poangsattes i - avbryter")
+    print(f"flank verifierad mot referensen: {fsha[:16]}...")
+
+    def raw(m, seqs: list[str], n_out: int) -> np.ndarray:
+        out = np.zeros((len(seqs), n_out), dtype=np.float32)
+        with torch.no_grad():
+            for i in range(0, len(seqs), 512):
+                x = np.stack([one_hot(s) for s in seqs[i:i + 512]])
+                out[i:i + x.shape[0]] = m(torch.from_numpy(x).to(device)).cpu().numpy()
+        return out
+
+    def arms(cores: list[str]) -> dict[str, np.ndarray]:
+        """A1, A3, A4, A5 for en lista 300 bp-karnor."""
+        emb = [embed(c, "fast_neutral", flank, rng) for c in cores]
+        p = np.expm1(np.clip(raw(model, emb, len(POPS)), 0, None))
+        a3 = 1.0 / (1.0 + np.exp(-raw(excl, emb, 1)[:, 0]))
+        return {"a1": np.log2((p[:, i_sc] + 0.01) / (p[:, i_hc] + 0.01)),
+                "a3": a3, "a4": np.array([gc(c) for c in cores]), "a5": p[:, i_u]}
+
+    # D3:s referens forberaknas pa ett GC-rutnat. Att filtrera tabellen per sekvens
+    # skulle bli 800 000 pandas-anrop; rutnatet ger exakt samma tal.
+    GRID = np.round(np.arange(0.0, 1.0 + 1e-9, 0.001), 3)
+    _h = tbl[tbl.held_out]
+    _hg, _ha = _h.gc.to_numpy(), _h.a3.to_numpy()
+    _ag, _aa = tbl.gc.to_numpy(), tbl.a3.to_numpy()
+    _need = np.full(GRID.size, np.nan)
+    _cnt = np.zeros(GRID.size, dtype=int)
+    _scope: list[str] = []
+    for gi, gv in enumerate(GRID):
+        m = np.abs(_hg - gv) <= GC_WINDOW
+        if m.sum() >= GC_MIN_NEIGHBOURS:
+            _need[gi], _cnt[gi] = np.median(_ha[m]), int(m.sum())
+            _scope.append("undanhallen")
+        else:
+            m2 = np.abs(_ag - gv) <= GC_WINDOW
+            _need[gi] = np.median(_aa[m2]) if m2.any() else np.nan
+            _cnt[gi] = int(m.sum())
+            _scope.append("genomtackande")
+
+    def _bin(g: np.ndarray) -> np.ndarray:
+        return np.clip(np.round(np.asarray(g) * 1000).astype(int), 0, GRID.size - 1)
+
+    def a3_neighbour_median(g: float) -> tuple[float, int, str]:
+        i = int(_bin(np.array([g]))[0])
+        return float(_need[i]), int(_cnt[i]), _scope[i]
+
+    def objective(a: dict[str, np.ndarray]) -> np.ndarray:
+        gc_pen = (np.clip(T["D4lo"] - a["a4"], 0, None)
+                  + np.clip(a["a4"] - T["D4hi"], 0, None))
+        u_pen = np.clip(a["a5"] - T["D5"], 0, None)
+        hi_pen = np.clip(a["a1"] - T["D8"], 0, None)   # D8: tak vid naturlig p95
+        need = _need[_bin(a["a4"])]
+        e_pen = np.clip(np.nan_to_num(need, nan=0.0) - a["a3"], 0, None)
+        return (a["a1"] - W_GC * gc_pen - W_U * u_pen - W_E * e_pen
+                - W_HI * hi_pen)
+
+    # ---- startpunkter ----
+    sox_pfm = json.loads((MOTIF_DIR / "SOX2_MA0143.5.json").read_text())["pfm"]
+    lo_sox = pwm_logodds(sox_pfm)
+    thr_sox = MOTIF_FRAC_OF_MAX * float(lo_sox.max(axis=0).sum())
+    sox_seq = sox_consensus(sox_pfm)
+    gfi_pfm = json.loads((MOTIF_DIR / "GFI1_MA0038.3.json").read_text())["pfm"]
+    lo_gfi = pwm_logodds(gfi_pfm)
+    thr_gfi = MOTIF_FRAC_OF_MAX * float(lo_gfi.max(axis=0).sum())
+    gfi_seq = sox_consensus(gfi_pfm)
+    print(f"SOX2-konsensus {sox_seq}, GFI1-konsensus {gfi_seq}")
+
+    gc_med = float(ref["reference"]["genomtackande"]["A4_gc"]["median"])
+    starts, fam = [], []
+    for _ in range(n_start // 2):
+        p = [(1 - gc_med) / 2, gc_med / 2, gc_med / 2, (1 - gc_med) / 2]
+        starts.append("".join(rng.choice(list("ACGT"), CORE, p=p)))
+        fam.append("R")
+    # Familj B: blandade naturliga karnor, fran andra kromosomer an referensen mats pa
+    rows = [ln.split("\t") for ln in BED.read_text().strip().split("\n")]
+    rows = [(c, int(a), int(b)) for c, a, b in rows if c not in HELD_OUT]
+    pick = rng.choice(len(rows), n_start - len(starts), replace=False)
+    for i in pick:
+        c, a, b = rows[i]
+        mid = (a + b) // 2
+        s = str(fa[c][mid - CORE // 2: mid + CORE // 2])
+        if len(s) < CORE or "N" in s:
+            s = "".join(rng.choice(list("ACGT"), CORE))
+        starts.append(dinuc_fill(CORE, rng, s))
+        fam.append("B")
+    print(f"\n{len(starts)} startpunkter: "
+          f"{fam.count('R')} slumpade, {fam.count('B')} blandade")
+
+    # ---- girig klattring, alla startpunkter parallellt over varianter ----
+    cur = list(starts)
+    cur_a = arms(cur)
+    cur_j = objective(cur_a)
+    print(f"start: J median {np.median(cur_j):+.3f}")
+    for step in range(n_steps):
+        best_j, best_seq, best_a = cur_j.copy(), list(cur), dict(cur_a)
+        for _ in range(K_VAR):
+            cand = [mutate(s, rng, sox_seq) for s in cur]
+            a = arms(cand)
+            j = objective(a)
+            take = j > best_j
+            for i in np.nonzero(take)[0]:
+                best_seq[i] = cand[i]
+                for k in best_a:
+                    best_a[k][i] = a[k][i]
+            best_j = np.where(take, j, best_j)
+        cur, cur_j, cur_a = best_seq, best_j, best_a
+        if (step + 1) % max(1, n_steps // 10) == 0:
+            print(f"  steg {step + 1:4}/{n_steps}  J median {np.median(cur_j):+.3f}"
+                  f"  A1 median {np.median(cur_a['a1']):+.3f}")
+
+    # ---- kontrollarmar, samma filter ----
+    print("\nkontrollarmar ...")
+    k_shuf = [dinuc_fill(CORE, rng, s) for s in cur]
+    gc_cand = float(np.median([gc(s) for s in cur]))
+    p = [(1 - gc_cand) / 2, gc_cand / 2, gc_cand / 2, (1 - gc_cand) / 2]
+    k_rand = ["".join(rng.choice(list("ACGT"), CORE, p=p)) for _ in cur]
+
+    def dsox(cores: list[str]) -> tuple[np.ndarray, np.ndarray]:
+        """dSOX som medelvarde over N_ABL utfyllnader - samma som referensen."""
+        hl = [find_hits(s, lo_sox, thr_sox) for s in cores]
+        n = np.array([len(h) for h in hl])
+        base = arms(cores)["a1"]
+        rng_a = np.random.default_rng(C.RANDOM_SEED + 1)
+        draws = []
+        for _ in range(N_ABL):
+            abl = [replace(s, h, rng_a) if h else s
+                   for s, h in zip(cores, hl, strict=True)]
+            draws.append(arms(abl)["a1"])
+        return base - np.mean(np.stack(draws), axis=0), n
+
+    def evaluate(cores: list[str], label: str) -> pd.DataFrame:
+        a = arms(cores)
+        d2, nsox = dsox(cores)
+        need, nn, scope = zip(*[a3_neighbour_median(g) for g in a["a4"]], strict=True)
+        df = pd.DataFrame({"arm": label, "seq": cores, "a1": a["a1"], "a3": a["a3"],
+                           "a4": a["a4"], "a5": a["a5"], "dsox": d2, "n_sox": nsox,
+                           "a3_need": need, "n_neighbours": nn, "neighbour_scope": scope,
+                           "n_gfi1": [len(find_hits(s, lo_gfi, thr_gfi)) for s in cores]})
+        for scope_name, th in (("", T), ("_g", Tg)):
+            df["D1" + scope_name] = df.a1 > th["D1"]
+            df["D2" + scope_name] = (df.n_sox >= 1) & (df.dsox > th["D2"])
+            df["D4" + scope_name] = (df.a4 >= th["D4lo"]) & (df.a4 <= th["D4hi"])
+            df["D5" + scope_name] = df.a5 <= th["D5"]
+            df["D8" + scope_name] = df.a1 <= th["D8"]
+        df["D3"] = df.a3 > df.a3_need
+        df["pass_held"] = df.D1 & df.D2 & df.D3 & df.D4 & df.D5 & df.D8
+        df["pass_genome"] = (df.D1_g & df.D2_g & df.D3 & df.D4_g & df.D5_g
+                         & df.D8_g)
+        df["flagged"] = df.pass_held != df.pass_genome
+        df["qualified"] = df.pass_held & ~df.flagged
+        return df
+
+    res = pd.concat([evaluate(cur, "kandidat"), evaluate(k_shuf, "K-blandad"),
+                     evaluate(k_rand, "K-slump")], ignore_index=True)
+
+    print(f"\n{'arm':12} {'n':>5} {'D1':>5} {'D2':>5} {'D3':>5} {'D4':>5} {'D5':>5} "
+          f"{'D8':>5} {'passerar':>9} {'flaggade':>9} {'godkanda':>9}")
+    summary = {}
+    for label, d in res.groupby("arm", sort=False):
+        summary[label] = {
+            "n": int(len(d)),
+            **{k: int(d[k].sum()) for k in ("D1", "D2", "D3", "D4", "D5", "D8")},
+            "pass_held": int(d.pass_held.sum()), "flagged": int(d.flagged.sum()),
+            "qualified": int(d.qualified.sum()),
+            "qualified_frac": float(d.qualified.mean())}
+        s = summary[label]
+        print(f"  {label:10} {s['n']:5} {s['D1']:5} {s['D2']:5} {s['D3']:5} "
+              f"{s['D4']:5} {s['D5']:5} {s['D8']:5} {s['pass_held']:9} "
+              f"{s['flagged']:9} {s['qualified']:9}")
+
+    cand_frac = summary["kandidat"]["qualified_frac"]
+    ctrl = max(summary["K-blandad"]["qualified_frac"],
+               summary["K-slump"]["qualified_frac"])
+    d6 = bool(ctrl < cand_frac / 10) if cand_frac > 0 else False
+    n_ok = summary["kandidat"]["qualified"]
+    print(f"\nD6 kontrollarmarnas andel < 1/10 av kandidaternas: "
+          f"{ctrl:.4f} mot {cand_frac / 10:.4f}  -> {'PASS' if d6 else 'FAIL'}")
+
+    # ---- GFI1-armen: satts in EFTER optimeringen ----
+    # Med ett tak ar "hogst A1" inte langre "bast". Topplistan rangordnas pa
+    # exklusivitetsmarginalen over GC-grannarnas median - det kriterium som ar
+    # svarast att na och som bar sakerhetsargumentet.
+    q = res[(res.arm == "kandidat") & res.qualified].copy()
+    q["a3_margin"] = q.a3 - q.a3_need
+    top = q.nlargest(TOP_N, "a3_margin").copy()
+    gfi_rows = []
+    if len(top):
+        print(f"\nGFI1-arm pa {len(top)} kandidater ...")
+        for s, a1_0 in zip(top.seq, top.a1, strict=True):
+            variants = [s[:i] + gfi_seq + s[i + len(gfi_seq):]
+                        for i in range(0, CORE - len(gfi_seq), 10)]
+            a = arms(variants)
+            # "Sanker A1 minst" betyder narmast ursprungsvardet, inte hogst mojligt:
+            # att maximera A1 skulle trycka kandidaten over D8:s tak.
+            best = int(np.argmin(np.abs(a["a1"] - a1_0)))
+            gfi_rows.append({"seq": variants[best], "a1": float(a["a1"][best]),
+                             "a3": float(a["a3"][best]), "a4": float(a["a4"][best]),
+                             "a5": float(a["a5"][best]),
+                             "insert_pos": best * 10,
+                             "a1_utan_sate": float(a1_0),
+                             "D8": bool(a["a1"][best] <= T["D8"]),
+                             "n_gfi1": len(find_hits(variants[best], lo_gfi, thr_gfi))})
+        g = pd.DataFrame(gfi_rows)
+        print(f"  A1 median utan sate {top.a1.median():+.3f}, "
+              f"med sate {g.a1.median():+.3f} "
+              f"(kostnad {top.a1.median() - g.a1.median():+.3f})")
+
+    verdict = ("GO" if (d6 and n_ok >= 20) else
+               "DELVIS" if (d6 and n_ok > 0) else "NO-GO")
+    print(f"\n{'-' * 72}\nKandidater godkanda: {n_ok}   D6: {'PASS' if d6 else 'FAIL'}"
+          f"\nUtfall: {verdict}")
+
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    res.drop(columns=["seq"]).to_parquet(OUT_DIR / f"alla_{stamp}.parquet", index=False)
+    top.to_csv(OUT_DIR / f"topplista_{stamp}.csv", index=False)
+    if gfi_rows:
+        pd.DataFrame(gfi_rows).to_csv(OUT_DIR / f"topplista_gfi1_{stamp}.csv",
+                                      index=False)
+    out = {"test": "AP3: generering och filtrering av 300 bp kandidater",
+           "prereg_commits": {"spec": PREREG_SPEC, "generator": PREREG_GEN},
+           "git_commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                                        capture_output=True, text=True).stdout.strip(),
+           "timestamp_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+           "genome_build": C.GENOME_BUILD, "contains_alphagenome_output": False,
+           "dry_run": bool(args.dry_run),
+           "budget": {"n_start": len(starts), "n_steps": n_steps, "k_var": K_VAR,
+                      "families": {"R": fam.count("R"), "B": fam.count("B")}},
+           "weights": {"gc": W_GC, "utricle": W_U, "exclusivity": W_E,
+                       "a1_ceiling": W_HI},
+           "thresholds_held_out": T, "thresholds_genome": Tg,
+           "flank_sha256": fsha, "reference_json_sha256": sha(REF_JSON.read_bytes()),
+           "oracle_sha256": sha(MODEL.read_bytes()),
+           "exclusivity_sha256": sha(EXCL_MODEL.read_bytes()),
+           "summary": summary, "D6_pass": d6, "n_qualified": n_ok,
+           "gfi1_arm": {"n": len(gfi_rows),
+                        "a1_median_without": float(top.a1.median()) if len(top) else None,
+                        "a1_median_with": float(pd.DataFrame(gfi_rows).a1.median())
+                        if gfi_rows else None},
+           "verdict": verdict, "random_seed": C.RANDOM_SEED}
+    (C.RESULTS / f"ap3_generering_{stamp}.json").write_text(
+        json.dumps(out, indent=2) + "\n")
+    print(f"Sparat: results/ap3_generering_{stamp}.json och results/ap3/")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

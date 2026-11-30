@@ -15,7 +15,7 @@ blockerande fynd visade sig vara en felläsning, och en nolla visade sig vara ve
 | | p25 / median / p75 | p25 / median / p75 |
 | **A1** selektivitet `log2(P1SC/P1HC)` | +0,586 / **+1,691** / +3,025 | +0,622 / +1,807 / +3,089 |
 | A2 ΔSOX, alla kärnor | 0,000 / **0,000** / 0,000 | 0,000 / 0,000 / 0,000 |
-| **A2′** ΔSOX, kärnor med SOX-säte | +0,385 / **+0,876** / +1,488 | +0,405 / +0,917 / +1,578 |
+| **A2′** ΔSOX, kärnor med SOX-säte | +0,492 / **+0,868** / +1,438 | +0,431 / +0,892 / +1,585 |
 | **A3** exklusivitet | +0,730 / **+0,773** / +0,800 | +0,720 / +0,769 / +0,800 |
 | **A4** GC | 0,443 / **0,480** / 0,517 | 0,450 / 0,487 / 0,523 |
 | **A5** predikterad `P21uSC` | +0,190 / **+0,310** / +0,606 | +0,202 / +0,348 / +0,703 |
@@ -26,7 +26,7 @@ Trösklarna i designspecifikationen är därmed:
 | kriterium | tröskel | tal (undanhållen referens) |
 |---|---|---|
 | **D1** | A1 > median | **> +1,691** |
-| **D2′** | ≥ 1 SOX-säte **och** ΔSOX > betingad median | **> +0,876** |
+| **D2′** | ≥ 1 SOX-säte **och** ΔSOX > betingad median | **> +0,868** |
 | **D3** | A3 > median bland GC-grannar | per kandidat, median ≈ +0,773 |
 | **D4** | GC inom IQR | **0,443 – 0,517** |
 | **D5** | A5 ≤ p75 | **≤ +0,606** |
@@ -45,7 +45,7 @@ instabila — samma fälla som fällde representationstestet. Den höll inte:
 | A1 | +1,691 | +1,807 | 6,4 % |
 | A3 | +0,773 | +0,769 | 0,5 % |
 | A4 | 0,480 | 0,487 | 1,4 % |
-| A2′ | +0,876 | +0,917 | 4,5 % |
+| A2′ | +0,868 | +0,892 | 2,8 % |
 | **A5** | **+0,310** | **+0,348** | **11,0 %** |
 
 A5 är den mest avvikande, och dess p75 skiljer sig mest av allt: **+0,606 mot +0,703** — en skillnad på
@@ -94,14 +94,14 @@ verktyg när den direkta mätningen finns och är billig.
 
 Två armar rapporterade median noll. Båda kontrollerades mot rådatan över fem motivtrösklar
 innan de fick betyda något. Svepet är gjort på 500 slumpade kärnor; andelen över hela mängden
-är 24,0 % för SOX2 och 0,7 % för GFI1 vid 80 % av maxpoäng.
+är 24,0 % för SOX2 och 0,66 % för GFI1 vid 80 % av maxpoäng.
 
 | motiv | bredd | andel kärnor med ≥ 1 träff (300 bp) | samma över 1 000 bp |
 |---|---|---|---|
-| SOX2 `MA0143.5` | 7 bp | 22,6 % vid 80 % av max; **47,6 %** vid 65 % | 43,8 % / 76,0 % |
-| GFI1 `MA0038.3` | 11 bp | **0,8 %** vid 80 %; **2,4 %** vid 65 % | 2,0 % / 7,8 % |
+| SOX2 `MA0143.5` | 7 bp | 27,2 % vid 80 % av max; **52,6 %** vid 65 % | 47,6 % / 75,8 % |
+| GFI1 `MA0038.3` | 11 bp | **0,8 %** vid 80 %; **2,0 %** vid 65 % | 2,0 % / 7,4 % |
 
-**SOX2-nollan är nollinflation.** Signalen finns, men i en femtedel av kärnorna. Det gör D2:s
+**SOX2-nollan är nollinflation.** Signalen finns, men i en fjärdedel av kärnorna. Det gör D2:s
 percentil degenererad och tvingade fram tillägget D2′ (`designspec_prereg.md` avsnitt 8) —
 åttonde gången i projektet ett förregistrerat kriterium mätt fel sak, och andra gången felet var
 just nollinflation.
@@ -118,6 +118,28 @@ inte svagare, av att mätas.
 
 ---
 
+## En tröskel som rörde sig av ingenting
+
+Första versionen av A2′ använde **en** ablationsutfyllnad per kärna. När jag flyttade
+flankhämtningen till en egen slumpgenerator — en ändring som inte rör ablationen — flyttade sig
+den betingade medianen från **+0,876 till +0,797**. Inget i mätningen hade ändrats utom vilket
+tillstånd slumpgeneratorn råkade ha.
+
+Det är 9 % rörelse i ett tal som ska vara en tröskel, orsakad av vilken slumpsekvens som
+ersatte SOX-sätet.
+
+ΔSOX beräknas nu som medelvärdet av **fem** oberoende utfyllnader. Spridningen mellan dragningar
+är **0,0724** per kärna, så medelvärdet har ≈ 0,032 — och medianen över n = 102 är avsevärt
+stabilare än det. Slutvärdet är **+0,868**, alltså nära det ursprungliga, men nu av ett skäl
+och inte av en tillfällighet.
+
+`motivberoende.py` använde 200 kontrolldragningar för samma sorts mätning. Att jag startade med
+en enda här var ett rent förbiseende, och det syntes bara därför att en orelaterad ändring
+flyttade talet.
+
+**Lärdom:** ett tal som ändras när man rör något som inte borde påverka det är inte ett tal man
+kan lägga en tröskel på. Det gäller även när den första siffran råkar vara nästan rätt.
+
 ## Begränsningar
 
 1. **Referensen är naturliga enhancerkärnor, inte designade sekvenser.** Att en kandidat slår
@@ -126,7 +148,7 @@ inte svagare, av att mätas.
    grund, och flaggregeln kommer att träffa den.
 3. **A3 är mätt vid 300 bp men i neutral flank**, inte i konstruktkontext. Det är samma
    begränsning som hela poängsättningen bär.
-4. **A2′ är mätt på 24,0 % av kärnorna.** Den betingade medianen +0,876 är robust i sig
+4. **A2′ är mätt på 24,0 % av kärnorna.** Den betingade medianen +0,868 är robust i sig
    (n = 102 undanhållna), men den beskriver en delmängd, inte alla klass 2-enhancers.
 5. **Avsnitt 1.2 i specifikationen gäller oförändrat:** skadad vuxen stödjecell, *stria
    vascularis*, avstängning i hårcell, funktionell aktivitet och vektorkontext är fortfarande
@@ -135,6 +157,6 @@ inte svagare, av att mätas.
 ## Filer
 
 - `data/processed/designref.json` (fördelningen som filtret läser)
-- `results/designref_20261130-124156.json`
+- `results/designref_20261130-130253.json`
 - `results/a3_vid_300bp_20261130-123958.json`
 - `scripts/designref.py`, `scripts/a3_vid_300bp.py`
