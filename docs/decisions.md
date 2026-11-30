@@ -1162,3 +1162,153 @@ forsiktighetsatgard i stallet for en raddning.
 
 **Nasta naturliga steg:** vi vet att nagot utover GC finns, inte vad. En motivanalys av vad som
 skiljer exklusiva fran promiskuosa starka enhancers ar oprovad.
+
+## 2026-11-30: exklusivitet ar distal och CpG-fattig - signalen ar forklarlig
+
+Forregistrering `9b15e63`, resultat `docs/exklusivitet_motiv_resultat.md`. 679 GC-matchade par.
+
+| matt | exklusiva | promiskuosa | skillnad | p | utfall |
+|---|---|---|---|---|---|
+| SOX2-traffar (median) | 0,0000 | 0,0000 | +0,0000 | 1,0000 | FAIL |
+| **CpG obs/forv** | **0,2111** | **0,3472** | **-0,1352** | **0,0010** | PASS |
+| **log10 TSS-avstand** | **4,4681** | **3,2279** | **+0,6807** | **0,0010** | PASS |
+
+**2 av 3 -> signalen ar forklarlig.** Promiskuosa starka enhancers ligger i median **1,7 kb**
+fran en TSS, exklusiva **29 kb**. Och de promiskuosa ar CpG-rikare vid samma GC-halt, alltsa
+CpG-oliknande. Det som gor en stark kokleara region oppen ocksa i hjarnan ar att den ar en
+promotor, inte en vavnadsspecifik enhancer.
+
+### M1 foll pa fel statistik, inte pa fel hypotes
+
+Medianen ar 0 i bada klasserna eftersom halften av regionerna saknar SOX2-traff. Regel
+12-kontroll med statistik som tal nollorna:
+
+- medel-traffar 0,649 mot 0,489
+- andel med >= 1 traff 48,6 % mot 37,8 %
+- parat teckentest pa 390 oavgjorda par: exklusiv hade mer i 237 (60,8 %), **p < 0,0001**
+
+**SOX2 AR anrikat i exklusiva.** Men forregistreringen angav ett mediantest, och det foll. Att i
+efterhand byta statistik och kalla kriteriet godkant vore precis det regel 4 finns for att
+hindra - utfallet star pa 2 av 3. Diagnosen rapporteras separat, for att skriva "SOX2 skiljer
+inte klasserna" vore sakligt fel.
+
+Sjunde gangen ett forregistrerat kriterium matt fel sak, och forsta gangen felet var valet av
+TESTSTATISTIK snarare an av jamforelse, region eller enhet.
+
+### Designregeln ar nu tvadelad och belagd
+
+| egenskap | regel | belagd |
+|---|---|---|
+| SC-selektivitet | SOX-grammatik | dSOX +0,2572, 3,8x over bakgrund |
+| CNS-exklusivitet | distal, CpG-fattig | 29 kb mot 1,7 kb; CpG 0,21 mot 0,35 |
+
+Och de ar INTE oberoende - SOX2 ar anrikat i bada, vilket gor designproblemet lattare an M1:s
+misslyckandescenario forutsatte. Konkret: en kandidat ska bara SOX-grammatik OCH se distal och
+CpG-fattig ut. Att maximera SOX utan att halla CpG nere riskerar en promotorliknande sekvens -
+alltsa precis den promiskuosa klassen.
+
+## 2026-11-30: poangsattning av 300 bp-kandidater - fast neutral flank, last for AP3
+
+Forregistrering `c78f196`, resultat `docs/inbaddning_resultat.md`.
+
+**Fallan:** regel 11 anger kandidatlangd 200-350 bp, modellen tranades pa 1 000 bp, och
+`one_hot` fyller resten med all-noll - samma kodning som N. En 300 bp-kandidat poangsatts alltsa
+som "300 bp sekvens foljt av 700 N". Eh5 faller fran +3,448 till +0,348.
+
+**Utfall**, 400 toppar pa chr6/chr18, centrala 300 bp mot egen fullangdspoang (median +0,961):
+
+| strategi | Spearman | medianpoang |
+|---|---|---|
+| nollutfyllnad | 0,7347 | **+0,116** |
+| blandad flank | 0,7424 | +0,686 |
+| upprepning | 0,7621 | +1,103 |
+| **fast neutral flank** | **0,8219** | **+1,078** |
+
+I1, I2, I3 passerar. **Vald strategi: fast neutral flank** (chr19, stangd i samtliga tolv
+matningar), last for all AP3-poangsattning.
+
+### I1 passerade med 0,0012 - och det andrade tolkningen
+
+Nollutfyllnadens CI slutar pa 0,7786, fast neutrals borjar pa 0,7798. Formellt
+icke-overlappande, i praktiken pa gransen.
+
+Det tvingade en arligare formulering: nollutfyllnad bevarar RANGORDNINGEN forvanansvart val
+(0,7347). Vad den forstor ar STORLEKEN - median +0,116 mot +0,961. Fallan var verklig men inte av
+det skal jag trodde. **Hade jag bara matt korrelation och inte medianpoang hade jag dragit fel
+slutsats i bada riktningarna.**
+
+### Praktisk regel som foljer
+
+Magnituden komprimeras aven med basta strategin: Eh5 ger +1,855 mot fullangdens +3,448.
+
+1. Fast neutral flank, samma for varje kandidat
+2. Kandidater rangordnas MOT VARANDRA, aldrig mot genomiska fullangdsvarden
+3. Trosklar satts pa kandidatfordelningen, inte pa lanade genomiska tal
+
+Punkt 2 och 3 ar den forvaxling som annars hade gett falsk trygghet: en kandidat som ser svag ut
+mot Eh5:s +3,448 kan vara likvardig.
+
+## 2026-11-30: P21uSC ar UTRICULUS, inte ett andra moget kokleart stadium
+
+Upptackt vid kontroll infor AP3:s designspecifikation, efter att ha anvants hela projektet utan
+verifiering. GEO:s `Sample_source_name`, bade ATAC och histoner:
+
+| population | organ | alder | celltyp |
+|---|---|---|---|
+| P1SC | Cochlea | P1 | stodjeceller (Lfng-GFP) |
+| P1HC | Cochlea | P1 | harceller |
+| P21cSC | **Cochlea** | P21 | stodjeceller | <- "c" = cochlea
+| P21uSC | **UTRICULUS** | P21 | stodjeceller | <- "u" = utricle, INTE "untreated"
+
+Jag har genomgaende beskrivit armen P21cSC-mot-P21uSC som "tva mogna stadier". Det ar fel - det
+ar tva ORGAN vid samma alder.
+
+### Paverkar det nagot resultat? Nej - och armen var battre an jag trodde
+
+Armen anvands som ortogonal kontroll i `maturity_axis_part1`, `klass2_genomtackande`,
+`external_validation` och `eval_planb`, overallt med samma syfte: en kontrast som INTE ska
+korrelera med huvudsignalen. Som koklea-mot-utriculus ar den en **vavnadskontrast**, vilket ar
+ett starkare sadant negativ an tva redundanta aldrar skulle vara. Kontrollen gjorde sitt jobb;
+beskrivningen var osaklig.
+
+Rattat i `config.py` (med `TISSUE`-karta), `docs/mognadsaxel_prereg.md` och
+`docs/mognadsaxel_resultat.md`. Utfall oforandrade.
+
+### Och det ar en tillgang for AP3
+
+Modellens fjarde kanal ar alltsa **utrikular stodjecell** - ett icke-kokleart sensoriskt organ.
+Regel 11 kraver kokleaspecificitet, och utriculus ar ett VASENTLIGT narmare negativ an hel
+framhjarna: samma celltyp, samma markor (Lfng-GFP), samma alder, annat organ.
+
+Designspecifikationen kan darfor fa en off-target-arm jag inte visste att vi hade. Hade jag
+skrivit specifikationen utan den har kontrollen hade den bade innehallit ett sakfel och missat en
+tillgang.
+
+**Lardom:** en forkortning i ett filnamn ar inte en verifierad etikett. Samma klass av fel som
+regel 7 finns for (mm10 mot mm39) - och den har levde i projektet i atta dagar.
+
+## 2026-11-30 - Peakmangdens sha256 i tre dokument ar foraldrad
+
+Vid skrivandet av `docs/designspec_prereg.md` kontrollerade jag hashen for
+`data/processed/klass2_lika_toppar.bed` i stallet for att kopiera den fran ett tidigare
+dokument. Den stammer inte.
+
+| kalla | sha256 | n toppar |
+|---|---|---|
+| `replikering_h3k4me1_resultat.md`, `dmr_anrikning_prereg.md`, `experiment_som_saknas.md` | `d2d0036444b77568...` | 4 567 |
+| **filen pa disk, matt 2026-11-30** | **`d2c845d1c06112f5...`** | **4 378** |
+
+Forklaringen finns i resultat-JSON:erna: `replikering_h3k4me1_20261124-002627.json` anger
+`d2d00364...`, och omkorningen samma dag, `replikering_h3k4me1_20261124-104338.json`, anger
+`d2c845d1...`. Filen genererades om mellan korningarna och krympte fran 4 567 till 4 378
+toppar. Samtliga senare JSON:er (`representationstest`, `dmr_anrikning`) anvander den nya.
+
+Dokumenten beskriver korningar som faktiskt anvande den version de citerar. De rattas darfor
+**inte** i efterhand - det vore att skriva om vad som mattes. Men varje nytt dokument maste
+ange den verifierade nuvarande hashen, och `designspec_prereg.md` avsnitt 2.1 forklarar
+skillnaden pa plats.
+
+**Lardom:** en hash kopierad fran ett tidigare dokument ar ingen kontroll av filen, bara en
+kopia av en tidigare kontroll. Filen hade bytt innehall utan att nagon citering foljde med.
+Samma klass av fel som P21uSC-etiketten: ett varde som sag verifierat ut for att det stod
+nedskrivet.

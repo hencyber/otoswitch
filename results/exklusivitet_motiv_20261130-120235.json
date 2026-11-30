@@ -1,0 +1,46 @@
+{
+  "test": "Vad skiljer exklusiva fran promiskuosa enhancers",
+  "prereg_commit": "9b15e63",
+  "git_commit": "9b15e63",
+  "timestamp_utc": "2026-11-30T11:02:35+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "n_pairs": 679,
+  "gc_tolerance": 0.005,
+  "motif": "SOX2 MA0143.5",
+  "n_permutations": 1000,
+  "random_seed": 20261122,
+  "results": {
+    "M1_SOX2": {
+      "median_exclusive": 0.0,
+      "median_promiscuous": 0.0,
+      "median_difference": 0.0,
+      "p": 1.0,
+      "expected_direction": "+",
+      "passed": false
+    },
+    "M2_CpG": {
+      "median_exclusive": 0.21105951878429718,
+      "median_promiscuous": 0.3472222222222222,
+      "median_difference": -0.13518160381975958,
+      "p": 0.000999000999000999,
+      "expected_direction": "-",
+      "passed": true
+    },
+    "M3_TSS": {
+      "median_exclusive": 4.468066573179598,
+      "median_promiscuous": 3.2278867046136734,
+      "median_difference": 0.6806701728858058,
+      "p": 0.000999000999000999,
+      "expected_direction": "+",
+      "passed": true
+    }
+  },
+  "n_passed": 2,
+  "prereg_criteria": {
+    "M1_SOX2": false,
+    "M2_CpG": true,
+    "M3_TSS": true
+  },
+  "verdict": "SIGNALEN AR FORKLARLIG"
+}

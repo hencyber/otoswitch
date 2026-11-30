@@ -1,0 +1,77 @@
+{
+  "test": "Inbaddning av korta designade sekvenser",
+  "prereg_commit": "c78f196",
+  "git_commit": "c78f196",
+  "timestamp_utc": "2026-11-30T11:19:33+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "quick_mode": false,
+  "full_length": 1000,
+  "core_length": 300,
+  "n_peaks": 400,
+  "strategies": {
+    "nollutfyllnad": {
+      "rho": 0.7347225920162,
+      "ci95": [
+        0.6801398774323157,
+        0.7785582248954669
+      ],
+      "median_score": 0.11565020680427551
+    },
+    "blandad_flank": {
+      "rho": 0.7423655147844673,
+      "ci95": [
+        0.6929639006437802,
+        0.7877500510264871
+      ],
+      "median_score": 0.6861050128936768
+    },
+    "upprepning": {
+      "rho": 0.7620977631110193,
+      "ci95": [
+        0.7109271398271184,
+        0.8067225098516596
+      ],
+      "median_score": 1.1029677391052246
+    },
+    "fast_neutral": {
+      "rho": 0.8219288245551534,
+      "ci95": [
+        0.7797552321789915,
+        0.8580073234616528
+      ],
+      "median_score": 1.0779136419296265
+    }
+  },
+  "chosen_strategy": "fast_neutral",
+  "I3": {
+    "Eh5": {
+      "score": 1.8553307056427002,
+      "expected_sign": 1,
+      "correct": true
+    },
+    "Eh7": {
+      "score": 2.2278733253479004,
+      "expected_sign": 1,
+      "correct": true
+    },
+    "Eh1": {
+      "score": -0.7612939476966858,
+      "expected_sign": -1,
+      "correct": true
+    },
+    "Eh3": {
+      "score": -0.2355763465166092,
+      "expected_sign": -1,
+      "correct": true
+    }
+  },
+  "n_bootstrap": 1000,
+  "random_seed": 20261122,
+  "prereg_criteria": {
+    "I1_nollutfyllnad_duger_inte": true,
+    "I2_minst_en_anvandbar": true,
+    "I3_polariteten_haller": true
+  },
+  "verdict": "POANGSATTNING LOST"
+}

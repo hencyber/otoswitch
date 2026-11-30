@@ -1,0 +1,274 @@
+# Förregistrering: AP3:s designspecifikation
+
+**Skriven:** 2026-11-30, före varje genererad kandidat. **Committas före första körningen.**
+
+Detta är specifikationen för hur en 200–350 bp kandidatsekvens poängsätts, filtreras och
+rangordnas — och vad som räknas som Go respektive No-Go för topplistan på 20–50 hypoteser
+(regel 11). Inga trösklar sätts efter att en kandidat har setts.
+
+---
+
+## 1. Vad som är löst, och vad som inte är det
+
+### Löst, var och en förregistrerad
+
+| förutsättning | mått | commit |
+|---|---|---|
+| Oraklet slår bästa publika modellen på rätt celltyper | parad skillnad **+0,198** [+0,142; +0,251] mot AlphaGenome 2; ρ = **+0,459** i annat labb | `planb_resultat.md`, `extern_validering_resultat.md` |
+| Oraklet bedömer sekvenser utanför kända toppar | AUROC **0,9594** öppet mot stängt | `bakgrundstest_resultat.md` |
+| Oraklets selektivitet följer en förklarlig regel | ΔSOX **+0,2572**, 3,8× över bakgrund | `motivberoende_resultat.md` |
+| CNS-exklusivitet går att förutsäga ur sekvens | AUROC **0,8614**; **0,7723** GC-matchat | `exklusivitet_resultat.md`, `gc_kontroll_resultat.md` |
+| Exklusiviteten är förklarlig, inte en svart låda | distal 29 kb mot 1,7 kb; CpG 0,21 mot 0,35 | `exklusivitet_motiv_resultat.md` |
+| En 300 bp-kärna går att poängsätta | fast neutral flank, ρ = **0,8219** | `inbaddning_resultat.md` |
+
+### Inte löst — och därför inte screenat
+
+Detta avsnitt är specifikationens viktigaste. Allt nedan är utanför vad kandidatlistan kan
+uttala sig om, och ska stå i varje rapport som listan ingår i.
+
+1. **Skadad vuxen stödjecell finns inte som kanal.** Modellens SC-kanal är **P1SC** — neonatal,
+   oskadad. `P21cSC` finns, men som moget *oskadat* kokleärt tillstånd. Det betyder att
+   aktivitetsarmen extrapolerar över **både ålder och skadetillstånd**. Det är projektets
+   största enskilda datagap (`experiment_som_saknas.md`), och det går inte att kringgå med
+   analys.
+2. ***Stria vascularis* screenas inte alls.** Regel 11 kräver nolltolerans där. Vi har ingen
+   mätning. Kandidaterna är därmed otestade mot ett av de två kraven i designlogiken.
+3. **Själva avstängningsmekanismen är inte belagd.** Mognadsaxelns premiss — att klass
+   2-enhancers stängs ned mätbart vid mognad — föll i **fem** tester, tre märken och två
+   dataset (`mognadsaxel_syntes.md`). GFI1-sätet (`MA0038.3`) byggs in som en
+   litteraturbaserad hypotes och poängsätts **enbart som motivförekomst**, aldrig som en
+   verifierad nedstängning. Namnet "självavstängande" beskriver avsikten, inte ett mätt
+   resultat.
+4. **Ingen funktionell aktivitet mäts.** Oraklet predikterar tillgänglighet och
+   celltypsselektivitet, inte transkriptionell output. Ingen MPRA finns.
+5. **Ingen konstruktkontext.** Modellen har aldrig sett minimal promotor, ITR eller WPRE.
+6. **mm10 enbart.** Human översättning är AP2 och är inte gjord (regel 1).
+
+**Kandidaterna är in-silico-hypoteser för våtlabb. De är inte validerade konstrukt.**
+
+---
+
+## 2. Poängsättningen — låst, inte vald i efterhand
+
+Från `inbaddning_resultat.md` (commit `53ab98d`), ordagrant bindande:
+
+1. **Fast neutral flank.** Samma chr19-flank för varje kandidat, stängd i samtliga tolv
+   GSE150010-mätningar. Kärnan centreras i 1 000 bp.
+2. **Kandidater rangordnas mot varandra**, aldrig mot genomiska fullängdsvärden.
+3. **Trösklar sätts på kandidatfördelningen**, inte på tal lånade från genomiska mätningar.
+
+**Preciserande tillägg, som punkt 2 kräver:** jämförelsemängden är **naturliga klass 2-lika
+kärnor poängsatta på exakt samma sätt** — centrala 300 bp, samma flank, samma checkpoint.
+Det är samma skala, och därmed en tillåten referens. Deras fullängdsvärden är det inte.
+
+Magnituden komprimeras: Eh5 ger +1,855 vid 300 bp mot +3,448 i fullängd. En kandidat med +1,9
+är inte "sämre än Eh5".
+
+### Referensmängden beräknas före generering
+
+`scripts/designref.py` beräknar, i **en** körning utan någon kandidat inblandad, fördelningen
+för samtliga arm-mått över de naturliga klass 2-lika kärnorna i
+`data/processed/klass2_lika_toppar.bed` (4 378 toppar, sha256 `d2c845d1c06112f5…`, verifierad
+2026-11-30 — se avsnitt 2.1), på **chr6/chr18**: **463 toppar**, modellens undanhållna
+kromosomer. Utdatan committas.
+
+**Varför de undanhållna kromosomerna, trots att de ger n = 463.** Referensen är det golv
+kandidaterna ska slå. Hade golvet beräknats på träningskromosomer vore det modellens egna
+memorerade värden, och varje kandidat hade jämförts mot en uppblåst referens. Priset är ett
+tunnare n.
+
+**Och därför en känslighetskontroll, förregistrerad här:** samtliga trösklar beräknas *även*
+genomtäckande (n = 4 378) och båda redovisas. **Om ett kriteriums utfall skiljer sig mellan de
+två referenserna flaggas det per kandidat och kandidaten räknas inte som godkänd.** Skälet är
+konkret: en kromosomrestriktion som inte var förregistrerad gjorde representationsmåttet
+instabilt (arm A varierade +0,091 till −0,098 över fyra konfigurationer, `representationstest`),
+och det testet drogs tillbaka. Samma restriktion är motiverad här men lika tunn, och ska därför
+kontrolleras i stället för förutsättas.
+
+Trösklarna nedan anges som **percentiler av den mängden** och är därmed låsta nu, innan de
+numeriska värdena finns. Det är avsiktligt: en percentil kan inte justeras i efterhand utan
+att diffen visar det.
+
+### 2.1 Rättelse: peakmängdens sha256
+
+Tre tidigare dokument (`replikering_h3k4me1_resultat.md`, `dmr_anrikning_prereg.md`,
+`experiment_som_saknas.md`) anger sha256 `d2d0036444b77568…`. Det är hashen för en **äldre
+version** av filen, från replikeringskörningen 2026-11-24 00:26. Filen genererades om samma
+dag 10:43 och har sedan dess `d2c845d1c06112f5…`, vilket samtliga senare resultat-JSON:er
+bekräftar. Kontrollerad direkt mot filen 2026-11-30. De tidigare dokumenten beskriver körningar
+som faktiskt använde den version de citerar och rättas inte i efterhand; denna specifikation
+använder den verifierade nuvarande hashen.
+
+---
+
+## 3. Armarna
+
+Alla mått beräknas på kandidatens centrala kärna i fast neutral flank, med
+`results/planb/model_best.pt` (sexkanalsmodellen, `POPS = [P1SC, P1HC, P21cSC, P21uSC,
+BRAIN_P0_ATAC, BRAIN_P0_H3K27ac]`) och exklusivitetsklassificeraren från
+`results/exklusivitet/`.
+
+| arm | mått | vad den prövar |
+|---|---|---|
+| **A1 aktivitet/selektivitet** | `log2(P1SC/P1HC)` | öppen i stödjecell, inte i hårcell |
+| **A2 SOX-beroende** | ΔSOX = poäng − poäng efter ablation av SOX2-säten | hänger prediktionen på SC-grammatik? |
+| **A3 CNS-exklusivitet** | exklusivitetsklassificerarens poäng | CNS-tystnad, GC-kontrollerat |
+| **A4 GC-korridor** | GC-halt | stänger genvägen i A3 |
+| **A5 utrikulär off-target** | predikterad `P21uSC` | annat sensoriskt organ, samma celltyp |
+| **A6 GFI1-säte** | antal träffar `MA0038.3` över tröskel | hypotesen om avstängning, rapporterad |
+
+### A5 är en arm vi inte visste att vi hade
+
+`P21uSC` är **utriculus**, inte ett andra moget kokleärt stadium. Verifierat mot GEO:s
+`Sample_source_name` 2026-11-30 efter åtta dagar med fel etikett (commit `95a660b`).
+
+Det gör kanalen till det **närmaste negativ projektet har**: samma celltyp, samma markör
+(Lfng-GFP), samma ålder, annat organ. Hel framhjärna är ett avlägset negativ i jämförelse. En
+kandidat som är aktiv i utrikulär stödjecell är en vestibulär biverkningsrisk — och den risken
+hade inte funnits i specifikationen om förkortningen inte kontrollerats.
+
+### Negativa kontrollarmar (regel 2, obligatoriska)
+
+| kontroll | konstruktion |
+|---|---|
+| **K-blandad** | varje kandidat dinukleotidblandad, körd genom hela filtret |
+| **K-slump** | 300 bp slumpsekvens vid kandidaternas median-GC, lika många som kandidaterna |
+| **K-naturlig** | naturliga klass 2-lika kärnor, samma filter — golvet att slå |
+
+Ingen siffra i topplistan rapporteras utan alla tre.
+
+---
+
+## 4. Kriterier
+
+Varje kriterium bär ett konkret misslyckandescenario (regel 13) och ett biologiskt skäl.
+
+### D0 — poängsättningen är intakt vid körningen
+
+Eh5 och Eh7 ska ge **positiv**, Eh1 och Eh3 **negativ** `log2(P1SC/P1HC)` på sina centrala
+300 bp i den flank som används.
+
+*Detta kriterium misslyckas om* checkpointen, flanken eller `one_hot` har ändrats mellan
+`53ab98d` och genereringskörningen så att polariteten kastas om — och hela topplistan då är
+rangordnad av en annan mätare än den som validerades. **Regressionskontroll, körs först, avbryter
+vid fel.** Biologiskt skäl: dessa fyra element har oberoende uppmätt polaritet (H3K27ac
++3,55/+4,14 mot −4,09/−8,84; ATOH1 CUT&RUN bundet mot noll).
+
+### D1 — SC-selektivitet över naturligt golv
+
+Kandidatens `log2(P1SC/P1HC)` ska överstiga **medianen** för K-naturlig.
+
+*Detta kriterium misslyckas om* kandidaterna hamnar under naturliga enhancers vi redan kan
+hitta i genomet. Då har designen inget att tillföra: då är rätt rekommendation till våtlabb att
+klona Eh5, inte en syntetisk sekvens. Biologiskt skäl: SC-selektivitet är hela
+transdifferentieringslogiken — en enhancer som också är aktiv i hårcell ger ingen riktning.
+
+### D2 — SOX-beroende, inte oförklarad höjd poäng
+
+Kandidatens ΔSOX ska ligga över **25:e percentilen** av K-naturligs ΔSOX.
+
+*Detta kriterium misslyckas om* kandidater når hög A1-poäng utan att prediktionen hänger på
+SOX-säten. Då kommer poängen från något modellen läser men vi inte kan namnge — sannolikt
+komposition — och kandidaten är omöjlig att felsöka eller försvara i ett labb. En hög poäng av
+okänt skäl är inte ett fynd. Biologiskt skäl: SOX2 är stödjecellens masterfaktor och uttrycks i
+vuxen SC; ΔSOX är 3,8× större i klass 2-lika toppar än i matchad bakgrund.
+
+### D3 — CNS-exklusivitet vid matchad GC
+
+Kandidatens exklusivitetspoäng ska överstiga **medianen** bland de K-naturliga kärnor vars
+GC-halt ligger inom **±0,02** av kandidatens.
+
+**Förregistrerad regel när grannmängden blir tunn:** får en kandidat färre än **50**
+GC-grannar i chr6/chr18-referensen, utvärderas dess D3 mot den **genomtäckande**
+GC-matchade mängden i stället, och valet loggas per kandidat. Regeln är deterministisk och
+fastlagd i förväg just för att den annars hade blivit ett reglage att vrida på efter utfallet.
+
+*Detta kriterium misslyckas om* kandidaterna vinner exklusivitetspoäng genom att sänka
+GC-halten. Det är en **mätt**, inte misstänkt, genväg: GC förklarar 0,089 av exklusivitetens
+AUROC (0,8614 omatchat mot 0,7723 GC-matchat), och GC-halt ensam ger informationsinnehåll
+0,2832. En optimerare som får poäng för exklusivitet kan nå dit utan att sekvensen blir
+CNS-tyst i en cell. Biologiskt skäl: promiskuösa starka regioner är promotornära (1,7 kb) och
+CpG-rika; exklusiva är distala (29 kb) och CpG-fattiga. Kravet tvingar fram det senare utan att
+tillåta ren bassammansättning som genväg.
+
+### D4 — GC inom naturlig korridor
+
+Kandidatens GC-halt ska ligga inom **interkvartilavståndet** för K-naturlig.
+
+*Detta kriterium misslyckas om* en optimerare driver mot extrem AT-rikedom för att maximera D3
+och hamnar utanför den komposition någon uppmätt enhancer har. D3 ensamt stänger genvägen
+*relativt*; D4 stänger den *absolut*. Biologiskt skäl: extremt AT-rika 300 bp fragment är inte
+funktionella enhancers i något uppmätt dataset, och AAV-packning och syntes blir dessutom
+opålitliga.
+
+### D5 — inte sämre än naturligt i utriculus
+
+Kandidatens predikterade `P21uSC` ska **inte** överstiga **75:e percentilen** för K-naturlig.
+
+*Detta kriterium misslyckas om* kandidaterna får hög kokleär SC-poäng genom att bli generiskt
+"stödjecellsöppna" — alltså öppna i utrikulär SC också. Då är vinsten i A1 inte kokleär
+specificitet utan celltypsgenerisk öppenhet, och konstruktet skulle slå på i vestibularapparaten.
+Biologiskt skäl: utrikulär stödjecell delar celltyp och markör med målcellen men sitter i ett
+organ där transdifferentiering ger balansstörning, inte hörsel. Tröskeln är "inte sämre än de
+naturliga enhancers litteraturen pekar på" — ett strängare krav vore en gissning, eftersom vi
+inte har mätt vad klass 2-enhancers gör i utriculus.
+
+### D6 — filtret är selektivt (kontrollkriterium)
+
+K-blandads och K-slumps andel som passerar D1–D5 ska vara **< 1/10** av kandidaternas andel.
+
+*Detta kriterium misslyckas om* slumpsekvenser passerar i samma takt som designade. Då mäter
+filtret inte innehåll utan något trivialt, och topplistan är brus med rangordning. Detta är det
+kriterium som avgör om listan är värd att skicka vidare — och det kan bara falla, aldrig
+bekräfta: att det passerar visar att filtret diskriminerar, inte att kandidaterna fungerar.
+
+### D7 — GFI1-sätet rapporteras, grindar inte
+
+Antal GFI1-träffar rapporteras per kandidat. **Ingen tröskel.**
+
+*Detta kriterium kan inte misslyckas, och det är skälet att det inte är en grind:* vi har ingen
+mätning som kopplar GFI1-sätesantal till nedstängning i hårcell. Mognadsaxelns premiss föll i
+fem tester. Att grinda på ett obelagt motivkrav vore att bygga in projektets svagaste hypotes
+som ett hårt filter — och sedan rapportera kandidater som "självavstängande" på egen auktoritet.
+Det rapporteras, så att våtlabbet kan välja att testa med och utan.
+
+---
+
+## 5. Go / No-Go
+
+**Go:** D0 passerar, **≥ 20** kandidater passerar D1–D5, och D6 passerar. Då finns en topplista
+på 20–50 hypoteser (regel 11) att rapportera, med alla armar och alla kontroller per kandidat.
+
+**Delvis:** D0 och D6 passerar men färre än 20 kandidater kvalificerar. Då rapporteras de som
+finns, med antalet explicit, och **utan** att sökrymden utökas eller trösklar sänks i samma
+körning. Att ändra generering efter ett utfall är ett nytt test och kräver en ny förregistrering.
+
+**No-Go:** D6 faller → filtret är inte selektivt och **ingen lista rapporteras**. Eller D0
+faller → poängsättaren är inte den validerade, och inget värde i körningen är tolkbart.
+
+Inga trösklar justeras efter körning. Percentilerna i avsnitt 4 är de slutliga.
+
+---
+
+## 6. Vad jag redan vet
+
+De tabellerade måtten i avsnitt 1, från sex förregistrerade körningar. Jag har **inte** beräknat
+referensfördelningen i avsnitt 2, och jag har **inte** genererat eller poängsatt en enda
+kandidatsekvens. Inget av trösklarnas numeriska värden är känt när detta committas.
+
+Jag vet att C3 föll (`hjarnkanal_resultat.md`): regressionsmodellen placerade Eh5 och Eh7 på
+65,8:e och 75,9:e percentilen i predikterad hjärntillgänglighet trots uppmätt **exakt noll**.
+Därför går CNS-armen i denna specifikation genom exklusivitetsklassificeraren (A3), **inte**
+genom hjärnkanalens regressionsvärden. Det är samma fråga ställd på ett sätt som visat sig
+fungera, inte ett kringgående av ett negativt utfall — och D3:s krav på matchad GC finns just
+för att det sättet har en mätt svaghet.
+
+## 7. Vad specifikationen inte avgör
+
+Avsnitt 1.2 i sin helhet. Kort: en kandidat som passerar D1–D6 är en sekvens som en modell,
+validerad på neonatala sorterade kokleaceller, bedömer som SC-selektiv, SOX-beroende, distal i
+karaktär och CNS-exklusiv — utan att skadad vuxen stödjecell, *stria vascularis*, avstängning i
+hårcell, transkriptionell aktivitet eller vektorkontext någonsin har mätts.
+
+Det är en hypotes värd att testa i våtlabb. Det är inte ett läkemedel, och listan ska inte
+beskrivas som en lösning.

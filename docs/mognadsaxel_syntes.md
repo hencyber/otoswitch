@@ -334,6 +334,7 @@ förregistreringsdisciplinen finns för att stoppa.
 | **Modellen: CNS-kanal** | **NO-GO** (2026-11-25) | kanalen fungerar (ρ = 0,5111, 11,6× separation) men placerar Eh5/Eh7 på 65,8:e och 75,9:e percentilen trots uppmätt noll | `hjarnkanal_...020647.json` |
 | **Vävnadsexklusivitet ur sekvens** | **FÖRUTSÄGBAR** (2026-11-25) | AUROC **0,8614** [0,8482; 0,8747] mot GC:s 0,7832 och styrkans 0,6193; hittar Eh5/Eh7 på 89,7:e och 98,3:e percentilen | `exklusivitet_...022238.json` |
 | **— GC-kontroll av samma signal** | **MER ÄN GC** (2026-11-25) | vid GC-matchning (GC-AUROC 0,4993) behålls **0,7723** [0,7462; 0,7972] | `gc_kontroll_...023640.json` |
+| **— vad signalen består av** | **FÖRKLARLIG** (2026-11-30) | exklusiva är distala (**29 kb** mot 1,7 kb) och CpG-fattiga (0,21 mot 0,35); SOX2 anrikat men M1 mättes med fel statistik | `exklusivitet_motiv_...120235.json` |
 | Extern validering, annat labb | **Godkänd** | ρ = 0,4709 / 0,4527 / 0,4532; Null A max 0,2232, Null B max 0,4599, p = 0,005 | `permutation_test_...230602.json` |
 | AlphaGenome 2 zero-shot, mus-koklea | **NO-GO** | ρ = 0,2393 [0,2133; 0,2642] mot naiv 0,1751 | `ap1_test1_...203552.json` |
 | **Mognadsaxeln** | **NO-GO i H3K4me1** | klass 2-lika +0,443 mot bakgrund +0,705 | `klass2_genomtackande_...232520.json` |

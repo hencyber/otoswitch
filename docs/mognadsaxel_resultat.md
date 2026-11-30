@@ -80,15 +80,26 @@ K2 faller: bakgrundsfrekvensen är så hög att enskilda element inte sticker ut
 | arm | värde | tolkning |
 |---|---|---|
 | permuterade stadieetiketter (n = 20) | medel −0,659, spann [−3,03; +2,14] | observerat +2,531 ligger över alla 20 — mätningen är **inte brus** |
-| ortogonal kontrast P21cSC vs P21uSC | −0,597 och −1,703 | **inte nära noll** — de två mogna stadierna skiljer sig påtagligt vid just dessa regioner |
+| ortogonal kontrast P21cSC vs P21uSC | −0,597 och −1,703 | **inte nära noll** — men se rättelsen nedan: det är koklea mot **utriculus**, inte två mogna stadier |
 | naiv baslinje (S4D-median) | +0,866 | Eh5 (+1,894) och Eh7 (+3,168) slår den, men inte med marginal mot spridningen |
 | nivåberoende | Spearman(P1SC-nivå, log2-nedgång) = −0,321 | svagt; n = 7 regioner, inte tolkbart |
 
 Permutationsarmen är viktig: nedstängningen är **verklig**. Det är specificiteten som saknas,
 inte signalen.
 
-Den ortogonala armen är en varning i sig. Att P21cSC och P21uSC skiljer sig 0,6–1,7 log2-enheter
-vid Eh5/Eh7 betyder att "mogen stödjecell" inte är ett tillstånd. Replikatkonkordansen för P21uSC
+> **Rättelse 2026-11-30.** Jag beskrev den ortogonala armen som "två mogna stadier". Det är fel.
+> Verifierat mot GEO:s `Sample_source_name`: **`P21cSC` är koklea, `P21uSC` är utriculus** —
+> `c` och `u` står för organ, inte för behandling. Armen är alltså en **vävnadskontrast** vid
+> samma ålder, inte en åldersjämförelse.
+>
+> Det gör den till en **starkare** ortogonal kontroll än jag trodde: ett annat organ är ett
+> bättre "ska inte korrelera"-negativ än två redundanta åldrar. Inget utfall ändras — armen
+> gjorde sitt jobb — men beskrivningen var osaklig, och slutsatsen i stycket nedan gäller
+> skillnaden mellan två organ, inte mellan två åldrar.
+
+Att P21cSC och P21uSC skiljer sig 0,6–1,7 log2-enheter
+vid Eh5/Eh7 betyder att kokleär och utrikulär stödjecell skiljer sig påtagligt vid just dessa
+regioner. Replikatkonkordansen för P21uSC
 är dessutom lägst i hela materialet (0,407).
 
 ---
