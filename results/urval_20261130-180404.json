@@ -1,0 +1,33 @@
+{
+  "test": "Stratifierat urval till vatlabb",
+  "prereg_commit": "8f71663",
+  "git_commit": "54d131a",
+  "timestamp_utc": "2026-11-30T17:04:04+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "source": "godkanda_20261130-180317.csv",
+  "n_qualified": 290,
+  "strata_sizes": {
+    "1": 6,
+    "2": 55,
+    "3": 229
+  },
+  "selected_per_stratum": {
+    "1": 6,
+    "2": 10,
+    "3": 14
+  },
+  "target": 30,
+  "per_stratum": 10,
+  "reference_lock_sha256": "ce8de55dcdcfb593eafe81c1b83254a6bbc46b3fcbf00088b256462fa90dc985",
+  "median_margin_selection": 0.07482812647323611,
+  "median_margin_top30": 0.07482812647323611,
+  "u2_fraction": 1.0,
+  "prereg_criteria": {
+    "U1_alla_strata": true,
+    "U2_kvalitet_bevarad": true,
+    "U3_omraknad": false
+  },
+  "verdict": "EJ LEVERERBAR",
+  "random_seed": 20261122
+}

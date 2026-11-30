@@ -1432,3 +1432,40 @@ en sparad sha256.
 **Lardom:** det som ett resultat vilar pa ska vara last och kontrollerbart, inte underforstatt.
 Att jag kontrollerade manuellt varje gang ar inte en kontroll - det ar ett beroende av att jag
 inte glommer.
+
+## 2026-11-30 - D8:s utfall ar brus for 39 % av kandidaterna
+
+U3 i urvalsforregistreringen krävde att varje rad raknas om fran sekvensen. Den foll - och
+fangade nagot helt annat an den var skriven for.
+
+**Modellen ar deterministisk per enhet och batchindelning, men inte oberoende av batchen.**
+Samma anrop tva ganger ger bitidentiskt svar; cuda mot cpu ger 3,9e-3 i A1, och batch 512 mot
+batch 8 ger 7,2e-4. Over sex konfigurationer (cuda/cpu x batch 8/64/256/512) ar A1:s spridning
+median 3,0e-3, p95 6,6e-3, max 1,1e-2. cuDNN valjer algoritm och reduktionsordning efter
+tensorns form.
+
+**Och D8:s marginal ar mindre an det.** Taket ar +5,062261; kandidaternas marginal till det ar
+median 4,97e-3 och minst 1,19e-5. **114 av 290 (39,3 %) har mindre marginal till taket an sin
+egen numeriska spridning.** For dem avgors D8 av vilken enhet och batchstorlek som rakade
+poangsatta dem. Det ar inte ett utfall.
+
+Orsaken ar strukturell: malfunktionen pressar A1 mot taket, sa varje kandidat hamnar i gransens
+omedelbara narhet - och da maste matprecisionen vara mycket finare an marginalen.
+
+**Andra fyndet: dSOX ar inte en egenskap hos kandidaten.** Ablationsutfyllnaderna dras ur en
+delad slumpstrom i listans ordning, sa en kandidat som ar nummer 7 av 400 far andra utfyllnader
+an som nummer 7 av 30. Avvikelsen blev 0,88. Samma klass av fel som jag fixade tidigare samma
+dag genom att medelvardesbilda fem dragningar - medelvardet gjorde talet stabilare men inte
+oberoende av ordningen, och det andra kontrollerade jag inte.
+
+Jag sanker INTE D8:s tak och justerar INTE U3:s tolerans. Bagge hade gjort listan leveransbar pa
+papperet.
+
+**Lardom, och den galler regel 13:** ett kriterium behover tva saker, inte ett - ett konkret
+misslyckandescenario OCH en marginal som ar storre an matprecisionen. D8 mater ratt sak, i ratt
+riktning, med ett biologiskt motiverat tak, och anda var 39 % av utfallen brus. Regel 13 tackte
+det forsta men inte det andra, och jag kontrollerade aldrig det andra forran ett
+valideringskriterium tvingade mig.
+
+U3 var skriven for att fanga "ett fel mellan korningen och filen" och var forvantad att passera.
+Det ar argumentet for att skriva valideringskriterier aven nar man ar saker pa utfallet.
