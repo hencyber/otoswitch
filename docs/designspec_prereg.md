@@ -310,7 +310,7 @@ nolloperation, och ΔSOX blir exakt noll. En percentil av en fördelning som til
 består av nollor bär ingen information om magnitud.
 
 Kontrollerat mot rådatan innan slutsatsen fick stå (regel 12): träffandelen är 47,6 % vid 65 %
-av maxpoäng och 22,6 % vid 80 % (500 slumpade kärnor), mot 76,0 % respektive 43,8 % över hela
+av maxpoäng och 27,2 % vid 80 % (500 slumpade kärnor), mot 75,8 % respektive 47,6 % över hela
 1 000 bp-fönstret.
 Nollorna är alltså verkliga — en kort kärna hinner inte innehålla ett säte lika ofta — och inte
 en för strängt satt tröskel.
@@ -324,7 +324,14 @@ detta: ett mediantest på en räknevariabel där båda medianerna var noll.
 En kandidat ska
 
 1. ha **minst en** SOX2-träff (`MA0143.5`, 80 % av maxpoäng) i sin kärna, och
-2. ha ΔSOX över **medianen bland de naturliga kärnor som har minst en träff**.
+2. ha ΔSOX över **medianen bland de naturliga kärnor som har minst en träff** — **+0,868**
+   (undanhållen referens, n = 102; genomtäckande +0,892, n = 1 051).
+
+ΔSOX medelvärdesbildas över **fem oberoende ablationsutfyllnader** per kärna. Med en enda
+dragning flyttade sig den betingade medianen mellan +0,797 och +0,876 bara för att
+rng-tillståndet bytte — 9 % Monte-Carlo-brus på ett tal som ska vara en tröskel. Spridningen
+mellan dragningar är 0,0724 per kärna, så fem dragningar ger ≈ 0,032 på medelvärdet.
+Upptäckt och åtgärdat före generering.
 
 *Detta kriterium misslyckas om* kandidater når hög A1-poäng utan att prediktionen hänger på
 SOX-säten — oförändrat från D2. Biologiskt skäl oförändrat.
