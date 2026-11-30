@@ -1,0 +1,46 @@
+{
+  "test": "Exklusivitetsklassificeraren vid 300 bp (diagnos)",
+  "ar_kriterium": false,
+  "git_commit": "29c09c8",
+  "timestamp_utc": "2026-11-30T11:39:58+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "dry_run": false,
+  "model_sha256": "de7a886f7547e89ec42831229aea39600e546a173c7b7e64cba5cd0edd03d8c1",
+  "n_test": 2637,
+  "n_exclusive": 769,
+  "strength_threshold": 5.053688873860067,
+  "embedding": "fast_neutral",
+  "core_length": 300,
+  "n_bootstrap": 1000,
+  "arms": {
+    "fullangd_1000bp": {
+      "auroc": 0.8614304848199642,
+      "ci95": [
+        0.8476618626215636,
+        0.8743989197207651
+      ]
+    },
+    "karna_300bp": {
+      "auroc": 0.7826991030928123,
+      "ci95": [
+        0.7665480498110715,
+        0.7996972654495099
+      ]
+    },
+    "kontroll_gc_karna": {
+      "auroc": 0.29224457915533125,
+      "ci95": [
+        0.27220059147760134,
+        0.3120629048121575
+      ]
+    },
+    "kontroll_permuterad": {
+      "auroc": 0.5010309838133453,
+      "ci95": null
+    }
+  },
+  "rho_core_vs_full": 0.7518638041833593,
+  "core_discriminates": true,
+  "random_seed": 20261122
+}

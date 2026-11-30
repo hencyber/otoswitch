@@ -70,7 +70,10 @@ Magnituden komprimeras: Eh5 ger +1,855 vid 300 bp mot +3,448 i fullängd. En kan
 för samtliga arm-mått över de naturliga klass 2-lika kärnorna i
 `data/processed/klass2_lika_toppar.bed` (4 378 toppar, sha256 `d2c845d1c06112f5…`, verifierad
 2026-11-30 — se avsnitt 2.1), på **chr6/chr18**: **463 toppar**, modellens undanhållna
-kromosomer. Utdatan committas.
+kromosomer. Fördelningen skrivs till `data/processed/designref.json` (som filtret läser;
+`data/` committas aldrig, regel 10) **och** till en tidsstämplad kopia i `results/`, som
+committas. Det är den kopian som utgör beviset för att trösklarna låg fast innan någon
+kandidat fanns.
 
 **Varför de undanhållna kromosomerna, trots att de ger n = 463.** Referensen är det golv
 kandidaterna ska slå. Hade golvet beräknats på träningskromosomer vore det modellens egna
@@ -104,9 +107,25 @@ använder den verifierade nuvarande hashen.
 ## 3. Armarna
 
 Alla mått beräknas på kandidatens centrala kärna i fast neutral flank, med
-`results/planb/model_best.pt` (sexkanalsmodellen, `POPS = [P1SC, P1HC, P21cSC, P21uSC,
-BRAIN_P0_ATAC, BRAIN_P0_H3K27ac]`) och exklusivitetsklassificeraren från
-`results/exklusivitet/`.
+**`results/planb/model_best.pt`** — `POPS = [P1SC, P1HC, P21cSC, P21uSC]` — och
+exklusivitetsklassificeraren i `results/exklusivitet/model_best.pt`.
+
+> **Rättelse 2026-11-30, före första referenskörningen.** Första versionen av detta avsnitt
+> kallade `results/planb/model_best.pt` för "sexkanalsmodellen" och listade sex populationer.
+> Det är fel: sexkanalsmodellen ligger i `results/planb_v2/model_best.pt`, och den sökväg som
+> stod här är **fyrakanalsmodellen**.
+>
+> **Fyrakanalsmodellen är och förblir den som används**, och felet var i beskrivningen, inte i
+> valet. Skälen, nu uttalade:
+> 1. Hela inbäddningsvalideringen (ρ = 0,8219, polariteten vid de fyra elementen) mättes på
+>    **den** checkpointen. Att poängsätta med en annan vore att använda en omätt mätare.
+> 2. Den innehåller samtliga kanaler någon arm behöver: A1 kräver P1SC och P1HC, A5 kräver
+>    P21uSC.
+> 3. Ingen arm använder hjärnkanalerna. CNS-armen går genom exklusivitetsklassificeraren,
+>    eftersom C3 föll — vilket avsnitt 6 redan slog fast.
+>
+> Att felet hittades genom att kontrollera `POPS` i källkoden före körning, och inte genom att
+> en siffra såg märklig ut efteråt, är skälet att regel 6 finns.
 
 | arm | mått | vad den prövar |
 |---|---|---|
@@ -272,3 +291,66 @@ hårcell, transkriptionell aktivitet eller vektorkontext någonsin har mätts.
 
 Det är en hypotes värd att testa i våtlabb. Det är inte ett läkemedel, och listan ska inte
 beskrivas som en lösning.
+
+---
+
+## 8. Tillägg 2026-11-30: D2 blir D2′
+
+**Skrivet efter referenskörningen, före varje genererad kandidat.** Ingen kandidatsekvens
+existerar, och ingen har poängsatts. `scripts/designref.py` rör enbart naturliga enhancers.
+
+### Vad referenskörningen visade
+
+D2 krävde ΔSOX över **25:e percentilen** av de naturliga kärnornas ΔSOX. Den percentilen är
+**0,000** — och så är medianen och 75:e percentilen också.
+
+Skälet är nollinflation, inte frånvaro av signal: **24,0 %** av 300 bp-kärnorna har en
+SOX2-träff vid 80 % av maxpoäng. För de övriga 76,0 % är ablation per definition en
+nolloperation, och ΔSOX blir exakt noll. En percentil av en fördelning som till tre fjärdedelar
+består av nollor bär ingen information om magnitud.
+
+Kontrollerat mot rådatan innan slutsatsen fick stå (regel 12): träffandelen är 47,6 % vid 65 %
+av maxpoäng och 22,6 % vid 80 % (500 slumpade kärnor), mot 76,0 % respektive 43,8 % över hela
+1 000 bp-fönstret.
+Nollorna är alltså verkliga — en kort kärna hinner inte innehålla ett säte lika ofta — och inte
+en för strängt satt tröskel.
+
+**Det här är åttonde gången i projektet ett förregistrerat kriterium visar sig mäta fel sak, och
+andra gången felet är nollinflation.** M1 i `exklusivitet_motiv_resultat.md` föll på exakt
+detta: ett mediantest på en räknevariabel där båda medianerna var noll.
+
+### D2′ — SOX-beroende, mätt på de kärnor där det går att mäta
+
+En kandidat ska
+
+1. ha **minst en** SOX2-träff (`MA0143.5`, 80 % av maxpoäng) i sin kärna, och
+2. ha ΔSOX över **medianen bland de naturliga kärnor som har minst en träff**.
+
+*Detta kriterium misslyckas om* kandidater når hög A1-poäng utan att prediktionen hänger på
+SOX-säten — oförändrat från D2. Biologiskt skäl oförändrat.
+
+Villkor 1 är inget nytt krav, utan det som gör villkor 2 definierat: utan en träff finns inget
+ΔSOX att jämföra. Att skriva det som två led i stället för ett döljer inte att det är strängare
+än "över p25 av allt" — det är det, och det är avsiktligt.
+
+### Varför detta inte är att flytta målstolpen
+
+Det avgörande är tidsordningen, och den är kontrollerbar i git: referenskörningen poängsätter
+**enbart naturliga enhancers**, och dess utdata (`data/processed/designref.json`) innehåller
+inte en enda kandidat. Att upptäcka att en percentil är degenererad innan de kandidater
+percentilen ska döma har skapats är precis vad regel 13 kräver — kriteriet var ritat på fel
+ställe, inte flyttat efteråt.
+
+Hade detta upptäckts efter generering vore läget ett annat, och då hade D2 stått kvar som
+misslyckat, så som M1 gör.
+
+### D7 kvarstår utan tröskel — nu med en mätning bakom
+
+GFI1-säten (`MA0038.3`) finns i **0,7 %** av de naturliga klass 2-kärnorna vid 80 % av
+maxpoäng, och i **2,4 %** vid den tillåtande tröskeln 65 %. Kontrollerat över fem trösklar;
+det är ingen artefakt.
+
+Motivet som hela självavstängningstanken bygger på förekommer alltså praktiskt taget inte i de
+naturliga enhancers vi försöker efterlikna. En kandidat med ett inlagt GFI1-säte har därmed
+**ingen naturlig jämförelsefördelning alls** — vilket är det slutgiltiga skälet att D7 inte får
+grinda. Det rapporteras som antal, utan referens, och utan påstående om funktion.

@@ -1312,3 +1312,35 @@ skillnaden pa plats.
 kopia av en tidigare kontroll. Filen hade bytt innehall utan att nagon citering foljde med.
 Samma klass av fel som P21uSC-etiketten: ett varde som sag verifierat ut for att det stod
 nedskrivet.
+
+## 2026-11-30 - Referenskorningen: ett kriterium om, ett negativt fynd avvisat
+
+`scripts/designref.py` korde referensfordelningen for AP3:s designfilter. Tre beslut foll ut.
+
+**1. D2 skrivs om till D2' (tillagg i `designspec_prereg.md` avsnitt 8).** Kriteriets troskel
+var 25:e percentilen av de naturliga karnornas dSOX. Den percentilen ar 0,000, liksom medianen
+och p75: bara 24,0 % av 300 bp-karnorna har ett SOX2-sate alls. Samma nollinflation som fallde
+M1. D2' kraver minst ett sate och dSOX over den BETINGADE medianen (+0,876). Andringen ar gjord
+innan nagon kandidat existerar - referenskorningen poangsatter enbart naturliga enhancers - och
+det ar skillnaden mot att flytta en malstolpe.
+
+**2. GFI1-nollan ar verklig och far sta.** Saten finns i 0,7 % av karnorna vid 80 % av maxpoang
+och 2,4 % vid 65 %. Kontrollerat over fem trosklar enligt regel 12. Motivet som
+sjalvavstangningen vilar pa finns alltsa nastan inte i de enhancers vi efterliknar. Det ar ett
+negativt fynd om projektets centrala mekanism, och det ar det slutgiltiga skalet att D7 inte
+grindar: det finns ingen naturlig jamforelsefordelning att satta en troskel mot.
+
+**3. Ett blockerande fynd var en fellasning - och jag hade nastan tagit det.**
+`rho(300 bp-karna, fullangd)` for exklusivitetspoangen blev 0,55. Oraklets motsvarande krav var
+0,70. Rakt last: D3 oanvandbar, CNS-screening omojlig, AP3 stoppat. Den DIREKTA matningen
+(`scripts/a3_vid_300bp.py`) ger AUROC **0,7827** [0,7665; 0,7997] vid 300 bp mot 0,8614 i
+fullangd, med GC-kontroll 0,2922 och permutation 0,5010. Klassificeraren fungerar.
+
+Skillnaden ar omradesrestriktion: klass 2-mangden ar selekterad pa styrka, och en korrelation
+inom en avsmalnad fordelning sjunker aven nar signalen ar oforandrad. **Jag rattade mig sjalv pa
+exakt det felet en gang tidigare i projektet** (anvandbarhetsregeln som krade stigande
+konkordans i topp-bins) och var nara att gora om det, nu med ett negativt utfall som hade
+stoppat AP3.
+
+**Lardom:** regel 12 galler aven nar proxyn ar negativ. Ett lagt vardes pa ett ombudsmatt far
+inte doma ut ett verktyg nar den direkta matningen finns, ar billig och svarar pa fragan.
