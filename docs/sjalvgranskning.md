@@ -23,7 +23,7 @@ partisk mot en celltyp är vår "celltypsignal" delvis deras artefakt.
 **Åtgärd.** Hämta bigWig- eller rå-FASTQ-data och räkna om täckning själva. Tungt men det är
 skillnaden mellan att analysera data och att analysera någon annans sammanfattning av data.
 
-## 2. Replikatöverensstämmelsen är aldrig mätt
+## 2. Replikatöverensstämmelsen är aldrig mätt — MÄTT 2026-12-02
 
 **Problemet.** P1SC har 174 997 toppar i replikat 1 och 141 370 i replikat 2 — 19 % skillnad.
 Vi normaliserade och tog medelvärdet utan att någonsin mäta om replikaten är överens om
@@ -34,6 +34,30 @@ Vi normaliserade och tog medelvärdet utan att någonsin mäta om replikaten är
 
 **Åtgärd.** IDR (Irreproducible Discovery Rate) mellan replikat, och begränsa facit till
 reproducerbara toppar. Standard i fältet. Vi hoppade över det.
+
+**MÄTT 2026-12-02** (`docs/idr_resultat.md`, förregistrering `21fe3f7`, `results/replikat_idr_20261202-022408.json`).
+`V1` (`recall = 0,5296`, `precision = 0,9481`) och `V2` (`58` kvantiler, `min = 0,5564 < 0,70`) **föll**
+enligt plan, eftersom `idr` 2.0.3 inte är tillämpligt på det kvantiserade tie-gittret i
+`GSM4519350` (där `48,6 %` av topparna delar exakt `signalValue`). Primär prövning gick därför
+via överlapps- och konsensusmått (`I0`–`I4`):
+
+- **`I1` PASS:** replikatöverlapp `11,78×–26,86×` över inom-kromosomal slumpnivå i alla fyra
+  populationer (`P1SC 13,80×`, `P1HC 11,78×`, `P21cSC 26,86×`, `P21uSC 13,31×`; samtliga `>` `noll_max`).
+- **`I0` PASS:** `T0_publicerat` (`n = 37 210`) reproducerar `ρ = +0,4084` (`Δ = 0,0000`).
+- **`I3a` & `I3b` PASS:** rensning till reproducerbara toppar **höjer** korrelationen och får den
+  naiva baslinjen att kollapsa:
+
+| mängd | n | ρ modell | ρ naiv | parad skillnad `[95 %-CI]` |
+|---|---:|---:|---:|---|
+| `T0_publicerat` | 37 210 | +0,4084 | +0,3345 | +0,0739 `[+0,0648; +0,0824]` |
+| **`T1_reproducerbar`** | 11 118 | **+0,5137** | −0,1348 | **+0,6485** `[+0,6284; +0,6685]` |
+| **`T2_strikt`** | 7 086 | **+0,5449** | −0,1947 | **+0,7396** `[+0,7152; +0,7637]` |
+| `I4_komplement` | 30 124 | +0,3143 | +0,2788 | +0,0355 `[+0,0263; +0,0447]` |
+
+**Utfall: `GO` (facitet är stabilt).** Enreplikatsfönstren (`I4_komplement`, `55 %–78 %` av
+stödda fönster i `I2`) späder snarare ut celltypssignalen än bär den. Kvarstående begränsning:
+punkt 1 (peak-calls i stället för bigWig/rådata) och punkt 6 (slumpregionsarmens degradering)
+kvarstår oförändrade.
 
 ## 3. En enda träningskörning, ett enda frö — ÅTGÄRDAD 2026-11-22
 
@@ -179,7 +203,7 @@ Inte för att berömma oss, utan för att veta vad som inte behöver göras om:
 | ~~3~~ | ~~tre träningsfrön~~ | **klar** | sd ±0,01, slutsatsen står |
 | ~~5~~ | ~~känslighetsanalys av AG2-aggregering~~ | **klar** | robust, slutsatsen står |
 | ~~4~~ | ~~GSE157398 som extern testmängd~~ | **klar** | ρ=0,459, generaliserar över labb |
-| 2 | IDR mellan replikat | dagar | högt |
+| ~~2~~ | ~~IDR mellan replikat~~ | **klar** | **GO**: I1 11,78×–26,86×; T1 ρ=+0,5137, T2 ρ=+0,5449 (IDR otillämpligt) |
 | 1 | räkna om täckning från rådata | veckor | högt men tungt |
 | ~~6~~ | ~~slumpregionsarm~~ | **klar** | R1 FÖLL: ρ sjunker 0,1057 utanför toppar |
 
@@ -212,3 +236,40 @@ Modellen generaliserar till en regionklass den aldrig tränats på. Luckan är s
 **Men inte övertolkad:** slumpmässigt genom är ett lätt negativ, och den svåra uppgiften — att
 skilja en sekvens som ser ut som en enhancer från en som fungerar — är fortfarande oprövad och
 kräver MPRA-data.
+
+---
+
+## 11. AP3 v3 kollapsar i `P21cSC`, smugglar sub-threshold SOX2 och saknar moget orakel — MÄTT 2026-12-02
+
+**Problemet.** AP3 v3 optimerades på `A1 = log2(P1SC / P1HC)` och straffades enbart mot
+`P21uSC` via kopietalstaket D9a (`SOX2` vid `≥ 0,80 × max`), utan att pröva om kandidaterna
+behöll aktivitet i mogna kokleära stödjeceller (`P21cSC`) eller om optimeraren kringgick D9a
+strax under `0,80 × max`. Samtidigt var det okänt om det frysta `SmallCNN`-oraklet
+(`results/planb/model_best.pt`) överhuvudtaget bar en tillräcklig `P21cSC`-signal.
+
+**Vad som mättes (`docs/ap3_v3_audit_resultat.md` & `docs/mogen_orakel_resultat.md`).**
+
+1. **AP3 v3:s `P21cSC`-kollaps (`A1_P21_KOLLAPS` FAIL):** I `urval_30` ligger `30/30`
+   (**100,0 %**, `p = 9,31e-10`) lägre i `P21cSC` (`median 0,111`) än i `P21uSC` (`median 0,265`;
+   `log2(P21cSC/P21uSC) = −1,125`), en 26-faldig nedgång från `P1SC` (`2,896`). Av `urval_30`
+   ligger `17/30` (`56,7 %`, `p = 0,292`) under `M_PERSIST_300bp`-medianen, och i
+   `godkanda_285` ligger `188/285` (**66,0 %**, `p = 3,82e-08`) under `0,1203` (`P21cSC`
+   median `0,083`). Kritiskt nog når även naturliga `M_PERSIST` 300 bp-kärnor bara
+   **`P21cSC = 0,120`** (`0,1203`, lägre än GC-matchade slumpsekvenser `K_slump_300` på `0,378`).
+2. **Sub-threshold SOX2-smuggling (`A2_SOX_SMUGGLING` PASS):** Optimeraren kringgår D9a:s
+   `0,80 × max`-tak genom att placera degenererade SOX2-säten i bandet `[0,65; 0,80) × max`
+   (`godkanda_285` vs `klass2`: CMH **`OR = 2,43`**, `χ² = 9,16`, `p = 2,47e-03`; `urval_30`
+   CMH `OR = 3,60`, `p = 3,07e-03`). Kausal ablation av `[0,65; 0,80) × max` ovanpå
+   `≥ 0,80`-ablation fäller **`78,3 %`** av kvarvarande `A1` i `godkanda_285` (`n = 110`,
+   median `+1,1175` mot längdmatchad slumpablation `+0,2588`, Wilcoxon `p = 1,54e-16`).
+3. **`NO-GO` på moget orakel (`results/mogen_orakel_20261202-022712.json`):** Utvärdering av
+   `results/planb/model_best.pt` på `chr6`/`chr18` visar verklig separation bortom neonatala
+   `P1SC` och utrikulus (`M2_NEONATAL_SEP` PASS `+0,1799` / `+0,3125`, `M3_UTR` PASS
+   `ρ = +0,2141`, sekundära `M4_EXT` PASS `ρ = +0,1766`), **men primärkriteriet `M1_HC`
+   faller** (`K_HC = log2(P21cSC / P1HC)`: Arm A **`ρ = +0,2182 < 0,30`**, Arm B
+   `ρ = +0,1576`).
+
+**Följd.** AP3 v3:s kandidater kan inte antas vara aktiva i mogna kokleära stödjeceller, och
+en ny `ap3-mogen`-generator får enligt Regel 1 inte startas ovanpå nuvarande `SmallCNN` innan
+ett dedikerat moget orakel / förbättrad 300 bp-representation finns och det saknade experimentet
+(`docs/experiment_som_saknas.md`) adresserats.
