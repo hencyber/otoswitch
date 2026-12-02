@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-FASTQ = ROOT / "data" / "raw" / "GSE150010_fastq"
+SRA = ROOT / "data" / "raw" / "GSE150010_sra"
 GENOME = ROOT / "data" / "raw" / "genome" / "mm10.fa"
 INTERIM = ROOT / "data" / "interim" / "radata"
 IDX = INTERIM / "bt2_mm10"
@@ -50,6 +50,7 @@ DIGEST = {
     "samtools": "d9652375d1cccafca56738b2c7c4fe6c5234dd798af3c3874f96f5f49f92c8a1",
     "sambamba": "c10cc00a218b682cf8d5a255fd53a5e73ef6f5f720a12e20b354b040a6a33fe9",
     "macs2": "5009013d700d473c4aa4ceb514fd28cbe31919125578c4bc1866efcfee5ff2d2",
+    "sra-tools": "a0bea7ab01218629ac25ecec77e35f30ededf330aeb8820eada5b13af6e1edcb",
 }
 BILDER = {k: f"{_Q}{k}@sha256:{v}" for k, v in DIGEST.items()}
 
@@ -118,15 +119,20 @@ def steg_align(dry: bool) -> dict:
     bam_dir.mkdir(parents=True, exist_ok=True)
     rapport = {}
 
+    manifest = json.loads((SRA / "MANIFEST.json").read_text())
+    vantat = {k["run"]: k for k in manifest["korningar"]}
+
     for run, namn in KORNINGAR.items():
-        r1, r2 = FASTQ / f"{run}_1.fastq.gz", FASTQ / f"{run}_2.fastq.gz"
-        if not (r1.exists() and r2.exists()):
-            raise SystemExit(f"saknas: {r1.name} / {r2.name}")
+        sra = SRA / f"{run}.sra"
+        if not sra.exists():
+            raise SystemExit(f"saknas: {sra}")
         dedup = bam_dir / f"{namn}.dedup.bam"
         if dedup.exists():
             print(f"  {namn}: finns redan")
             rapport[namn] = {"status": "fanns"}
             continue
+        r1 = INTERIM / f"{run}_1.fastq"
+        r2 = INTERIM / f"{run}_2.fastq"
         t1, t2 = INTERIM / f"{run}_1.trim.fq.gz", INTERIM / f"{run}_2.trim.fq.gz"
         fastp_json = INTERIM / f"{namn}.fastp.json"
         sorted_bam = bam_dir / f"{namn}.sorted.bam"
@@ -138,6 +144,23 @@ def steg_align(dry: bool) -> dict:
 
         t0 = time.time()
         rel = lambda p: str(p.relative_to(ROOT))  # noqa: E731
+
+        # FASTQ skapas har och raderas efterat: .sra ar 8,6 GB, okomprimerad
+        # FASTQ for alla atta korningarna omkring 45 GB.
+        kor(docker("sra-tools", ["fasterq-dump", "--split-files", "--threads",
+                                 str(min(TRADAR, 8)), "--temp", rel(INTERIM),
+                                 "--outdir", rel(INTERIM), rel(sra)]))
+        if not (r1.exists() and r2.exists()):
+            raise SystemExit(f"{namn}: fasterq-dump gav inte tva filer")
+        # Lasantalet ska stamma exakt mot bada metadatakallorna (forregistreringens
+        # integritetskontroll 2). En enda laasning fel stoppar korningen.
+        rader = int(subprocess.run(["wc", "-l", str(r1)], capture_output=True,
+                                   text=True).stdout.split()[0])
+        if rader // 4 != vantat[run]["spots"]:
+            raise SystemExit(f"{namn}: {rader // 4} laspar, vantade "
+                             f"{vantat[run]['spots']}")
+        print(f"    fasterq-dump: {rader // 4:,} laspar, stammer mot metadatan")
+
         kor(docker("fastp", ["fastp", "-i", rel(r1), "-I", rel(r2),
                              "-o", rel(t1), "-O", rel(t2),
                              "--thread", str(min(TRADAR, 16)),
@@ -168,6 +191,8 @@ def steg_align(dry: bool) -> dict:
                               capture_output=True, text=True).stdout
         rapport[namn] = {
             "run": run, "sekunder": round(time.time() - t0, 1),
+            "laspar_ur_sra": rader // 4,
+            "spots_i_metadata": vantat[run]["spots"],
             "fastp_fore": fp["summary"]["before_filtering"]["total_reads"],
             "fastp_efter": fp["summary"]["after_filtering"]["total_reads"],
             "bowtie2_logg": logg.read_text().strip().splitlines()[-1:],
@@ -176,7 +201,7 @@ def steg_align(dry: bool) -> dict:
         }
         print(f"    klart pa {rapport[namn]['sekunder']:.0f} s, "
               f"{dedup.stat().st_size / 1e9:.2f} GB", flush=True)
-        for tmp in (t1, t2, sorted_bam):
+        for tmp in (r1, r2, t1, t2, sorted_bam):
             tmp.unlink(missing_ok=True)
     return rapport
 
