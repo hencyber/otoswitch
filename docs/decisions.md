@@ -1915,3 +1915,30 @@ CNS-exklusivitet, och att en generator måste bära en explicit CNS-spärr.
 inom train) före den dyra (testmängden) sparade tredje användningen av `chr6`/`chr18` på en
 modell som är sämre på projektets egentliga fråga. Den ordningen bör vara förstahandsvalet
 varje gång ett resultat ser ut att motivera att undanhållen data spenderas.
+
+## 2026-12-02 — Mognadsmålet ur GSE224563: premissen föll på replikatkvalitet
+
+`docs/qc_mognadsmal_resultat.md`, `scripts/qc_mognadsmal.py`,
+`results/qc_mognadsmal_20261202-170013.json`. Premisskontroll, inget kriterium.
+
+Planen var att ersätta det kvantiserade `P21cSC`-målet (58 nivåer, öppet i 21,9 % av
+fönstren) med kontinuerlig täckning ur GSE224563. Kontrollen före förregistrering fällde den.
+
+`P21_SC_CUTAC` — provet projektet behöver — har replikat-Spearman **`0,2667`** över
+konsensusfönster, och bara `296 / 4 000` fönster har signal i båda replikaten. Restriktion
+till fönster med signal ger `0,2185`. **Spearman är skalinvariant, så det går inte att
+normalisera bort.** `H3K4me1` är stabilt (`0,71–0,75`) men korrelerar bättre med neonatal
+ATAC (`+0,4020`) än med mogen (`+0,2148`), vilket är väntat för ett primingmärke och gör det
+olämpligt som mognadsmål.
+
+Oberoende stöd: `T0_TSS_QC` i `tf_mogen_resultat.md` fällde samma prov på promotornivå
+(`r = 0,4167 < 0,50`, övriga fem `0,8335–0,9731`). Två mätningar, olika regionmängder, samma
+prov.
+
+Tidigare resultat som använt GSE224563 (`O4_EXT_MOGNAD`, `B2_NGUYEN_RETENTION`) använde
+`H3K4me1` och står.
+
+**Metodvinst:** premisskontrollen tog en kvart. Att bygga matris, mål och träning hade tagit
+dagar och gett en modell tränad mot något vars egna replikat är överens till `ρ = 0,22`.
+GSE224563 förblir dessutom oberoende valideringsmängd, eftersom den aldrig blev träningsdata.
+**Mät målet innan du tränar mot det.**

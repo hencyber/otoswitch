@@ -1,0 +1,65 @@
+{
+  "test": "QC: duger GSE224563:s tackning som traningsmal?",
+  "ar_premisskontroll_inte_kriterium": true,
+  "git_commit": "8f3f3f7",
+  "timestamp_utc": "2026-12-02T16:00:13+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "n_fonster": 4000,
+  "split": "train",
+  "andel_over_noll": {
+    "P1_SC_H3K4me1": 0.872,
+    "P8_SC_H3K4me1": 0.9245,
+    "P21_SC_H3K4me1": 0.7375,
+    "P1_HC_H3K4me1": 0.8255,
+    "P1_SC_CUTAC": 0.8355,
+    "P8_SC_CUTAC": 0.8878,
+    "P21_SC_CUTAC": 0.32,
+    "P1_HC_CUTAC": 0.9895
+  },
+  "unika_varden": {
+    "P1_SC_H3K4me1": 1744,
+    "P8_SC_H3K4me1": 2860,
+    "P21_SC_H3K4me1": 1818,
+    "P1_HC_H3K4me1": 2821,
+    "P1_SC_CUTAC": 2293,
+    "P8_SC_CUTAC": 1428,
+    "P21_SC_CUTAC": 302,
+    "P1_HC_CUTAC": 2250
+  },
+  "replikat_spearman": {
+    "P1_SC_H3K4me1": 0.757,
+    "P8_SC_H3K4me1": 0.8862,
+    "P21_SC_H3K4me1": 0.7564,
+    "P1_HC_H3K4me1": 0.7659,
+    "P1_SC_CUTAC": 0.5446,
+    "P8_SC_CUTAC": 0.5236,
+    "P21_SC_CUTAC": 0.2546,
+    "P1_HC_CUTAC": 0.4803
+  },
+  "mognadsaxel": {
+    "H3K4me1": {
+      "median": -0.0878,
+      "sd": 4.3055,
+      "p05": -10.3977,
+      "p95": 3.0746,
+      "andel_over_1": 0.2107,
+      "andel_under_minus1": 0.3548
+    },
+    "CUTAC": {
+      "median": -7.6901,
+      "sd": 6.0377,
+      "p05": -12.5344,
+      "p95": 3.5832,
+      "andel_over_1": 0.1313,
+      "andel_under_minus1": 0.6262
+    }
+  },
+  "koppling_till_matris": {
+    "H3K4me1_vs_P21cSC": 0.2148,
+    "H3K4me1_vs_P1SC": 0.402,
+    "CUTAC_vs_P21cSC": 0.4161,
+    "CUTAC_vs_P1SC": 0.2948
+  },
+  "random_seed": 20261122
+}
