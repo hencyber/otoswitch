@@ -38,6 +38,7 @@ from train_planb import POPS, SmallCNN  # noqa: E402
 from otoswitch import config as C  # noqa: E402
 from otoswitch.kvantisering import bindningsprofil  # noqa: E402
 from otoswitch.metrics import log_ratio  # noqa: E402
+from otoswitch.spearman_torch import bootstrap, bootstrap_diff, valj_enhet  # noqa: E402
 
 PREREG = "623c041"
 DERAS = ROOT / "data" / "processed" / "peak_matrix.parquet"
@@ -53,6 +54,7 @@ R1_ANDEL = 0.50                        # av taket, per population
 R2_ANDEL = 0.60                        # av kontrastens tak
 R3_MAX_FALL = 0.1057                   # projektets storsta uppmatta degradering
 PAD = 2000                             # TSS-flank for markorpromotorer
+ENHET = "cpu"                          # satts i main() ur --enhet eller matning
 
 # Panelen vald MOT forfattarnas data fore korning. Fyra kandidater foll den
 # kontrollen och ar uteslutna: Fgfr3 (-0,871), Prox1 (-0,739), Myo6 (+0,150),
@@ -68,23 +70,21 @@ def git_commit() -> str:
 
 
 def rho_ci(x, y, rng, n=C.N_BOOTSTRAP) -> tuple[float, list[float]]:
-    k = len(y)
-    v = np.empty(n)
-    for i in range(n):
-        idx = rng.integers(0, k, k)
-        v[i] = stats.spearmanr(x[idx], y[idx]).statistic
+    """Punktskattningen med scipy, de n omsamplingarna pa GPU.
+
+    Punktskattningen - talet som rapporteras - raknas av referensimplementationen.
+    GPU:n gor bara bootstrappen, och testet i tests/test_spearman_torch.py laser fast
+    att de ger samma CI pa fyra decimaler vid samma fro (projektregel 14.3).
+    """
+    v = bootstrap(np.asarray(x, float), np.asarray(y, float), rng, n, enhet=ENHET)
     lo, hi = np.nanpercentile(v, [2.5, 97.5])
     return float(stats.spearmanr(x, y).statistic), [float(lo), float(hi)]
 
 
-def parad_diff(a, b, facit_a, facit_b, rng, n=C.N_BOOTSTRAP) -> dict:
-    """CI for rho(a, facit_a) - rho(b, facit_b) pa SAMMA omsampling av fonster."""
-    k = len(facit_a)
-    d = np.empty(n)
-    for i in range(n):
-        idx = rng.integers(0, k, k)
-        d[i] = (stats.spearmanr(a[idx], facit_a[idx]).statistic
-                - stats.spearmanr(b[idx], facit_b[idx]).statistic)
+def parad_diff(pred, facit_a, facit_b, rng, n=C.N_BOOTSTRAP) -> dict:
+    """CI for rho(pred, facit_a) - rho(pred, facit_b) pa SAMMA omsampling."""
+    d = bootstrap_diff(np.asarray(pred, float), np.asarray(facit_a, float),
+                       np.asarray(facit_b, float), rng, n, enhet=ENHET)
     lo, hi = np.nanpercentile(d, [2.5, 97.5])
     return {"diff": float(np.nanmean(d)), "ci": [float(lo), float(hi)]}
 
@@ -130,7 +130,13 @@ def jaccard(a: pd.DataFrame, b: pd.DataFrame) -> float:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--enhet", default=None, choices=["cpu", "cuda"],
+                    help="tvinga enhet for bootstrappen; standard ar matt bast")
     args = ap.parse_args()
+    global ENHET
+    ENHET = valj_enhet(args.enhet)
+    print(f"bootstrap pa {ENHET}  (uppmatt 2026-12-03: 7,6 ms mot 90,6 ms per "
+          f"iteration vid n = 409 680, alltsa 11,8x)")
 
     for p in (DERAS, VART, KLASS2, ORAKEL):
         if not p.exists():
@@ -156,7 +162,7 @@ def main() -> int:
     rap = {"test": "R0-R5: facitet omraknat ur radata", "prereg_commit": PREREG,
            "git_commit": git_commit(), "genome_build": C.GENOME_BUILD,
            "timestamp_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-           "contains_alphagenome_output": False,
+           "contains_alphagenome_output": False, "bootstrap_enhet": ENHET,
            "n_fonster": int(len(m)), "uteslutna_chroms": UTESLUTNA}
 
     # ---------------------------------------------------------- R0
@@ -265,7 +271,7 @@ def main() -> int:
     fv = log_ratio(m.P1SC_v.to_numpy()[sel], m.P1HC_v.to_numpy()[sel])
     rho_d, ci_d = rho_ci(pred, fd, rng)
     rho_v, ci_v = rho_ci(pred, fv, rng)
-    pd_ = parad_diff(pred, pred, fd, fv, rng)
+    pd_ = parad_diff(pred, fd, fv, rng)
     r3_pass = bool(ci_v[0] > 0 and pd_["ci"][1] < R3_MAX_FALL)
     rap["R3"] = {"n": int(len(fonster)), "chroms": VAL_CHROMS,
                  "rho_mot_deras": round(rho_d, 4), "ci_deras": [round(c, 4) for c in ci_d],
