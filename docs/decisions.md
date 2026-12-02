@@ -1882,3 +1882,36 @@ från train till test; ett lika stort fall landar under kravet. `orakel_300` st�
 **Testmängdens budget:** `chr6`/`chr18` har nu burit AP1-utvärderingen och `orakel_300`.
 En tredje prövning måste förregistrera hur upprepad användning vägs in. En undanhållen mängd
 som prövas om tillräckligt många gånger är inte längre undanhållen.
+
+## 2026-12-02 — Finjusteringen är kontrastspecifik: G1 föll, och testmängden sparades
+
+`docs/generalisering_resultat.md`, förregistrering `7328a9a`, skript `176317f`,
+resultat `results/generalisering_20261202-164748.json`. `chr6`/`chr18` orörda.
+
+Återskapandekontrollen gav `+0,0728` mot väntat `+0,0729`, så uppställningen återger exakt
+den tidigare mätningen.
+
+| negativ klass | sedd | `A` fryst | `A′` | vinst |
+|---|---|---:|---:|---:|
+| `K_slump` | ja | 0,7819 | 0,8548 | +0,0728 |
+| `M_TRANSIENT` | nej | 0,6856 | **0,5063** | **−0,1793** |
+| `K_blandad` | nej | 0,8084 | 0,8142 | +0,0058 |
+| `BRAIN_open` | nej | 0,2644 | 0,6683 | +0,4039 |
+
+**`G1` FAIL, och värre än misslyckandescenariot förutsåg:** vinsten uteblev inte, den vändes.
+Finjusteringen raderade förmågan att skilja mogna persistenta från neonatalt transienta
+enhancers (`0,6856` → `0,5063`, slantsingling) — exakt den förväxling AP3 kräver.
+`G2` PASS (CNS), `G3` deskriptivt (`+0,0058`, CI innehåller noll).
+
+**Slutsats:** `0,8548` var ingen bättre orakelkandidat, bara en bättre öppenhetsdetektor.
+Testmängden spenderas inte på den — det stod i förregistreringen före körning.
+
+**Nytt fynd:** den frysta modellens `pred_P21cSC` rangordnar CNS-öppna fönster **högre** än
+äkta mogna kokleära enhancers (`AUROC = 0,2644`). Det motsäger inte `O3`:s `0,6343`, som
+mätte kontrasten mot `BRAIN`-kanalen — men det betyder att `P21cSC` ensam saknar
+CNS-exklusivitet, och att en generator måste bära en explicit CNS-spärr.
+
+**Metodvinst värd att behålla:** att ställa den billiga frågan (andra negativa klasser,
+inom train) före den dyra (testmängden) sparade tredje användningen av `chr6`/`chr18` på en
+modell som är sämre på projektets egentliga fråga. Den ordningen bör vara förstahandsvalet
+varje gång ett resultat ser ut att motivera att undanhållen data spenderas.
