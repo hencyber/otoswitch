@@ -1,0 +1,89 @@
+{
+  "factor": "ESRRA",
+  "family": [
+    "Steroid hormone receptors (NR3)"
+  ],
+  "why": "AGGTCA-kandidat, metabol/mogen regulator",
+  "matrix_id": "MA0592.4",
+  "name": "ESRRA",
+  "base_id": "MA0592",
+  "version": 4,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0592.4.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0592/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      2305.0,
+      972.0,
+      24681.0,
+      24744.0,
+      480.0,
+      223.0,
+      1003.0,
+      293.0,
+      24648.0
+    ],
+    "C": [
+      6446.0,
+      21854.0,
+      355.0,
+      415.0,
+      340.0,
+      146.0,
+      379.0,
+      23989.0,
+      226.0
+    ],
+    "G": [
+      1850.0,
+      2323.0,
+      556.0,
+      569.0,
+      24676.0,
+      25332.0,
+      949.0,
+      786.0,
+      781.0
+    ],
+    "T": [
+      15394.0,
+      846.0,
+      403.0,
+      267.0,
+      499.0,
+      294.0,
+      23664.0,
+      927.0,
+      340.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "17488637"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "486.65",
+  "remap_tf_name": "ESRRA",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "type": "ChIP-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "17488637"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P11474"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

@@ -1,0 +1,92 @@
+{
+  "factor": "RORB",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, ROR-beta",
+  "matrix_id": "MA1150.2",
+  "name": "RORB",
+  "base_id": "MA1150",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1150.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1150/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      785.0,
+      526.0,
+      233.0,
+      53.0,
+      602.0,
+      16.0,
+      32.0,
+      28.0,
+      47.0,
+      896.0
+    ],
+    "C": [
+      14.0,
+      26.0,
+      162.0,
+      165.0,
+      14.0,
+      25.0,
+      13.0,
+      146.0,
+      781.0,
+      15.0
+    ],
+    "G": [
+      29.0,
+      24.0,
+      201.0,
+      235.0,
+      358.0,
+      907.0,
+      928.0,
+      50.0,
+      17.0,
+      63.0
+    ],
+    "T": [
+      172.0,
+      425.0,
+      403.0,
+      547.0,
+      26.0,
+      52.0,
+      27.0,
+      776.0,
+      155.0,
+      26.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "25500868"
+  ],
+  "pazar_tf_id": [],
+  "remap_tf_name": "RORB",
+  "source": "28092692",
+  "tax_group": "vertebrates",
+  "type": "SMiLE-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "25500868"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q92753"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

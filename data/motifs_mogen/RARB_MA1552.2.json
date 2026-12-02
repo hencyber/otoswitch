@@ -1,0 +1,105 @@
+{
+  "factor": "RARB",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, retinsyrareceptor beta",
+  "matrix_id": "MA1552.2",
+  "name": "RARB",
+  "base_id": "MA1552",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1552.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1552/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      217.0,
+      361.0,
+      3.0,
+      10.0,
+      21.0,
+      5.0,
+      322.0,
+      3.0,
+      16.0,
+      472.0,
+      76.0,
+      12.0,
+      10.0
+    ],
+    "C": [
+      30.0,
+      45.0,
+      17.0,
+      4.0,
+      64.0,
+      472.0,
+      0.0,
+      5.0,
+      8.0,
+      26.0,
+      472.0,
+      472.0,
+      101.0
+    ],
+    "G": [
+      169.0,
+      111.0,
+      472.0,
+      472.0,
+      52.0,
+      7.0,
+      150.0,
+      0.0,
+      472.0,
+      18.0,
+      0.0,
+      8.0,
+      45.0
+    ],
+    "T": [
+      56.0,
+      0.0,
+      31.0,
+      76.0,
+      472.0,
+      16.0,
+      3.0,
+      472.0,
+      4.0,
+      13.0,
+      7.0,
+      16.0,
+      371.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "1738600"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "RARB",
+  "source": "28473536",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "1738600"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P10826"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

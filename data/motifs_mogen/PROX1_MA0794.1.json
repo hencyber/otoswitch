@@ -1,0 +1,110 @@
+{
+  "factor": "PROX1",
+  "family": [
+    "HD-PROS factors"
+  ],
+  "why": "Kokle\u00e4r st\u00f6djecellsmark\u00f6r (Deiters/pelar)",
+  "matrix_id": "MA0794.1",
+  "name": "PROX1",
+  "base_id": "MA0794",
+  "version": 1,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0794.1.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0794/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      174.0,
+      3367.0,
+      3367.0,
+      63.0,
+      3367.0,
+      31.0,
+      15.0,
+      11.0,
+      3.0,
+      4.0,
+      17.0,
+      2133.0
+    ],
+    "C": [
+      1503.0,
+      17.0,
+      229.0,
+      0.0,
+      21.0,
+      3367.0,
+      2.0,
+      1692.0,
+      3367.0,
+      3.0,
+      171.0,
+      553.0
+    ],
+    "G": [
+      543.0,
+      94.0,
+      48.0,
+      3367.0,
+      84.0,
+      0.0,
+      3367.0,
+      8.0,
+      12.0,
+      128.0,
+      39.0,
+      607.0
+    ],
+    "T": [
+      1147.0,
+      46.0,
+      420.0,
+      1.0,
+      2.0,
+      36.0,
+      299.0,
+      1675.0,
+      18.0,
+      3367.0,
+      3367.0,
+      74.0
+    ]
+  },
+  "class": [
+    "Homeo domain factors"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "21040746"
+  ],
+  "pazar_tf_id": [],
+  "comment": "Data is from Taipale HTSELEX DBD (2013)",
+  "remap_tf_name": "PROX1",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "unibind": "1",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "21040746"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q92786"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0199.1",
+    "base_id": "TFFM0199",
+    "version": 1,
+    "log_p_1st_order": 503.252,
+    "log_p_detailed": 548.464,
+    "experiment_name": "GSE60390.prox1.sw480",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0199.1/"
+  }
+}

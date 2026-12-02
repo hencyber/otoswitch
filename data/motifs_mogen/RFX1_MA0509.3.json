@@ -1,0 +1,126 @@
+{
+  "factor": "RFX1",
+  "family": [
+    "RFX-related factors"
+  ],
+  "why": "RFX-kandidat f\u00f6r kokle\u00e4ra st\u00f6djeceller",
+  "matrix_id": "MA0509.3",
+  "name": "RFX1",
+  "base_id": "MA0509",
+  "version": 3,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0509.3.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0509/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      1186.0,
+      18.0,
+      0.0,
+      31.0,
+      3217.0,
+      1.0,
+      1.0,
+      15535.0,
+      9.0,
+      1408.0,
+      2615.0,
+      535.0,
+      13432.0,
+      15535.0,
+      0.0,
+      2565.0
+    ],
+    "C": [
+      8736.0,
+      1.0,
+      6.0,
+      719.0,
+      60.0,
+      12767.0,
+      14060.0,
+      3.0,
+      20.0,
+      2.0,
+      33.0,
+      10692.0,
+      1.0,
+      4.0,
+      15535.0,
+      6622.0
+    ],
+    "G": [
+      6799.0,
+      15535.0,
+      3.0,
+      3.0,
+      12318.0,
+      37.0,
+      1.0,
+      24.0,
+      5.0,
+      14127.0,
+      12920.0,
+      68.0,
+      694.0,
+      6.0,
+      0.0,
+      8913.0
+    ],
+    "T": [
+      2641.0,
+      0.0,
+      15535.0,
+      15535.0,
+      559.0,
+      2768.0,
+      1475.0,
+      10.0,
+      15535.0,
+      1.0,
+      1.0,
+      4843.0,
+      2103.0,
+      2.0,
+      18.0,
+      1238.0
+    ]
+  },
+  "class": [
+    "Fork head/winged helix factors"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "28473536",
+    "28473536"
+  ],
+  "pazar_tf_id": [],
+  "remap_tf_name": "RFX1",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "type": "ChIP-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "28473536",
+    "28473536"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P48743"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0733.1",
+    "base_id": "TFFM0733",
+    "version": 1,
+    "log_p_1st_order": 23997.1,
+    "log_p_detailed": 24637.0,
+    "experiment_name": "REMAP_2022_Hsapiens",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0733.1/"
+  }
+}

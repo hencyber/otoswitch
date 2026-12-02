@@ -1,0 +1,81 @@
+{
+  "factor": "NR2F2",
+  "family": [
+    "RXR-related receptors (NR2)"
+  ],
+  "why": "AGGTCA-kandidat, COUP-TFII",
+  "matrix_id": "MA1111.2",
+  "name": "NR2F2",
+  "base_id": "MA1111",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1111.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1111/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      1788.0,
+      2084.0,
+      37.0,
+      33.0,
+      17.0,
+      30.0,
+      2111.0
+    ],
+    "C": [
+      37.0,
+      15.0,
+      16.0,
+      12.0,
+      22.0,
+      1978.0,
+      16.0
+    ],
+    "G": [
+      173.0,
+      82.0,
+      2108.0,
+      2132.0,
+      30.0,
+      26.0,
+      43.0
+    ],
+    "T": [
+      206.0,
+      23.0,
+      43.0,
+      27.0,
+      2135.0,
+      170.0,
+      34.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "1324415"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "914.956",
+  "remap_tf_name": "NR2F2",
+  "source": "29126285",
+  "tax_group": "vertebrates",
+  "type": "ChIP-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "1324415"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P24468"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

@@ -1,0 +1,129 @@
+{
+  "factor": "RARA",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, retinsyrareceptor alfa",
+  "matrix_id": "MA0730.1",
+  "name": "RARA",
+  "base_id": "MA0730",
+  "version": 1,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0730.1.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0730/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      1089.0,
+      0.0,
+      0.0,
+      6.0,
+      10.0,
+      1391.0,
+      301.0,
+      213.0,
+      147.0,
+      972.0,
+      1015.0,
+      1126.0,
+      2.0,
+      1.0,
+      8.0,
+      4.0,
+      1486.0
+    ],
+    "C": [
+      24.0,
+      0.0,
+      2.0,
+      11.0,
+      1980.0,
+      16.0,
+      397.0,
+      432.0,
+      677.0,
+      118.0,
+      17.0,
+      16.0,
+      0.0,
+      7.0,
+      11.0,
+      1923.0,
+      3.0
+    ],
+    "G": [
+      313.0,
+      1488.0,
+      1451.0,
+      17.0,
+      9.0,
+      11.0,
+      84.0,
+      584.0,
+      157.0,
+      198.0,
+      348.0,
+      269.0,
+      1455.0,
+      1440.0,
+      13.0,
+      26.0,
+      25.0
+    ],
+    "T": [
+      0.0,
+      2.0,
+      71.0,
+      1143.0,
+      21.0,
+      2.0,
+      581.0,
+      223.0,
+      502.0,
+      228.0,
+      7.0,
+      1.0,
+      4.0,
+      35.0,
+      1131.0,
+      22.0,
+      10.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "15019979"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "RARA",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "15019979"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P10276"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0777.1",
+    "base_id": "TFFM0777",
+    "version": 1,
+    "log_p_1st_order": 806.287,
+    "log_p_detailed": 845.465,
+    "experiment_name": "REMAP_2020_Mmusculus",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0777.1/"
+  }
+}

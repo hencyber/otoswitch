@@ -1,0 +1,81 @@
+{
+  "factor": "ATF3",
+  "family": [
+    "Fos-related"
+  ],
+  "why": "bZIP / AP-1-relaterad stress/mognadsfaktor",
+  "matrix_id": "MA1988.2",
+  "name": "Atf3",
+  "base_id": "MA1988",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1988.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1988/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      581.0,
+      1561.0,
+      53318.0,
+      2262.0,
+      2338.0,
+      5421.0,
+      52046.0
+    ],
+    "C": [
+      669.0,
+      443.0,
+      356.0,
+      45670.0,
+      504.0,
+      46610.0,
+      673.0
+    ],
+    "G": [
+      357.0,
+      48774.0,
+      471.0,
+      4498.0,
+      1365.0,
+      574.0,
+      1086.0
+    ],
+    "T": [
+      53085.0,
+      3914.0,
+      547.0,
+      2262.0,
+      50485.0,
+      2087.0,
+      887.0
+    ]
+  },
+  "class": [
+    "Basic leucine zipper factors (bZIP)"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "27146783"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "3679.73",
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "Atf3",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "27146783"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "Q60765"
+  ],
+  "species": [
+    {
+      "tax_id": 10090,
+      "name": "Mus musculus"
+    }
+  ],
+  "tffm": null
+}

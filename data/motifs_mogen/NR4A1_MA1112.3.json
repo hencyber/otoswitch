@@ -1,0 +1,84 @@
+{
+  "factor": "NR4A1",
+  "family": [
+    "NGFI-B-related receptors (NR4)"
+  ],
+  "why": "AGGTCA-kandidat, Nur77",
+  "matrix_id": "MA1112.3",
+  "name": "NR4A1",
+  "base_id": "MA1112",
+  "version": 3,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1112.3.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1112/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      14313.0,
+      15268.0,
+      15684.0,
+      427.0,
+      300.0,
+      365.0,
+      70.0,
+      15126.0
+    ],
+    "C": [
+      236.0,
+      117.0,
+      62.0,
+      92.0,
+      166.0,
+      824.0,
+      14949.0,
+      151.0
+    ],
+    "G": [
+      823.0,
+      333.0,
+      128.0,
+      12434.0,
+      14964.0,
+      1358.0,
+      151.0,
+      329.0
+    ],
+    "T": [
+      555.0,
+      209.0,
+      53.0,
+      2974.0,
+      497.0,
+      13380.0,
+      757.0,
+      321.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "12082103"
+  ],
+  "pazar_tf_id": [],
+  "remap_tf_name": "NR4A1",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "type": "ChIP-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "12082103"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P22736"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}
