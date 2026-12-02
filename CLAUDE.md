@@ -161,3 +161,31 @@ Praktiskt:
    ΔSOX-ablationen utan att någon ser det. Referensimplementationen behålls som facit i testet.
 4. **Byt aldrig mätimplementation mitt i en pågående körning.** Kör klart, byt, kör nästa. Annars
    är körningen inte reproducerbar.
+
+## 15. Ett test får aldrig bero på vad som råkar ligga nedladdat
+
+Den 2 december 2026 föll CI för första gången i projektet, på två tester som gick 171/171
+lokalt. De byggde på `kontrollera_indatafiler() == []` — sant endast om de elva
+gitignorerade indatafilerna fanns på disk. De prövade alltså om datan var nedladdad, inte om
+spärren fungerade. På den här maskinen var assertionen alltid sann och kunde därför aldrig
+falla.
+
+Det är regel 13:s feltyp flyttad ner i testlagret: formellt riktig assertion, fel storhet.
+Skillnaden är att den här varianten är **osynlig för den vanliga kontrollen**, eftersom den
+som skriver testet nästan alltid har datan.
+
+**Regel:** ett test provar koden, aldrig miljön.
+
+1. **Bygg indatan i testet.** Behöver ett test filer, skapa dem i `tmp_path` och peka
+   modulens sökvägskonstanter dit. Ett komplett påhittat träd prövar spärren hårdare än det
+   riktiga, därför att du kan ta bort precis en fil och kräva precis det svaret.
+2. **Skippa, om datan verkligen krävs.** Repot har mönstret: 15 tester skippar när data
+   saknas. Ett test som inte går att göra hermetiskt ska skippa — inte falla, och framför
+   allt inte passera av fel skäl.
+3. **Verifiera i ett datafritt träd, inte i projektkatalogen.** `git ls-files | tar` ger en
+   kopia med enbart spårade filer, vilket är exakt CI:s villkor. Att köra om sviten där du
+   står kan per definition inte upptäcka den här feltypen. Visa att den gamla versionen
+   faller i den kopian och den nya går igenom — annars är orsakssambandet förmodat.
+
+`ci.yml` säger det redan, och det gäller: testerna ska gå att köra av vem som helst som
+klonar repot.
