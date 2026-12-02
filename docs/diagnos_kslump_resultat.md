@@ -39,6 +39,15 @@ Båda kontrollerna beter sig som de ska:
 
 > **Modellen når inte `0,85` ens på de sekvenser den tränats på.**
 
+> **RÄTTELSE 2026-12-02** (`docs/mal_vs_komposition_resultat.md` avsnitt 3): formuleringen
+> ovan är missvisande och slutsatsen "tak" var för vid. Modellen hade sett dessa fönster
+> **med regressionsmål**, men aldrig tränats på *denna diskriminering*. När samma förtränade
+> vikter finjusteras på uppgiften stiger AUROC till **`0,8548`** — över `0,85`. Taket var
+> alltså en egenskap hos den **frysta** modellen, inte hos arkitekturen och inte hos
+> sekvensen. Listan "vad detta utesluter" nedan gäller därför inte som den står: den uteslöt
+> åtgärder på fel grund. Det som mätningen faktiskt visade står kvar — skillnaden mellan sett
+> och osett är liten, alltså ingen överanpassning.
+
 Trainarmens övre konfidensgräns är `0,806`, alltså under kravet. Med `n = 530` är den punkten
 väl upplöst (`SE = 0,0124`); kravet `0,85` ligger `5,5` standardfel över det uppmätta värdet.
 Skillnaden mellan sett och osett är `0,0345` — mindre än `val`-armens eget halva
