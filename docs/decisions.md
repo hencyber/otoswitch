@@ -1942,3 +1942,31 @@ Tidigare resultat som använt GSE224563 (`O4_EXT_MOGNAD`, `B2_NGUYEN_RETENTION`)
 dagar och gett en modell tränad mot något vars egna replikat är överens till `ρ = 0,22`.
 GSE224563 förblir dessutom oberoende valideringsmängd, eftersom den aldrig blev träningsdata.
 **Mät målet innan du tränar mot det.**
+
+## 2026-12-02 — GSE310785: N1 passerade, N2 föll på min egen definition
+
+`docs/notch_subpop_resultat.md`, förregistrering `9eca0ee`, skript `9dca3f5`,
+resultat `results/grind_notch_subpop_20261202-172139.json`. 410 MB hämtat med sha256.
+
+`N1` **PASS** (`36 833` respektive `21 164` stödjeceller — mot `396–754` celler *totalt* i
+P70-grinden). `N2` **FAIL** (`68` mot `32`, `OR = 1,22`, `p = 0,204`).
+
+**Två fel, båda mina.** (a) Argmax över råa markörmedelvärden annoterade `96,8 %` av cellerna
+som stödjecell och gav **noll** Schwannceller i tre av fyra prov; `score_genes` ger
+`3 105–3 832` Schwannceller per prov. Samma fel som dokumenterades vid P70 2026-11-24.
+(b) `N2` krävde stödjecellsidentitet **och** påslaget hårcellsprogram, men en konverterande
+cell slutar per definition se ut som en stödjecell — kriteriet valde en tunn skiva mitt i
+övergången. Trettonde gången ett förregistrerat kriterium mäter fel storhet.
+
+Diagnos (regel 12, ej kriterium): andelen celler med `Atoh1 > 0` och `Pou4f3 > 0` är
+`1,310 %` i CompE mot `1,120 %` i DMSO, `OR = 1,17`, `p = 0,0225` — rätt riktning, under
+`α = 0,01`, liten effekt. Motsägelse som står utskriven: korrigerad annotering ger **fler**
+hårceller i DMSO_rep1 (`3 022`) än i CompE (`1 007`, `688`), vilket är motsatsen till väntat.
+
+**Beslut:** inga fler definitionsjusteringar — det vore statistikshopping. Författarnas egen
+cellannotering finns inte i GEO-serien; den ska hämtas ur artikelns tilläggsmaterial innan
+`P1`/`P2` körs, så att de prövar oraklet och inte vår förmåga att återskapa deras klustring.
+
+**Lärdom:** en markörpanel som argmax:as över råa medelvärden mäter vilken uppsättning som
+har högst baslinje, inte vilken celltyp klustret är. Använd baslinjekorrigerad poängsättning.
+Detta är andra gången samma fel kostar en grind.
