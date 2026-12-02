@@ -1,0 +1,58 @@
+{
+  "test": "Avgorbarhet hos de fallna kriterierna i orakel_300",
+  "kalla": "orakel_300_eval_20261202-150245.json",
+  "git_commit": "2e20173",
+  "timestamp_utc": "2026-12-02T14:50:26+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "ingen_ny_modellkorning": true,
+  "O1_arm_B": {
+    "n": 263,
+    "effekt": 0.081,
+    "halvbredd": 0.1634,
+    "kravd_effekt_for_att_utesluta_noll": 0.1634,
+    "vantad_effekt_enligt_punkt6": 0.0999,
+    "krav_delat_med_vantat": 1.64,
+    "n_for_80_procent_styrka": 1659,
+    "slumpfonster_som_kravs": 126126,
+    "sqrt_n_skalning_kvot": 0.931
+  },
+  "O3": [
+    {
+      "test": "vs_K_slump_300",
+      "auroc": 0.7474,
+      "krav": 0.85,
+      "n_pos": 46,
+      "n_neg": 230,
+      "se": 0.0439,
+      "standardfel_till_krav": 2.34
+    },
+    {
+      "test": "vs_K_blandad_300",
+      "auroc": 0.825,
+      "krav": 0.8,
+      "n_pos": 46,
+      "n_neg": 230,
+      "se": 0.039,
+      "standardfel_till_krav": -0.64
+    },
+    {
+      "test": "vs_M_TRANSIENT_TEST",
+      "auroc": 0.7347,
+      "krav": 0.65,
+      "n_pos": 46,
+      "n_neg": 44,
+      "se": 0.0525,
+      "standardfel_till_krav": -1.61
+    },
+    {
+      "test": "vs_BRAIN_open",
+      "auroc": 0.6343,
+      "krav": 0.7,
+      "n_pos": 46,
+      "n_neg": 3769,
+      "se": 0.0444,
+      "standardfel_till_krav": 1.48
+    }
+  ]
+}
