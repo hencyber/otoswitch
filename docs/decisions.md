@@ -1994,3 +1994,49 @@ rapporten tillsammans med punkt 6:s degradering.
 
 **Lärdom:** per-prov-toppanrop i 10x ARC kan inte summeras på identitet. Kontrollera
 överlappet mellan toppmängder innan en pseudobulkplan läggs, inte efter.
+
+## 2026-12-02 — `P1` passerade, `P2` föll på sin egen riktning
+
+`docs/notch_subpop_resultat.md`, förregistrering `9eca0ee` + `T6` `3488327`, skript
+`054290f`, resultat `results/notch_p1p2_20261202-223458.json`. `chr6`/`chr18` orörda.
+
+**`P1` PASS.** Oraklet (`results/planb/model_best.pt`) överför till 10x-multiome-scATAC
+från ett annat labb, `ρ = 0,3462` [+0,3263; +0,3659] på `chr13`/`chr9`, `n = 7 882`. Alla
+fyra kontrollarmar slås med parad bootstrap.
+
+**`T6`:s siffra:** `ρ_train = 0,3559` mot `ρ_val = 0,3462`. Memoreringen av oraklets
+träningsfönster blåser upp talet med `0,0097`. Läckan fanns i uppställningen men inte i
+utfallet — och det kunde ingen veta i förväg. Spärren kostade ingenting och gjorde talet
+tolkbart. Den tidigare externa valideringen (`GSE157398`, `ρ = 0,459`) beräknades över alla
+kromosomer och bär alltså samma, nu kvantifierade, uppblåsning.
+
+**`P2` FAIL — och kriteriet mätte fel sak.** Klass 2-kärnorna är `−0,5815` i
+`log2(tDC_CompE/SC_DMSO)`, mot `−0,2052` för GC-matchad kontroll.
+
+Tre förklaringar prövades före tolkning (`scripts/notch_p2_diagnos.py`, `4c861c0`):
+
+1. **Urvalsartefakt:** nej. Ommatchning på `SC_DMSO`-signal i stället för GC ger `−0,3760`
+   mot `−0,3763`. Korrelationen signal/log-kvot i poolen är `−0,0540`.
+2. **Baslinjen:** klass 2 var redan öppet i `SC_DMSO` vid P0 (`0,7702` mot poolens
+   `0,5028`). Felscenariot förutsatte en stängd utgångspunkt.
+3. **Regionmängdens definition:** villkor 4 i `klass2_genomtackande_prereg.md` (`ef05308`)
+   är SC-selektivitet. `P2` bad SC-identitetselement att öppnas mer i celler som lämnar
+   SC-identitet.
+
+Regel 13:s feltyp igen, men en ny variant: riktningen ärvdes från **regionmängdens egen
+definition**, inte från en tröskel. Kriteriet var formellt korrekt och skrivet i god tro.
+Det förregistrerade felscenariot fångade det inte, eftersom scenariot självt byggde på den
+felaktiga premissen att elementen var stängda vid utgångspunkten. Lärdom: när ett kriterium
+jämför en regionmängd mellan två celltillstånd, skriv ut vad mängdens **definition** redan
+säger om den jämförelsen — annars är riktningen bestämd innan biologin får ett ord med.
+
+**Vad körningen visade i stället.** Klass 2-definitionen replikerar i oberoende data
+(`SC_DMSO/HC_DMSO`: `+1,5856` mot poolens `+0,0895`, `p ≈ 4 × 10⁻²⁵³`) — första gången
+mängden prövats mot data den inte härletts ur. Den konverterande cellen ligger mellan
+stödjecell och hårcell på klass 2-axeln (`SC → tDC` `+0,58`, `tDC → HC` `+0,79`). Och: vid
+P0 är klass 2 öppet i stödjeceller som ändå inte konverterar utan Notch-hämning (`rDC`
+`0,44 %` i DMSO mot `5,69 %` i CompE), så **öppet klass 2 är inte tillräckligt för
+konvertering**. Det är en begränsning för AP3:s designlogik, inte ett avfärdande av den.
+
+`N2` och `P2` står kvar som FAIL. `orakel_300` står kvar som `NO-GO`. Inget sägs om vuxna
+celler; explantaten är P0.

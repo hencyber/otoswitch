@@ -1,0 +1,60 @@
+{
+  "test": "Post hoc-diagnos av P2",
+  "post_hoc": true,
+  "git_commit": "4c861c0",
+  "genome_build": "mm10",
+  "timestamp_utc": "2026-12-02T21:39:00+00:00",
+  "contains_alphagenome_output": false,
+  "A_baslinjematchad_kontroll": {
+    "n_klass2": 2607,
+    "n_kontroll": 2607,
+    "median_SC_klass2": 0.7702,
+    "median_SC_kontroll": 0.7702,
+    "median_delta_klass2": -0.5815,
+    "median_delta_kontroll": -0.2055,
+    "skillnad": -0.376,
+    "ci": [
+      -0.4472,
+      -0.2685
+    ],
+    "rho_signal_mot_logkvot_i_pool": -0.054
+  },
+  "B_baslinje_i_SC_DMSO": {
+    "median_signal_klass2": 0.7702,
+    "median_signal_pool": 0.5028,
+    "andel_klass2_over_poolens_median": 0.6793,
+    "andel_klass2_over_poolens_75e": 0.3617,
+    "gc_klass2": 0.4807,
+    "gc_pool": 0.4999
+  },
+  "C_sc_identitet": {
+    "SC_DMSO_vs_HC_DMSO": {
+      "n_klass2": 2625,
+      "median_log2_klass2": 1.5856,
+      "median_log2_pool": 0.0895,
+      "skillnad": 1.4962,
+      "wilcoxon_p": 3.963375217456511e-253
+    },
+    "SC_CompE_vs_HC_CompE": {
+      "n_klass2": 2779,
+      "median_log2_klass2": 1.1032,
+      "median_log2_pool": 0.0184,
+      "skillnad": 1.0848,
+      "wilcoxon_p": 8.623749740521311e-259
+    },
+    "SC_DMSO_vs_tDC_CompE": {
+      "n_klass2": 2607,
+      "median_log2_klass2": 0.5815,
+      "median_log2_pool": 0.1309,
+      "skillnad": 0.4506,
+      "wilcoxon_p": 5.21250223788992e-91
+    },
+    "tDC_CompE_vs_HC_DMSO": {
+      "n_klass2": 724,
+      "median_log2_klass2": 0.7943,
+      "median_log2_pool": -0.0385,
+      "skillnad": 0.8328,
+      "wilcoxon_p": 6.729771540898443e-44
+    }
+  }
+}

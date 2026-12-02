@@ -1,0 +1,245 @@
+{
+  "test": "P1/P2 pa forfattarnas cellindelning (GSE310785 + gEAR)",
+  "prereg_commit": "3488327",
+  "git_commit": "054290f",
+  "timestamp_utc": "2026-12-02T21:31:09+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "orakel": "results/planb/model_best.pt",
+  "device": "cuda",
+  "pseudobulk_djup": {
+    "HC_DMSO": {
+      "celler": 238,
+      "rakningar": 1492972
+    },
+    "SC_DMSO": {
+      "celler": 881,
+      "rakningar": 7519024
+    },
+    "HC_CompE": {
+      "celler": 671,
+      "rakningar": 4062162
+    },
+    "SC_CompE": {
+      "celler": 1632,
+      "rakningar": 10851733
+    },
+    "tDC_CompE": {
+      "celler": 139,
+      "rakningar": 889796
+    }
+  },
+  "min_rakningar": 20,
+  "uteslutna_chroms": [
+    "chr6",
+    "chr18"
+  ],
+  "P1": {
+    "max_val": {
+      "n_fonster": 7882,
+      "rho": 0.3462,
+      "ci": [
+        0.3263,
+        0.3659
+      ],
+      "rho_permutation": -0.008,
+      "kontroller": {
+        "kontroll_naiv": {
+          "rho": -0.1082,
+          "parad_marginal": 0.2382,
+          "ci": [
+            0.2074,
+            0.2703
+          ],
+          "slar": true
+        },
+        "kontroll_fel_kontrast": {
+          "rho": -0.1393,
+          "parad_marginal": 0.2073,
+          "ci": [
+            0.182,
+            0.2352
+          ],
+          "slar": true
+        },
+        "kontroll_gc": {
+          "rho": -0.1489,
+          "parad_marginal": 0.1973,
+          "ci": [
+            0.1725,
+            0.2211
+          ],
+          "slar": true
+        },
+        "kontroll_permutation": {
+          "rho": -0.008,
+          "slar": true
+        }
+      },
+      "kriterium": true
+    },
+    "max_train": {
+      "n_fonster": 64267,
+      "rho": 0.3559,
+      "ci": [
+        0.3493,
+        0.3639
+      ],
+      "rho_permutation": -0.002,
+      "kontroller": {
+        "kontroll_naiv": {
+          "rho": -0.0793,
+          "parad_marginal": 0.2764,
+          "ci": [
+            0.2653,
+            0.2871
+          ],
+          "slar": true
+        },
+        "kontroll_fel_kontrast": {
+          "rho": -0.1222,
+          "parad_marginal": 0.2336,
+          "ci": [
+            0.2244,
+            0.2421
+          ],
+          "slar": true
+        },
+        "kontroll_gc": {
+          "rho": -0.1443,
+          "parad_marginal": 0.2117,
+          "ci": [
+            0.2028,
+            0.2205
+          ],
+          "slar": true
+        },
+        "kontroll_permutation": {
+          "rho": -0.002,
+          "slar": true
+        }
+      },
+      "kriterium": true
+    },
+    "alla_val": {
+      "n_fonster": 9334,
+      "rho": 0.2982,
+      "ci": [
+        0.2775,
+        0.3172
+      ],
+      "rho_permutation": 0.0085,
+      "kontroller": {
+        "kontroll_naiv": {
+          "rho": -0.1139,
+          "parad_marginal": 0.1847,
+          "ci": [
+            0.1529,
+            0.2173
+          ],
+          "slar": true
+        },
+        "kontroll_fel_kontrast": {
+          "rho": -0.1438,
+          "parad_marginal": 0.1544,
+          "ci": [
+            0.1304,
+            0.1784
+          ],
+          "slar": true
+        },
+        "kontroll_gc": {
+          "rho": -0.1433,
+          "parad_marginal": 0.1547,
+          "ci": [
+            0.1301,
+            0.1787
+          ],
+          "slar": true
+        },
+        "kontroll_permutation": {
+          "rho": 0.0085,
+          "slar": true
+        }
+      },
+      "kriterium": true
+    },
+    "alla_train": {
+      "n_fonster": 76937,
+      "rho": 0.3048,
+      "ci": [
+        0.2974,
+        0.3116
+      ],
+      "rho_permutation": 0.0069,
+      "kontroller": {
+        "kontroll_naiv": {
+          "rho": -0.0911,
+          "parad_marginal": 0.2135,
+          "ci": [
+            0.2028,
+            0.2239
+          ],
+          "slar": true
+        },
+        "kontroll_fel_kontrast": {
+          "rho": -0.1236,
+          "parad_marginal": 0.1811,
+          "ci": [
+            0.1727,
+            0.1902
+          ],
+          "slar": true
+        },
+        "kontroll_gc": {
+          "rho": -0.1397,
+          "parad_marginal": 0.1652,
+          "ci": [
+            0.1574,
+            0.1734
+          ],
+          "slar": true
+        },
+        "kontroll_permutation": {
+          "rho": 0.0069,
+          "slar": true
+        }
+      },
+      "kriterium": true
+    }
+  },
+  "P2": {
+    "max": {
+      "n_klass2_fonster": 2607,
+      "n_pool": 60546,
+      "gc_mal_medel": 0.4807,
+      "gc_kontroll_medel": 0.4807,
+      "median_delta_klass2": -0.5815,
+      "median_delta_kontroll": -0.2052,
+      "wilcoxon_klass2_p": 5.21250223788992e-91,
+      "wilcoxon_kontroll_p": 6.786915192439717e-09,
+      "skillnad_mot_kontroll": -0.3763,
+      "skillnad_ci": [
+        -0.4453,
+        -0.2638
+      ],
+      "kriterium": false
+    },
+    "alla": {
+      "n_klass2_fonster": 3045,
+      "n_pool": 72681,
+      "gc_mal_medel": 0.4808,
+      "gc_kontroll_medel": 0.4808,
+      "median_delta_klass2": -0.5175,
+      "median_delta_kontroll": -0.2155,
+      "wilcoxon_klass2_p": 4.730855429304021e-99,
+      "wilcoxon_kontroll_p": 1.0653947893408839e-11,
+      "skillnad_mot_kontroll": -0.302,
+      "skillnad_ci": [
+        -0.3768,
+        -0.2312
+      ],
+      "kriterium": false
+    }
+  }
+}

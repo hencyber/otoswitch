@@ -139,6 +139,19 @@ inte att skriva är kriteriet inte genomtänkt, och ska inte låsas.
 Motivera kriteriet biologiskt, inte bara matematiskt. En tröskel som bara har en siffra bakom
 sig är en gissning med auktoritet.
 
+**Tillägg 2026-12-02: riktningen kan vara bestämd av regionmängdens definition.** `P2` krävde
+att klass 2-kärnorna skulle vara *mer* öppna i den konverterande cellen än i stödjecellen.
+Men villkor 4 i klass 2-definitionen är SC-selektivitet — mängden är konstruerad som
+stödjecellselement stängda i hårceller. Kriteriet bad alltså SC-element att öppnas mer i
+celler som lämnar SC-identitet. Felscenariot fångade det inte, eftersom scenariot självt
+antog att elementen var stängda vid utgångspunkten; de var öppna, för explantaten är P0 och
+klass 2 är öppet då.
+
+Jämför en regionmängd mellan två celltillstånd? **Skriv då ut vad mängdens egen definition
+redan säger om just den jämförelsen, och mät utgångsnivån innan kriteriet låses.** Annars är
+riktningen avgjord före biologin — och ett felscenario som ärver samma premiss kan inte
+upptäcka det.
+
 ## 14. GPU först — men uppmätt, inte antaget
 
 Allt numeriskt arbete som kan köras på GPU ska köras där. En körning som står och väntar på en

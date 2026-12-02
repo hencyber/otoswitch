@@ -210,3 +210,44 @@ toppar (`ρ` faller `0,1057`) gäller ovanpå det som mäts här.
 300 bp-ensemblen. Skälet är att det är den modell vars överföring till ett annat labb redan
 är uppmätt (GSE157398, `ρ = 0,459`), och `P1` frågar just om överföring. 300 bp-ensemblen
 rapporteras som sekundär beskrivning utan kriterium.
+
+## T6. Läckagespärr: `P1` får inte mätas på oraklets träningsfönster
+
+Skrivet 2026-12-02, **före** varje beräkning av `P1` eller `P2`. Detta är en **skärpning**
+av `P1`, inte en lättnad: kriteriet blir svårare att passera, och motivet beror inte på
+något tal som ännu är beräknat.
+
+**Problemet T5 skapade.** T5 låste aggregeringen till `data/processed/peak_matrix.parquet`.
+Men det är exakt den matris `results/planb/model_best.pt` tränades på, och dess
+`train`-fönster (`409 680` av `505 637`) bär modellens memorerade `P1SC`/`P1HC`-värden. En
+hög `ρ` mot GSE310785 skulle då delvis mäta memorering av GSE150010:s kontrast, eftersom de
+två datamängdernas SC/HC-kontrast är korrelerade med varandra. Det är projektregel 5:s
+läcka, och den uppstår av koordinatsystemet — inte av något vi gör med cellerna.
+
+Byte av koordinatsystem löser det inte. Läckan sitter på genomisk position, inte på
+intervallidentitet: varje koklearopp som överlappar ett träningsfönster bär samma
+memorering. Endast kromosomuppdelningen stänger den.
+
+**Låst beslut:** `P1`:s kriterium beräknas **enbart på valideringskromosomerna
+`chr13`/`chr9`** (`49 575` fönster före täckningskrav).
+
+- `train`-skiktet beräknas och **rapporteras som diagnostik**, aldrig som kriterium.
+  Skillnaden `ρ_train − ρ_val` är ett direkt mått på hur mycket memoreringen blåser upp
+  talet, och den siffran är värd att ha.
+- `chr6`/`chr18` **utesluts helt** ur den här körningen. Testmängdens budget
+  (`decisions.md`, 2026-12-02) står kvar oförbrukad på två användningar. Ett tredje uttag
+  ska förregistreras för sin egen skull, inte smygas in som bieffekt av ett byte av
+  underlag.
+
+**Vad `val` inte är.** `chr13`/`chr9` valde checkpoint genom early stopping. Det är en
+selektion över epoker på en skalär, alltså en liten och avgränsad uppblåsning — inte
+oberoende i strikt mening. Det skrivs i rapporten; det påstås inte vara en undanhållen
+mängd.
+
+> *Detta kriterium misslyckas om* `ρ_val` inte skiljer sig från noll medan `ρ_train` är
+> tydligt positiv. Då är den uppmätta överföringen memorering, och `P1` ska falla — vilket
+> den inte hade gjort med T5:s ursprungliga fönstermängd.
+
+**`P2` berörs inte.** Där jämförs två uppmätta populationer (`tDC_CompE` mot `SC_DMSO`) utan
+att någon modell är inblandad, så oraklets träningsmängd är irrelevant. `P2` beräknas över
+alla autosomer utom `chr6`/`chr18`, som utesluts av samma budgetskäl.
