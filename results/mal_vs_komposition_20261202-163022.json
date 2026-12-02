@@ -1,0 +1,115 @@
+{
+  "test": "Malet mot kompositionen (T1, T2)",
+  "prereg_commit": "d9a6a82",
+  "git_commit": "9beb961",
+  "timestamp_utc": "2026-12-02T15:30:22+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "seeds": [
+    20261122,
+    20261123,
+    20261124
+  ],
+  "n_folds": 4,
+  "k": 6,
+  "n_kmer_sardrag": 2080,
+  "n_bootstrap": 2000,
+  "n_positiva": 530,
+  "n_negativa": 2646,
+  "armar": {
+    "A_fryst": {
+      "auroc": 0.7819,
+      "ci95": [
+        0.761,
+        0.8016
+      ]
+    },
+    "A_prim": {
+      "auroc": 0.8548,
+      "ci95": [
+        0.8366,
+        0.8716
+      ]
+    },
+    "B": {
+      "auroc": 0.8547,
+      "ci95": [
+        0.8363,
+        0.8716
+      ]
+    },
+    "C_kmer": {
+      "auroc": 0.7448,
+      "ci95": [
+        0.722,
+        0.7671
+      ]
+    }
+  },
+  "D_tidigare_auroc": 0.6947,
+  "kmer_val_per_fold": [
+    {
+      "fold": 0,
+      "vald_C": 0.01,
+      "inre_auroc": {
+        "0.01": 0.7449,
+        "0.1": 0.7299,
+        "1.0": 0.7232,
+        "10.0": 0.7197
+      }
+    },
+    {
+      "fold": 1,
+      "vald_C": 0.01,
+      "inre_auroc": {
+        "0.01": 0.729,
+        "0.1": 0.7131,
+        "1.0": 0.7074,
+        "10.0": 0.7047
+      }
+    },
+    {
+      "fold": 2,
+      "vald_C": 0.01,
+      "inre_auroc": {
+        "0.01": 0.7362,
+        "0.1": 0.7199,
+        "1.0": 0.7134,
+        "10.0": 0.7098
+      }
+    },
+    {
+      "fold": 3,
+      "vald_C": 0.01,
+      "inre_auroc": {
+        "0.01": 0.7141,
+        "0.1": 0.6939,
+        "1.0": 0.6856,
+        "10.0": 0.6812
+      }
+    }
+  ],
+  "basta_djupa_arm": "A_prim",
+  "T1_B_minus_Aprim": {
+    "diff": -0.0,
+    "ci95": [
+      -0.0083,
+      0.0086
+    ]
+  },
+  "T2_djup_minus_kmer": {
+    "diff": 0.11,
+    "ci95": [
+      0.0864,
+      0.1326
+    ]
+  },
+  "kontroll_gc": 0.5008,
+  "prereg_criteria": {
+    "T1_malet_var_flaskhalsen": false,
+    "T2_djupt_slar_kmer": true
+  },
+  "slutsats": "Malet var inte flaskhalsen, men sekvensen bar mer an sammansattning",
+  "random_seed": 20261122
+}

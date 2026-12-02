@@ -1855,3 +1855,30 @@ dinukleotidblandade sekvenser medan GC ensamt ger `0,5008`. Signalen är alltså
 **Nästa steg:** ny förregistrering där båda armarna utgår från **samma förtränade vikter**
 och endast målet skiljer (fryst sexkanalig `pred_P21cSC` mot finjusterat enkanaligt huvud).
 Inte "mer n tills det vänder" — borttagning av en confound som gör utfallet otolkbart.
+
+## 2026-12-02 — Målet var inte flaskhalsen; finjusteringen var det
+
+`docs/mal_vs_komposition_resultat.md`, förregistrering `d9a6a82`, skript `bd49288`/`9beb961`,
+resultat `results/mal_vs_komposition_20261202-163022.json`.
+
+`T1` **FAIL**: `B − A′ = −0,0000` [−0,0083; +0,0086]. Med samma förträning, fönster, steg och
+förstärkning spelar bytet från sexkanalig regression till binärt mål **ingen** roll.
+Verifierat att det inte är ett rörmokerifel (regel 12): armarna har olika poängskalor
+(`−0,45…3,99` mot `−10,57…14,58`) och `Spearman = 0,8577` mellan sig, men rangordnar lika bra.
+
+`T2` **PASS**: `+0,1100` [+0,0864; +0,1326]. Den djupa modellen slår en linjär modell på
+2 080 kanoniska 6-merer. Av k-mer-armens `0,7448` ligger `0,5491` i dinukleotidsammansättning.
+
+**Det viktigaste låg utanför båda kriterierna:** finjustering på uppgiften lyfte `0,7819` →
+`0,8548`, oavsett mål. Min tidigare diagnos kallade `0,78` ett tak och uteslöt åtgärder på den
+grunden. Det var för vitt: modellen hade sett fönstren med *regressionsmål*, aldrig tränats på
+*diskrimineringen*. Rättelse införd i `diagnos_kslump_resultat.md`.
+
+**`0,8548` är inte ett godkänt `O3`.** Det är out-of-fold på träningskromosomerna; den
+finjusterade modellen har aldrig mätts på `chr6`/`chr18`. Den frysta modellen föll `0,0345`
+från train till test; ett lika stort fall landar under kravet. `orakel_300` står kvar som
+`NO-GO`.
+
+**Testmängdens budget:** `chr6`/`chr18` har nu burit AP1-utvärderingen och `orakel_300`.
+En tredje prövning måste förregistrera hur upprepad användning vägs in. En undanhållen mängd
+som prövas om tillräckligt många gånger är inte längre undanhållen.
