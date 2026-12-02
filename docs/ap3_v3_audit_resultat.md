@@ -28,24 +28,24 @@ Alla 300 bp-kärnor bäddades in i den låsta `chr19`-flanken och poängsattes p
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`urval_30`** | 30 | 2,896 | 0,080 | **0,111** | 0,265 | −1,125 | **100,0 %** (30/30) | 56,7 % (17/30) | 60,0 % (18/30) |
 | **`godkanda_285`** | 285 | 2,446 | 0,066 | **0,083** | 0,223 | −1,210 | **97,2 %** (277/285) | **66,0 %** (188/285) | 68,4 % (195/285) |
-| **`klass2_4378`** | 4 378 | 1,181 | 0,058 | **0,130** | 0,348 | −1,223 | 96,6 % | 46,7 % | 50,0 % |
-| **`M_PERSIST_300bp`** | 591 | 0,372 | 0,064 | **0,120** | 0,215 | −0,762 | 95,1 % | 49,9 % | 54,7 % |
-| **`M_TRANSIENT_GC`** | 590 | 0,755 | 0,056 | **0,103** | 0,234 | −1,089 | 96,8 % | 62,0 % | 66,3 % |
-| **`K_blandad_300`** | 300 | 0,234 | 0,078 | **0,102** | 0,183 | −0,747 | 93,7 % | 66,7 % | 70,3 % |
-| **`K_slump_300`** | 300 | 0,725 | 0,141 | **0,378** | 0,502 | −0,382 | 95,3 % | 23,0 % | 24,3 % |
+| **`klass2_4378`** | 4 378 | 1,181 | 0,300 | **0,130** | 0,348 | −1,243 | 96,6 % | 46,7 % | 50,0 % |
+| **`M_PERSIST_300bp`** | 591 | 0,372 | 0,339 | **0,120** | 0,215 | −0,861 | 95,1 % | 49,9 % | 58,9 % |
+| **`M_TRANSIENT_GC`** | 590 | 0,755 | 0,283 | **0,103** | 0,234 | −1,254 | 96,8 % | 62,0 % | 67,5 % |
+| **`K_blandad_300`** | 300 | 0,234 | 0,333 | **0,102** | 0,183 | −0,790 | 93,7 % | 66,7 % | 75,3 % |
+| **`K_slump_300`** | 300 | 0,725 | 0,947 | **0,378** | 0,502 | −0,317 | 95,3 % | 23,0 % | 25,0 % |
 
 Per stratum (`n_sox` vid `0,80 × max`):
 
 | Stratum | `urval_30` (n) | P21cSC med | P21uSC med | `P21c < P21u` | `godkanda_285` (n) | P21cSC med | P21uSC med | `P21c < P21u` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **1 säte** | 8 | 0,102 | 0,333 | 100,0 % (8/8) | 8 | 0,102 | 0,333 | 100,0 % (8/8) |
-| **2 säten** | 10 | 0,089 | 0,224 | 100,0 % (10/10) | 46 | 0,073 | 0,208 | 100,0 % (46/46) |
-| **3 säten** | 12 | 0,122 | 0,275 | 100,0 % (12/12) | 231 | 0,084 | 0,229 | 96,5 % (223/231) |
+| **2 säten** | 10 | 0,092 | 0,199 | 100,0 % (10/10) | 46 | 0,073 | 0,208 | 100,0 % (46/46) |
+| **3 säten** | 12 | 0,159 | 0,295 | 100,0 % (12/12) | 231 | 0,084 | 0,229 | 96,5 % (223/231) |
 
 **Tolkning av `A1_P21_KOLLAPS` (FAIL):**
 1. Samtliga `30/30` våtlabbskandidater (`100,0 %`, binomial `p = 9,31e-10`) och `277/285` godkända (`97,2 %`, `p = 1,62e-71`) har lägre predikterad `P21cSC` än `P21uSC`, med en 26-faldig nedgång från `P1SC` (`2,896`) till `P21cSC` (`0,111`) i `urval_30`.
-2. Trots detta **faller** `A1_P21_KOLLAPS` formellt på `urval_30`: `17/30` (`56,7 %`, binomial `p = 0,292`) ligger under `M_PERSIST`-medianen `0,1203` (medianskillnad `−0,0097`, 95 %-CI `[−0,0529; +0,0418]`, Mann-Whitney `p = 0,338`), medan `godkanda_285` ligger signifikant lägre (`0,0831`, `66,0 %` under `0,1203`, `p = 3,82e-08`; medianskillnad `−0,0372`, 95 %-CI `[−0,0521; −0,0233]`).
-3. **Orakeldiagnos:** Lägg märke till att även de äkta `M_PERSIST_300bp`-kärnorna bara får `P21cSC = 0,120` i detta `SmallCNN`-orakel — lägre än GC-matchade slumpsekvenser `K_slump_300` (`0,378`, där även `P1HC` är högre: `0,141` mot `0,064`)! Att det nuvarande `SmallCNN`-oraklet underpredikterar `P21cSC` i `300 bp + fast neutral flank` innebär både att AP3 v3-kandidaterna saknar mogen kokleär signal (`0,083–0,111`) **och** att `P1SC/P1HC`-optimeringsoraklet i nuvarande form inte klarar att skilja mogna persistenta kärnor från bakgrund på `P21cSC`-kanalen (`0,120` vs `M_TRANSIENT_GC` `0,103`).
+2. Trots detta **faller** `A1_P21_KOLLAPS` formellt på `urval_30`: `17/30` (`56,7 %`, binomial `p = 0,292`) ligger under `M_PERSIST`-medianen `0,1203` (medianskillnad `−0,0097`, 95 %-CI `[−0,0529; +0,0418]`, Mann-Whitney `p = 0,338`), medan `godkanda_285` ligger signifikant lägre (`0,0831`, `66,0 %` under `0,1203`, `p = 3,82e-08`; medianskillnad `−0,0372`, 95 %-CI `[−0,0492; −0,0236]`).
+3. **Orakeldiagnos:** Lägg märke till att även de äkta `M_PERSIST_300bp`-kärnorna bara får `P21cSC = 0,120` i detta `SmallCNN`-orakel — lägre än GC-matchade slumpsekvenser `K_slump_300` (`0,378`, där även `P1HC` är högre: `0,947` mot `0,339`)! Att det nuvarande `SmallCNN`-oraklet underpredikterar `P21cSC` i `300 bp + fast neutral flank` innebär både att AP3 v3-kandidaterna saknar mogen kokleär signal (`0,083–0,111`) **och** att `P1SC/P1HC`-optimeringsoraklet i nuvarande form inte klarar att skilja mogna persistenta kärnor från bakgrund på `P21cSC`-kanalen (`0,120` vs `M_TRANSIENT_GC` `0,103`).
 
 ---
 
@@ -94,7 +94,7 @@ Ur `430 607` `train`-fönster gav distalfiltrering (`> 2 kb` från alla RefSeq-T
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | **`SOX2_MA0143.5`** | 300 bp, `0,65` | **32,5 %** | **43,4 %** | 48,5 % | 25,5 % | **0,63** | `1,23e-04` | **`1,11e-03`** |
 | **`SOX2_MA0143.5`** | 300 bp, `0,80` | **15,1 %** | **21,4 %** | 25,4 % | 12,7 % | **0,65** | `5,28e-03` | **`4,75e-02`** |
-| `HES1_MA1099.3` | 300 bp, `0,65` | **9,3 %** | 5,8 % | 5,6 % | 7,3 % | 1,68 | `2,70e-02` | `1,22e-01` |
+| `HES1_MA1099.3` | 300 bp, `0,65` | **9,3 %** | 5,8 % | 5,6 % | 7,3 % | 1,68 | `2,70e-02` | `1,21e-01` |
 | `HES1_MA1099.3` | 1 000 bp, `0,65` | **23,5 %** | 17,3 % | 16,4 % | 20,3 % | 1,47 | `9,26e-03` | `8,33e-02` |
 | `HEY1_MA0823.1` | 300 bp, `0,80` | 1,2 % | 0,2 % | 0,4 % | 0,7 % | 7,06 | `6,94e-02` | `2,27e-01` |
 | `ATOH1_MA1467.3` | 300 bp, `0,80` | 6,8 % | 5,9 % | 6,2 % | 7,6 % | 1,15 | `6,33e-01` | `9,50e-01` |
@@ -169,9 +169,9 @@ Kontrastkvoter:
 
 ### 2.4 Närmaste gener (`M_PERSIST` vs `M_TRANSIENT_GC`)
 
-- **`M_PERSIST`** (`591` fönster, `539` unika närmaste gener): medianavstånd till närmaste RefSeq-TSS **`23 028 bp`** (IQR `9 576 – 53 564 bp`). Vanligaste gener: `Cldn14` (4), `Il1b` (4), `Sipa1l1` (3), `Kalrn` (3), `Mxi1` (3), `Rell1` (3), `Gm19345` (3), `Mtus1` (3), följt av bl.a. `Erbb2` (2), `Ebf1` (2), `Btg1` (2), `Enah` (2), `Adcy10` (2). (`Cldn14` kodar ett tight-junction-protein i Cortis organs stödjeceller och `Erbb2` är en klassisk stödjecellsreceptor.)
-- **`M_TRANSIENT_GC`** (`590` fönster, `398` unika gener): medianavstånd **`49 848 bp`** (IQR `17 787 – 114 704 bp`), toppgener `Tram2` (9), `Kcnq5` (8), `Rp1` (7), `Xkr4` (6), `Sox17` (5), `St18` (5), `Myo1b` (5), `Col9a1` (5), `Prex2` (5), `Eya1` (5).
-- **`M_TRANSIENT_ALL`** (`10 703` fönster, `4 795` unika gener): medianavstånd `62 463 bp`, toppgener `Tenm3` (19), `Robo2` (16), `Map3k7` (16), `Nrxn1` (15), `Ptprd` (15), `Jag1` (14).
+- **`M_PERSIST`** (`591` fönster, `539` unika närmaste gener): medianavstånd från fönstrets mittpunkt till närmaste RefSeq-TSS **`23 028 bp`** (`tss_mid_dist`, IQR `9 576 – 53 564 bp`; kantavstånd `tss_edge_dist` median `22 528 bp`). Vanligaste gener: `Cldn14` (4), `Il1b` (4), `Sipa1l1` (3), `Kalrn` (3), `Mxi1` (3), `Rell1` (3), `Gm19345` (3), `Mtus1` (3), följt av bl.a. `Erbb2` (2), `Ebf1` (2), `Btg1` (2), `Enah` (2), `Adcy10` (2). (`Cldn14` kodar ett tight-junction-protein i Cortis organs stödjeceller och `Erbb2` är en klassisk stödjecellsreceptor.)
+- **`M_TRANSIENT_GC`** (`590` fönster, `398` unika gener): medianavstånd till mittpunkt **`49 848 bp`** (`tss_mid_dist`, IQR `17 787 – 114 704 bp`; `tss_edge_dist` median `49 348 bp`), toppgener `Tram2` (9), `Kcnq5` (8), `Rp1` (7), `Xkr4` (6), `Sox17` (5), `St18` (5), `Myo1b` (5), `Col9a1` (5), `Prex2` (5), `Eya1` (5).
+- **`M_TRANSIENT_ALL`** (`10 703` fönster, `4 795` unika gener): medianavstånd till mittpunkt **`62 463 bp`** (`tss_mid_dist`; `tss_edge_dist` median `61 963 bp`), toppgener `Tenm3` (19), `Robo2` (16), `Map3k7` (16), `Nrxn1` (15), `Ptprd` (15), `Jag1` (14).
 
 ---
 
