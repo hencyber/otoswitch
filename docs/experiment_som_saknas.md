@@ -1,5 +1,13 @@
 # Experimentet som saknas
 
+> **ERSATT 2026-12-02 av [`docs/projektlage_20261202.md`](projektlage_20261202.md).**
+> Dokumentet bevaras oförändrat som tidsstämplad förregistrering av kriterierna `K0`–`K4`, som
+> står ordagrant. Men dess lägesbeskrivning är åtta dagar gammal och delvis fel: toppmängden
+> anges till `4 567` med sha256 `d2d00364…`, medan den faktiska mängden är `4 378` med sha256
+> `d2c845d1…` (rättat i `docs/granskning_20261124.md`). Allt som hänt sedan dess — `planb`,
+> `orakel_300`:s `NO-GO`, finjusteringens kontrastspecificitet, mognadsmålets replikat-QC och
+> `P1`/`P2` — står i ersättaren. Läs den för läget; läs den här för kriterierna.
+
 **Skrivet:** 2026-11-24, efter att alla tre publicerade vägar till en tillgänglighetsmätning vid
 mogna stödjeceller visat sig stängda (`docs/mognadsaxel_syntes.md` avsnitt 4).
 
