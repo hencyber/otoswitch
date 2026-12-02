@@ -27,6 +27,7 @@ import datetime as dt
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -126,7 +127,15 @@ def steg_align(dry: bool) -> dict:
     manifest = json.loads((SRA / "MANIFEST.json").read_text())
     vantat = {k["run"]: k for k in manifest["korningar"]}
 
-    for run, namn in KORNINGAR.items():
+    # Minsta korningen forst. Ren schemalaggning utan vetenskaplig verkan: proven ar
+    # oberoende. Skalet ar praktiskt - hastigheten blir mojlig att mata tidigt, och om
+    # korningen maste avbrytas har fler prov hunnit bli fardiga.
+    ordning = sorted(KORNINGAR, key=lambda r: vantat[r]["bases"])
+    print(f"  ordning (minsta forst): "
+          f"{', '.join(KORNINGAR[r] for r in ordning)}")
+
+    for run in ordning:
+        namn = KORNINGAR[run]
         sra = SRA / f"{run}.sra"
         if not sra.exists():
             raise SystemExit(f"saknas: {sra}")
@@ -138,6 +147,27 @@ def steg_align(dry: bool) -> dict:
         r1 = INTERIM / f"{run}_1.fastq"
         r2 = INTERIM / f"{run}_2.fastq"
         t1, t2 = INTERIM / f"{run}_1.trim.fq.gz", INTERIM / f"{run}_2.trim.fq.gz"
+
+        # Stada bort rester fran ett avbrutet forsok innan diskbehovet rakmas:
+        # annars ligger de kvar och ater just det utrymme som kontrollen provar.
+        for rest in (r1, r2, t1, t2, bam_dir / f"{namn}.sorted.bam"):
+            if rest.exists():
+                print(f"    tar bort rest: {rest.name}")
+                rest.unlink()
+        for rest in INTERIM.glob(f"{run}*.tmp*"):
+            rest.unlink(missing_ok=True)
+
+        # Diskspark: okomprimerad FASTQ ar ~2x baserna, plus trimmad kopia och en
+        # sorterad BAM samtidigt. Tre ganger FASTQ-storleken ar en marginal som
+        # haller for det storsta provet.
+        behov = 3 * (2 * vantat[run]["bases"] + 2 * vantat[run]["spots"] * 60)
+        ledigt = shutil.disk_usage(INTERIM).free
+        print(f"    disk: {ledigt / 1e9:.1f} GB ledigt, behover ~{behov / 1e9:.1f} GB")
+        if ledigt < behov:
+            raise SystemExit(
+                f"{namn}: for lite diskutrymme ({ledigt / 1e9:.1f} GB ledigt, "
+                f"~{behov / 1e9:.1f} GB behovs). Avbryter FORE arbetet, sa inget "
+                f"halvfardigt lamnas kvar.")
         fastp_json = INTERIM / f"{namn}.fastp.json"
         sorted_bam = bam_dir / f"{namn}.sorted.bam"
         print(f"\n  === {namn} ({run}) ===", flush=True)
