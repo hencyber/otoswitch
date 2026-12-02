@@ -1742,3 +1742,31 @@ regel 13:s checklista: *ändrar detta kriterium urvalet av de enheter kontrollar
 `P21cSC`-kollapsen som etablerad. `docs/ap3_v3_audit_resultat.md` har den riktigt:
 `A1_P21_KOLLAPS` är **FAIL**, därför att andra delkravet föll på `urval_30` (`17/30`,
 `p = 0,292`). Dokumenten i repot gäller, inte referat av dem.
+
+## 2026-12-02 — CI föll: två tester läste nedladdad data
+
+Första röda CI-körningen i projektet (`46903873693` på `develop`, `46904412110` på `main`).
+Lokalt gick 171/171. Orsaken var inte en skillnad i beroenden utan i **data**:
+`test_indatafiler_innehall_och_chromsizes` och `test_dry_run_fangar_saknad_fil` byggde på
+`kontrollera_indatafiler() == []`, vilket bara är sant om de elva gitignorerade indatafilerna
+ligger på disk. De provade alltså om datan var nedladdad, inte om spärren fungerar.
+
+Det är samma feltyp som punkt 13 handlar om, fast i testlagret: assertionen var formellt
+riktig och mätte fel sak. Och den var osynlig här, därför att den alltid var sann på min
+maskin — `ci.yml` säger uttryckligen att testerna *"ska gå att köra av vem som helst som
+klonar repot"*.
+
+**Åtgärd.** Testerna bygger nu sitt eget kompletta indataträd i `tmp_path` och patchar
+`CHROMSIZES`, `MATRIX`, `MODEL` och `C.RAW` dit. Spärren prövas på kontrollerade filer:
+komplett träd → `[]`, en fil borttagen → exakt den filen, `main()` ger `1` respektive `0`.
+Strukturtestet behåller sökvägskontrollen (inklusive `genome` i stället för `ucsc_mm10`) men
+har ingen filsystemsberoende assertion kvar.
+
+**Verifierat, inte antaget.** Fixen prövades i en kopia som bara innehåller spårade filer
+(`git ls-files | tar`), alltså utan data, vilket är exakt CI:s villkor: gamla testerna faller
+där, nya går igenom (15 skippade, samma antal som CI rapporterar). Att köra testsviten i
+projektkatalogen kan inte skilja de två fallen åt.
+
+**Lärdom:** ett test vars utfall beror på vad som råkar ligga nedladdat provar miljön, inte
+koden. Repot har redan rätt mönster — 15 tester skippar när data saknas — och dessa två
+följde det inte.
