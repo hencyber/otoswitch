@@ -1829,3 +1829,29 @@ matchade sin egen kommandorad och kunde aldrig avslutas. Exakt samma fälla som
 sparad; det var bara snurran som hängde. Lärdomen från den gången var formulerad men inte
 tillämpad: **matcha aldrig på en sträng som finns i den egna kommandoraden** — vänta på pid,
 eller på att en utfil innehåller sin slutrad.
+
+## 2026-12-02 — Klassificerarexperimentet: båda kriterierna föll, tolkningen höll inte
+
+`docs/klassificerare_resultat.md`, förregistrering `1d5aea5`, skript `82fccfb`,
+resultat `results/klassificerare_20261202-161342.json`.
+
+Out-of-fold `AUROC = 0,6947` [0,6703; 0,7181] mot ensemblens `0,7819` på samma fönster;
+parad skillnad `−0,0873` [−0,1136; −0,0610]. `K1` och `K2` **FAIL**, och de står som fallna.
+
+**Men den förregistrerade tolkningen är ogiltig.** Avsnitt 5 sade att ett dubbelt fall talar
+för att `300 bp` inte bär distinktionen. Det följer inte: ensemblen tränades på `199 956`
+fönster, klassificeraren på `≈ 2 400` per fold — faktor `84`. Förregistreringen låste
+arkitektur, mängder, folds och trösklar men inte **träningsbudgeten**, så armarna skilde sig
+i mer än det som prövades.
+
+Felet skrevs samma dag som lärdomen i `avgorbarhet_resultat.md`. Rutinen som fattades:
+**lista allt som skiljer armarna åt, inte bara det som är tänkt att skilja dem åt.**
+
+**Det som står oberoende av confounden:** klassificeraren når `AUROC = 0,5792` på
+dinukleotidblandade sekvenser medan GC ensamt ger `0,5008`. Signalen är alltså till
+övervägande del k-mer-sammansättning bortom GC, inte motivarrangemang — samstämmigt med
+`B1_MOTIV_SIGNATUR`, som fann 6-mer-frekvenser (`AGGTCA`, `GACTCA`), inte syntax.
+
+**Nästa steg:** ny förregistrering där båda armarna utgår från **samma förtränade vikter**
+och endast målet skiljer (fryst sexkanalig `pred_P21cSC` mot finjusterat enkanaligt huvud).
+Inte "mer n tills det vänder" — borttagning av en confound som gör utfallet otolkbart.
