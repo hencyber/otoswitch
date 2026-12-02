@@ -610,8 +610,10 @@ def sample_random_distal_controls(
         keep.append(i)
     cand_df = cand_df.iloc[keep].copy().reset_index(drop=True)
     cand_df["full"] = seqs_full
-    cand_df["core"] = [s[(FULL - CORE) // 2:(FULL + CORE) // 2] for s in seqs_full]
+    cores_list = [s[(FULL - CORE) // 2:(FULL + CORE) // 2] for s in seqs_full]
+    cand_df["core"] = cores_list
     cand_df["gc_full"] = np.asarray(gcs_full, dtype=float)
+    cand_df["gc_core"] = np.asarray([gc_content(c) for c in cores_list], dtype=float)
     matched, _ = match_by_gc(
         target_gc, cand_df, cand_df["gc_full"].to_numpy(), GC_CALIPER, rng
     )
