@@ -1,0 +1,124 @@
+{
+  "factor": "THRA",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, sk\u00f6ldk\u00f6rtelhormonreceptor",
+  "matrix_id": "MA1969.2",
+  "name": "THRA",
+  "base_id": "MA1969",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1969.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1969/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      24.0,
+      2.0,
+      8.0,
+      47.0,
+      4.0,
+      1.0,
+      0.0,
+      5.0,
+      158.0,
+      24.0,
+      56.0,
+      0.0,
+      20.0,
+      141.0,
+      10.0,
+      2.0,
+      2.0,
+      4.0
+    ],
+    "C": [
+      33.0,
+      15.0,
+      9.0,
+      5.0,
+      176.0,
+      179.0,
+      20.0,
+      138.0,
+      3.0,
+      48.0,
+      19.0,
+      5.0,
+      9.0,
+      9.0,
+      164.0,
+      177.0,
+      30.0,
+      86.0
+    ],
+    "G": [
+      109.0,
+      0.0,
+      160.0,
+      19.0,
+      2.0,
+      0.0,
+      0.0,
+      18.0,
+      16.0,
+      43.0,
+      77.0,
+      3.0,
+      150.0,
+      27.0,
+      3.0,
+      0.0,
+      1.0,
+      29.0
+    ],
+    "T": [
+      16.0,
+      165.0,
+      5.0,
+      111.0,
+      0.0,
+      2.0,
+      162.0,
+      21.0,
+      5.0,
+      67.0,
+      30.0,
+      174.0,
+      3.0,
+      5.0,
+      5.0,
+      3.0,
+      149.0,
+      63.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "23332764"
+  ],
+  "pazar_tf_id": [],
+  "centrality_logp": "7.70954",
+  "remap_tf_name": "THRA",
+  "source": "ReMap",
+  "tax_group": "vertebrates",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "23332764"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P10827"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

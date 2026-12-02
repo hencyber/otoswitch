@@ -1,0 +1,93 @@
+{
+  "factor": "ESRRB",
+  "family": [
+    "Steroid hormone receptors (NR3)"
+  ],
+  "why": "AGGTCA-kandidat, \u00f6strogenrelaterad receptor",
+  "matrix_id": "MA0141.4",
+  "name": "ESRRB",
+  "base_id": "MA0141",
+  "version": 4,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0141.4.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0141/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      108.0,
+      9.0,
+      1746.0,
+      1746.0,
+      3.0,
+      1.0,
+      6.0,
+      2.0,
+      1746.0,
+      702.0
+    ],
+    "C": [
+      373.0,
+      1746.0,
+      1.0,
+      1.0,
+      2.0,
+      4.0,
+      11.0,
+      1746.0,
+      0.0,
+      256.0
+    ],
+    "G": [
+      75.0,
+      255.0,
+      0.0,
+      3.0,
+      1746.0,
+      1746.0,
+      8.0,
+      1.0,
+      56.0,
+      42.0
+    ],
+    "T": [
+      1746.0,
+      7.0,
+      4.0,
+      0.0,
+      1.0,
+      3.0,
+      1746.0,
+      15.0,
+      3.0,
+      1045.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "18555785"
+  ],
+  "pazar_tf_id": [],
+  "comment": "Data is from Taipale HTSELEX DBD (2013)",
+  "remap_tf_name": "ESRRB",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "18555785"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "O95718"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

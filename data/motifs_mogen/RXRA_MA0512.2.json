@@ -1,0 +1,118 @@
+{
+  "factor": "RXRA",
+  "family": [
+    "RXR-related receptors (NR2)"
+  ],
+  "why": "AGGTCA-kandidat, RXR-partner f\u00f6r heterodimerer",
+  "matrix_id": "MA0512.2",
+  "name": "Rxra",
+  "base_id": "MA0512",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0512.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0512/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      12568.0,
+      21345.0,
+      110.0,
+      132.0,
+      47.0,
+      97.0,
+      46204.0,
+      45275.0,
+      45265.0,
+      39.0,
+      63.0,
+      44.0,
+      63.0,
+      44403.0
+    ],
+    "C": [
+      5031.0,
+      200.0,
+      77.0,
+      72.0,
+      109.0,
+      44342.0,
+      51.0,
+      89.0,
+      73.0,
+      71.0,
+      85.0,
+      114.0,
+      43686.0,
+      158.0
+    ],
+    "G": [
+      30811.0,
+      30406.0,
+      38290.0,
+      36414.0,
+      372.0,
+      577.0,
+      120.0,
+      830.0,
+      1369.0,
+      39798.0,
+      38185.0,
+      267.0,
+      348.0,
+      2447.0
+    ],
+    "T": [
+      2084.0,
+      75.0,
+      159.0,
+      4372.0,
+      40596.0,
+      2686.0,
+      21.0,
+      368.0,
+      19.0,
+      51.0,
+      3335.0,
+      39867.0,
+      1775.0,
+      37.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "1323763"
+  ],
+  "pazar_tf_id": [],
+  "comment": "Data is from Taipale HTSELEX DBD (2013)",
+  "remap_tf_name": "RXRA",
+  "source": "23332764",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "unibind": "1",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "1323763"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P28700"
+  ],
+  "species": [
+    {
+      "tax_id": 10090,
+      "name": "Mus musculus"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0094.1",
+    "base_id": "TFFM0094",
+    "version": 1,
+    "log_p_1st_order": 2658.03,
+    "log_p_detailed": 2574.75,
+    "experiment_name": "wgEncodeAwgTfbsHaibHepg2RxraPcr1xUniPk.narrowPeak",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0094.1/"
+  }
+}

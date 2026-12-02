@@ -1,0 +1,826 @@
+{
+  "_provenance": {
+    "fetched_utc": "2026-12-02T13:29:58+00:00",
+    "api": "https://jaspar.elixir.no/api/v1/matrix/",
+    "source": "JASPAR",
+    "tax_group": "vertebrates",
+    "collections": "CORE",
+    "prereg": "docs/tf_mogen_prereg.md"
+  },
+  "factors": {
+    "THRB": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, h\u00f6rselmognad (T3-receptor)",
+      "matrices": [
+        {
+          "matrix_id": "MA1574.1",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1575.1",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1576.1",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1574.2",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1575.2",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1576.2",
+          "name": "THRB",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1576.2",
+      "width": 18,
+      "file": "THRB_MA1576.2.json"
+    },
+    "THRA": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, sk\u00f6ldk\u00f6rtelhormonreceptor",
+      "matrices": [
+        {
+          "matrix_id": "MA1969.1",
+          "name": "THRA",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1969.2",
+          "name": "THRA",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1969.2",
+      "width": 18,
+      "file": "THRA_MA1969.2.json"
+    },
+    "RORA": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, ROR-alfa",
+      "matrices": [
+        {
+          "matrix_id": "MA0071.1",
+          "name": "RORA",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0072.1",
+          "name": "RORA",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0072.2",
+          "name": "RORA",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0072.2",
+      "width": 11,
+      "file": "RORA_MA0072.2.json"
+    },
+    "RORB": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, ROR-beta",
+      "matrices": [
+        {
+          "matrix_id": "MA1150.1",
+          "name": "RORB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1150.2",
+          "name": "RORB",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1150.2",
+      "width": 10,
+      "file": "RORB_MA1150.2.json"
+    },
+    "ESRRB": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, \u00f6strogenrelaterad receptor",
+      "matrices": [
+        {
+          "matrix_id": "MA0141.3",
+          "name": "ESRRB",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0141.4",
+          "name": "ESRRB",
+          "collection": "CORE",
+          "version": "4"
+        },
+        {
+          "matrix_id": "MA0141.1",
+          "name": "Esrrb",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0141.2",
+          "name": "Esrrb",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0141.4",
+      "width": 10,
+      "file": "ESRRB_MA0141.4.json"
+    },
+    "ESRRA": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, metabol/mogen regulator",
+      "matrices": [
+        {
+          "matrix_id": "MA0592.1",
+          "name": "ESRRA",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0592.3",
+          "name": "ESRRA",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0592.4",
+          "name": "ESRRA",
+          "collection": "CORE",
+          "version": "4"
+        },
+        {
+          "matrix_id": "MA0592.2",
+          "name": "Esrra",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0592.4",
+      "width": 9,
+      "file": "ESRRA_MA0592.4.json"
+    },
+    "NR2F1": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, COUP-TFI (kokle\u00e4r mognad)",
+      "matrices": [
+        {
+          "matrix_id": "MA0017.1",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0017.2",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1537.1",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1538.1",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0017.3",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA1537.2",
+          "name": "NR2F1",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1538.1",
+      "width": 15,
+      "file": "NR2F1_MA1538.1.json"
+    },
+    "NR2F2": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, COUP-TFII",
+      "matrices": [
+        {
+          "matrix_id": "MA1111.1",
+          "name": "NR2F2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1111.2",
+          "name": "NR2F2",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1111.2",
+      "width": 7,
+      "file": "NR2F2_MA1111.2.json"
+    },
+    "RXRA": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, RXR-partner f\u00f6r heterodimerer",
+      "matrices": [
+        {
+          "matrix_id": "MA0512.1",
+          "name": "Rxra",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0512.2",
+          "name": "Rxra",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0512.2",
+      "width": 14,
+      "file": "RXRA_MA0512.2.json"
+    },
+    "RARA": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, retinsyrareceptor alfa",
+      "matrices": [
+        {
+          "matrix_id": "MA0729.1",
+          "name": "RARA",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0730.1",
+          "name": "RARA",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA0730.1",
+      "width": 17,
+      "file": "RARA_MA0730.1.json"
+    },
+    "RARB": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, retinsyrareceptor beta",
+      "matrices": [
+        {
+          "matrix_id": "MA1552.1",
+          "name": "RARB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1552.2",
+          "name": "RARB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0857.1",
+          "name": "Rarb",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0858.1",
+          "name": "Rarb",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA1552.2",
+      "width": 13,
+      "file": "RARB_MA1552.2.json"
+    },
+    "NR1D1": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, REV-ERB alpha",
+      "matrices": [
+        {
+          "matrix_id": "MA1531.1",
+          "name": "NR1D1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1531.2",
+          "name": "NR1D1",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1531.2",
+      "width": 14,
+      "file": "NR1D1_MA1531.2.json"
+    },
+    "NR4A1": {
+      "family": "Nukle\u00e4r receptor",
+      "why": "AGGTCA-kandidat, Nur77",
+      "matrices": [
+        {
+          "matrix_id": "MA1112.1",
+          "name": "NR4A1",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1112.2",
+          "name": "NR4A1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1112.3",
+          "name": "NR4A1",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA1112.3",
+      "width": 8,
+      "file": "NR4A1_MA1112.3.json"
+    },
+    "FOS::JUN": {
+      "family": "AP-1 / bZIP",
+      "why": "Kanonisk AP-1-heterodimer (GACTCA)",
+      "matrices": [
+        {
+          "matrix_id": "MA0099.2",
+          "name": "FOS::JUN",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0099.3",
+          "name": "FOS::JUN",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA1126.1",
+          "name": "FOS::JUN",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0099.4",
+          "name": "FOS::JUN",
+          "collection": "CORE",
+          "version": "4"
+        },
+        {
+          "matrix_id": "MA1126.2",
+          "name": "FOS::JUN",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0099.1",
+          "name": "Fos::Jun",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA1126.2",
+      "width": 10,
+      "file": "FOS__JUN_MA1126.2.json"
+    },
+    "FOSL2::JUNB": {
+      "family": "AP-1 / bZIP",
+      "why": "AP-1-heterodimer i mogna epitel",
+      "matrices": [
+        {
+          "matrix_id": "MA1138.1",
+          "name": "FOSL2::JUNB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1139.1",
+          "name": "FOSL2::JUNB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1138.2",
+          "name": "FOSL2::JUNB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1139.2",
+          "name": "FOSL2::JUNB",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1139.2",
+      "width": 10,
+      "file": "FOSL2__JUNB_MA1139.2.json"
+    },
+    "JUNB": {
+      "family": "AP-1 / bZIP",
+      "why": "AP-1 monomer/homodimer",
+      "matrices": [
+        {
+          "matrix_id": "MA0490.1",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1140.1",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1140.2",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0490.2",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1140.3",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0490.3",
+          "name": "JUNB",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA1140.3",
+      "width": 11,
+      "file": "JUNB_MA1140.3.json"
+    },
+    "FOS": {
+      "family": "AP-1 / bZIP",
+      "why": "AP-1 c-Fos monomer",
+      "matrices": [
+        {
+          "matrix_id": "MA0476.1",
+          "name": "FOS",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1951.1",
+          "name": "FOS",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0476.2",
+          "name": "FOS",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1951.2",
+          "name": "FOS",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1951.2",
+      "width": 13,
+      "file": "FOS_MA1951.2.json"
+    },
+    "ATF3": {
+      "family": "AP-1 / bZIP",
+      "why": "bZIP / AP-1-relaterad stress/mognadsfaktor",
+      "matrices": [
+        {
+          "matrix_id": "MA0605.2",
+          "name": "ATF3",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0605.3",
+          "name": "ATF3",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0605.1",
+          "name": "Atf3",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1988.1",
+          "name": "Atf3",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1988.2",
+          "name": "Atf3",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1988.2",
+      "width": 7,
+      "file": "ATF3_MA1988.2.json"
+    },
+    "BACH2": {
+      "family": "AP-1 / bZIP",
+      "why": "bZIP-repressor/regulator vid AP-1-s\u00e4ten",
+      "matrices": [
+        {
+          "matrix_id": "MA1101.1",
+          "name": "BACH2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1101.2",
+          "name": "BACH2",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1470.1",
+          "name": "BACH2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1101.3",
+          "name": "BACH2",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA1470.2",
+          "name": "BACH2",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1470.2",
+      "width": 19,
+      "file": "BACH2_MA1470.2.json"
+    },
+    "RFX1": {
+      "family": "Mogen SC / Ref",
+      "why": "RFX-kandidat f\u00f6r kokle\u00e4ra st\u00f6djeceller",
+      "matrices": [
+        {
+          "matrix_id": "MA0509.2",
+          "name": "RFX1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0509.3",
+          "name": "RFX1",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0509.1",
+          "name": "Rfx1",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA0509.3",
+      "width": 16,
+      "file": "RFX1_MA0509.3.json"
+    },
+    "RFX3": {
+      "family": "Mogen SC / Ref",
+      "why": "RFX-kandidat f\u00f6r mogna st\u00f6djeceller",
+      "matrices": [
+        {
+          "matrix_id": "MA0798.1",
+          "name": "RFX3",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0798.2",
+          "name": "RFX3",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0798.3",
+          "name": "RFX3",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA0798.3",
+      "width": 16,
+      "file": "RFX3_MA0798.3.json"
+    },
+    "NFIB": {
+      "family": "Mogen SC / Ref",
+      "why": "NFI-familj, mognadsfaktor",
+      "matrices": [
+        {
+          "matrix_id": "MA1643.1",
+          "name": "NFIB",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1643.2",
+          "name": "NFIB",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1643.2",
+      "width": 17,
+      "file": "NFIB_MA1643.2.json"
+    },
+    "NFIX": {
+      "family": "Mogen SC / Ref",
+      "why": "NFI-familj, mognadsfaktor",
+      "matrices": [
+        {
+          "matrix_id": "MA0671.1",
+          "name": "NFIX",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA1528.1",
+          "name": "NFIX",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0671.2",
+          "name": "NFIX",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA1528.2",
+          "name": "NFIX",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA1528.2",
+      "width": 14,
+      "file": "NFIX_MA1528.2.json"
+    },
+    "SOX9": {
+      "family": "Mogen SC / Ref",
+      "why": "St\u00f6djecellsfaktor som kvarst\u00e5r postnatalt",
+      "matrices": [
+        {
+          "matrix_id": "MA0077.1",
+          "name": "SOX9",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0077.2",
+          "name": "SOX9",
+          "collection": "CORE",
+          "version": "2"
+        }
+      ],
+      "chosen": "MA0077.2",
+      "width": 8,
+      "file": "SOX9_MA0077.2.json"
+    },
+    "PROX1": {
+      "family": "Mogen SC / Ref",
+      "why": "Kokle\u00e4r st\u00f6djecellsmark\u00f6r (Deiters/pelar)",
+      "matrices": [
+        {
+          "matrix_id": "MA0794.1",
+          "name": "PROX1",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA0794.1",
+      "width": 12,
+      "file": "PROX1_MA0794.1.json"
+    },
+    "SOX2": {
+      "family": "Mogen SC / Ref",
+      "why": "Referens: st\u00f6djecell (v\u00e4ntas utarmad i M_PERSIST)",
+      "matrices": [
+        {
+          "matrix_id": "MA0143.4",
+          "name": "SOX2",
+          "collection": "CORE",
+          "version": "4"
+        },
+        {
+          "matrix_id": "MA0143.5",
+          "name": "SOX2",
+          "collection": "CORE",
+          "version": "5"
+        },
+        {
+          "matrix_id": "MA0143.1",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "1"
+        },
+        {
+          "matrix_id": "MA0143.2",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0143.3",
+          "name": "Sox2",
+          "collection": "CORE",
+          "version": "3"
+        }
+      ],
+      "chosen": "MA0143.5",
+      "width": 7,
+      "file": "SOX2_MA0143.5.json"
+    },
+    "GFI1": {
+      "family": "Mogen SC / Ref",
+      "why": "Negativ referens: h\u00e5rcellsspecifik repressor",
+      "matrices": [
+        {
+          "matrix_id": "MA0038.2",
+          "name": "GFI1",
+          "collection": "CORE",
+          "version": "2"
+        },
+        {
+          "matrix_id": "MA0038.3",
+          "name": "GFI1",
+          "collection": "CORE",
+          "version": "3"
+        },
+        {
+          "matrix_id": "MA0038.1",
+          "name": "Gfi1",
+          "collection": "CORE",
+          "version": "1"
+        }
+      ],
+      "chosen": "MA0038.3",
+      "width": 11,
+      "file": "GFI1_MA0038.3.json"
+    }
+  },
+  "missing": []
+}

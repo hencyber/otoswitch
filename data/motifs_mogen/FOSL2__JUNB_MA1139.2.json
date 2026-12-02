@@ -1,0 +1,95 @@
+{
+  "factor": "FOSL2::JUNB",
+  "family": [
+    "Fos-related",
+    "Jun-related"
+  ],
+  "why": "AP-1-heterodimer i mogna epitel",
+  "matrix_id": "MA1139.2",
+  "name": "FOSL2::JUNB",
+  "base_id": "MA1139",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1139.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1139/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      638.0,
+      8.0,
+      12.0,
+      972.0,
+      10.0,
+      74.0,
+      10.0,
+      186.0,
+      968.0,
+      28.0
+    ],
+    "C": [
+      65.0,
+      17.0,
+      21.0,
+      5.0,
+      899.0,
+      16.0,
+      12.0,
+      778.0,
+      5.0,
+      266.0
+    ],
+    "G": [
+      268.0,
+      6.0,
+      780.0,
+      13.0,
+      17.0,
+      900.0,
+      6.0,
+      23.0,
+      19.0,
+      67.0
+    ],
+    "T": [
+      29.0,
+      969.0,
+      187.0,
+      10.0,
+      74.0,
+      10.0,
+      972.0,
+      13.0,
+      8.0,
+      639.0
+    ]
+  },
+  "class": [
+    "Basic leucine zipper factors (bZIP)"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "11988758"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "JUNB",
+  "source": "28092692",
+  "tax_group": "vertebrates",
+  "type": "SMiLE-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "11988758"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P15408",
+    "P17275"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

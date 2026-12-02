@@ -1,0 +1,124 @@
+{
+  "factor": "RFX3",
+  "family": [
+    "RFX-related factors"
+  ],
+  "why": "RFX-kandidat f\u00f6r mogna st\u00f6djeceller",
+  "matrix_id": "MA0798.3",
+  "name": "RFX3",
+  "base_id": "MA0798",
+  "version": 3,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0798.3.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0798/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      57.0,
+      6.0,
+      0.0,
+      257.0,
+      820.0,
+      2.0,
+      0.0,
+      2249.0,
+      8.0,
+      261.0,
+      506.0,
+      188.0,
+      2249.0,
+      2249.0,
+      1.0,
+      222.0
+    ],
+    "C": [
+      1429.0,
+      0.0,
+      6.0,
+      264.0,
+      20.0,
+      1859.0,
+      2111.0,
+      3.0,
+      5.0,
+      1.0,
+      14.0,
+      2249.0,
+      0.0,
+      2.0,
+      2249.0,
+      774.0
+    ],
+    "G": [
+      583.0,
+      2249.0,
+      3.0,
+      2.0,
+      1429.0,
+      15.0,
+      1.0,
+      3.0,
+      6.0,
+      1987.0,
+      1743.0,
+      21.0,
+      180.0,
+      6.0,
+      0.0,
+      1174.0
+    ],
+    "T": [
+      180.0,
+      0.0,
+      2249.0,
+      1992.0,
+      106.0,
+      389.0,
+      137.0,
+      7.0,
+      2249.0,
+      0.0,
+      2.0,
+      102.0,
+      6.0,
+      0.0,
+      3.0,
+      80.0
+    ]
+  },
+  "class": [
+    "Fork head/winged helix factors"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "20378718"
+  ],
+  "pazar_tf_id": [],
+  "remap_tf_name": "RFX3",
+  "source": "30250250",
+  "tax_group": "vertebrates",
+  "type": "NCAP-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "20378718"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P48380"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0791.1",
+    "base_id": "TFFM0791",
+    "version": 1,
+    "log_p_1st_order": 2285.97,
+    "log_p_detailed": 2337.99,
+    "experiment_name": "REMAP_2022_Hsapiens",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0791.1/"
+  }
+}

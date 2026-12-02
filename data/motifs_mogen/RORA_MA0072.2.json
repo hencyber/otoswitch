@@ -1,0 +1,96 @@
+{
+  "factor": "RORA",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, ROR-alfa",
+  "matrix_id": "MA0072.2",
+  "name": "RORA",
+  "base_id": "MA0072",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA0072.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA0072/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      15.0,
+      35.0,
+      23.0,
+      2.0,
+      0.0,
+      28.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      36.0
+    ],
+    "C": [
+      0.0,
+      1.0,
+      0.0,
+      12.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      36.0,
+      0.0
+    ],
+    "G": [
+      3.0,
+      0.0,
+      0.0,
+      13.0,
+      0.0,
+      8.0,
+      36.0,
+      36.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "T": [
+      18.0,
+      0.0,
+      13.0,
+      9.0,
+      36.0,
+      0.0,
+      0.0,
+      0.0,
+      36.0,
+      0.0,
+      0.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "7926749"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "RORA",
+  "tax_group": "vertebrates",
+  "type": "SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "7926749"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P35398"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

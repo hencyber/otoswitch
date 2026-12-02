@@ -1,0 +1,97 @@
+{
+  "factor": "JUNB",
+  "family": [
+    "Jun-related"
+  ],
+  "why": "AP-1 monomer/homodimer",
+  "matrix_id": "MA1140.3",
+  "name": "JUNB",
+  "base_id": "MA1140",
+  "version": 3,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1140.3.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1140/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      305.0,
+      1.0,
+      0.0,
+      305.0,
+      0.0,
+      0.0,
+      1.0,
+      17.0,
+      305.0,
+      0.0,
+      40.0
+    ],
+    "C": [
+      7.0,
+      1.0,
+      0.0,
+      1.0,
+      305.0,
+      1.0,
+      3.0,
+      305.0,
+      2.0,
+      114.0,
+      187.0
+    ],
+    "G": [
+      15.0,
+      4.0,
+      305.0,
+      1.0,
+      0.0,
+      305.0,
+      1.0,
+      3.0,
+      1.0,
+      10.0,
+      43.0
+    ],
+    "T": [
+      6.0,
+      305.0,
+      13.0,
+      0.0,
+      2.0,
+      0.0,
+      305.0,
+      1.0,
+      1.0,
+      191.0,
+      35.0
+    ]
+  },
+  "class": [
+    "Basic leucine zipper factors (bZIP)"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "14585541"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "JUNB",
+  "source": "28473536",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "14585541"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P17275"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

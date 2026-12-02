@@ -1,0 +1,125 @@
+{
+  "factor": "THRB",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, h\u00f6rselmognad (T3-receptor)",
+  "matrix_id": "MA1576.2",
+  "name": "THRB",
+  "base_id": "MA1576",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1576.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1576/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      0.0,
+      28.0,
+      389.0,
+      0.0,
+      0.0,
+      13.0,
+      11.0,
+      263.0,
+      42.0,
+      102.0,
+      0.0,
+      0.0,
+      389.0,
+      0.0,
+      7.0,
+      0.0,
+      0.0,
+      323.0
+    ],
+    "C": [
+      8.0,
+      89.0,
+      19.0,
+      389.0,
+      389.0,
+      75.0,
+      134.0,
+      28.0,
+      221.0,
+      86.0,
+      0.0,
+      0.0,
+      11.0,
+      389.0,
+      389.0,
+      9.0,
+      175.0,
+      8.0
+    ],
+    "G": [
+      0.0,
+      389.0,
+      17.0,
+      4.0,
+      59.0,
+      38.0,
+      93.0,
+      89.0,
+      71.0,
+      205.0,
+      6.0,
+      389.0,
+      0.0,
+      0.0,
+      3.0,
+      0.0,
+      73.0,
+      74.0
+    ],
+    "T": [
+      381.0,
+      45.0,
+      71.0,
+      17.0,
+      20.0,
+      389.0,
+      151.0,
+      9.0,
+      54.0,
+      0.0,
+      393.0,
+      3.0,
+      86.0,
+      2.0,
+      4.0,
+      389.0,
+      214.0,
+      0.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "19741045"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "THRB",
+  "source": "28473536",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "19741045"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P10828"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}
