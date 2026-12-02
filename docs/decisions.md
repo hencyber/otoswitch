@@ -1970,3 +1970,27 @@ cellannotering finns inte i GEO-serien; den ska hämtas ur artikelns tilläggsma
 **Lärdom:** en markörpanel som argmax:as över råa medelvärden mäter vilken uppsättning som
 har högst baslinje, inte vilken celltyp klustret är. Använd baslinjekorrigerad poängsättning.
 Detta är andra gången samma fel kostar en grind.
+
+## 2026-12-02 — Författarnas annotering hämtad; rDC finns, vår panel var felet
+
+`scripts/download_gear_notch.py`, `data/raw/gEAR_notch/MANIFEST.json` (970 MB, sha256).
+
+Artikelns dataöverenskommelse pekar ut **gEAR-portalen** vid sidan av GEO. Där ligger
+*"Multimodal profiling of cochlear supporting cells — Annotated Cell Subset"*: `3 566` celler
+med författarnas egna subtyper.
+
+**Den konverterande populationen finns: `rDC`, `139` celler i CompE mot `5` i DMSO**
+(`5,69 %` mot `0,44 %`). `N2` föll alltså helt på vår markörpanel, precis som
+förregistreringen skrev i förväg att ett fall skulle betyda. `N2` står kvar som FAIL.
+
+**Matchningen är exakt:** streckkodssuffixen `_1`–`_4` mappar entydigt till proven, och
+**samtliga 3 566 celler** återfinns i GEO-h5:ernas streckkoder, inklusive alla 144 rDC.
+
+**Hinder uppmätt före beräkning:** de fyra h5-filernas toppmängder är disjunkta — `92 101`
+till `159 471` toppar per prov och **noll** gemensamma intervall. CellRanger ARC anropar
+toppar per prov. Räkningarna aggregeras därför till projektets befintliga 1 000 bp
+konsensusfönster (oberoende av denna datamängd). Priset är toppankring, och det ska stå i
+rapporten tillsammans med punkt 6:s degradering.
+
+**Lärdom:** per-prov-toppanrop i 10x ARC kan inte summeras på identitet. Kontrollera
+överlappet mellan toppmängder innan en pseudobulkplan läggs, inte efter.

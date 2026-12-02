@@ -188,3 +188,25 @@ AP3:s referensfördelning bygger på, lyft till toppmatrisens koordinater genom 
 
 `orakel_300` står kvar som `NO-GO`. Explantaten är P0; ingenting sägs om vuxna celler.
 Kandidaterna är syntetiska och mäts inte här.
+
+## T5. Hinder som upptäcktes före beräkning: proven delar inga toppar
+
+Uppmätt 2026-12-02, före varje statistik: de fyra h5-filernas toppmängder är
+**disjunkta**. `159 471`, `129 153`, `156 958` respektive `92 101` toppar, och
+**noll** intervall är identiska mellan alla fyra. CellRanger ARC har anropat toppar per
+prov, så räkningar kan inte summeras på toppidentitet.
+
+**Vald lösning, låst här:** räkningarna aggregeras till projektets **befintliga
+konsensusfönster** (`data/processed/peak_matrix.parquet`, 1 000 bp, definierade ur
+GSE150010 och helt oberoende av denna datamängd). En topps räkningar läggs till det fönster
+den överlappar; toppar utan överlapp faller bort. Detta är ingen egen toppanropning —
+förregistreringens krav står — utan en aggregering till en gemensam referens.
+
+**Priset, som ska stå i rapporten:** mätningen sker därmed bara där GSE150010 hade toppar.
+Det är samma toppankring som punkt 6 i självgranskningen mätte, och degraderingen utanför
+toppar (`ρ` faller `0,1057`) gäller ovanpå det som mäts här.
+
+**Oraklet som avses i `P1`:** `results/planb/model_best.pt` (1 000 bp, fyra kanaler), inte
+300 bp-ensemblen. Skälet är att det är den modell vars överföring till ett annat labb redan
+är uppmätt (GSE157398, `ρ = 0,459`), och `P1` frågar just om överföring. 300 bp-ensemblen
+rapporteras som sekundär beskrivning utan kriterium.
