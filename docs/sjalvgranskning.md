@@ -273,3 +273,55 @@ strax under `0,80 × max`. Samtidigt var det okänt om det frysta `SmallCNN`-ora
 en ny `ap3-mogen`-generator får enligt Regel 1 inte startas ovanpå nuvarande `SmallCNN` innan
 ett dedikerat moget orakel / förbättrad 300 bp-representation finns och det saknade experimentet
 (`docs/experiment_som_saknas.md`) adresserats.
+
+---
+
+## 12. Fas 3 (`tf-mogen` och `orakel-300`): kraftigt lyft men dubbel förregistrerad stage-gate-stopp — MÄTT 2026-12-02
+
+**Problemet.** Efter Fas 2 behövdes dels en ortogonal biologisk triangulering av vilka
+specifika transkriptionsfaktorer (bland `AGGTCA`-, AP-1- och mogna SC-kandidater) som driver
+`M_PERSIST`, dels ett dedikerat `300 bp` replikatrent ensemble-orakel som åtgärdade flankutspädning,
+slumpkollaps, enreplikatsbrus och `P21cSC`-kanalsvält innan en `ap3-v4`-generator fick startas.
+
+**Vad som mättes (`docs/tf_mogen_resultat.md` & `docs/orakel_300_resultat.md`).**
+
+1. **TF-triangulering (`MOGEN_TF_TRIANGULERING = FAIL`, `results/tf_mogen_20261202-143529.json`):**
+   - **Styrkor:** `T0_SCRNA_QC` (`GSE137299`, Kolla et al. 2020) passerar med stark celltypsrenhet
+     (P1: `n_SC = 883`, `n_HC = 875`, SC/HC `12,6×`, HC/SC `142,8×`; P7: `n_SC = 81`, `n_HC = 235`,
+     SC/HC `8,9×`, HC/SC `249,2×`; `Gfi1 = 0,0 %` i P7-SC mot `60,0 %` i P7-HC). Fyra faktorer
+     — **`ATF3`** (`MA1988.2` TRE `TGACTCA`, `OR = 3,58`/`2,12`, `FDR = 3,67e-06`/`1,84e-04`,
+     `37,0 %` P7-SC), **`RORB`** (`MA1150.2`, `OR = 2,13`/`2,17`, `34,6 %` P7-SC,
+     `log2FC = +2,00` P1→P7), **`NR2F2`** (`MA1111.2`, `OR = 3,32`/`2,60`, `17,3 %` P7-SC) och
+     **`ESRRA`** (`MA0592.4`, `OR = 4,30`/`2,46`, `6,2 %` P7-SC) — klarar både `TF1_PWM` (vid
+     `0,80` och `0,70 × max` i 300 bp) och `TF3_UTTRYCK` (`DELVIS` 2/3; med `RORA` på
+     `0,70`-FDR-gränsen `5,52e-02` i 300 bp, `1,04e-03` i 1 000 bp, `87,7 %` P7-SC).
+   - **Varför stage-gaten föll:** **`T0_TSS_QC` FAIL** eftersom `P21SC_CUTAC` (`GSE224563`,
+     `GSM7026038 = 2,45 MB`) bara når replikat Spearman **`r = 0,4167 < 0,50`** (övriga fem
+     analyser når `0,8335–0,9731`), och **0/27** faktorer klassas som `VALIDERAD_MOGEN_AKTIVATOR`.
+     Skikt 2 (`TF2_PROMOTOR`) krävde `P21SC_H3K4me1 >= P1HC_H3K4me1`, ett villkor som fäller
+     `23/27` TF-promotorer i `GSE224563` inklusive etablerade SC-markörer som `SOX2` (`4,57` vs
+     `6,50`), `PROX1` (`2,77` vs `6,64`) och `SOX9` (`1,23` vs `5,58`).
+2. **300 bp replikatrent ensemble-orakel (`NO-GO`, `results/orakel_300_eval_20261202-150245.json`):**
+   - **Styrkor:** På `chr6`/`chr18` stiger 3-frö-ensemblen (`SmallCNN300`, `249 537` fönster i
+     `matrix_300_repro.parquet`) kraftigt över gamla `SmallCNN`: `T0_300_repro` når **`+0,6089`**,
+     `O1` Arm A (`K_HC`) **`ρ = +0,4500`** (slår alla 4 kontroller), **`O2_K_UTR` PASS** med
+     **`ρ = +0,4755`** (slår alla 4 kontroller), **`O4_EXT_MOGNAD` PASS** med **`ρ = +0,1733`**
+     (`+0,2516` över neonatal `P1SC/P1HC`), `M_PERSIST_TEST` vänder tidigare slumpkollaps till
+     **`3,1068×`** (`3,11×`) mediankvot över `K_slump_300` (`0,4447` vs `0,1432`), och skiljs
+     väl från dinukleotidblandat DNA (`vs_K_blandad_300` `AUROC = 0,8250 ≥ 0,80`) och
+     GC-matchad `M_TRANSIENT_TEST` (`AUROC = 0,7347 ≥ 0,65`). Alla tre frön har `same_sign = True`.
+   - **Varför stage-gaten föll (`NO-GO`):**
+     - **`O1_K_HC_REPRO` FAIL** på slumpade 300 bp-fönster (`Arm B_300`): endast **`n = 263`** av
+       `20 000` slumpade 300 bp-fönster fick reproducerbar signal i båda replikaten, så `Δnaiv` blev
+       `+0,0810` med konfidensintervall **`[−0,0798; +0,2470]`** (omfattar 0, även om större
+       diagnostiska `Arm B_300_raw` `n = 1 738` når `+0,1403` `[+0,0700; +0,2065]`).
+     - **`O3_SLUMP_OCH_PERSIST` FAIL** på två delkriterier: `vs_K_slump_300` **`AUROC = 0,7474
+       < 0,85`** (fortsatt svansöverlapp mellan `M_PERSIST_TEST` och stängt GC-matchat DNA) samt
+       `vs_BRAIN_open` **`AUROC = 0,6343 < 0,70`** (otillräcklig separation mot hjärnöppna regioner
+       via regressionskvoten ensam).
+
+**Följd.** Båda förregistreringarna rapporteras objektivt som `FAIL` / `NO-GO` utan ändring av
+trösklar (Regel 4). Enligt Regel 1 (strikt stage-gate) har **ingen** `ap3-v4`-generator startats
+på det fällda oraklet. Nästa vetenskapliga steg är våtlabbsexperimentet i
+`docs/experiment_som_saknas.md`, kompletterat beräkningsmässigt med en dedikerad 300 bp
+hjärnexklusivitetsklassificerare och hårdare negativkontrastträning om `O3` ska nå `≥ 0,85 / 0,70`.

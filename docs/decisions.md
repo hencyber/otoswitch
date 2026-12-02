@@ -1650,3 +1650,66 @@ och `results/ap3_v3_audit_20261202-022735.json` (`mm10`, `contains_alphagenome_o
      transient neonatalelement (`OR = 0,63` vid `0,65 × max`) och är i stället kraftigt anrikade
      på **`AGGTCA`** (nukleära receptorer, `OR = 2,39`, `FDR = 1,23e-05`) och **AP-1
      (`GACTCA`/`AGTCAC`)** (`B1_MOTIV_SIGNATUR` PASS).
+
+---
+
+## 2026-12-02: Triangulering av mogna kokleära stödjecells-TF:er (`M_PERSIST` på `train`) — `MOGEN_TF_TRIANGULERING = FAIL`
+
+Förregistrering `docs/tf_mogen_prereg.md` (`9e2086b`), kod/tester/motivbank `38c6f6b`, resultat
+`docs/tf_mogen_resultat.md` och `results/tf_mogen_20261202-143529.json` (gren `swarm/tf-mogen`,
+`aee66b5`; `mm10`, `contains_alphagenome_output: false`).
+
+1. **Strikt git-ordning, noll läckage och inga flyttade målstolpar:** `docs/tf_mogen_prereg.md`
+   committades separat (`9e2086b`) före skript, tester och `data/motifs_mogen/` (`38c6f6b`) och före
+   den skarpa körningen (`timestamp_utc: 2026-12-02T13:35:29+00:00`). Skikt 1 kördes enbart på
+   `split == "train"` (`430 607` fönster, `0` fönster från `chr6`, `chr18`, `chr9`, `chr13`).
+   `T0_SCRNA_QC` (`GSE137299`) passerade (`P1`: `n_SC=883`, `n_HC=875`, kvoter `12,6×` / `142,8×`;
+   `P7`: `n_SC=81`, `n_HC=235`, kvoter `8,9×` / `249,2×`), men `T0_TSS_QC` föll på `P21SC_CUTAC`
+   (`r = 0,4167 < 0,50`) och **`MOGEN_TF_TRIANGULERING` rapporteras som `FAIL`** (`0`
+   `VALIDERAD_MOGEN_AKTIVATOR`, `GFI1` = `EJ_STODD`).
+2. **Diagnostik av JASPAR-matriser och promotorfilter:**
+   - Fyra faktorer klarar både `TF1_PWM` (300 bp `0,80` och `0,70 × max`) och `TF3_UTTRYCK` i P7-SC
+     (`DELVIS` 2/3): **`ATF3`** (`MA1988.2`, `OR = 3,58`/`2,12`, `FDR = 3,67e-06`/`1,84e-04`, `37,0 %`
+     P7-SC), **`RORB`** (`MA1150.2`, `OR = 2,13`/`2,17`, `34,6 %` P7-SC, `log2FC = +2,00`),
+     **`NR2F2`** (`MA1111.2`, `OR = 3,32`/`2,60`, `17,3 %` P7-SC) och **`ESRRA`** (`MA0592.4`,
+     `OR = 4,30`/`2,46`, `6,2 %` P7-SC), med **`RORA`** (`MA0072.2`) precis på `0,70`-gränsen i
+     300 bp (`FDR = 5,52e-02`, men `1,04e-03` i 1 000 bp och `87,7 %` uttryck i P7-SC).
+   - `FOS::JUN` (`MA1126.2`) och `FOSL2::JUNB` (`MA1139.2`) kodar det palindromiska CRE-motivet
+     (`ATGACGTCAT`, `OR = 0,40–0,50`) i JASPAR CORE snarare än det 7 bp TRE-motiv (`TGACTCA`) som
+     `ATF3` (`MA1988.2`) fångar; korta halvsätesmatriser för `AGGTCA` fångar signalen medan `15–18 bp`
+     DR-dimermatriser (`THRB`, `THRA`, `NR2F1`, `RARA`) ger `0–0,2 %` träffar.
+   - `TF2_PROMOTOR` (`P21SC_H3K4me1 >= P1HC_H3K4me1` och `P21SC_CUTAC >= P1HC_CUTAC`) föll för `26/27`
+     faktorer (inklusive `SOX2`, `PROX1`, `SOX9`) och ska **inte** användas som hårt filter i
+     framtida förregistreringar; använd i stället `P6SC_H3K4me3` (`r = 0,9731`), `P21cSC_H3K4me1`
+     (`r = 0,8924`) och `P21SC_H3K4me1` (`r = 0,8590`) mot aktiv promotornivå.
+
+---
+
+## 2026-12-02: Inhemskt 300 bp replikatrent ensemble-orakel (`orakel_300`) och Fas 3 Stage-Gate-stopp — `NO-GO`
+
+Förregistrering `docs/orakel_300_prereg.md` (`b1a71a1`), kod/tester `882ef32`, tränade vikter
+`5d64cbb`, resultat `docs/orakel_300_resultat.md` och `results/orakel_300_eval_20261202-150245.json`
+(gren `swarm/orakel-300`, `4bb48c2`; `mm10`, `contains_alphagenome_output: false`, `cuda`).
+
+1. **Matrisbyggnad och träning utan testläckage:** Byggde `data/processed/matrix_300_repro.parquet`
+   (`249 537` fönster á `300 bp`: `199 956` `train`, `25 363` `val` på `chr9`/`chr13`, `24 218` `test`
+   på `chr6`/`chr18`, inklusive `40 000` äkta stängda negativ med `0 bp` överlapp mot 34 peak/bed-filer)
+   och tränade 3-frö-ensemblen `SmallCNN300` (`20261122`, `20261123`, `20261124`, `874 182`
+   parametrar) med replikatmaskning, online dinukleotidblandad negativ augmentering (`p = 0,15`),
+   invers-prevalensbalanserad MSE och parvis kontrast-MSE.
+2. **Utvärdering på `chr6`/`chr18` (`O1–O4`):**
+   - **Tydligt metodlyft:** `T0_300_repro = +0,6089`; **`O2_K_UTR` PASS** (`ρ = +0,4755`, alla 4
+     kontroller utesluter 0 positivt); **`O4_EXT_MOGNAD` PASS** (`ρ = +0,1733`, `+0,2516` över
+     neonatal `P1SC/P1HC`); `O1` Arm A `ρ = +0,4500` (mer än dubbelt mot tidigare `+0,2182`);
+     `M_PERSIST_TEST` (`n = 46`) slår `K_slump_300` (`n = 230`) med **`3,1068×`** mediankvot,
+     `K_blandad_300` med `AUROC = 0,8250` (`PASS`) och `M_TRANSIENT_TEST` (`n = 44`) med
+     `AUROC = 0,7347` (`PASS`). Alla tre frön har `same_sign = True`.
+   - **Fällda stage-gate-kriterier:** **`O1_K_HC_REPRO` FAIL** på grund av lågt stickprov i `Arm B_300`
+     (`n = 263` reproducerbara av `20 000` slumpade 300 bp-fönster, `Δnaiv = +0,0810 [−0,0798; +0,2470]`),
+     och **`O3_SLUMP_OCH_PERSIST` FAIL** på `vs_K_slump_300` (`AUROC = 0,7474 < 0,85`) och
+     `vs_BRAIN_open` (`AUROC = 0,6343 < 0,70`).
+3. **Stage-Gate-beslut (Regel 1):** Både `tf-mogen` och `orakel-300` stannar vid **`FAIL` / `NO-GO`**
+   utan efterhandsjustering av trösklar. **Ingen `ap3-v4`-generator startas på `orakel-300`**
+   (se syntes i `docs/fas3_mogen_design_syntes.md`). Nästa steg kräver dels våtlabb enligt
+   `docs/experiment_som_saknas.md`, dels en dedikerad 300 bp hjärnexklusivitetsklassificerare och
+   starkare separering mot stängt GC-matchat DNA om `O3` ska nå `≥ 0,85 / 0,70`.
