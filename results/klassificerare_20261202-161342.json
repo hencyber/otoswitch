@@ -1,0 +1,60 @@
+{
+  "test": "Klassificerare mot sexkanalig regression pa O3:s diskriminering",
+  "prereg_commit": "1d5aea5",
+  "git_commit": "82fccfb",
+  "timestamp_utc": "2026-12-02T15:13:42+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "n_folds": 4,
+  "epochs": 15,
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "n_bootstrap": 2000,
+  "n_positiva": 530,
+  "n_negativa": 2646,
+  "foldindelning": {
+    "chr2": 0,
+    "chr1": 1,
+    "chr10": 2,
+    "chr3": 3,
+    "chr11": 2,
+    "chr7": 3,
+    "chr5": 1,
+    "chr14": 1,
+    "chr16": 3,
+    "chr4": 2,
+    "chr8": 0,
+    "chr12": 1,
+    "chr17": 3,
+    "chr15": 2,
+    "chr19": 0,
+    "chrX": 0
+  },
+  "auroc_klassificerare_oof": 0.6947,
+  "ci95": [
+    0.6703,
+    0.7181
+  ],
+  "auroc_ensemble": 0.7819,
+  "parad_skillnad": -0.0873,
+  "parad_ci95": [
+    -0.1136,
+    -0.061
+  ],
+  "kontroll_gc": 0.5008,
+  "kontroll_permuterad": 0.505,
+  "kontroll_dinukleotidblandad": 0.5792,
+  "val_bekraftelse": {
+    "n_pos": 64,
+    "n_neg": 320,
+    "auroc": 0.7034,
+    "ar_kriterium": false
+  },
+  "prereg_criteria": {
+    "K1_parad_forbattring": false,
+    "K2_absolut_niva": false
+  },
+  "slutsats": "Ingen forbattring: talar for att 300 bp sekvens inte bar distinktionen",
+  "random_seed": 20261122
+}
