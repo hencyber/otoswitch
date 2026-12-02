@@ -227,3 +227,51 @@ gissning med auktoritet.
 `orakel_300` står kvar som `NO-GO`. `N2` och `P2` står kvar som `FAIL`. Ingenting sägs om vuxna
 celler. Testmängdens budget (`chr6`/`chr18`, två användningar) är oförändrad efter den här
 körningen.
+
+---
+
+# Tillägg: hämtningsrutten bytt till AWS, med starkare integritetskontroll
+
+Skrivet 2026-12-02, **före** nedladdning och före varje beräkning. **Inget kriterium ändras** —
+`R0`–`R5` står ordagrant. Det som ändras är varifrån läsningarna hämtas och hur deras integritet
+kontrolleras.
+
+## Varför: uppmätt, inte antaget
+
+| källa | en ström | fyra parallella |
+|---|---:|---:|
+| ENA (`ftp.sra.ebi.ac.uk`) | 0,36–0,44 MB/s | **0,03 MB/s** |
+| AWS SRA Open Data (`sra-pub-run-odp`) | 1,57 MB/s | **19,3 MB/s** |
+| NCBI (`sra-download.ncbi.nlm.nih.gov`) | — | HTTP 404 |
+
+ENA blir **sämre** med fler strömmar, alltså finns ingen parallellisering att hämta där. 14 GB
+fastq.gz hade tagit omkring tio timmar. AWS levererar samma läsningar som `.sra` (8,8 GB) på
+minuter.
+
+## Vad som förloras, och vad som ersätter det
+
+ENA:s fördel var en **md5 per fastq-fil, publicerad av en annan organisation** än den som
+producerade datan. `fasterq-dump`-utdata är inte byteidentisk med ENA:s fastq.gz, så den
+checksumman kan inte användas på AWS-rutten.
+
+Tre kontroller ersätter den, och tillsammans är de hårdare:
+
+1. **`vdb-validate`** kontrollerar `.sra`-formatets **interna** checksummor, alltså att filen är
+   exakt den NCBI skrev. Det är en starkare garanti än en extern md5 över en konverterad kopia.
+2. **Läs- och bastal korskontrolleras** mot `spots` och `bases` i SRA:s `runinfo` **och** mot
+   `read_count`/`base_count` i ENA:s `filereport` — två oberoende metadatakällor. En avvikelse på
+   en enda läsning stoppar körningen.
+3. **sha256 över `.sra`-filen** skrivs i vårt eget manifest, så framtida körningar kan bevisa att
+   de läste samma byte.
+
+## Följd för pipelinen
+
+`.sra` behålls som arkiverad rådata (`data/raw/GSE150010_sra/`, gitignorerad). FASTQ skapas med
+`fasterq-dump` **per körning inne i inriktningssteget** och raderas direkt efteråt, eftersom
+okomprimerad FASTQ för alla åtta körningarna är omkring 45 GB medan `.sra` är 8,8 GB.
+
+Verktyg: `sra-tools 3.4.1`,
+digest `sha256:a0bea7ab01218629ac25ecec77e35f30ededf330aeb8820eada5b13af6e1edcb`.
+
+Avvikelse 1 i avsnitt 3.1 står kvar oförändrad: `fastp` körs på `fasterq-dump`-utdata precis som
+den hade körts på ENA:s fastq.
