@@ -1,0 +1,82 @@
+{
+  "test": "Generaliserar finjusteringens vinst till osedda negativa klasser?",
+  "prereg_commit": "7328a9a",
+  "git_commit": "176317f",
+  "timestamp_utc": "2026-12-02T15:47:48+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "seeds": [
+    20261122,
+    20261123,
+    20261124
+  ],
+  "n_folds": 4,
+  "n_bootstrap": 2000,
+  "n_positiva": 530,
+  "m_transient_tier": "primar_P1SC_gt_2.0",
+  "n_per_klass": {
+    "K_slump": 2646,
+    "M_TRANSIENT": 483,
+    "K_blandad": 2650,
+    "BRAIN_open": 36375
+  },
+  "aterskapande_kontroll": {
+    "vinst_K_slump": 0.0728,
+    "vantat": 0.0729,
+    "tolerans": 0.01,
+    "ok": true
+  },
+  "resultat": {
+    "K_slump": {
+      "auroc_aprim": 0.8548,
+      "auroc_a": 0.7819,
+      "vinst": 0.0728,
+      "ci95": [
+        0.0543,
+        0.0921
+      ],
+      "korrelation_armar": 0.5857,
+      "sedd_i_finjustering": true
+    },
+    "M_TRANSIENT": {
+      "auroc_aprim": 0.5063,
+      "auroc_a": 0.6856,
+      "vinst": -0.1793,
+      "ci95": [
+        -0.2147,
+        -0.1451
+      ],
+      "korrelation_armar": 0.4515,
+      "sedd_i_finjustering": false
+    },
+    "K_blandad": {
+      "auroc_aprim": 0.8142,
+      "auroc_a": 0.8084,
+      "vinst": 0.0058,
+      "ci95": [
+        -0.0139,
+        0.0248
+      ],
+      "korrelation_armar": 0.6193,
+      "sedd_i_finjustering": false
+    },
+    "BRAIN_open": {
+      "auroc_aprim": 0.6683,
+      "auroc_a": 0.2644,
+      "vinst": 0.4039,
+      "ci95": [
+        0.3836,
+        0.4235
+      ],
+      "korrelation_armar": 0.2312,
+      "sedd_i_finjustering": false
+    }
+  },
+  "prereg_criteria": {
+    "G1_haller_mot_M_TRANSIENT": false,
+    "G2_cns_exklusivitet_inte_samre": true
+  },
+  "slutsats": "Finjusteringen ar kontrastspecifik - en oppenhetsdetektor. Testmangden ska inte spenderas pa den.",
+  "random_seed": 20261122
+}
