@@ -17,11 +17,23 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from replikat_idr import kvantisera, overlappar, slasamman  # noqa: E402
+from replikat_idr import (  # noqa: E402
+    CHROMSIZES,
+    MATRIX,
+    MODEL,
+    indatafiler,
+    kontrollera_indatafiler,
+    kvantisera,
+    main,
+    overlappar,
+    slasamman,
+)
+
+from otoswitch import config as C  # noqa: E402
 
 
 def ref_slasamman(starts, ends):
-    iv = sorted(zip(starts.tolist(), ends.tolist()))
+    iv = sorted(zip(starts.tolist(), ends.tolist(), strict=True))
     ut = []
     for s, e in iv:
         if ut and s <= ut[-1][1]:
@@ -32,8 +44,8 @@ def ref_slasamman(starts, ends):
 
 
 def ref_overlappar(qs, qe, ts, te):
-    return np.array([any(b > s and a < e for a, b in zip(ts.tolist(), te.tolist()))
-                     for s, e in zip(qs.tolist(), qe.tolist())])
+    return np.array([any(b > s and a < e for a, b in zip(ts.tolist(), te.tolist(), strict=True))
+                     for s, e in zip(qs.tolist(), qe.tolist(), strict=True)])
 
 
 def test_slasamman_tom():
@@ -93,3 +105,45 @@ def test_kvantisera_nivaer_och_monotoni():
     # Rangordningen far aldrig kastas om, bara plattas till.
     o = np.argsort(x)
     assert (np.diff(q[o]) >= 0).all()
+
+
+def test_indatafiler_innehall_och_chromsizes():
+    filer = indatafiler()
+    assert CHROMSIZES == ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes"
+    assert CHROMSIZES in filer
+    assert MATRIX in filer
+    assert MODEL in filer
+    for rep_filer in C.MEASURED.values():
+        assert len(rep_filer) == 2
+        for fn in rep_filer:
+            assert (C.RAW / C.SERIES / fn) in filer
+    assert len(filer) == 11
+    assert kontrollera_indatafiler() == []
+
+
+def test_dry_run_fangar_saknad_fil(monkeypatch, tmp_path):
+    import replikat_idr
+
+    saknad = tmp_path / "finns_inte.chrom.sizes"
+    monkeypatch.setattr(replikat_idr, "CHROMSIZES", saknad)
+    assert kontrollera_indatafiler() == [saknad]
+
+    monkeypatch.setattr(
+        replikat_idr,
+        "syntetisk",
+        lambda *a, **kw: {
+            "nivaer": None,
+            "gap": 1.0,
+            "som_fil": None,
+            "n_regioner": 10000,
+            "n_kallade": 5000,
+            "recall": 0.95,
+            "precision": 0.95,
+            "idr_konvergens": [],
+        },
+    )
+    monkeypatch.setattr(sys, "argv", ["replikat_idr.py", "--dry-run", "--idr-python", "dummy"])
+    assert main() == 1
+
+    monkeypatch.setattr(replikat_idr, "CHROMSIZES", CHROMSIZES)
+    assert main() == 0

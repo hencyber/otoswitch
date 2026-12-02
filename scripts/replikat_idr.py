@@ -35,15 +35,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from eval_planb import TEST_CHROMS, gc_content, predict  # noqa: E402
+from train_planb import MATRIX, POPS, SmallCNN  # noqa: E402
+
 from otoswitch import config as C  # noqa: E402
 from otoswitch.measured import _load  # noqa: E402
 from otoswitch.metrics import log_ratio, norm, spearman  # noqa: E402
 
-from eval_planb import TEST_CHROMS, gc_content, predict  # noqa: E402
-from train_planb import MATRIX, POPS, SmallCNN  # noqa: E402
-
 PREREG = "21fe3f7"
-CHROMSIZES = ROOT / "data" / "raw" / "ucsc_mm10" / "mm10.chrom.sizes"
+CHROMSIZES = ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes"
 MODEL = ROOT / "results" / "planb" / "model_best.pt"
 RHO_T0_PUBLICERAT = 0.4084      # results/planb_eval_20261122-211841.json
 RHO_T0_TOLERANS = 0.002         # I0
@@ -62,6 +62,20 @@ KVANT_NIVAER = 58               # uppmatt upplosning i varsta GSE150010-filen
 def git_commit() -> str:
     return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                           capture_output=True, text=True).stdout.strip()
+
+
+def indatafiler() -> list[Path]:
+    """Alla externa filer som I1-I4 och diagnoserna kraver pa disk."""
+    filer = [CHROMSIZES, MATRIX, MODEL]
+    for rep_filer in C.MEASURED.values():
+        for fn in rep_filer:
+            filer.append(C.RAW / C.SERIES / fn)
+    return filer
+
+
+def kontrollera_indatafiler() -> list[Path]:
+    """Returnera saknade indatafiler (tom lista om samtliga existerar)."""
+    return [p for p in indatafiler() if not p.exists()]
 
 
 def write_narrowpeak(path: Path, chrom: str, starts: np.ndarray, widths: np.ndarray,
@@ -165,7 +179,8 @@ def syntetisk(idr_python: str, nivaer: int | None, rng: np.random.Generator,
     tp = int((kallad & sant).sum())
     recall = tp / int(sant.sum())
     precision = tp / max(int(kallad.sum()), 1)
-    return {"nivaer": nivaer, "gap": gap, "som_fil": som_fil, "n_regioner": n, "n_kallade": int(kallad.sum()),
+    return {"nivaer": nivaer, "gap": gap, "som_fil": som_fil, "n_regioner": n,
+            "n_kallade": int(kallad.sum()),
             "recall": round(recall, 4), "precision": round(precision, 4),
             "idr_konvergens": [ln for ln in logg.splitlines() if "mean" in ln.lower()][-3:]}
 
@@ -313,7 +328,10 @@ def parad_bootstrap(x: np.ndarray, y: np.ndarray, meas: np.ndarray,
             float(spearman(x, meas) - spearman(y, meas)))
 
 
-def i3_facitmangder(mat: pd.DataFrame, rng: np.random.Generator) -> dict:
+def _ladda_test_och_prediktera(
+    mat: pd.DataFrame,
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray], np.ndarray]:
+    """Ladda fryst Plan B-modell och berakna prediktioner + GC pa testkromosomerna."""
     device = C.CANONICAL_DEVICE if torch.cuda.is_available() else "cpu"
     if C.CANONICAL_DEVICE == "cuda" and not torch.cuda.is_available():
         print("VARNING: kanonisk enhet ar cuda men cuda saknas - kor pa cpu")
@@ -323,31 +341,48 @@ def i3_facitmangder(mat: pd.DataFrame, rng: np.random.Generator) -> dict:
 
     test = mat[(mat.split == "test") & (mat.chrom.isin(TEST_CHROMS))].reset_index(drop=True)
     pres = narvaro(test)
-    p1sc = pres["P1SC_r1"] & pres["P1SC_r2"]
-    p1hc = pres["P1HC_r1"] & pres["P1HC_r2"]
-    en_sc = pres["P1SC_r1"] ^ pres["P1SC_r2"]
-    en_hc = pres["P1HC_r1"] ^ pres["P1HC_r2"]
-
-    t0 = ((test.P1SC > 0) | (test.P1HC > 0)).to_numpy()
-    t1 = t0 & (p1sc | p1hc)
-    t2 = t1 & ~en_sc & ~en_hc
-    komp = t0 & ~t2                      # I4: allt som strikt-armen kastar
-    mangder = {"T0_publicerat": t0, "T1_reproducerbar": t1, "T2_strikt": t2,
-               "I4_komplement": komp}
-
     pred = predict(m, test, device)
     pr = {pop: pred[:, i] for i, pop in enumerate(POPS)}
     gc = gc_content(test)
-    meas_alla = log_ratio(test.P1SC.to_numpy(), test.P1HC.to_numpy())
+    return test, pres, pr, gc
 
+
+def _utvardera_kontrast(
+    test: pd.DataFrame,
+    pres: dict[str, np.ndarray],
+    pr: dict[str, np.ndarray],
+    gc: np.ndarray,
+    pop_a: str,
+    pop_b: str,
+    komplement_nyckel: str,
+    rng: np.random.Generator,
+) -> dict:
+    """Berakna T0/T1/T2/komplement-tabellen for kontrasten log2(pop_a / pop_b)."""
+    bada_a = pres[f"{pop_a}_r1"] & pres[f"{pop_a}_r2"]
+    bada_b = pres[f"{pop_b}_r1"] & pres[f"{pop_b}_r2"]
+    en_a = pres[f"{pop_a}_r1"] ^ pres[f"{pop_a}_r2"]
+    en_b = pres[f"{pop_b}_r1"] ^ pres[f"{pop_b}_r2"]
+
+    t0 = ((test[pop_a] > 0) | (test[pop_b] > 0)).to_numpy()
+    t1 = t0 & (bada_a | bada_b)
+    t2 = t1 & ~en_a & ~en_b
+    komp = t0 & ~t2                      # allt som strikt-armen kastar
+    mangder = {
+        "T0_publicerat": t0,
+        "T1_reproducerbar": t1,
+        "T2_strikt": t2,
+        komplement_nyckel: komp,
+    }
+
+    meas_alla = log_ratio(test[pop_a].to_numpy(), test[pop_b].to_numpy())
     ut = {}
     for namn, mask in mangder.items():
         if mask.sum() < 100:
             ut[namn] = {"n": int(mask.sum()), "for_fa_fonster": True}
             continue
         meas = meas_alla[mask]
-        modell = log_ratio(pr["P1SC"][mask], pr["P1HC"][mask])
-        naiv = norm(pr["P1SC"][mask] + pr["P1HC"][mask])
+        modell = log_ratio(pr[pop_a][mask], pr[pop_b][mask])
+        naiv = norm(pr[pop_a][mask] + pr[pop_b][mask])
         lo, hi, obs = parad_bootstrap(modell, naiv, meas, rng)
         ut[namn] = {"n": int(mask.sum()),
                     "rho_modell": round(spearman(modell, meas), 4),
@@ -357,6 +392,28 @@ def i3_facitmangder(mat: pd.DataFrame, rng: np.random.Generator) -> dict:
                     "parad_ci95": [round(lo, 4), round(hi, 4)],
                     "utesluter_noll": bool(lo > 0 or hi < 0)}
     return ut
+
+
+def i3_facitmangder(mat: pd.DataFrame, rng: np.random.Generator) -> dict:
+    test, pres, pr, gc = _ladda_test_och_prediktera(mat)
+    return _utvardera_kontrast(test, pres, pr, gc, "P1SC", "P1HC", "I4_komplement", rng)
+
+
+def i5_mogen_diagnos(mat: pd.DataFrame, rng: np.random.Generator) -> dict:
+    """Icke-trosklad diagnos for de tva mogna kontrasterna (paverkar ej verdict).
+
+    Beraknar samma T0/T1/T2/komplement-tabell definierad pa respektive kontrasts
+    tva populationer: log2(P21cSC / P1HC) och log2(P21cSC / P21uSC).
+    """
+    test, pres, pr, gc = _ladda_test_och_prediktera(mat)
+    return {
+        "P21cSC_vs_P1HC": _utvardera_kontrast(
+            test, pres, pr, gc, "P21cSC", "P1HC", "komplement", rng
+        ),
+        "P21cSC_vs_P21uSC": _utvardera_kontrast(
+            test, pres, pr, gc, "P21cSC", "P21uSC", "komplement", rng
+        ),
+    }
 
 
 # ------------------------------------------------------------------------- main
@@ -427,9 +484,20 @@ def main() -> int:
         # rapporteras nagonstans i denna korning.
         print("\nV1 FOLL. Ingen IDR-siffra rapporteras for riktiga data. I1-I4, som "
               "inte ar IDR-matt, kors vidare enligt forregistreringens avsnitt 3-4.")
+    saknade = kontrollera_indatafiler()
     if args.dry_run:
-        print("\n--dry-run: stannar efter V1/V2.")
+        print(f"\nIndatakontroll ({len(indatafiler())} filer):")
+        if saknade:
+            for p in saknade:
+                print(f"  SAKNAS: {p}")
+            return 1
+        print("  Alla indatafiler finns pa disk.")
+        print("\n--dry-run: stannar efter V1/V2 och indatakontroll.")
         return 0
+    if saknade:
+        for p in saknade:
+            print(f"SAKNAS: {p}")
+        return 1
 
     # ---- I1
     print("\nI1 overlapp mellan replikat mot slumpniva ...")
@@ -493,6 +561,20 @@ def main() -> int:
     # Go/No-Go enligt forregistreringen avsnitt 5: I3 avgor.
     utfall = "GO (facitet ar stabilt)" if (i0_pass and i3a and i3b) else "FALLER"
     ut["verdict"] = utfall
+
+    print("\nI5_diagnos_p21 (icke-trosklad diagnos, paverkar ej verdict) ...")
+    i5 = i5_mogen_diagnos(mat, rng)
+    for kontrast, tab in i5.items():
+        print(f"  [{kontrast}]")
+        for namn, r in tab.items():
+            if r.get("for_fa_fonster"):
+                print(f"    {namn:18} n {r['n']} - for fa fonster")
+                continue
+            print(f"    {namn:18} n {r['n']:6d}  modell {r['rho_modell']:+.4f}  "
+                  f"naiv {r['rho_naiv']:+.4f}  GC {r['rho_gc']:+.4f}  "
+                  f"parad {r['parad_skillnad']:+.4f} "
+                  f"[{r['parad_ci95'][0]:+.4f}, {r['parad_ci95'][1]:+.4f}]")
+    ut["I5_diagnos_p21"] = i5
 
     print(f"\n{'-' * 72}")
     for k, v in krit.items():
