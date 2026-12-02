@@ -110,3 +110,103 @@ pseudobulk-tillgänglighet i `tDC_CompE` än i `SC_DMSO` (parad Wilcoxon över r
 
 Negativt utfall är ett giltigt utfall (projektregel 1). Ett fall på `P2` är det mest
 informativa, eftersom det träffar designpremissen och inte bara ett modellval.
+
+---
+
+# Tillägg 2026-12-02: författarnas annotering ersätter vår
+
+Skrivet **efter** att `N2` fallit och **före** varje beräkning av `P1` eller `P2`.
+
+`N2` står kvar som **FAIL**. Detta är inte en omkörning av kriteriet utan ett byte av
+underlag: från vår handskrivna markörpanel till författarnas egen cellindelning.
+Förregistreringens avsnitt 2 skrev i förväg att ett fall på `N2` *"säger i första hand något
+om vår panel och vår klustring"*, och det visade sig stämma.
+
+## T1. Källa och matchning — verifierat
+
+Författarnas annotering hämtad från gEAR-portalen, som artikelns dataöverenskommelse pekar
+ut vid sidan av GEO (`scripts/download_gear_notch.py`, sha256 i
+`data/raw/gEAR_notch/MANIFEST.json`). Datamängd: *"Multimodal profiling of cochlear
+supporting cells — Annotated Cell Subset"*, `3 566` celler.
+
+Streckkodssuffixen mappar entydigt till proven (`_1` → DMSO_rep1, `_2` → DMSO_rep2,
+`_3` → CompE_rep1, `_4` → CompE_rep2), och **samtliga 3 566 celler matchar GEO-h5:ernas
+streckkoder**, inklusive alla `144` rDC. Matchningen är alltså inte en approximation.
+
+Författarnas celltyper och vad vår grind missade:
+
+| celltyp | CompE | DMSO |
+|---|---:|---:|
+| DC (Deiters) | 809 | 408 |
+| IPhC/BC | 559 | 354 |
+| PC (pelare) | 264 | 119 |
+| OHC | 543 | 180 |
+| IHC | 128 | 58 |
+| **rDC** (transdifferentierande) | **139** | **5** |
+
+`rDC` utgör `5,69 %` av CompE-cellerna mot `0,44 %` i DMSO. Populationen finns och är
+kraftigt anrikad. Vår panel hittade den inte; det var panelen det var fel på.
+
+## T2. Mappning till planens populationer — låst här
+
+| planens namn | författarnas etiketter |
+|---|---|
+| `SC_DMSO` | `DC` + `PC` + `IPhC/BC`, behandling DMSO (`881` celler) |
+| `SC_CompE` | samma tre, behandling CompE (`1 632`) |
+| `HC_DMSO` | `IHC` + `OHC`, DMSO (`238`) |
+| `tDC_CompE` | `rDC`, CompE (`139`) |
+
+`rDC` i DMSO (`5` celler) används inte till något — för få.
+
+## T3. Täckningskrav — satt före beräkning
+
+Uppmätt pseudobulk-djup över toppmatrisen (`6 054`–`8 535` räkningar per cell):
+
+| population | celler | räkningar |
+|---|---:|---:|
+| `SC_CompE` | 1 632 | 10 851 733 |
+| `SC_DMSO` | 881 | 7 519 024 |
+| `HC_CompE` | 671 | 4 062 162 |
+| `HC_DMSO` | 238 | 1 492 972 |
+| `tDC_CompE` | 139 | 889 796 |
+
+En topp ingår i en jämförelse endast om summan av råa räkningar över de två jämförda
+populationerna är `≥ 20`. Skälet är konkret: vid `1,5` miljoner räkningar över `~150 000`
+toppar är medeltäckningen omkring `10` per topp i den tunnaste armen, och en log-kvot
+beräknad på ensiffriga tal mäter samplingsbrus. Antalet toppar som klarar kravet
+rapporteras.
+
+Räkningar normaliseras per population till medelvärde 1 över de inkluderade topparna
+(samma normalisering som `build_peak_matrix.py` använder), så djupskillnader inte blir
+biologi.
+
+## T4. `P1` och `P2` är oförändrade
+
+Kraven i avsnitt 3 står ordagrant. Det enda som ändras är vilka celler som bildar varje
+population. `P2`:s "klass 2-kärnor" är `data/processed/klass2_lika_toppar.bed`, samma mängd
+AP3:s referensfördelning bygger på, lyft till toppmatrisens koordinater genom överlapp.
+
+`orakel_300` står kvar som `NO-GO`. Explantaten är P0; ingenting sägs om vuxna celler.
+Kandidaterna är syntetiska och mäts inte här.
+
+## T5. Hinder som upptäcktes före beräkning: proven delar inga toppar
+
+Uppmätt 2026-12-02, före varje statistik: de fyra h5-filernas toppmängder är
+**disjunkta**. `159 471`, `129 153`, `156 958` respektive `92 101` toppar, och
+**noll** intervall är identiska mellan alla fyra. CellRanger ARC har anropat toppar per
+prov, så räkningar kan inte summeras på toppidentitet.
+
+**Vald lösning, låst här:** räkningarna aggregeras till projektets **befintliga
+konsensusfönster** (`data/processed/peak_matrix.parquet`, 1 000 bp, definierade ur
+GSE150010 och helt oberoende av denna datamängd). En topps räkningar läggs till det fönster
+den överlappar; toppar utan överlapp faller bort. Detta är ingen egen toppanropning —
+förregistreringens krav står — utan en aggregering till en gemensam referens.
+
+**Priset, som ska stå i rapporten:** mätningen sker därmed bara där GSE150010 hade toppar.
+Det är samma toppankring som punkt 6 i självgranskningen mätte, och degraderingen utanför
+toppar (`ρ` faller `0,1057`) gäller ovanpå det som mäts här.
+
+**Oraklet som avses i `P1`:** `results/planb/model_best.pt` (1 000 bp, fyra kanaler), inte
+300 bp-ensemblen. Skälet är att det är den modell vars överföring till ett annat labb redan
+är uppmätt (GSE157398, `ρ = 0,459`), och `P1` frågar just om överföring. 300 bp-ensemblen
+rapporteras som sekundär beskrivning utan kriterium.
