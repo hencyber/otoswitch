@@ -1,0 +1,1896 @@
+{
+  "test": "Inhemskt 300 bp replikatrent ensemble-orakel (O1-O4)",
+  "prereg_commit": "b1a71a1",
+  "git_commit": "5d64cbbc5f319a484931b5a859427c63e2024515",
+  "timestamp_utc": "2026-12-02T14:02:45+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "seeds": [
+    20261122,
+    20261123,
+    20261124
+  ],
+  "n_bootstrap": 2000,
+  "n_random_arm_b": 20000,
+  "norm_constants_train_only": {
+    "P1SC": [
+      9.265880256890018,
+      4.488928711254678
+    ],
+    "P1HC": [
+      3.149107336722446,
+      3.500871350702534
+    ],
+    "P21cSC": [
+      1.7387294084351241,
+      2.218075157923227
+    ],
+    "P21uSC": [
+      6.41229755118972,
+      3.71364384858434
+    ],
+    "BRAIN_P0_ATAC": [
+      4.345437743415943,
+      4.710152887159029
+    ],
+    "BRAIN_P0_H3K27ac": [
+      3.63712745310551,
+      3.6604406281037445
+    ]
+  },
+  "o3_sets_meta": {
+    "m_persist_n": 46,
+    "m_persist_tier": "primar_P21cSC_gt_2.0",
+    "k_slump_n": 230,
+    "k_slump_ratio": 5,
+    "k_blandad_n": 230,
+    "m_transient_n": 44,
+    "m_transient_tier": "primar_P1SC_gt_2.0",
+    "brain_open_n": 3769
+  },
+  "ensemble": {
+    "T0_300_diagnos": {
+      "n_raw": 16229,
+      "rho_raw": 0.5208,
+      "n_repro": 9384,
+      "rho_repro": 0.6089
+    },
+    "O1_K_HC_REPRO": {
+      "arm_A": {
+        "n": 6513,
+        "arms": {
+          "modell": {
+            "rho": 0.45,
+            "ci95": [
+              0.4288,
+              0.4704
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.2585,
+            "ci95": [
+              0.2354,
+              0.2806
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.2134,
+            "ci95": [
+              0.1903,
+              0.2361
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.3202,
+            "ci95": [
+              0.2961,
+              0.3431
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": 0.1561,
+            "ci95": [
+              0.1314,
+              0.1803
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": -0.0097,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.1915,
+            "ci95": [
+              0.1647,
+              0.2193
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.2366,
+            "ci95": [
+              0.2088,
+              0.2649
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": 0.1298,
+            "ci95": [
+              0.1121,
+              0.1468
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.2939,
+            "ci95": [
+              0.2691,
+              0.3197
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O1_K_HC_REPRO_Arm_A"
+      },
+      "arm_B_300": {
+        "n": 263,
+        "arms": {
+          "modell": {
+            "rho": 0.2849,
+            "ci95": [
+              0.1724,
+              0.3962
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.2039,
+            "ci95": [
+              0.0801,
+              0.3286
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.1333,
+            "ci95": [
+              0.0139,
+              0.2612
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.2054,
+            "ci95": [
+              0.086,
+              0.3177
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": 0.117,
+            "ci95": [
+              -0.0063,
+              0.2379
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": 0.1021,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.081,
+            "ci95": [
+              -0.0798,
+              0.247
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.1516,
+            "ci95": [
+              -0.0209,
+              0.3195
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": 0.0795,
+            "ci95": [
+              0.0004,
+              0.1553
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.1679,
+            "ci95": [
+              0.0448,
+              0.2932
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O1_K_HC_REPRO_Arm_B_300"
+      },
+      "arm_B_300_raw_diag": {
+        "n": 1738,
+        "arms": {
+          "modell": {
+            "rho": 0.1374,
+            "ci95": [
+              0.0927,
+              0.1835
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": -0.0029,
+            "ci95": [
+              -0.0507,
+              0.046
+            ]
+          },
+          "kontroll_gc": {
+            "rho": -0.0143,
+            "ci95": [
+              -0.0602,
+              0.0354
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.1209,
+            "ci95": [
+              0.0772,
+              0.1681
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": 0.053,
+            "ci95": [
+              0.0084,
+              0.0967
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": -0.0175,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.1403,
+            "ci95": [
+              0.07,
+              0.2065
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.1516,
+            "ci95": [
+              0.0827,
+              0.2201
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": 0.0164,
+            "ci95": [
+              -0.0129,
+              0.0455
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.0844,
+            "ci95": [
+              0.0357,
+              0.1325
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O1_K_HC_Arm_B_300_raw_diag"
+      },
+      "pass": false
+    },
+    "O2_K_UTR": {
+      "arm_A": {
+        "n": 6555,
+        "arms": {
+          "modell": {
+            "rho": 0.4755,
+            "ci95": [
+              0.4564,
+              0.4946
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.4245,
+            "ci95": [
+              0.4056,
+              0.4436
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.3605,
+            "ci95": [
+              0.3381,
+              0.3822
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": -0.4755,
+            "ci95": [
+              -0.4946,
+              -0.4564
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": -0.2603,
+            "ci95": [
+              -0.2841,
+              -0.2356
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": 0.0063,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.051,
+            "ci95": [
+              0.0349,
+              0.0681
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.115,
+            "ci95": [
+              0.0943,
+              0.1364
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": 0.9511,
+            "ci95": [
+              0.9129,
+              0.9893
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.7358,
+            "ci95": [
+              0.6977,
+              0.7724
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O2_K_UTR_Arm_A"
+      },
+      "pass": true
+    },
+    "O3_SLUMP_OCH_PERSIST": {
+      "vs_K_slump_300": {
+        "auroc": 0.7474,
+        "ci95": [
+          0.6822,
+          0.8107
+        ],
+        "n_pos": 46,
+        "n_neg": 230,
+        "median_persist": 0.44474,
+        "median_slump": 0.14315,
+        "median_ratio": 3.1068
+      },
+      "vs_K_blandad_300": {
+        "auroc": 0.825,
+        "ci95": [
+          0.7554,
+          0.8831
+        ],
+        "n_pos": 46,
+        "n_neg": 230,
+        "median_blandad": 0.11466
+      },
+      "vs_M_TRANSIENT_TEST": {
+        "auroc": 0.7347,
+        "ci95": [
+          0.6294,
+          0.8384
+        ],
+        "n_pos": 46,
+        "n_neg": 44
+      },
+      "vs_BRAIN_open": {
+        "auroc": 0.6343,
+        "ci95": [
+          0.5442,
+          0.7232
+        ],
+        "n_pos": 46,
+        "n_neg": 3769
+      },
+      "pass": false
+    },
+    "O4_EXT_MOGNAD": {
+      "n": 9722,
+      "arms": {
+        "modell": {
+          "rho": 0.1733,
+          "ci95": [
+            0.1539,
+            0.1919
+          ]
+        },
+        "kontroll_naiv": {
+          "rho": 0.1196,
+          "ci95": [
+            0.1001,
+            0.1383
+          ]
+        },
+        "kontroll_gc": {
+          "rho": 0.0643,
+          "ci95": [
+            0.0452,
+            0.085
+          ]
+        },
+        "kontroll_fel_kontrast": {
+          "rho": 0.1776,
+          "ci95": [
+            0.1587,
+            0.1978
+          ]
+        },
+        "kontroll_neonatal": {
+          "rho": -0.0783,
+          "ci95": [
+            -0.099,
+            -0.0586
+          ]
+        },
+        "kontroll_permuterad": {
+          "rho": -0.0102,
+          "ci95": null
+        }
+      },
+      "paired_diff": {
+        "modell_minus_kontroll_naiv": {
+          "diff": 0.0537,
+          "ci95": [
+            0.0362,
+            0.072
+          ],
+          "utesluter_noll_positivt": true
+        },
+        "modell_minus_kontroll_gc": {
+          "diff": 0.109,
+          "ci95": [
+            0.0905,
+            0.1265
+          ],
+          "utesluter_noll_positivt": true
+        },
+        "modell_minus_kontroll_fel_kontrast": {
+          "diff": -0.0043,
+          "ci95": [
+            -0.0136,
+            0.005
+          ],
+          "utesluter_noll_positivt": false
+        },
+        "modell_minus_kontroll_neonatal": {
+          "diff": 0.2516,
+          "ci95": [
+            0.2168,
+            0.2883
+          ],
+          "utesluter_noll_positivt": true
+        }
+      },
+      "contrast": "O4_EXT_MOGNAD",
+      "pass": true
+    },
+    "criteria": {
+      "O1_K_HC_REPRO": false,
+      "O2_K_UTR": true,
+      "O3_SLUMP_OCH_PERSIST": false,
+      "O4_EXT_MOGNAD": true
+    },
+    "same_sign": true
+  },
+  "per_seed": {
+    "20261122": {
+      "T0_300_diagnos": {
+        "n_raw": 16229,
+        "rho_raw": 0.5011,
+        "n_repro": 9384,
+        "rho_repro": 0.5876
+      },
+      "O1_K_HC_REPRO": {
+        "arm_A": {
+          "n": 6513,
+          "arms": {
+            "modell": {
+              "rho": 0.4207,
+              "ci95": [
+                0.3996,
+                0.4416
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.2588,
+              "ci95": [
+                0.235,
+                0.2804
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.2134,
+              "ci95": [
+                0.1903,
+                0.2361
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.2834,
+              "ci95": [
+                0.2591,
+                0.307
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.1354,
+              "ci95": [
+                0.1101,
+                0.1605
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0122,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.1619,
+              "ci95": [
+                0.1346,
+                0.1909
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.2073,
+              "ci95": [
+                0.1774,
+                0.2374
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.1373,
+              "ci95": [
+                0.1201,
+                0.1541
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.2853,
+              "ci95": [
+                0.2609,
+                0.3104
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_A"
+        },
+        "arm_B_300": {
+          "n": 263,
+          "arms": {
+            "modell": {
+              "rho": 0.2602,
+              "ci95": [
+                0.1457,
+                0.3679
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.1899,
+              "ci95": [
+                0.0658,
+                0.3171
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.1333,
+              "ci95": [
+                0.0139,
+                0.2612
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.1095,
+              "ci95": [
+                -0.0071,
+                0.2303
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.0661,
+              "ci95": [
+                -0.0564,
+                0.1808
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.1056,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0703,
+              "ci95": [
+                -0.0897,
+                0.2303
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1269,
+              "ci95": [
+                -0.0475,
+                0.3026
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.1508,
+              "ci95": [
+                0.0558,
+                0.2485
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.1941,
+              "ci95": [
+                0.0735,
+                0.3201
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_B_300"
+        },
+        "arm_B_300_raw_diag": {
+          "n": 1738,
+          "arms": {
+            "modell": {
+              "rho": 0.123,
+              "ci95": [
+                0.0775,
+                0.1674
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.0089,
+              "ci95": [
+                -0.0383,
+                0.0579
+              ]
+            },
+            "kontroll_gc": {
+              "rho": -0.0143,
+              "ci95": [
+                -0.0602,
+                0.0354
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.0971,
+              "ci95": [
+                0.0517,
+                0.1419
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.0321,
+              "ci95": [
+                -0.0159,
+                0.0785
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0105,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.114,
+              "ci95": [
+                0.0438,
+                0.1817
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1372,
+              "ci95": [
+                0.0663,
+                0.2061
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.0259,
+              "ci95": [
+                -0.0061,
+                0.0575
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.0909,
+              "ci95": [
+                0.0412,
+                0.139
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_Arm_B_300_raw_diag"
+        },
+        "pass": false
+      },
+      "O2_K_UTR": {
+        "arm_A": {
+          "n": 6555,
+          "arms": {
+            "modell": {
+              "rho": 0.4606,
+              "ci95": [
+                0.4407,
+                0.4799
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.4153,
+              "ci95": [
+                0.3958,
+                0.4352
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.3605,
+              "ci95": [
+                0.3381,
+                0.3822
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": -0.4606,
+              "ci95": [
+                -0.4799,
+                -0.4407
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": -0.2465,
+              "ci95": [
+                -0.2699,
+                -0.2221
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.0035,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0453,
+              "ci95": [
+                0.0285,
+                0.0622
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1,
+              "ci95": [
+                0.078,
+                0.1231
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.9212,
+              "ci95": [
+                0.8814,
+                0.9598
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.7071,
+              "ci95": [
+                0.6697,
+                0.7437
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O2_K_UTR_Arm_A"
+        },
+        "pass": true
+      },
+      "O3_SLUMP_OCH_PERSIST": {
+        "vs_K_slump_300": {
+          "auroc": 0.7612,
+          "ci95": [
+            0.7009,
+            0.8213
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_persist": 0.45287,
+          "median_slump": 0.15315,
+          "median_ratio": 2.9569
+        },
+        "vs_K_blandad_300": {
+          "auroc": 0.8012,
+          "ci95": [
+            0.7356,
+            0.8583
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_blandad": 0.14661
+        },
+        "vs_M_TRANSIENT_TEST": {
+          "auroc": 0.7115,
+          "ci95": [
+            0.6038,
+            0.8167
+          ],
+          "n_pos": 46,
+          "n_neg": 44
+        },
+        "vs_BRAIN_open": {
+          "auroc": 0.6379,
+          "ci95": [
+            0.5466,
+            0.7301
+          ],
+          "n_pos": 46,
+          "n_neg": 3769
+        },
+        "pass": false
+      },
+      "O4_EXT_MOGNAD": {
+        "n": 9722,
+        "arms": {
+          "modell": {
+            "rho": 0.1724,
+            "ci95": [
+              0.1538,
+              0.1909
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.1137,
+            "ci95": [
+              0.0942,
+              0.1333
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.0643,
+            "ci95": [
+              0.0452,
+              0.085
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.1739,
+            "ci95": [
+              0.1546,
+              0.1939
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": -0.0762,
+            "ci95": [
+              -0.0965,
+              -0.0569
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": -0.0118,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.0587,
+            "ci95": [
+              0.0398,
+              0.0782
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.1081,
+            "ci95": [
+              0.0882,
+              0.1273
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": -0.0015,
+            "ci95": [
+              -0.0128,
+              0.0091
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.2486,
+            "ci95": [
+              0.214,
+              0.2843
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O4_EXT_MOGNAD",
+        "pass": true
+      },
+      "criteria": {
+        "O1_K_HC_REPRO": false,
+        "O2_K_UTR": true,
+        "O3_SLUMP_OCH_PERSIST": false,
+        "O4_EXT_MOGNAD": true
+      },
+      "same_sign": true
+    },
+    "20261123": {
+      "T0_300_diagnos": {
+        "n_raw": 16229,
+        "rho_raw": 0.4968,
+        "n_repro": 9384,
+        "rho_repro": 0.583
+      },
+      "O1_K_HC_REPRO": {
+        "arm_A": {
+          "n": 6513,
+          "arms": {
+            "modell": {
+              "rho": 0.4362,
+              "ci95": [
+                0.415,
+                0.4568
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.2568,
+              "ci95": [
+                0.2344,
+                0.2792
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.2134,
+              "ci95": [
+                0.1903,
+                0.2361
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.308,
+              "ci95": [
+                0.2844,
+                0.3312
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.1548,
+              "ci95": [
+                0.1297,
+                0.1795
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0086,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.1794,
+              "ci95": [
+                0.1516,
+                0.2083
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.2228,
+              "ci95": [
+                0.1945,
+                0.252
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.1282,
+              "ci95": [
+                0.1106,
+                0.1447
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.2814,
+              "ci95": [
+                0.2559,
+                0.3062
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_A"
+        },
+        "arm_B_300": {
+          "n": 263,
+          "arms": {
+            "modell": {
+              "rho": 0.299,
+              "ci95": [
+                0.1819,
+                0.4111
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.2078,
+              "ci95": [
+                0.0869,
+                0.3296
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.1333,
+              "ci95": [
+                0.0139,
+                0.2612
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.2278,
+              "ci95": [
+                0.1036,
+                0.3407
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.124,
+              "ci95": [
+                -0.003,
+                0.2432
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.1483,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0911,
+              "ci95": [
+                -0.0719,
+                0.2543
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1657,
+              "ci95": [
+                -0.0024,
+                0.3383
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.0712,
+              "ci95": [
+                0.0037,
+                0.1384
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.1749,
+              "ci95": [
+                0.0594,
+                0.2982
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_B_300"
+        },
+        "arm_B_300_raw_diag": {
+          "n": 1738,
+          "arms": {
+            "modell": {
+              "rho": 0.1219,
+              "ci95": [
+                0.0759,
+                0.1685
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": -0.0086,
+              "ci95": [
+                -0.0577,
+                0.0395
+              ]
+            },
+            "kontroll_gc": {
+              "rho": -0.0143,
+              "ci95": [
+                -0.0602,
+                0.0354
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.1143,
+              "ci95": [
+                0.0704,
+                0.1619
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.0439,
+              "ci95": [
+                0.0005,
+                0.0892
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0099,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.1306,
+              "ci95": [
+                0.0567,
+                0.1996
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1362,
+              "ci95": [
+                0.064,
+                0.2072
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.0076,
+              "ci95": [
+                -0.0212,
+                0.0366
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.078,
+              "ci95": [
+                0.0299,
+                0.1276
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_Arm_B_300_raw_diag"
+        },
+        "pass": false
+      },
+      "O2_K_UTR": {
+        "arm_A": {
+          "n": 6555,
+          "arms": {
+            "modell": {
+              "rho": 0.4612,
+              "ci95": [
+                0.4418,
+                0.4807
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.4158,
+              "ci95": [
+                0.3965,
+                0.4354
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.3605,
+              "ci95": [
+                0.3381,
+                0.3822
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": -0.4612,
+              "ci95": [
+                -0.4807,
+                -0.4418
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": -0.2379,
+              "ci95": [
+                -0.2621,
+                -0.2131
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.0045,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0454,
+              "ci95": [
+                0.0284,
+                0.064
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1007,
+              "ci95": [
+                0.0788,
+                0.1222
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.9225,
+              "ci95": [
+                0.8836,
+                0.9613
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.6991,
+              "ci95": [
+                0.6604,
+                0.7367
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O2_K_UTR_Arm_A"
+        },
+        "pass": true
+      },
+      "O3_SLUMP_OCH_PERSIST": {
+        "vs_K_slump_300": {
+          "auroc": 0.7327,
+          "ci95": [
+            0.6612,
+            0.8012
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_persist": 0.39449,
+          "median_slump": 0.14793,
+          "median_ratio": 2.6668
+        },
+        "vs_K_blandad_300": {
+          "auroc": 0.8251,
+          "ci95": [
+            0.7565,
+            0.8843
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_blandad": 0.08959
+        },
+        "vs_M_TRANSIENT_TEST": {
+          "auroc": 0.753,
+          "ci95": [
+            0.6487,
+            0.8498
+          ],
+          "n_pos": 46,
+          "n_neg": 44
+        },
+        "vs_BRAIN_open": {
+          "auroc": 0.6428,
+          "ci95": [
+            0.5495,
+            0.7341
+          ],
+          "n_pos": 46,
+          "n_neg": 3769
+        },
+        "pass": false
+      },
+      "O4_EXT_MOGNAD": {
+        "n": 9722,
+        "arms": {
+          "modell": {
+            "rho": 0.1637,
+            "ci95": [
+              0.1448,
+              0.1843
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.1228,
+            "ci95": [
+              0.1034,
+              0.141
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.0643,
+            "ci95": [
+              0.0452,
+              0.085
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.1656,
+            "ci95": [
+              0.1466,
+              0.1862
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": -0.0783,
+            "ci95": [
+              -0.0987,
+              -0.0585
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": -0.0118,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.0409,
+            "ci95": [
+              0.022,
+              0.0601
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.0993,
+            "ci95": [
+              0.0798,
+              0.1192
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": -0.002,
+            "ci95": [
+              -0.0124,
+              0.008
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.2419,
+            "ci95": [
+              0.2063,
+              0.2796
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O4_EXT_MOGNAD",
+        "pass": true
+      },
+      "criteria": {
+        "O1_K_HC_REPRO": false,
+        "O2_K_UTR": true,
+        "O3_SLUMP_OCH_PERSIST": false,
+        "O4_EXT_MOGNAD": true
+      },
+      "same_sign": true
+    },
+    "20261124": {
+      "T0_300_diagnos": {
+        "n_raw": 16229,
+        "rho_raw": 0.5035,
+        "n_repro": 9384,
+        "rho_repro": 0.5941
+      },
+      "O1_K_HC_REPRO": {
+        "arm_A": {
+          "n": 6513,
+          "arms": {
+            "modell": {
+              "rho": 0.427,
+              "ci95": [
+                0.4049,
+                0.4476
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.248,
+              "ci95": [
+                0.2245,
+                0.2699
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.2134,
+              "ci95": [
+                0.1903,
+                0.2361
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.3144,
+              "ci95": [
+                0.2908,
+                0.3381
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.1608,
+              "ci95": [
+                0.1359,
+                0.1855
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0051,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.179,
+              "ci95": [
+                0.1519,
+                0.2067
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.2136,
+              "ci95": [
+                0.1864,
+                0.2412
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.1126,
+              "ci95": [
+                0.0955,
+                0.1296
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.2662,
+              "ci95": [
+                0.2406,
+                0.2936
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_A"
+        },
+        "arm_B_300": {
+          "n": 263,
+          "arms": {
+            "modell": {
+              "rho": 0.2656,
+              "ci95": [
+                0.1511,
+                0.3754
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.1958,
+              "ci95": [
+                0.0742,
+                0.3212
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.1333,
+              "ci95": [
+                0.0139,
+                0.2612
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.2035,
+              "ci95": [
+                0.0903,
+                0.3205
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.1461,
+              "ci95": [
+                0.0243,
+                0.2624
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.0873,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0698,
+              "ci95": [
+                -0.084,
+                0.2294
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1323,
+              "ci95": [
+                -0.0292,
+                0.2963
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.0621,
+              "ci95": [
+                -0.0241,
+                0.1439
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.1195,
+              "ci95": [
+                -0.0073,
+                0.249
+              ],
+              "utesluter_noll_positivt": false
+            }
+          },
+          "contrast": "O1_K_HC_REPRO_Arm_B_300"
+        },
+        "arm_B_300_raw_diag": {
+          "n": 1738,
+          "arms": {
+            "modell": {
+              "rho": 0.132,
+              "ci95": [
+                0.0871,
+                0.1765
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": -0.0002,
+              "ci95": [
+                -0.0483,
+                0.0498
+              ]
+            },
+            "kontroll_gc": {
+              "rho": -0.0143,
+              "ci95": [
+                -0.0602,
+                0.0354
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": 0.1226,
+              "ci95": [
+                0.0776,
+                0.1672
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": 0.0608,
+              "ci95": [
+                0.016,
+                0.1058
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": -0.0186,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.1322,
+              "ci95": [
+                0.067,
+                0.1962
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1462,
+              "ci95": [
+                0.0806,
+                0.2111
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.0093,
+              "ci95": [
+                -0.0197,
+                0.0385
+              ],
+              "utesluter_noll_positivt": false
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.0711,
+              "ci95": [
+                0.0231,
+                0.1194
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O1_K_HC_Arm_B_300_raw_diag"
+        },
+        "pass": false
+      },
+      "O2_K_UTR": {
+        "arm_A": {
+          "n": 6555,
+          "arms": {
+            "modell": {
+              "rho": 0.4614,
+              "ci95": [
+                0.4418,
+                0.4802
+              ]
+            },
+            "kontroll_naiv": {
+              "rho": 0.4179,
+              "ci95": [
+                0.3985,
+                0.4372
+              ]
+            },
+            "kontroll_gc": {
+              "rho": 0.3605,
+              "ci95": [
+                0.3381,
+                0.3822
+              ]
+            },
+            "kontroll_fel_kontrast": {
+              "rho": -0.4614,
+              "ci95": [
+                -0.4802,
+                -0.4418
+              ]
+            },
+            "kontroll_neonatal": {
+              "rho": -0.2601,
+              "ci95": [
+                -0.2838,
+                -0.2356
+              ]
+            },
+            "kontroll_permuterad": {
+              "rho": 0.0089,
+              "ci95": null
+            }
+          },
+          "paired_diff": {
+            "modell_minus_kontroll_naiv": {
+              "diff": 0.0435,
+              "ci95": [
+                0.0276,
+                0.0595
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_gc": {
+              "diff": 0.1008,
+              "ci95": [
+                0.0806,
+                0.121
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_fel_kontrast": {
+              "diff": 0.9227,
+              "ci95": [
+                0.8837,
+                0.9604
+              ],
+              "utesluter_noll_positivt": true
+            },
+            "modell_minus_kontroll_neonatal": {
+              "diff": 0.7214,
+              "ci95": [
+                0.6827,
+                0.7582
+              ],
+              "utesluter_noll_positivt": true
+            }
+          },
+          "contrast": "O2_K_UTR_Arm_A"
+        },
+        "pass": true
+      },
+      "O3_SLUMP_OCH_PERSIST": {
+        "vs_K_slump_300": {
+          "auroc": 0.7115,
+          "ci95": [
+            0.6392,
+            0.7786
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_persist": 0.36712,
+          "median_slump": 0.12557,
+          "median_ratio": 2.9235
+        },
+        "vs_K_blandad_300": {
+          "auroc": 0.7857,
+          "ci95": [
+            0.7129,
+            0.849
+          ],
+          "n_pos": 46,
+          "n_neg": 230,
+          "median_blandad": 0.09063
+        },
+        "vs_M_TRANSIENT_TEST": {
+          "auroc": 0.7045,
+          "ci95": [
+            0.5934,
+            0.8137
+          ],
+          "n_pos": 46,
+          "n_neg": 44
+        },
+        "vs_BRAIN_open": {
+          "auroc": 0.607,
+          "ci95": [
+            0.5193,
+            0.6961
+          ],
+          "n_pos": 46,
+          "n_neg": 3769
+        },
+        "pass": false
+      },
+      "O4_EXT_MOGNAD": {
+        "n": 9722,
+        "arms": {
+          "modell": {
+            "rho": 0.1578,
+            "ci95": [
+              0.1385,
+              0.1771
+            ]
+          },
+          "kontroll_naiv": {
+            "rho": 0.1106,
+            "ci95": [
+              0.091,
+              0.1289
+            ]
+          },
+          "kontroll_gc": {
+            "rho": 0.0643,
+            "ci95": [
+              0.0452,
+              0.085
+            ]
+          },
+          "kontroll_fel_kontrast": {
+            "rho": 0.1573,
+            "ci95": [
+              0.1378,
+              0.1779
+            ]
+          },
+          "kontroll_neonatal": {
+            "rho": -0.0683,
+            "ci95": [
+              -0.089,
+              -0.0486
+            ]
+          },
+          "kontroll_permuterad": {
+            "rho": -0.0046,
+            "ci95": null
+          }
+        },
+        "paired_diff": {
+          "modell_minus_kontroll_naiv": {
+            "diff": 0.0472,
+            "ci95": [
+              0.0289,
+              0.0657
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_gc": {
+            "diff": 0.0935,
+            "ci95": [
+              0.0755,
+              0.1107
+            ],
+            "utesluter_noll_positivt": true
+          },
+          "modell_minus_kontroll_fel_kontrast": {
+            "diff": 0.0005,
+            "ci95": [
+              -0.0088,
+              0.0096
+            ],
+            "utesluter_noll_positivt": false
+          },
+          "modell_minus_kontroll_neonatal": {
+            "diff": 0.2261,
+            "ci95": [
+              0.1905,
+              0.2617
+            ],
+            "utesluter_noll_positivt": true
+          }
+        },
+        "contrast": "O4_EXT_MOGNAD",
+        "pass": true
+      },
+      "criteria": {
+        "O1_K_HC_REPRO": false,
+        "O2_K_UTR": true,
+        "O3_SLUMP_OCH_PERSIST": false,
+        "O4_EXT_MOGNAD": true
+      },
+      "same_sign": true
+    }
+  },
+  "all_seeds_same_sign": true,
+  "verdict": "NO-GO"
+}
