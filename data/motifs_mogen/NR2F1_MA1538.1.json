@@ -1,0 +1,121 @@
+{
+  "factor": "NR2F1",
+  "family": [
+    "RXR-related receptors (NR2)"
+  ],
+  "why": "AGGTCA-kandidat, COUP-TFI (kokle\u00e4r mognad)",
+  "matrix_id": "MA1538.1",
+  "name": "NR2F1",
+  "base_id": "MA1538",
+  "version": 1,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1538.1.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1538/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      1651.0,
+      2466.0,
+      44.0,
+      75.0,
+      22.0,
+      20.0,
+      2473.0,
+      813.0,
+      0.0,
+      81.0,
+      3515.0,
+      0.0,
+      131.0,
+      57.0,
+      308.0
+    ],
+    "C": [
+      280.0,
+      75.0,
+      121.0,
+      45.0,
+      87.0,
+      3515.0,
+      58.0,
+      855.0,
+      89.0,
+      15.0,
+      95.0,
+      3515.0,
+      3515.0,
+      949.0,
+      1177.0
+    ],
+    "G": [
+      1271.0,
+      1049.0,
+      3515.0,
+      3515.0,
+      232.0,
+      58.0,
+      1041.0,
+      858.0,
+      52.0,
+      3515.0,
+      0.0,
+      1.0,
+      75.0,
+      32.0,
+      205.0
+    ],
+    "T": [
+      312.0,
+      79.0,
+      356.0,
+      67.0,
+      3515.0,
+      171.0,
+      4.0,
+      990.0,
+      3515.0,
+      12.0,
+      0.0,
+      45.0,
+      50.0,
+      2566.0,
+      1825.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "14559106"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "NR2F1",
+  "source": "28473536",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "14559106"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P10589"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": {
+    "tffm_id": "TFFM0869.1",
+    "base_id": "TFFM0869",
+    "version": 1,
+    "log_p_1st_order": 6105.55,
+    "log_p_detailed": 414.226,
+    "experiment_name": "REMAP_2022_Hsapiens",
+    "tffm_url": "https://jaspar.elixir.no/api/v1/tffm/TFFM0869.1/"
+  }
+}

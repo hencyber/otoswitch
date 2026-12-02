@@ -1,0 +1,109 @@
+{
+  "factor": "NR1D1",
+  "family": [
+    "Thyroid hormone receptor-related factors (NR1)"
+  ],
+  "why": "AGGTCA-kandidat, REV-ERB alpha",
+  "matrix_id": "MA1531.2",
+  "name": "NR1D1",
+  "base_id": "MA1531",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1531.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1531/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      3233.0,
+      16.0,
+      51.0,
+      0.0,
+      0.0,
+      6595.0,
+      625.0,
+      20.0,
+      3576.0,
+      0.0,
+      8.0,
+      213.0,
+      1.0,
+      6595.0
+    ],
+    "C": [
+      358.0,
+      2.0,
+      0.0,
+      206.0,
+      6595.0,
+      2.0,
+      1241.0,
+      117.0,
+      92.0,
+      0.0,
+      0.0,
+      429.0,
+      6595.0,
+      4.0
+    ],
+    "G": [
+      3362.0,
+      6595.0,
+      6595.0,
+      1647.0,
+      2.0,
+      2.0,
+      4428.0,
+      213.0,
+      3018.0,
+      6595.0,
+      6595.0,
+      700.0,
+      89.0,
+      917.0
+    ],
+    "T": [
+      43.0,
+      723.0,
+      12.0,
+      6595.0,
+      4243.0,
+      7.0,
+      301.0,
+      6595.0,
+      11.0,
+      1113.0,
+      6.0,
+      6595.0,
+      344.0,
+      20.0
+    ]
+  },
+  "class": [
+    "Nuclear receptors with C4 zinc fingers"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "14559106"
+  ],
+  "pazar_tf_id": [],
+  "comment": "ONLY IF first 5 bp are removed!!!",
+  "remap_tf_name": "NR1D1",
+  "source": "28473536",
+  "tax_group": "vertebrates",
+  "type": "HT-SELEX",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "14559106"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P20393"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}

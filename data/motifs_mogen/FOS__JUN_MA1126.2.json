@@ -1,0 +1,95 @@
+{
+  "factor": "FOS::JUN",
+  "family": [
+    "Fos-related",
+    "Jun-related"
+  ],
+  "why": "Kanonisk AP-1-heterodimer (GACTCA)",
+  "matrix_id": "MA1126.2",
+  "name": "FOS::JUN",
+  "base_id": "MA1126",
+  "version": 2,
+  "collection": "CORE",
+  "sequence_logo": "https://jaspar.elixir.no/static/logos/svg/MA1126.2.svg",
+  "versions_url": "https://jaspar.elixir.no/api/v1/matrix/MA1126/versions",
+  "sites_url": null,
+  "pfm": {
+    "A": [
+      556.0,
+      47.0,
+      42.0,
+      748.0,
+      80.0,
+      131.0,
+      40.0,
+      53.0,
+      907.0,
+      30.0
+    ],
+    "C": [
+      45.0,
+      74.0,
+      112.0,
+      31.0,
+      838.0,
+      114.0,
+      23.0,
+      846.0,
+      24.0,
+      234.0
+    ],
+    "G": [
+      369.0,
+      62.0,
+      655.0,
+      135.0,
+      41.0,
+      722.0,
+      32.0,
+      44.0,
+      36.0,
+      60.0
+    ],
+    "T": [
+      30.0,
+      816.0,
+      191.0,
+      86.0,
+      41.0,
+      34.0,
+      905.0,
+      57.0,
+      33.0,
+      676.0
+    ]
+  },
+  "class": [
+    "Basic leucine zipper factors (bZIP)"
+  ],
+  "tfe_id": [],
+  "medline": [
+    "11988758"
+  ],
+  "pazar_tf_id": [],
+  "comment": "TF has several motif variants.",
+  "remap_tf_name": "JUN",
+  "source": "28092692",
+  "tax_group": "vertebrates",
+  "type": "SMiLE-seq",
+  "tfe_ids": [],
+  "pubmed_ids": [
+    "11988758"
+  ],
+  "pazar_tf_ids": [],
+  "uniprot_ids": [
+    "P01100",
+    "P05412"
+  ],
+  "species": [
+    {
+      "tax_id": 9606,
+      "name": "Homo sapiens"
+    }
+  ],
+  "tffm": null
+}
