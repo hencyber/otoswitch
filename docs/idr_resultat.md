@@ -102,6 +102,42 @@ Utvärdering av fryst Plan B-modell (`results/planb/model_best.pt`) på testkrom
 2. I `T0` hålls `ρ_naiv` konstlat uppe på `+0,3345` av de `30 124` enreplikatsfönstren (`I4_komplement`, där naiv `+0,2788` nästan når upp till modellens `+0,3143`, parad skillnad `+0,0355`). När dessa fönster tas bort i `T1` och `T2` kollapsar den naiva baslinjen (`−0,1348` och `−0,1947`) och GC-kontrollen (`−0,2803` och `−0,3161`), medan modellen behåller stark positiv förutsägelseförmåga och slår den naiva armen med `+0,6485` respektive `+0,7396`.
 3. Enreplikatsanropen i `T0` späder alltså ut den egentliga celltypssignalen snarare än att bära den.
 
+### 4.1 Rättelse 2026-12-02: `I3b`:s marginal är inte ett mått på modellens förmåga
+
+`I3b` passerade som förregistrerat och står som `PASS`. Men marginalen `+0,6485` / `+0,7396`
+får **inte** citeras som modellens försprång mot den naiva armen, och punkt 2 i tolkningen
+ovan ("kollapsar den naiva baslinjen ... och slår den naiva armen med `+0,6485`") beskriver
+mekanismen fel. Teckenbytet i den naiva armen är en egenskap hos **facitet**, inte hos
+modellen.
+
+Mätt direkt på det uppmätta facitet, helt utan modellen:
+
+| mängd | n | bara `P1SC` | bara `P1HC` | båda | median `\|kontrast\|` | **ρ(uppmätt total, uppmätt kontrast)** |
+|---|---:|---:|---:|---:|---:|---:|
+| `T0` | 37 210 | 0,208 | **0,498** | 0,294 | 9,450 | **+0,4310** |
+| `T1` | 11 118 | 0,236 | 0,065 | 0,699 | 1,750 | **−0,2329** |
+| `T2` | 7 086 | 0,370 | 0,102 | 0,527 | 1,370 | **−0,2527** |
+
+Mekanismen är kompositionell. I `T0` är `49,8 %` av fönstren `P1HC`-only, och de bär en
+starkt negativ kontrast vid låg total signal — därför korrelerar total aktivitet `+0,431`
+med kontrasten, och en naiv totalaktivitetsarm ser bra ut. `P1HC`-only-klassen består till
+övervägande del av enreplikatsanrop (`GSM4519350` har `419 011` toppar mot `GSM4519349`:s
+`112 658`), så den krymper till `6,5 %` / `10,2 %` i `T1` / `T2`. Då vänder korrelationen i
+facitet själv till `−0,23` / `−0,25`. Den naiva armen följer den vändningen. En parad
+skillnad mot en kontroll som av konstruktion pekar åt fel håll mäter urvalsregeln, inte
+modellen.
+
+**Vad som däremot står, och står starkare än rapporterat:** `I3a`. ρ stiger `+0,4084` →
+`+0,5137` → `+0,5449` samtidigt som kontrastens spännvidd krymper med en faktor `6,9`
+(median `\|kontrast\|` `9,450` → `1,370`). Områdesinskränkning sänker normalt en
+rangkorrelation; här stiger den ändå. Det är ett starkare belägg för att facitets
+enreplikatsfönster späder ut signalen än den parade marginalen någonsin var.
+
+Detta är tolfte gången i projektet ett förregistrerat kriterium visar sig mäta en annan
+storhet än den avsedda, och tredje gången felet är **en kontrollarm vars innebörd ändras när
+urvalsregeln ändras**. Kriteriet står kvar som `PASS` — det prövades som det skrevs, och att
+döpa om det i efterhand vore precis vad regel 4 ska hindra. Men siffran används inte.
+
 ---
 
 ## 5. Icke-trösklad diagnos: `I5_diagnos_p21` (mogna kontraster)

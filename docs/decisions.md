@@ -1713,3 +1713,32 @@ Förregistrering `docs/orakel_300_prereg.md` (`b1a71a1`), kod/tester `882ef32`, 
    (se syntes i `docs/fas3_mogen_design_syntes.md`). Nästa steg kräver dels våtlabb enligt
    `docs/experiment_som_saknas.md`, dels en dedikerad 300 bp hjärnexklusivitetsklassificerare och
    starkare separering mot stängt GC-matchat DNA om `O3` ska nå `≥ 0,85 / 0,70`.
+
+## 2026-12-02 — Oberoende kontroll av Fas 2 och Fas 3, och en rättelse i `I3b`
+
+Kontroll av det svärmarbete som lades på `develop` (`5391436`, `4d7fd82`), gjord utan att
+lita på sammanfattningen: git-tidsordning, testsvit, och huvudtalen mot rådata.
+
+**Det som höll.** Alla fem körningar har förregistreringen committad före koden och koden
+före resultatets `timestamp_utc`. `ruff` rent, `171/171` tester gröna. `CHROMSIZES`-buggen
+(`ucsc_mm10` → `genome`) var min, och är lagad i `73d229c`. Stage-gate-regeln hölls: två
+NO-GO (`mogen-orakel`, `orakel-300`) stoppade AP3 v4.
+
+**Rättelse i `I3b`.** Den parade marginalen `+0,6485` / `+0,7396` beskrevs som modellens
+försprång mot den naiva armen. Den är det inte. `P1HC`-only-fönstren är `49,8 %` av `T0` men
+`6,5 %` / `10,2 %` av `T1` / `T2`, eftersom de till övervägande del är enreplikatsanrop
+(`GSM4519350`: `419 011` toppar mot `GSM4519349`: `112 658`). Korrelationen mellan uppmätt
+total signal och uppmätt kontrast vänder därför i **facitet självt**, räknat utan modellen:
+`+0,4310` → `−0,2329` → `−0,2527`. Den naiva armen följer den vändningen. Kriteriet står
+kvar som `PASS` — det prövades som det skrevs — men talet används inte.
+`I3a` står, och starkare än rapporterat: ρ stiger trots att kontrastens spännvidd krymper
+`6,9×`.
+
+**Lärdom:** en kontrollarm är definierad av urvalsregeln lika mycket som av sin formel. När
+urvalsregeln är det som prövas byter kontrollen innebörd mitt i jämförelsen. Lägg till i
+regel 13:s checklista: *ändrar detta kriterium urvalet av de enheter kontrollarmen mäts på?*
+
+**Avvikelse mellan chattsammanfattning och repo.** Sammanfattningen av `motiv-audit` återgav
+`P21cSC`-kollapsen som etablerad. `docs/ap3_v3_audit_resultat.md` har den riktigt:
+`A1_P21_KOLLAPS` är **FAIL**, därför att andra delkravet föll på `urval_30` (`17/30`,
+`p = 0,292`). Dokumenten i repot gäller, inte referat av dem.

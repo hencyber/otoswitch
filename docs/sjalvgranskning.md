@@ -44,8 +44,9 @@ via överlapps- och konsensusmått (`I0`–`I4`):
 - **`I1` PASS:** replikatöverlapp `11,78×–26,86×` över inom-kromosomal slumpnivå i alla fyra
   populationer (`P1SC 13,80×`, `P1HC 11,78×`, `P21cSC 26,86×`, `P21uSC 13,31×`; samtliga `>` `noll_max`).
 - **`I0` PASS:** `T0_publicerat` (`n = 37 210`) reproducerar `ρ = +0,4084` (`Δ = 0,0000`).
-- **`I3a` & `I3b` PASS:** rensning till reproducerbara toppar **höjer** korrelationen och får den
-  naiva baslinjen att kollapsa:
+- **`I3a` & `I3b` PASS:** rensning till reproducerbara toppar **höjer** korrelationen.
+  Den naiva armen byter samtidigt tecken, men det är en egenskap hos facitet, inte hos
+  modellen (se rättelsen nedan): den parade marginalen får därför inte citeras.
 
 | mängd | n | ρ modell | ρ naiv | parad skillnad `[95 %-CI]` |
 |---|---:|---:|---:|---|
@@ -53,6 +54,14 @@ via överlapps- och konsensusmått (`I0`–`I4`):
 | **`T1_reproducerbar`** | 11 118 | **+0,5137** | −0,1348 | **+0,6485** `[+0,6284; +0,6685]` |
 | **`T2_strikt`** | 7 086 | **+0,5449** | −0,1947 | **+0,7396** `[+0,7152; +0,7637]` |
 | `I4_komplement` | 30 124 | +0,3143 | +0,2788 | +0,0355 `[+0,0263; +0,0447]` |
+
+**Rättelse 2026-12-02** (`docs/idr_resultat.md` avsnitt 4.1): marginalen `+0,6485` / `+0,7396`
+mäter urvalsregeln, inte modellen. `P1HC`-only-fönstren utgör `49,8 %` av `T0` men bara
+`6,5 %` / `10,2 %` av `T1` / `T2`, och korrelationen mellan uppmätt **total** signal och
+uppmätt kontrast vänder därför i facitet självt: `+0,4310` → `−0,2329` → `−0,2527`, räknat
+utan modellen. Det som står är `I3a`: ρ stiger `+0,4084` → `+0,5449` trots att kontrastens
+spännvidd krymper `6,9×` (median `|kontrast|` `9,450` → `1,370`) — områdesinskränkning som
+drar åt andra hållet.
 
 **Utfall: `GO` (facitet är stabilt).** Enreplikatsfönstren (`I4_komplement`, `55 %–78 %` av
 stödda fönster i `I2`) späder snarare ut celltypssignalen än bär den. Kvarstående begränsning:
