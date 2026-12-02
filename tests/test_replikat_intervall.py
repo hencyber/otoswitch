@@ -107,8 +107,39 @@ def test_kvantisera_nivaer_och_monotoni():
     assert (np.diff(q[o]) >= 0).all()
 
 
+@pytest.fixture
+def falsk_indatatrad(monkeypatch, tmp_path):
+    """Ett komplett men pahittat indatatrad.
+
+    Testerna nedan provar SPARREN, inte om datan rakar ligga pa just den har
+    maskinen. Rodegrunden i CI 2026-12-02 var att de last den riktiga datan, som ar
+    gitignorerad: de gick grona har och roda for alla andra. Ett test vars utfall beror
+    pa vad som finns nedladdat provar miljon, inte koden.
+    """
+    import replikat_idr
+
+    rot = tmp_path / "data"
+    serie = rot / "raw" / C.SERIES
+    serie.mkdir(parents=True)
+    namn = {"CHROMSIZES": rot / "raw" / "genome" / "mm10.chrom.sizes",
+            "MATRIX": rot / "processed" / "peak_matrix.parquet",
+            "MODEL": rot / "results" / "model_best.pt"}
+    for p in namn.values():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("x")
+    for rep_filer in C.MEASURED.values():
+        for fn in rep_filer:
+            (serie / fn).write_text("x")
+    for attr, p in namn.items():
+        monkeypatch.setattr(replikat_idr, attr, p)
+    monkeypatch.setattr(C, "RAW", rot / "raw")
+    return namn
+
+
 def test_indatafiler_innehall_och_chromsizes():
+    """Strukturen: ratt sokvagar, ratt antal. Ingen filsystemsberoende assertion."""
     filer = indatafiler()
+    # Sokvagen som orsakade FileNotFoundError 2026-12-01 var ucsc_mm10; den ska vara genome.
     assert CHROMSIZES == ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes"
     assert CHROMSIZES in filer
     assert MATRIX in filer
@@ -118,14 +149,21 @@ def test_indatafiler_innehall_och_chromsizes():
         for fn in rep_filer:
             assert (C.RAW / C.SERIES / fn) in filer
     assert len(filer) == 11
+    # Sparren far bara rapportera filer som faktiskt saknas, oavsett vad som finns.
+    saknade = kontrollera_indatafiler()
+    assert set(saknade) <= set(filer)
+    assert all(not p.exists() for p in saknade)
+
+
+def test_sparren_ser_komplett_trad(falsk_indatatrad):
     assert kontrollera_indatafiler() == []
 
 
-def test_dry_run_fangar_saknad_fil(monkeypatch, tmp_path):
+def test_dry_run_fangar_saknad_fil(monkeypatch, falsk_indatatrad):
     import replikat_idr
 
-    saknad = tmp_path / "finns_inte.chrom.sizes"
-    monkeypatch.setattr(replikat_idr, "CHROMSIZES", saknad)
+    saknad = falsk_indatatrad["CHROMSIZES"]
+    saknad.unlink()
     assert kontrollera_indatafiler() == [saknad]
 
     monkeypatch.setattr(
@@ -145,5 +183,6 @@ def test_dry_run_fangar_saknad_fil(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "argv", ["replikat_idr.py", "--dry-run", "--idr-python", "dummy"])
     assert main() == 1
 
-    monkeypatch.setattr(replikat_idr, "CHROMSIZES", CHROMSIZES)
+    saknad.write_text("x")
+    assert kontrollera_indatafiler() == []
     assert main() == 0
