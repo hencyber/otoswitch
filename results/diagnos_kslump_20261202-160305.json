@@ -1,0 +1,49 @@
+{
+  "test": "Diagnos: ar K_slump-separationen ett tak eller overanpassning?",
+  "ar_diagnos_inte_kriterium": true,
+  "git_commit": "12a4a2f",
+  "timestamp_utc": "2026-12-02T15:03:05+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "seeds": [
+    20261122,
+    20261123,
+    20261124
+  ],
+  "test_auroc_ur_resultatfil": 0.7474,
+  "test_kalla": "orakel_300_eval_20261202-150245.json",
+  "splits": {
+    "train": {
+      "n_persist": 530,
+      "n_slump": 2646,
+      "tier": "primar_P21cSC_gt_2.0",
+      "auroc_ensemble": 0.7819,
+      "auroc_per_fro": {
+        "20261122": 0.8015,
+        "20261123": 0.7525,
+        "20261124": 0.7515
+      },
+      "kontroll_auroc_gc": 0.5008,
+      "kontroll_auroc_uppmatt_P21cSC": 1.0,
+      "median_pred_persist": 0.386,
+      "median_pred_slump": 0.1373
+    },
+    "val": {
+      "n_persist": 64,
+      "n_slump": 320,
+      "tier": "primar_P21cSC_gt_2.0",
+      "auroc_ensemble": 0.7519,
+      "auroc_per_fro": {
+        "20261122": 0.7555,
+        "20261123": 0.7276,
+        "20261124": 0.7362
+      },
+      "kontroll_auroc_gc": 0.5,
+      "kontroll_auroc_uppmatt_P21cSC": 1.0,
+      "median_pred_persist": 0.3247,
+      "median_pred_slump": 0.1499
+    }
+  },
+  "spann": 0.0345
+}
