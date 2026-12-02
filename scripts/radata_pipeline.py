@@ -50,7 +50,7 @@ DIGEST = {
     "samtools": "d9652375d1cccafca56738b2c7c4fe6c5234dd798af3c3874f96f5f49f92c8a1",
     "sambamba": "c10cc00a218b682cf8d5a255fd53a5e73ef6f5f720a12e20b354b040a6a33fe9",
     "macs2": "5009013d700d473c4aa4ceb514fd28cbe31919125578c4bc1866efcfee5ff2d2",
-    "sra-tools": "a0bea7ab01218629ac25ecec77e35f30ededf330aeb8820eada5b13af6e1edcb",
+    "sra-tools": "d388f70b57293aaaab21275ebfc7e6bde9f51103561cda9a36cb410375c12179",
 }
 BILDER = {k: f"{_Q}{k}@sha256:{v}" for k, v in DIGEST.items()}
 
@@ -76,8 +76,12 @@ def docker(verktyg: str, argv: list[str], *, interaktiv: bool = False) -> list[s
     bas = ["docker", "run", "--rm"]
     if interaktiv:
         bas.append("-i")
-    bas += ["--user", f"{os.getuid()}:{os.getgid()}",
-            "-v", f"{ROOT}:{ROOT}", "-w", str(ROOT), BILDER[verktyg]]
+    bas += ["--user", f"{os.getuid()}:{os.getgid()}"]
+    if verktyg == "sra-tools":
+        hem = INTERIM / "ncbi_home"
+        hem.mkdir(parents=True, exist_ok=True)
+        bas += ["-e", f"HOME={hem}"]
+    bas += ["-v", f"{ROOT}:{ROOT}", "-w", str(ROOT), BILDER[verktyg]]
     return bas + argv
 
 

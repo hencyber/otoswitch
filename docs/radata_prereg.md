@@ -275,3 +275,30 @@ digest `sha256:a0bea7ab01218629ac25ecec77e35f30ededf330aeb8820eada5b13af6e1edcb`
 
 Avvikelse 1 i avsnitt 3.1 står kvar oförändrad: `fastp` körs på `fasterq-dump`-utdata precis som
 den hade körts på ENA:s fastq.
+
+---
+
+# Tillägg: `sra-tools 3.4.1` är trasig i denna miljö, `3.2.1` används
+
+Skrivet 2026-12-02, **före** varje beräkning. Inget kriterium ändras.
+
+`sra-tools 3.4.1` segfaultar på **alla** verktyg i den här miljön — `vdb-validate`, `vdb-dump`
+och `sra-stat` — oberoende av om containern körs som anroparen eller som root, och oberoende av
+om `HOME` är skrivbart. Felet är alltså verktyget, inte filerna och inte behörigheterna.
+
+Att filerna är hela verifierades på två oberoende sätt innan versionen byttes, så slutsatsen inte
+vilar på att ett nytt verktyg råkade säga ja:
+
+1. **Storlek mot metadata.** Alla åtta `.sra`-filerna matchar `size_MB` ur SRA:s `runinfo` med
+   kvot `1,000`–`1,001`.
+2. **`sra-tools 3.2.1` läser samma filer utan problem** och ger rätt tal: `SRR11714299` har
+   `12 144 408` läspar och `911 468 879` baser, vilket stämmer mot både SRA och ENA.
+   `vdb-validate 3.2.1` rapporterar `md5 ok` för varje kolumn och `is consistent`.
+
+**Låst:** `sra-tools 3.2.1`,
+digest `sha256:d388f70b57293aaaab21275ebfc7e6bde9f51103561cda9a36cb410375c12179`.
+
+Detta är värt att skriva ned av ett skäl utöver spårbarheten: ett segfaultande
+integritetsverktyg ser ut som en trasig nedladdning. Hade jag läst det som "filen är korrupt"
+hade jag hämtat om 8,6 GB och fått samma fel igen. Ett verktyg som faller är inte ett utfall om
+datan — samma feltyp som projektregel 12 beskriver, fast i verktygslagret.

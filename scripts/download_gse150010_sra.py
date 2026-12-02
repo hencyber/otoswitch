@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UT = ROOT / "data" / "raw" / "GSE150010_sra"
 
 SRA_TOOLS = ("quay.io/biocontainers/sra-tools@sha256:"
-             "a0bea7ab01218629ac25ecec77e35f30ededf330aeb8820eada5b13af6e1edcb")
+             "d388f70b57293aaaab21275ebfc7e6bde9f51103561cda9a36cb410375c12179")
 AWS = "https://sra-pub-run-odp.s3.amazonaws.com/sra/{r}/{r}"
 ENA = ("https://www.ebi.ac.uk/ena/portal/api/filereport?accession={}&result=read_run"
        "&fields=run_accession,read_count,base_count,library_layout,library_strategy"
@@ -105,9 +105,12 @@ def sha256(path: Path) -> str:
 
 
 def docker_sra(argv: list[str]) -> subprocess.CompletedProcess:
+    # NCBI-verktygen skriver sin VDB-konfiguration i HOME; peka dit nagonstans skrivbart.
+    hem = ROOT / "data" / "interim" / "radata" / "ncbi_home"
+    hem.mkdir(parents=True, exist_ok=True)
     return subprocess.run(
         ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}",
-         "-v", f"{ROOT}:{ROOT}", "-w", str(ROOT), SRA_TOOLS, *argv],
+         "-e", f"HOME={hem}", "-v", f"{ROOT}:{ROOT}", "-w", str(ROOT), SRA_TOOLS, *argv],
         capture_output=True, text=True)
 
 
@@ -155,7 +158,10 @@ def main() -> int:
         print(f"\n{run}: vdb-validate ...", flush=True)
         r = docker_sra(["vdb-validate", str(fil.relative_to(ROOT))])
         utdata = (r.stdout + r.stderr).strip()
-        ok = r.returncode == 0 and "err" not in utdata.lower()
+        # Kravet ar ett uttryckligt godkannande, inte franvaron av ordet "error":
+        # 3.4.1 segfaultade utan att skriva "error" nagonstans.
+        ok = (r.returncode == 0 and "is consistent" in utdata
+              and "fatal" not in utdata.lower())
         for rad in utdata.splitlines()[-3:]:
             print("   ", rad[:160])
         if not ok:
