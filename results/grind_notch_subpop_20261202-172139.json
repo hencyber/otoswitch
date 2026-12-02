@@ -1,0 +1,969 @@
+{
+  "test": "Grind N1/N2 for GSE310785",
+  "prereg_commit": "9eca0ee",
+  "git_commit": "9dca3f5",
+  "timestamp_utc": "2026-12-02T16:21:39+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "panel": {
+    "stodjecell": [
+      "Sox2",
+      "Sox9",
+      "Slc1a3"
+    ],
+    "harcell": [
+      "Atoh1",
+      "Pou4f3",
+      "Myo7a",
+      "Myo6"
+    ],
+    "schwann": [
+      "Mpz"
+    ],
+    "mesenkym": [
+      "Col1a1"
+    ]
+  },
+  "konverteringsmarkorer": [
+    "Atoh1",
+    "Pou4f3"
+  ],
+  "per_prov": {
+    "CompE_rep1": {
+      "n_celler": 18101,
+      "n_gener": 32285,
+      "n_toppar": 159471,
+      "n_kluster": 21,
+      "kluster": [
+        {
+          "kluster": "0",
+          "n": 2462,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6797,
+            "harcell": 0.1852,
+            "schwann": 0.0164,
+            "mesenkym": 0.0139
+          }
+        },
+        {
+          "kluster": "1",
+          "n": 976,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9103,
+            "harcell": 0.2947,
+            "schwann": 0.0476,
+            "mesenkym": 0.0506
+          }
+        },
+        {
+          "kluster": "2",
+          "n": 209,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.3278,
+            "harcell": 0.1881,
+            "schwann": 0.0163,
+            "mesenkym": 0.025
+          }
+        },
+        {
+          "kluster": "3",
+          "n": 438,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.434,
+            "harcell": 0.1319,
+            "schwann": 0.1483,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "4",
+          "n": 2630,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9675,
+            "harcell": 0.3143,
+            "schwann": 0.0045,
+            "mesenkym": 0.1917
+          }
+        },
+        {
+          "kluster": "5",
+          "n": 2104,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.7325,
+            "harcell": 0.3229,
+            "schwann": 0.0079,
+            "mesenkym": 0.0659
+          }
+        },
+        {
+          "kluster": "6",
+          "n": 643,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.0541,
+            "harcell": 0.4094,
+            "schwann": 0.0126,
+            "mesenkym": 0.1394
+          }
+        },
+        {
+          "kluster": "7",
+          "n": 65,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.1459,
+            "harcell": 0.0788,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "8",
+          "n": 2209,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.659,
+            "harcell": 0.3917,
+            "schwann": 0.0053,
+            "mesenkym": 0.0099
+          }
+        },
+        {
+          "kluster": "9",
+          "n": 765,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.2856,
+            "harcell": 0.1348,
+            "schwann": 0.0121,
+            "mesenkym": 0.0112
+          }
+        },
+        {
+          "kluster": "10",
+          "n": 565,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8999,
+            "harcell": 0.5928,
+            "schwann": 0.021,
+            "mesenkym": 0.018
+          }
+        },
+        {
+          "kluster": "11",
+          "n": 868,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.5077,
+            "harcell": 0.2197,
+            "schwann": 0.0181,
+            "mesenkym": 0.0106
+          }
+        },
+        {
+          "kluster": "12",
+          "n": 1472,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.3569,
+            "harcell": 0.2369,
+            "schwann": 0.3192,
+            "mesenkym": 0.0285
+          }
+        },
+        {
+          "kluster": "13",
+          "n": 794,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.0886,
+            "harcell": 0.265,
+            "schwann": 0.0023,
+            "mesenkym": 0.0133
+          }
+        },
+        {
+          "kluster": "14",
+          "n": 347,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2534,
+            "harcell": 1.5469,
+            "schwann": 0.0064,
+            "mesenkym": 0.0172
+          }
+        },
+        {
+          "kluster": "15",
+          "n": 264,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.4214,
+            "harcell": 0.245,
+            "schwann": 0.0213,
+            "mesenkym": 0.0207
+          }
+        },
+        {
+          "kluster": "16",
+          "n": 588,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.5577,
+            "harcell": 0.2986,
+            "schwann": 0.0468,
+            "mesenkym": 0.0274
+          }
+        },
+        {
+          "kluster": "17",
+          "n": 138,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2216,
+            "harcell": 0.2858,
+            "schwann": 0.0301,
+            "mesenkym": 0.0463
+          }
+        },
+        {
+          "kluster": "18",
+          "n": 279,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8673,
+            "harcell": 0.3449,
+            "schwann": 0.1639,
+            "mesenkym": 0.0495
+          }
+        },
+        {
+          "kluster": "19",
+          "n": 190,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8336,
+            "harcell": 0.3301,
+            "schwann": 0.0281,
+            "mesenkym": 0.0637
+          }
+        },
+        {
+          "kluster": "20",
+          "n": 95,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.1755,
+            "harcell": 0.3111,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        }
+      ],
+      "saknade_markorer": {},
+      "n_stodjecell": 17521,
+      "n_konverterande": 30,
+      "antal_per_typ": {
+        "stodjecell": 17521,
+        "harcell": 580,
+        "schwann": 0,
+        "mesenkym": 0
+      },
+      "arm": "CompE"
+    },
+    "CompE_rep2": {
+      "n_celler": 20000,
+      "n_gener": 32285,
+      "n_toppar": 129153,
+      "n_kluster": 20,
+      "kluster": [
+        {
+          "kluster": "0",
+          "n": 739,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.503,
+            "harcell": 0.2211,
+            "schwann": 0.0194,
+            "mesenkym": 0.0086
+          }
+        },
+        {
+          "kluster": "1",
+          "n": 917,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.4844,
+            "harcell": 0.1349,
+            "schwann": 0.0699,
+            "mesenkym": 0.01
+          }
+        },
+        {
+          "kluster": "2",
+          "n": 2832,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.5814,
+            "harcell": 0.1585,
+            "schwann": 0.0217,
+            "mesenkym": 0.0135
+          }
+        },
+        {
+          "kluster": "3",
+          "n": 190,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.0044,
+            "harcell": 0.1559,
+            "schwann": 0.0243,
+            "mesenkym": 0.0173
+          }
+        },
+        {
+          "kluster": "4",
+          "n": 2303,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9358,
+            "harcell": 0.2955,
+            "schwann": 0.0518,
+            "mesenkym": 0.0398
+          }
+        },
+        {
+          "kluster": "5",
+          "n": 14,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.3032,
+            "harcell": 0.5261,
+            "schwann": 0.1118,
+            "mesenkym": 0.0956
+          }
+        },
+        {
+          "kluster": "6",
+          "n": 1104,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.7369,
+            "harcell": 0.3046,
+            "schwann": 0.0134,
+            "mesenkym": 0.0048
+          }
+        },
+        {
+          "kluster": "7",
+          "n": 537,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9036,
+            "harcell": 0.3381,
+            "schwann": 0.0972,
+            "mesenkym": 0.051
+          }
+        },
+        {
+          "kluster": "8",
+          "n": 3183,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.7426,
+            "harcell": 0.2528,
+            "schwann": 0.0132,
+            "mesenkym": 0.0525
+          }
+        },
+        {
+          "kluster": "9",
+          "n": 475,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.1357,
+            "harcell": 0.2207,
+            "schwann": 0.0304,
+            "mesenkym": 0.0032
+          }
+        },
+        {
+          "kluster": "10",
+          "n": 231,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.2689,
+            "harcell": 0.1101,
+            "schwann": 0.058,
+            "mesenkym": 0.0116
+          }
+        },
+        {
+          "kluster": "11",
+          "n": 1003,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.4957,
+            "harcell": 0.1903,
+            "schwann": 0.02,
+            "mesenkym": 0.0175
+          }
+        },
+        {
+          "kluster": "12",
+          "n": 693,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.774,
+            "harcell": 0.4812,
+            "schwann": 0.0214,
+            "mesenkym": 0.0129
+          }
+        },
+        {
+          "kluster": "13",
+          "n": 896,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.3198,
+            "harcell": 0.1983,
+            "schwann": 0.2041,
+            "mesenkym": 0.0323
+          }
+        },
+        {
+          "kluster": "14",
+          "n": 3345,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6296,
+            "harcell": 0.2647,
+            "schwann": 0.0264,
+            "mesenkym": 0.0299
+          }
+        },
+        {
+          "kluster": "15",
+          "n": 532,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8762,
+            "harcell": 0.3562,
+            "schwann": 0.0489,
+            "mesenkym": 0.0564
+          }
+        },
+        {
+          "kluster": "16",
+          "n": 260,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6282,
+            "harcell": 0.1948,
+            "schwann": 0.033,
+            "mesenkym": 0.0174
+          }
+        },
+        {
+          "kluster": "17",
+          "n": 628,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.4597,
+            "harcell": 1.2919,
+            "schwann": 0.0228,
+            "mesenkym": 0.0197
+          }
+        },
+        {
+          "kluster": "18",
+          "n": 58,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.3486,
+            "harcell": 0.2564,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "19",
+          "n": 60,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.1389,
+            "harcell": 0.1992,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        }
+      ],
+      "saknade_markorer": {},
+      "n_stodjecell": 19312,
+      "n_konverterande": 38,
+      "antal_per_typ": {
+        "stodjecell": 19312,
+        "harcell": 688,
+        "schwann": 0,
+        "mesenkym": 0
+      },
+      "arm": "CompE"
+    },
+    "DMSO_rep1": {
+      "n_celler": 16790,
+      "n_gener": 32285,
+      "n_toppar": 156958,
+      "n_kluster": 17,
+      "kluster": [
+        {
+          "kluster": "0",
+          "n": 2387,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6699,
+            "harcell": 0.4148,
+            "schwann": 0.0037,
+            "mesenkym": 0.0072
+          }
+        },
+        {
+          "kluster": "1",
+          "n": 818,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.1113,
+            "harcell": 0.2773,
+            "schwann": 0.0061,
+            "mesenkym": 0.0084
+          }
+        },
+        {
+          "kluster": "2",
+          "n": 2301,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8237,
+            "harcell": 0.345,
+            "schwann": 0.0041,
+            "mesenkym": 0.0625
+          }
+        },
+        {
+          "kluster": "3",
+          "n": 1362,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.5856,
+            "harcell": 0.1922,
+            "schwann": 0.0434,
+            "mesenkym": 0.0132
+          }
+        },
+        {
+          "kluster": "4",
+          "n": 1595,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8166,
+            "harcell": 0.1793,
+            "schwann": 0.0209,
+            "mesenkym": 0.0088
+          }
+        },
+        {
+          "kluster": "5",
+          "n": 412,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6052,
+            "harcell": 0.2945,
+            "schwann": 0.0081,
+            "mesenkym": 0.0243
+          }
+        },
+        {
+          "kluster": "6",
+          "n": 2540,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9709,
+            "harcell": 0.324,
+            "schwann": 0.0025,
+            "mesenkym": 0.1437
+          }
+        },
+        {
+          "kluster": "7",
+          "n": 762,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6898,
+            "harcell": 0.271,
+            "schwann": 0.008,
+            "mesenkym": 0.0171
+          }
+        },
+        {
+          "kluster": "8",
+          "n": 865,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.2789,
+            "harcell": 0.1276,
+            "schwann": 0.0091,
+            "mesenkym": 0.0135
+          }
+        },
+        {
+          "kluster": "9",
+          "n": 1425,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.3201,
+            "harcell": 0.2327,
+            "schwann": 0.2221,
+            "mesenkym": 0.0226
+          }
+        },
+        {
+          "kluster": "10",
+          "n": 355,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2435,
+            "harcell": 1.4105,
+            "schwann": 0.0027,
+            "mesenkym": 0.0189
+          }
+        },
+        {
+          "kluster": "11",
+          "n": 255,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8215,
+            "harcell": 0.3554,
+            "schwann": 0.1484,
+            "mesenkym": 0.0778
+          }
+        },
+        {
+          "kluster": "12",
+          "n": 283,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.3615,
+            "harcell": 0.243,
+            "schwann": 0.0142,
+            "mesenkym": 0.0085
+          }
+        },
+        {
+          "kluster": "13",
+          "n": 466,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.0234,
+            "harcell": 0.3258,
+            "schwann": 0.0084,
+            "mesenkym": 0.0088
+          }
+        },
+        {
+          "kluster": "14",
+          "n": 684,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.9775,
+            "harcell": 0.3245,
+            "schwann": 0.0335,
+            "mesenkym": 0.0594
+          }
+        },
+        {
+          "kluster": "15",
+          "n": 135,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2177,
+            "harcell": 0.3301,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "16",
+          "n": 145,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2437,
+            "harcell": 0.3357,
+            "schwann": 0.0,
+            "mesenkym": 0.0122
+          }
+        }
+      ],
+      "saknade_markorer": {},
+      "n_stodjecell": 16155,
+      "n_konverterande": 1,
+      "antal_per_typ": {
+        "stodjecell": 16155,
+        "harcell": 635,
+        "schwann": 0,
+        "mesenkym": 0
+      },
+      "arm": "DMSO"
+    },
+    "DMSO_rep2": {
+      "n_celler": 5615,
+      "n_gener": 32285,
+      "n_toppar": 92101,
+      "n_kluster": 18,
+      "kluster": [
+        {
+          "kluster": "0",
+          "n": 439,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.4499,
+            "harcell": 0.1425,
+            "schwann": 0.2401,
+            "mesenkym": 0.0066
+          }
+        },
+        {
+          "kluster": "1",
+          "n": 883,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.6078,
+            "harcell": 0.1754,
+            "schwann": 0.0133,
+            "mesenkym": 0.0108
+          }
+        },
+        {
+          "kluster": "2",
+          "n": 394,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.749,
+            "harcell": 0.3511,
+            "schwann": 0.0077,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "3",
+          "n": 952,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.837,
+            "harcell": 0.302,
+            "schwann": 0.0062,
+            "mesenkym": 0.0386
+          }
+        },
+        {
+          "kluster": "4",
+          "n": 143,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8442,
+            "harcell": 0.1667,
+            "schwann": 0.0,
+            "mesenkym": 0.0237
+          }
+        },
+        {
+          "kluster": "5",
+          "n": 74,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.1809,
+            "harcell": 0.3098,
+            "schwann": 0.0065,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "6",
+          "n": 356,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 1.1129,
+            "harcell": 0.4394,
+            "schwann": 0.1006,
+            "mesenkym": 0.082
+          }
+        },
+        {
+          "kluster": "7",
+          "n": 156,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.918,
+            "harcell": 0.2785,
+            "schwann": 0.0502,
+            "mesenkym": 0.04
+          }
+        },
+        {
+          "kluster": "8",
+          "n": 364,
+          "typ": "schwann",
+          "nivaer": {
+            "stodjecell": 0.2957,
+            "harcell": 0.1832,
+            "schwann": 0.3385,
+            "mesenkym": 0.024
+          }
+        },
+        {
+          "kluster": "9",
+          "n": 825,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.7131,
+            "harcell": 0.1481,
+            "schwann": 0.0093,
+            "mesenkym": 0.0202
+          }
+        },
+        {
+          "kluster": "10",
+          "n": 138,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.8765,
+            "harcell": 0.3005,
+            "schwann": 0.0063,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "11",
+          "n": 460,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.395,
+            "harcell": 0.1659,
+            "schwann": 0.008,
+            "mesenkym": 0.0223
+          }
+        },
+        {
+          "kluster": "12",
+          "n": 54,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.5527,
+            "harcell": 0.4467,
+            "schwann": 0.0128,
+            "mesenkym": 0.0941
+          }
+        },
+        {
+          "kluster": "13",
+          "n": 152,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.749,
+            "harcell": 0.2351,
+            "schwann": 0.0141,
+            "mesenkym": 0.0179
+          }
+        },
+        {
+          "kluster": "14",
+          "n": 32,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.0922,
+            "harcell": 0.186,
+            "schwann": 0.0319,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "15",
+          "n": 57,
+          "typ": "stodjecell",
+          "nivaer": {
+            "stodjecell": 0.4784,
+            "harcell": 0.212,
+            "schwann": 0.0256,
+            "mesenkym": 0.0
+          }
+        },
+        {
+          "kluster": "16",
+          "n": 114,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.2324,
+            "harcell": 1.6095,
+            "schwann": 0.0142,
+            "mesenkym": 0.0033
+          }
+        },
+        {
+          "kluster": "17",
+          "n": 22,
+          "typ": "harcell",
+          "nivaer": {
+            "stodjecell": 0.0261,
+            "harcell": 0.0423,
+            "schwann": 0.0,
+            "mesenkym": 0.0
+          }
+        }
+      ],
+      "saknade_markorer": {},
+      "n_stodjecell": 5009,
+      "n_konverterande": 31,
+      "antal_per_typ": {
+        "stodjecell": 5009,
+        "harcell": 242,
+        "schwann": 364,
+        "mesenkym": 0
+      },
+      "arm": "DMSO"
+    }
+  },
+  "per_arm_stodjeceller": {
+    "CompE": 36833,
+    "DMSO": 21164
+  },
+  "per_arm_konverterande": {
+    "CompE": 68,
+    "DMSO": 32
+  },
+  "fisher": {
+    "odds": 1.2214198286413709,
+    "p": 0.2041925841500484,
+    "tabell": [
+      [
+        68,
+        36765
+      ],
+      [
+        32,
+        21132
+      ]
+    ]
+  },
+  "prereg_criteria": {
+    "N1_tillrackligt_med_stodjeceller": true,
+    "N2_konverterande_subpopulation": false
+  },
+  "verdict": "FALLER - datan bar inte fragan",
+  "random_seed": 20261122
+}
