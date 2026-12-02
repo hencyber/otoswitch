@@ -1770,3 +1770,34 @@ projektkatalogen kan inte skilja de två fallen åt.
 **Lärdom:** ett test vars utfall beror på vad som råkar ligga nedladdat provar miljön, inte
 koden. Repot har redan rätt mönster — 15 tester skippar när data saknas — och dessa två
 följde det inte.
+
+## 2026-12-02 — Avgörbarhetsanalys av `orakel_300`:s NO-GO
+
+`docs/avgorbarhet_resultat.md`, `scripts/avgorbarhet.py`, `results/avgorbarhet_20261202-155026.json`.
+Ingen ny körning: aritmetik på redan inskrivna tal, med Hanley-McNeils SE validerad mot
+simulering vid de faktiska mängdstorlekarna (`tests/test_avgorbarhet.py`).
+
+**Utfallet står.** `NO-GO` oförändrat. Det som klarnade är vad det vilar på.
+
+- `O1 Arm B` (`n = 263`) krävde effekt `≥ +0,1634` för att utesluta noll, medan punkt 6:s
+  uppmätta degradering utanför toppar (`0,521×`) ger en väntad effekt på `+0,0999`. Kriteriet
+  krävde `1,64×` den effekt det letade efter och kunde inte avgöras. `1/√n`-skalningen
+  prövades mot den observerade `arm_B_300_raw` (kvot `0,931`), inte antagen.
+- `O3 vs_BRAIN_open`: `AUROC = 0,6343`, `95 %-CI [0,547; 0,721]` innehåller kravet `0,70`.
+  Oavgörbart vid `n_pos = 46`.
+- `O3 vs_K_blandad_300`: passerade med `0,64 SE` — inom sitt eget brus.
+- **`O3 vs_K_slump_300` är det enda informativa:** `0,7474`, `CI [0,661; 0,833]` utesluter
+  `0,85`. Samma vägg som AP3 v3-auditen såg från andra hållet (`M_PERSIST` får `P21cSC = 0,120`
+  mot GC-matchad slump `0,378`).
+
+**Beslut:** nästa insats läggs på `K_slump`-separationen, inte på att förstora `Arm B`
+(`≈ 126 000` slumpfönster för 80 % styrka) eller hjärnmängden. Att åtgärda de oavgörbara
+armarna vore att optimera mot mätbrus.
+
+**Rättelse under arbetet:** jag hårdkodade `K_blandad`-kravet till `0,85`. Förregistreringen
+säger `0,80`. Läst ur `orakel_300_prereg.md` rad 132 och rättat före rapportering — tecknet på
+avståndet vände därmed från `+0,64 SE` till `−0,64 SE`.
+
+**Lärdom till regel 13:** räkna upplösningen *innan* tröskeln låses. `O1` och `O3` hade
+välskrivna misslyckandescenarier men ingen siffra på vilken effekt de kunde upplösa vid sin
+`n`. Hittills har precisionen kontrollerats i efterhand varje gång (`D11`, `D11'`, `U3'`).
