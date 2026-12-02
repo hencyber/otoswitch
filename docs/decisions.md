@@ -1801,3 +1801,31 @@ avståndet vände därmed från `+0,64 SE` till `−0,64 SE`.
 **Lärdom till regel 13:** räkna upplösningen *innan* tröskeln låses. `O1` och `O3` hade
 välskrivna misslyckandescenarier men ingen siffra på vilken effekt de kunde upplösa vid sin
 `n`. Hittills har precisionen kontrollerats i efterhand varje gång (`D11`, `D11'`, `U3'`).
+
+## 2026-12-02 — Diagnos: `K_slump`-taket gäller redan på träningsdatan
+
+`docs/diagnos_kslump_resultat.md`, `scripts/diagnos_kslump.py`,
+`results/diagnos_kslump_20261202-160305.json`. Diagnos, inget kriterium; `NO-GO` oförändrat.
+
+`AUROC` för `pred_P21cSC`, `M_PERSIST` mot GC-matchad stängd, samma konstruktion som `O3`:
+`train` `0,7819` [0,758; **0,806**], `val` `0,7519`, `test` `0,7474`. Spann `0,0345`.
+GC-kontrollen ligger på `0,5008` / `0,5000` och uppmätt `P21cSC` på `1,0000`, så mängderna är
+de avsedda och separationen kommer inte från baskomposition.
+
+**Modellen når inte kravet `0,85` ens på fönster den tränats på** — trainarmens övre
+CI-gräns är `0,806`, och kravet ligger `5,5 SE` över punktskattningen vid `n = 530`.
+Alltså ett tak, inte överanpassning.
+
+**Beslut:** regularisering, fler frön, fler GC-matchade negativ och en större `Arm B`-pool
+är uteslutna som åtgärder — inget av dem kan lyfta ett tak som gäller på träningsdatan.
+Kvar står arkitektur, målvariabel (`P21cSC` är öppen i bara `21,9 %` av giltiga
+träningsfönster men har median `3,163` bland de öppna) eller sekvenslängd. Nästa experiment
+skiljer dem åt: en dedikerad binär klassificerare på exakt denna diskriminering, tränad på
+`train`, mätt på `val`. Förregistreras före körning.
+
+**Eget processfel, upprepat.** Väntesnurran `until ! pgrep -f "scripts/diagnos_kslump.py"`
+matchade sin egen kommandorad och kunde aldrig avslutas. Exakt samma fälla som
+2026-11-30 (`slumpregioner`), där ett `pgrep`-skydd matchade sig självt. Analysen var klar och
+sparad; det var bara snurran som hängde. Lärdomen från den gången var formulerad men inte
+tillämpad: **matcha aldrig på en sträng som finns i den egna kommandoraden** — vänta på pid,
+eller på att en utfil innehåller sin slutrad.
