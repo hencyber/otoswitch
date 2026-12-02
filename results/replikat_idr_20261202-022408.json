@@ -1,0 +1,354 @@
+{
+  "test": "Replikatoverensstammelse (sjalvgranskning punkt 2)",
+  "prereg_commit": "21fe3f7",
+  "git_commit": "73d229c",
+  "timestamp_utc": "2026-12-02T01:20:40+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "idr_version": "2.0.3 (nboley/idr, numpy.int-lappad)",
+  "random_seed": 20261122,
+  "V1": {
+    "nivaer": null,
+    "gap": 1.0,
+    "som_fil": null,
+    "n_regioner": 10000,
+    "n_kallade": 2793,
+    "recall": 0.5296,
+    "precision": 0.9481,
+    "idr_konvergens": [],
+    "pass": false
+  },
+  "V2": {
+    "nivaer": 58,
+    "gap": 1.0,
+    "som_fil": null,
+    "n_regioner": 10000,
+    "n_kallade": 2972,
+    "recall": 0.5564,
+    "precision": 0.9361,
+    "idr_konvergens": [],
+    "idr_tillampligt": false
+  },
+  "diagnosstege": [
+    {
+      "nivaer": null,
+      "gap": 1.0,
+      "som_fil": null,
+      "n_regioner": 10000,
+      "n_kallade": 2793,
+      "recall": 0.5296,
+      "precision": 0.9481,
+      "idr_konvergens": [],
+      "arm": "kontinuerlig"
+    },
+    {
+      "nivaer": null,
+      "gap": 1.0,
+      "som_fil": "GSM4519350_P1HC_ATACseq_2.narrowPeak.gz",
+      "n_regioner": 10000,
+      "n_kallade": 1638,
+      "recall": 0.3204,
+      "precision": 0.978,
+      "idr_konvergens": [],
+      "arm": "GSM4519350-gitter"
+    },
+    {
+      "nivaer": null,
+      "gap": 2.0,
+      "som_fil": null,
+      "n_regioner": 10000,
+      "n_kallade": 4849,
+      "recall": 0.9224,
+      "precision": 0.9511,
+      "idr_konvergens": [],
+      "arm": "kontinuerlig"
+    },
+    {
+      "nivaer": null,
+      "gap": 2.0,
+      "som_fil": "GSM4519350_P1HC_ATACseq_2.narrowPeak.gz",
+      "n_regioner": 10000,
+      "n_kallade": 2538,
+      "recall": 0.4932,
+      "precision": 0.9716,
+      "idr_konvergens": [],
+      "arm": "GSM4519350-gitter"
+    },
+    {
+      "nivaer": null,
+      "gap": 3.0,
+      "som_fil": null,
+      "n_regioner": 10000,
+      "n_kallade": 5088,
+      "recall": 0.9898,
+      "precision": 0.9727,
+      "idr_konvergens": [],
+      "arm": "kontinuerlig"
+    },
+    {
+      "nivaer": null,
+      "gap": 3.0,
+      "som_fil": "GSM4519350_P1HC_ATACseq_2.narrowPeak.gz",
+      "n_regioner": 10000,
+      "n_kallade": 2634,
+      "recall": 0.512,
+      "precision": 0.9719,
+      "idr_konvergens": [],
+      "arm": "GSM4519350-gitter"
+    }
+  ],
+  "I1": {
+    "P1SC": {
+      "fil_liten": "GSM4519367_P1SC_ATACseq_2.narrowPeak.gz",
+      "fil_stor": "GSM4519366_P1SC_ATACseq_1.narrowPeak.gz",
+      "n_toppar": [
+        174997,
+        141370
+      ],
+      "n_fragor_toppar": 141245,
+      "andel_overlapp": 0.6544,
+      "noll_medel": 0.0474,
+      "noll_max": 0.0481,
+      "kvot": 13.8,
+      "pass": true
+    },
+    "P1HC": {
+      "fil_liten": "GSM4519349_P1HC_ATACseq_1.narrowPeak.gz",
+      "fil_stor": "GSM4519350_P1HC_ATACseq_2.narrowPeak.gz",
+      "n_toppar": [
+        112658,
+        419011
+      ],
+      "n_fragor_toppar": 112501,
+      "andel_overlapp": 0.68,
+      "noll_medel": 0.0577,
+      "noll_max": 0.0591,
+      "kvot": 11.78,
+      "pass": true
+    },
+    "P21cSC": {
+      "fil_liten": "GSM4519384_P21cSC_ATACseq_1.narrowPeak.gz",
+      "fil_stor": "GSM4519385_P21cSC_ATACseq_2.narrowPeak.gz",
+      "n_toppar": [
+        78738,
+        83001
+      ],
+      "n_fragor_toppar": 78618,
+      "andel_overlapp": 0.4454,
+      "noll_medel": 0.0166,
+      "noll_max": 0.0174,
+      "kvot": 26.86,
+      "pass": true
+    },
+    "P21uSC": {
+      "fil_liten": "GSM4519388_P21uSC_ATACseq_1.narrowPeak.gz",
+      "fil_stor": "GSM4519389_P21uSC_ATACseq_2.narrowPeak.gz",
+      "n_toppar": [
+        130838,
+        211151
+      ],
+      "n_fragor_toppar": 130715,
+      "andel_overlapp": 0.5464,
+      "noll_medel": 0.0411,
+      "noll_max": 0.0418,
+      "kvot": 13.31,
+      "pass": true
+    },
+    "_pass": true
+  },
+  "I2": {
+    "P1SC": {
+      "n_fonster": 505637,
+      "andel_bada_replikat": 0.173,
+      "andel_ett_replikat": 0.2111,
+      "andel_inget": 0.6159,
+      "andel_av_stodda_som_ar_enreplikat": 0.5495,
+      "samstammighet_med_matris": 1.0
+    },
+    "P1HC": {
+      "n_fonster": 505637,
+      "andel_bada_replikat": 0.1395,
+      "andel_ett_replikat": 0.4957,
+      "andel_inget": 0.3648,
+      "andel_av_stodda_som_ar_enreplikat": 0.7804,
+      "samstammighet_med_matris": 1.0
+    },
+    "P21cSC": {
+      "n_fonster": 505637,
+      "andel_bada_replikat": 0.0672,
+      "andel_ett_replikat": 0.1305,
+      "andel_inget": 0.8023,
+      "andel_av_stodda_som_ar_enreplikat": 0.6599,
+      "samstammighet_med_matris": 1.0
+    },
+    "P21uSC": {
+      "n_fonster": 505637,
+      "andel_bada_replikat": 0.1451,
+      "andel_ett_replikat": 0.2655,
+      "andel_inget": 0.5894,
+      "andel_av_stodda_som_ar_enreplikat": 0.6467,
+      "samstammighet_med_matris": 1.0
+    }
+  },
+  "I0_I3_I4": {
+    "T0_publicerat": {
+      "n": 37210,
+      "rho_modell": 0.4084,
+      "rho_naiv": 0.3345,
+      "rho_gc": 0.0696,
+      "parad_skillnad": 0.0739,
+      "parad_ci95": [
+        0.0648,
+        0.0824
+      ],
+      "utesluter_noll": true
+    },
+    "T1_reproducerbar": {
+      "n": 11118,
+      "rho_modell": 0.5137,
+      "rho_naiv": -0.1348,
+      "rho_gc": -0.2803,
+      "parad_skillnad": 0.6485,
+      "parad_ci95": [
+        0.6284,
+        0.6685
+      ],
+      "utesluter_noll": true
+    },
+    "T2_strikt": {
+      "n": 7086,
+      "rho_modell": 0.5449,
+      "rho_naiv": -0.1947,
+      "rho_gc": -0.3161,
+      "parad_skillnad": 0.7396,
+      "parad_ci95": [
+        0.7152,
+        0.7637
+      ],
+      "utesluter_noll": true
+    },
+    "I4_komplement": {
+      "n": 30124,
+      "rho_modell": 0.3143,
+      "rho_naiv": 0.2788,
+      "rho_gc": 0.0649,
+      "parad_skillnad": 0.0355,
+      "parad_ci95": [
+        0.0263,
+        0.0447
+      ],
+      "utesluter_noll": true
+    }
+  },
+  "prereg_criteria": {
+    "V1_verktyget_validerat": false,
+    "V2_idr_tillampligt": false,
+    "I0_reproduktion_av_publicerat_rho": true,
+    "I1_overlapp_over_slumpniva": true,
+    "I3a_rho_haller_pa_rent_facit": true,
+    "I3b_slar_naiv_pa_rent_facit": true
+  },
+  "verdict": "GO (facitet ar stabilt)",
+  "I5_diagnos_p21": {
+    "P21cSC_vs_P1HC": {
+      "T0_publicerat": {
+        "n": 33211,
+        "rho_modell": 0.2182,
+        "rho_naiv": -0.0023,
+        "rho_gc": 0.0277,
+        "parad_skillnad": 0.2205,
+        "parad_ci95": [
+          0.207,
+          0.2344
+        ],
+        "utesluter_noll": true
+      },
+      "T1_reproducerbar": {
+        "n": 6712,
+        "rho_modell": 0.4521,
+        "rho_naiv": 0.2408,
+        "rho_gc": 0.1603,
+        "parad_skillnad": 0.2113,
+        "parad_ci95": [
+          0.1877,
+          0.2338
+        ],
+        "utesluter_noll": true
+      },
+      "T2_strikt": {
+        "n": 5200,
+        "rho_modell": 0.4885,
+        "rho_naiv": 0.3072,
+        "rho_gc": 0.2164,
+        "parad_skillnad": 0.1813,
+        "parad_ci95": [
+          0.158,
+          0.2047
+        ],
+        "utesluter_noll": true
+      },
+      "komplement": {
+        "n": 28011,
+        "rho_modell": 0.1349,
+        "rho_naiv": -0.0013,
+        "rho_gc": 0.018,
+        "parad_skillnad": 0.1361,
+        "parad_ci95": [
+          0.1205,
+          0.1516
+        ],
+        "utesluter_noll": true
+      }
+    },
+    "P21cSC_vs_P21uSC": {
+      "T0_publicerat": {
+        "n": 21558,
+        "rho_modell": 0.2141,
+        "rho_naiv": 0.0145,
+        "rho_gc": 0.0159,
+        "parad_skillnad": 0.1995,
+        "parad_ci95": [
+          0.1821,
+          0.2164
+        ],
+        "utesluter_noll": true
+      },
+      "T1_reproducerbar": {
+        "n": 6763,
+        "rho_modell": 0.3982,
+        "rho_naiv": 0.3247,
+        "rho_gc": 0.2445,
+        "parad_skillnad": 0.0735,
+        "parad_ci95": [
+          0.0538,
+          0.0937
+        ],
+        "utesluter_noll": true
+      },
+      "T2_strikt": {
+        "n": 5213,
+        "rho_modell": 0.4509,
+        "rho_naiv": 0.3806,
+        "rho_gc": 0.3043,
+        "parad_skillnad": 0.0703,
+        "parad_ci95": [
+          0.0491,
+          0.0909
+        ],
+        "utesluter_noll": true
+      },
+      "komplement": {
+        "n": 16345,
+        "rho_modell": 0.1363,
+        "rho_naiv": 0.0056,
+        "rho_gc": -0.0215,
+        "parad_skillnad": 0.1307,
+        "parad_ci95": [
+          0.1101,
+          0.1522
+        ],
+        "utesluter_noll": true
+      }
+    }
+  }
+}
