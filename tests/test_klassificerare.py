@@ -74,3 +74,32 @@ def test_rc_batch_ar_sin_egen_invers():
     k = _ladda()
     x = torch.from_numpy(encoding.one_hot_batch(["ACGTTGCAAC"], seq_len=10))
     assert torch.equal(k.rc_batch(k.rc_batch(x)), x)
+
+
+def test_utan_huvud_behaller_hela_kroppen():
+    """A' mot B kraver att kroppens fortranade vikter verkligen foljer med.
+
+    Ett 6-utgangshuvud passar inte i ett med 1 utgang, och strict=False racker inte:
+    det tolererar saknade nycklar men inte formfel. Korningen 2026-12-02 kraschade
+    pa just det. Testet behover ingen nedladdad kontrollpunkt (projektregel 15).
+    """
+    import torch
+    from mal_vs_komposition import utan_huvud
+    from train_orakel_300 import SmallCNN300
+
+    sex = SmallCNN300(n_out=6)
+    sd = sex.state_dict()
+    rensad = utan_huvud(sd)
+    assert not any(k.startswith("head.") for k in rensad)
+    # Varenda kroppsvikt ska vara kvar, bitidentisk.
+    kropp = {k: v for k, v in sd.items() if not k.startswith("head.")}
+    assert set(rensad) == set(kropp)
+    assert all(torch.equal(rensad[k], kropp[k]) for k in kropp)
+
+    en = SmallCNN300(n_out=1)
+    saknade, ovantade = en.load_state_dict(rensad, strict=False)
+    assert all(k.startswith("head.") for k in saknade)
+    assert not ovantade
+    # Och kroppen i den nya modellen ar nu den fortranade.
+    ny = en.state_dict()
+    assert all(torch.equal(ny[k], kropp[k]) for k in kropp)

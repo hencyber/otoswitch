@@ -90,16 +90,26 @@ def git_commit() -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
+def utan_huvud(sd: dict) -> dict:
+    """Ta bort huvudets vikter. strict=False racker INTE - det tolererar saknade
+    nycklar men inte formfel, och ett 6-utgangshuvud passar inte i ett med 1."""
+    return {k: v for k, v in sd.items() if not k.startswith("head.")}
+
+
 def ladda_fortranad(fro: int, n_out: int, device: str) -> SmallCNN300:
     """Fortranade vikter. n_out=1 byter huvudet; kroppen ar identisk."""
     ck = torch.load(ROOT / "results" / "orakel_300" / f"seed{fro}" / "model_best.pt",
                     map_location=device, weights_only=False)
     sd = ck["state_dict"] if "state_dict" in ck else ck
     m = SmallCNN300(n_out=n_out).to(device)
-    saknade, oväntade = m.load_state_dict(sd, strict=(n_out == len(POPS_6)))
-    if n_out != len(POPS_6):
+    if n_out == len(POPS_6):
+        m.load_state_dict(sd, strict=True)
+    else:
+        saknade, ovantade = m.load_state_dict(utan_huvud(sd), strict=False)
+        # Kroppen MASTE vara komplett - annars ar fortraningen inte overford,
+        # och A' mot B skiljer sig i mer an malet.
         assert all(k.startswith("head.") for k in saknade), saknade
-        assert all(k.startswith("head.") for k in oväntade), oväntade
+        assert not ovantade, ovantade
     m.train()
     return m
 
