@@ -1,74 +1,61 @@
-# Egen klustring av scATAC-datan — förregistrering
+# In-House Clustering of the scATAC Data — Pre-registration
 
-**Låses av commiten som inför denna fil, före all beräkning.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Varför
+**Locked by the commit introducing this file, prior to all computation.**
 
-Den externa valideringens kvarvarande svaghet är att grupperna är **anrikade men inte rena**:
-en markörpoäng delad i tredjedelar, där hälften av cellerna saknar markörsignal helt.
+## Why
 
-Etiketterna behöver inte efterfrågas från författarna. Allt som krävs för att härleda dem är
-publicerat: toppar, matris och streckkoder i GEO, plus författarnas metod och markörpanel i
-deras kod. Vi gör klustringen själva.
+The remaining weakness of the external validation is that the groups are **enriched rather than pure**: a marker score split into thirds, where half the cells lack marker signal entirely.
 
-Detta ersätter tredjedelsdelningen med riktiga celltypskluster.
+The labels do not need to be requested from the authors. Everything required to derive them is published: peaks, matrix, and barcodes in GEO, plus the authors' method and marker panel in their code. We perform the clustering ourselves.
 
-## Metod
+This replaces the tertile split with actual cell-type clusters.
 
-Standardpipeline för scATAC, körd på toppmatrisen vi redan har (106 254 toppar × 1 367 celler):
+## Method
 
-1. **Binarisering.** Räkningar > 0 blir 1. scATAC är nära binärt per cell och topp.
-2. **Filtrering.** Toppar som förekommer i < 1 % av cellerna tas bort. Celler med
-   < 500 läsningar tas bort.
-3. **TF-IDF-normalisering**, standard för scATAC (Signac/ArchR-konvention).
-4. **LSI** (trunkerad SVD, 50 komponenter). **Komponent 1 utesluts** — den korrelerar
-   nästan alltid med sekvensdjup snarare än biologi, vilket är särskilt viktigt här eftersom
-   djupet varierar 1000-faldigt mellan celler i denna datamängd.
-5. **Leiden-klustring**, upplösning 0,2 och frö 10 — **samma värden som författarna använde**
-   (`SnapATAC_pipeline.R`: `runCluster(..., louvain.lib="leiden", seed.use=10, resolution=0.2)`).
+Standard scATAC pipeline, run on the peak matrix we already have (106,254 peaks × 1,367 cells):
 
-Upplösningen justeras inte för att få ett önskat antal kluster.
+1. **Binarization.** Counts > 0 become 1. scATAC is nearly binary per cell and peak.
+2. **Filtering.** Peaks occurring in < 1% of cells are removed. Cells with < 500 reads are removed.
+3. **TF-IDF normalization**, standard for scATAC (Signac/ArchR convention).
+4. **LSI** (truncated SVD, 50 components). **Component 1 is excluded** — it almost always correlates with sequencing depth rather than biology, which is especially important here since depth varies 1,000-fold across cells in this dataset.
+5. **Leiden clustering**, resolution 0.2 and seed 10 — **the same values the authors used** (`SnapATAC_pipeline.R`: `runCluster(..., louvain.lib="leiden", seed.use=10, resolution=0.2)`).
 
-## Annotering
+The resolution is not tuned to obtain a desired number of clusters.
 
-Varje kluster får en celltyp genom medelvärdet av djupnormaliserad tillgänglighet inom
-±5 kb från TSS, med **författarnas egen markörpanel** ur `Seurat_pipeline.R`:
+## Annotation
 
-| celltyp | markörer |
+Each cluster receives a cell type via the mean of depth-normalized accessibility within ±5 kb of the TSS, using **the authors' own marker panel** from `Seurat_pipeline.R`:
+
+| cell type | markers |
 |---|---|
-| hårcell | Otof, Slc26a5, Myo15, Ocm, Pou4f3, Atoh1 |
-| stödjecell | Sox2, Fgfr3, Lfng, Hes5, Prox1 |
-| mesenkym | Pou3f4, Tbx18 |
+| hair cell | Otof, Slc26a5, Myo15, Ocm, Pou4f3, Atoh1 |
+| supporting cell | Sox2, Fgfr3, Lfng, Hes5, Prox1 |
+| mesenchyme | Pou3f4, Tbx18 |
 | Schwann | Fabp7, Mpz |
 
-Ett kluster kallas hårcell om dess hårcellspoäng är högst av de fyra, och stödjecell
-motsvarande. Kluster där ingen celltyp dominerar lämnas oannoterade och **används inte**.
+A cluster is called hair cell if its hair-cell score is highest of the four, and supporting cell analogously. Clusters where no cell type dominates are left unannotated and **not used**.
 
-Ikzf2 utesluts ur annoteringen: den pekade åt fel håll i den tidigare analysen och är därmed
-inte ett neutralt instrument här. Den redovisas separat som kontroll.
+Ikzf2 is excluded from annotation: it pointed in the wrong direction in the earlier analysis and is therefore not a neutral instrument here. It is reported separately as a control.
 
-## Kriterier — fastlagda före beräkning
+## Criteria — Fixed Before Computation
 
-**Klustringen är användbar** om samtliga uppfylls:
+**The clustering is usable** if all of the following are met:
 
-1. Minst ett kluster annoteras som hårcell och minst ett som stödjecell.
-2. HC-klustrets hårcellspoäng överstiger SC-klustrets med minst **2×**, och tvärtom för
-   stödjecellspoängen. (Tredjedelsdelningen nådde 2,0–3,5× på de bästa markörerna; riktiga
-   kluster ska inte vara sämre.)
-3. HC- och SC-klustren omfattar tillsammans minst 300 celler.
+1. At least one cluster is annotated as hair cell and at least one as supporting cell.
+2. The HC cluster's hair-cell score exceeds the SC cluster's by at least **2×**, and vice versa for the supporting-cell score. (The tertile split reached 2.0–3.5× on the best markers; real clusters should not be worse.)
+3. The HC and SC clusters together comprise at least 300 cells.
 
-**Ej uppfyllt** → klustringen förkastas, tredjedelsdelningen står kvar som huvudanalys med
-sitt befintliga förbehåll, och detta rapporteras som ett misslyckat försök att förbättra.
+**Not met** → the clustering is rejected, the tertile split remains the main analysis with its existing caveat, and this is reported as a failed attempt to improve it.
 
-## Därefter
+## Afterward
 
-Om klustringen är användbar görs den externa valideringen om på de rena klustren, med
-**exakt samma mått och kontrollarmar** som tidigare. Det resultatet ersätter det nuvarande
-endast om klustringen passerat kriterierna ovan.
+If the clustering is usable, the external validation is re-run on the pure clusters using the **exact same metrics and control arms** as before. That result replaces the current one only if the clustering passed the criteria above.
 
-Tröskeln för den externa valideringen är oförändrad: ρ ≥ 0,25.
+The threshold for the external validation is unchanged: ρ ≥ 0.25.
 
-## Vad som inte får göras
+## What Must Not Be Done
 
-- Ingen justering av upplösning, filtergränser eller markörpanel efter att ρ setts.
-- Klustringen körs före den externa valideringen, och dess kriterier avgörs först.
+- No adjustment of resolution, filter cutoffs, or marker panel after ρ has been seen.
+- Clustering is run before the external validation, and its criteria are decided first.

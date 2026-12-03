@@ -1,246 +1,173 @@
-# Förregistrering: mognadsaxeln P1 → P6 → P21 i stödjeceller
+# Pre-registration: The Maturation Axis P1 → P6 → P21 in Supporting Cells
 
-**Skriven:** 2026-11-23. **Committas före första körningen.** Git-tidsstämpeln är beviset
-(regel 4).
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
----
-
-## 1. Frågan
-
-Projektets premiss är att klass 2-enhancers vid *Atoh1* är öppna i den neonatala stödjecellen
-och **stängs av när cellen mognar** — det är själva fönstret som OtoSwitch vill återöppna.
-Hittills har allt vi mätt legat på celltypsaxeln (SC mot HC vid P1). Mognadsaxeln har varit
-outvärderad eftersom vi bara hade ATAC vid P1 och P21.
-
-Vi har nu H3K4me1 för **P1SC, P6SC, P21cSC och P21uSC** (GSE150010, mm10). Tao et al. (2021)
-beskriver nedstängningen som tvåstegs: borttagning av H3K4me1-priming plus H3K27-deacetylering
-mellan P1 och P6. H3K4me1 är därför rätt märke, och **P6-ledet är det avgörande** — litteraturen
-placerar klass 2-stängningen mellan P1 och P6, inte P1 och P21.
-
-Två frågor, i ordning. Faller den första är den andra meningslös.
-
-- **Del 1 (facit):** Stänger klass 2-enhancers ned sin H3K4me1 mellan P1SC och P6SC/P21cSC,
-  mätt mot regioner som *inte* ska stänga?
-- **Del 2 (modell):** Predikterar vår befintliga SmallCNN — tränad på ATAC, aldrig på H3K4me1
-  och aldrig på P6 — den nedstängningen på undanhållna kromosomer?
+**Written:** 2026-11-23. **Committed before the first run.** The git timestamp is the proof (Rule 4).
 
 ---
 
-## 2. Vad jag redan har sett (full redovisning)
+## 1. The Question
 
-Jag är **inte blind** på delar av detta, och förregistreringen är värdelös om jag låtsas vara det.
+The project's premise is that class 2 enhancers at *Atoh1* are open in the neonatal supporting cell and **shut down as the cell matures** — that is the very window OtoSwitch aims to reopen. So far, everything we have measured has lain on the cell-type axis (SC vs. HC at P1). The maturation axis has gone unevaluated because we only had ATAC at P1 and P21.
 
-Sett, under arbetet med att avgöra om datan alls räcker:
+We now have H3K4me1 for **P1SC, P6SC, P21cSC, and P21uSC** (GSE150010, mm10). Tao et al. (2021) describe decommissioning as two-step: removal of H3K4me1 priming plus H3K27 deacetylation between P1 and P6. H3K4me1 is therefore the right mark, and **the P6 step is the decisive one** — the literature places class 2 closure between P1 and P6, not P1 and P21.
 
-| mätning | värde |
+Two questions, in order. If the first fails, the second is meaningless.
+
+- **Part 1 (ground truth):** Do class 2 enhancers shut down their H3K4me1 between P1SC and P6SC/P21cSC, measured against regions that should *not* close?
+- **Part 2 (model):** Does our existing SmallCNN — trained on ATAC, never on H3K4me1 and never on P6 — predict that closure on held-out chromosomes?
+
+---
+
+## 2. What I Have Already Seen (Full Disclosure)
+
+I am **not blind** to parts of this, and pre-registration is worthless if I pretend to be.
+
+Seen while determining whether the data are sufficient at all:
+
+| measurement | value |
 |---|---|
-| H3K4me1 replikatkonkordans (chr6+chr18, 1 kb-bins, Spearman) | P1SC 0,629 · P6SC 0,560 · P21cSC 0,563 · P21uSC 0,407 |
-| genomnormaliserad H3K4me1, log2(P1SC/P6SC) | Eh5 +0,44 · Eh7 +2,48 · Eh1 +4,22 · Eh3 +6,62 |
-| genomnormaliserad H3K4me1, log2(P1SC/P21cSC) | Eh5 +1,93 · Eh7 +3,03 · Eh1 +4,21 · Eh3 +6,62 |
-| fönstermedel över Atoh1-lokuset (524 kb) | P1SC 0,234 → P6SC 0,090 → P21cSC 0,034 |
-| ATOH1 CUT&RUN (E17HC) vid enhancerna | Eh1 43,2 · Eh2 33,6 · Eh3 67,4 · Eh4 0,0 · Eh5 0,0 · Eh6 0,0 · Eh7 0,0 |
+| H3K4me1 replicate concordance (chr6+chr18, 1 kb bins, Spearman) | P1SC 0.629 · P6SC 0.560 · P21cSC 0.563 · P21uSC 0.407 |
+| genome-normalized H3K4me1, log2(P1SC/P6SC) | Eh5 +0.44 · Eh7 +2.48 · Eh1 +4.22 · Eh3 +6.62 |
+| genome-normalized H3K4me1, log2(P1SC/P21cSC) | Eh5 +1.93 · Eh7 +3.03 · Eh1 +4.21 · Eh3 +6.62 |
+| window mean across the Atoh1 locus (524 kb) | P1SC 0.234 → P6SC 0.090 → P21cSC 0.034 |
+| ATOH1 CUT&RUN (E17HC) at the enhancers | Eh1 43.2 · Eh2 33.6 · Eh3 67.4 · Eh4 0.0 · Eh5 0.0 · Eh6 0.0 · Eh7 0.0 |
 
-**Inte** sett, och det är dessa som avgör utfallet:
+**Not** seen, and these are what decide the outcome:
 
-- H3K4me1 vid de persisterande SC-identitetsregionerna (kontrastgruppen, se 4.2) — inget värde
-  beräknat för någon av dem, vid något stadium.
-- Fördelningen över matchade bakgrundsregioner.
-- Varje modellprediktion på denna axel.
-- Varje siffra för P21uSC utöver replikatkonkordansen.
+- H3K4me1 at the persistent SC-identity regions (the contrast group, see 4.2) — no value computed for any of them, at any stage.
+- The distribution over matched background regions.
+- Any model prediction on this axis.
+- Any figure for P21uSC beyond replicate concordance.
 
-Trösklarna nedan är satta utifrån replikatkonkordansen (ett mått på hur mycket precision som
-finns att ha) och utifrån biologin — inte utifrån kontrastgruppens värden, som är oberäknade.
+The thresholds below are set based on replicate concordance (a measure of how much precision is attainable) and on biology — not on the contrast group's values, which are uncomputed.
 
 ---
 
-## 3. Normaliseringen: det val som avgör tecknet
+## 3. Normalization: The Choice That Decides the Sign
 
-Detta är den viktigaste metodfrågan, och jag höll på att få den fel.
+This is the most important methodological question, and I almost got it wrong.
 
-`src/otoswitch/measured.py::population_signal` normaliserar varje replikat till medelvärde 1
-**inom fönstret**. För celltypsaxeln är det rätt: P1SC och P1HC delar lokusets aktivitetsnivå,
-så fönstermedlet är ren djupskillnad och ska divideras bort.
+`src/otoswitch/measured.py::population_signal` normalizes each replicate to mean 1 **within the window**. For the cell-type axis that is right: P1SC and P1HC share the locus's activity level, so the window mean is pure depth difference and should be divided out.
 
-För mognadsaxeln är det förödande. Hela Atoh1-lokuset tystas **6,8×** från P1SC till P21cSC
-(0,234 → 0,034). Per-fönster-normalisering dividerar bort just det, och då mäter man inte "stängs
-elementet?" utan "stängs elementet mer än sina grannar?". Samma data, båda normaliseringarna:
+For the maturation axis it is devastating. The entire Atoh1 locus is silenced **6.8×** from P1SC to P21cSC (0.234 → 0.034). Per-window normalization divides out that exact drop, and then one measures not "does the element close?" but "does the element close more than its neighbors?". Same data, both normalizations:
 
-| element | per fönster, log2(P1SC/P21cSC) | genomnormaliserat, log2(P1SC/P21cSC) |
+| element | per-window, log2(P1SC/P21cSC) | genome-normalized, log2(P1SC/P21cSC) |
 |---|---|---|
-| Eh5 | **−1,00** (stiger 2×) | **+1,93** (faller 3,8×) |
-| Eh7 | +0,15 | +3,03 |
+| Eh5 | **−1.00** (rises 2×) | **+1.93** (drops 3.8×) |
+| Eh7 | +0.15 | +3.03 |
 
-**Motsatt tecken på projektets centrala påstående.** Per-fönster-normalisering hade gett
-slutsatsen att Eh5 *öppnas* under mognad.
+**Opposite sign on the project's central claim.** Per-window normalization would have concluded that Eh5 *opens* during maturation.
 
-**Beslut:** mognadsaxeln använder **genomtäckande normalisering** — varje replikat skalas med sitt
-eget medelvärde av `signalValue` över alla toppar i filen, inte över fönstret. Lokusets globala
-nedstängning är en del av biologin (Tao et al.), inte en störning att dividera bort.
+**Decision:** the maturation axis uses **genome-wide normalization** — each replicate is scaled by its own mean `signalValue` across all peaks in the file, not across the window. Global silencing of the locus is part of the biology (Tao et al.), not a nuisance to divide out.
 
-`population_signal` ändras **inte**. Den används av redan rapporterade celltypsresultat, och att
-ändra den i efterhand hade tyst flyttat äldre siffror. Mognadsaxeln får en egen väg,
-`maturity_signal`, med normaliseringsläget i signaturen och i rapportens JSON.
+`population_signal` is **not** changed. It is used by already-reported cell-type results, and changing it afterward would silently shift older numbers. The maturation axis gets its own path, `maturity_signal`, with the normalization mode in the signature and in the report JSON.
 
-Förbehåll som ska stå i rapporten: skalning på medelvärdet av `signalValue` korrigerar för
-peak-callerns signalskala, inte för biblioteksdjup. Det är mindre fel för denna fråga, inte
-rätt i absolut mening.
+Caveat to state in the report: scaling by the mean of `signalValue` corrects for the peak caller's signal scale, not for library depth. It is less wrong for this question, not right in an absolute sense.
 
 ---
 
-## 4. Regioner (låsta nu)
+## 4. Regions (Locked Now)
 
-### 4.1 Målgrupp — ska stänga
+### 4.1 Target Group — Should Close
 
-Klass 2-enhancers vid *Atoh1*, mm10, ur `data/enhancers.json` (PNAS 2024, Dataset S1+S5):
+Class 2 enhancers at *Atoh1*, mm10, from `data/enhancers.json` (PNAS 2024, Dataset S1+S5):
 
 - `Eh5` chr6:64,910,151–64,911,247
 - `Eh7` chr6:64,917,064–64,917,690
 
-Bara två element. Det är få, och därför är gruppnivå-statistik på dem svag — de rapporteras
-individuellt, och det breda utfallet avgörs av Dataset S4D-regionerna (4.3).
+Only two elements. That is few, so group-level statistics on them are weak — they are reported individually, and the broad outcome is decided by the Dataset S4D regions (4.3).
 
-### 4.2 Kontrastgrupp — ska INTE stänga
+### 4.2 Contrast Group — Should NOT Close
 
-Stödjeceller förblir stödjeceller vid P21. Regioner som bär stödjecellens *identitet* ska
-behålla sin H3K4me1-priming genom mognaden. TSS ±5 kb för `Sox2`, `Hes5`, `Lfng`, `Prox1`,
-`Fgfr3` (koordinater ur `data/regions.json`, verifierade mot `ncbiRefSeqCurated` med exakt
-`name2`-matchning och strand).
+Supporting cells remain supporting cells at P21. Regions carrying supporting-cell *identity* should retain their H3K4me1 priming through maturation. TSS ±5 kb for `Sox2`, `Hes5`, `Lfng`, `Prox1`, `Fgfr3` (coordinates from `data/regions.json`, verified against `ncbiRefSeqCurated` with exact `name2` match and strand).
 
-Detta är den rätta kontrasten. **Klass 1 används inte som kontrast**, och det är ett byte mot
-vad jag först tänkte: klass 1 (`Eh1`–`Eh3`) är hårcellsenhancers som aldrig var SC-aktiva, så
-att de faller säger inget om mognad. ATOH1 CUT&RUN visar dessutom att `Eh4` — märkt klass 1 i
-våra data — **inte binder ATOH1 alls** (0,0 i båda replikaten, mot 33–67 vid Eh1–Eh3). Klass 1
-är alltså inte en homogen grupp i mus, och tre av våra sex klass 1-element är `Eh4`-delar. En
-kontrastgrupp byggd på den etiketten hade varit halvt sammansatt av element som inte hör dit.
+This is the right contrast. **Class 1 is not used as a contrast**, which is a change from what I initially thought: class 1 (`Eh1`–`Eh3`) are hair-cell enhancers that were never SC-active, so their drop says nothing about maturation. Moreover, ATOH1 CUT&RUN shows that `Eh4` — labeled class 1 in our data — **does not bind ATOH1 at all** (0.0 in both replicates, vs. 33–67 at Eh1–Eh3). Class 1 is thus not a homogeneous group in mouse, and three of our six class 1 elements are `Eh4` segments. A contrast group built on that label would have been half composed of elements that do not belong there.
 
-### 4.3 Bred målgrupp
+### 4.3 Broad Target Group
 
-Dataset S4D (PNAS 2024, `data/raw/pnas2024/pnas.2418098121.sd04.xlsx`): de tidiga
-hårcellsgener kring vilka artikeln rapporterar att 82,5 % av klass 2-liknande toppar tappar
-tillgänglighet mellan P1 och P6. Regionerna hämtas ur arket, TSS ±200 kb, begränsat till
-chr6 och chr18 (undanhållna kromosomer, så del 2 kan köras på samma mängd).
+Dataset S4D (PNAS 2024, `data/raw/pnas2024/pnas.2418098121.sd04.xlsx`): the early hair-cell genes around which the paper reports that 82.5% of class 2-like peaks lose accessibility between P1 and P6. Regions are taken from the sheet, TSS ±200 kb, restricted to chr6 and chr18 (held-out chromosomes, so Part 2 can be run on the same set).
 
-Den siffran, 82,5 %, verifieras ur arket innan den citeras — den är hittills andrahandsuppgift
-från systerprojektet och ska inte föras vidare på tro.
+That figure, 82.5%, will be verified from the sheet before being cited — so far it is secondhand information from the sister project and must not be passed on on faith.
 
-### 4.4 Matchad bakgrund
+### 4.4 Matched Background
 
-För varje målregion dras 100 bakgrundsregioner på samma kromosom, matchade på (a) samma
-längdklass ±20 %, (b) avstånd till närmaste TSS inom samma decil, (c) P1SC-H3K4me1-nivå inom
-samma decil. Fröet är `RANDOM_SEED = 20261122`. Matchningen på P1SC-nivå är nödvändig: utan den
-jämförs starka element mot svaga, och ett starkt element har mer att tappa.
+For each target region, 100 background regions are drawn on the same chromosome, matched on (a) same length class ±20%, (b) distance to nearest TSS within the same decile, (c) P1SC-H3K4me1 level within the same decile. Seed is `RANDOM_SEED = 20261122`. Matching on P1SC level is necessary: without it, strong elements are compared against weak ones, and a strong element has more to lose.
 
 ---
 
-## 5. Mått
+## 5. Metrics
 
-**Primärmått del 1:** per region, genomnormaliserat
-$\Delta = \log_2(\text{P1SC} / \text{P6SC})$ och $\log_2(\text{P1SC} / \text{P21cSC})$,
-pseudocount 0,01. Rapporteras som skillnad mellan målgrupp och kontrastgrupp, och som
-målregionens percentil i sin egen matchade bakgrundsfördelning.
+**Primary metric Part 1:** per region, genome-normalized $\Delta = \log_2(\text{P1SC} / \text{P6SC})$ and $\log_2(\text{P1SC} / \text{P21cSC})$, pseudocount 0.01. Reported as the difference between target group and contrast group, and as the target region's percentile in its own matched background distribution.
 
-**Primärmått del 2:** Spearman ρ mellan modellens predikterade $\log_2(\text{P1SC}/\text{P21cSC})$
-och det uppmätta, över Dataset S4D-regionerna på chr6/chr18. Delta-mot-delta, aldrig nivå
-(regel 3).
+**Primary metric Part 2:** Spearman ρ between the model's predicted $\log_2(\text{P1SC}/\text{P21cSC})$ and measured, across the Dataset S4D regions on chr6/chr18. Delta-vs-delta, never level (Rule 3).
 
-**Sekundärt:** P21uSC separat (skadade/obehandlade kokleor skiljer sig, och replikatkonkordansen
-är där bara 0,407 — svagast i hela materialet).
+**Secondary:** P21uSC separately (damaged/untreated cochleae differ, and replicate concordance there is only 0.407 — weakest in the entire dataset).
 
-Kontrollarmar, alla fem obligatoriska (regel 2):
+Control arms, all five mandatory (Rule 2):
 
-| arm | vad den testar |
+| arm | what it tests |
 |---|---|
-| huvudsignal | P1SC → P6SC/P21cSC |
-| permuterade stadieetiketter | hur mycket är ren bakgrund |
-| ortogonal kontrast P21cSC vs P21uSC | **koklea mot utriculus vid samma ålder** — fångar modellen "mognad" eller bara "skillnad"? |
-| naiv baslinje: medel-H3K4me1 över alla stadier | slår vi "gissa genomsnittet"? |
-| sekvensbaslinje: GC-halt och avstånd till TSS | slår vi trivial sekvensstatistik? |
+| main signal | P1SC → P6SC/P21cSC |
+| permuted stage labels | how much is pure background |
+| orthogonal contrast P21cSC vs P21uSC | **cochlea vs. utricle at the same age** — does the model capture "maturation" or merely "difference"? |
+| naive baseline: mean H3K4me1 across all stages | do we beat "guess the average"? |
+| sequence baseline: GC content and distance to TSS | do we beat trivial sequence statistics? |
 
 ---
 
-## 6. Kriterier, var och en med sitt misslyckandescenario (regel 13)
+## 6. Criteria, Each with Its Failure Scenario (Rule 13)
 
-Reproducerbarhetstaket är uppmätt, inte antaget: H3K4me1-replikaten korrelerar 0,56–0,63 vid de
-stadier vi behöver. Ett krav på delta-mot-delta nära 0,5 hade varit ett krav på mer precision än
-facit självt har.
+The reproducibility ceiling is measured, not assumed: H3K4me1 replicates correlate at 0.56–0.63 at the stages we need. A requirement for delta-vs-delta near 0.5 would have demanded more precision than the ground truth itself possesses.
 
-### K1 — klass 2 stänger, kontrastgruppen gör det inte
+### K1 — class 2 closes, contrast group does not
 
-Både `Eh5` och `Eh7` ska ha $\log_2(\text{P1SC}/\text{P21cSC}) > 0$, och medianen för
-kontrastgruppen (4.2) ska vara **minst 1,0 log2-enhet lägre** än medelvärdet för Eh5/Eh7.
+Both `Eh5` and `Eh7` must have $\log_2(\text{P1SC}/\text{P21cSC}) > 0$, and the median of the contrast group (4.2) must be **at least 1.0 log2 unit lower** than the mean of Eh5/Eh7.
 
-*Detta kriterium misslyckas om* stödjecellens identitetsregioner (Sox2, Hes5, Lfng, Prox1,
-Fgfr3) tappar H3K4me1 lika mycket som klass 2-enhancerna. Då mäter vi en generell postnatal
-kromatinkondensering i hela cellen — inte en riktad avstängning av ett regenerationsprogram — och
-det finns inget specifikt fönster att återöppna. Det är ett fullt möjligt utfall: H3K4me1 sjunker
-globalt i lokuset, och om det sjunker lika överallt är hela premissen fel.
+*This criterion fails if* supporting-cell identity regions (Sox2, Hes5, Lfng, Prox1, Fgfr3) lose H3K4me1 just as much as class 2 enhancers. Then we are measuring general postnatal chromatin condensation across the whole cell — not targeted shut-off of a regeneration program — and there is no specific window to reopen. That is a completely plausible outcome: H3K4me1 drops globally across the locus, and if it drops equally everywhere the entire premise is wrong.
 
-### K2 — effekten är större än matchad bakgrund
+### K2 — the effect is larger than matched background
 
-Eh5 och Eh7 ska båda ligga över **95:e percentilen** i sin egen matchade bakgrundsfördelning
-(4.4), och Dataset S4D-regionernas median ska ligga över 75:e percentilen i sin.
+Eh5 and Eh7 must both lie above the **95th percentile** of their own matched background distribution (4.4), and the median of Dataset S4D regions must lie above the 75th percentile of theirs.
 
-*Detta kriterium misslyckas om* en slumpmässig region med samma längd, samma TSS-avstånd och
-samma P1SC-nivå stänger ned lika mycket. Då är nedstängningen ingen egenskap hos klass
-2-enhancers utan hos postnatalt kromatin med den profilen, och Eh5/Eh7 är bara två regioner
-bland tusentals likadana.
+*This criterion fails if* a random region with the same length, same TSS distance, and same P1SC level shuts down just as much. Then closure is not a property of class 2 enhancers but of postnatal chromatin with that profile, and Eh5/Eh7 are just two regions among thousands like them.
 
-### K3 — P6-ledet bär effekten
+### K3 — the P6 step carries the effect
 
-Minst ett av Eh5/Eh7 ska nå **halva** sin totala P1→P21c-nedgång redan vid P6SC.
+At least one of Eh5/Eh7 must reach **half** of its total P1→P21c drop already by P6SC.
 
-*Detta kriterium misslyckas om* nedgången sker jämnt eller sent. Litteraturen (PNAS 2024,
-Dataset S4D) placerar klass 2-stängningen mellan P1 och P6. Sker den i stället mellan P6 och P21
-beskriver vi en annan process än den artikeln beskriver, och P6-ledet — hela skälet att hämta
-denna data — tillför inget. Noterat i förväg: Eh5 och Eh7 beter sig redan olika i det jag sett
-(Eh7 faller tidigt, Eh5 sent), så "minst ett av två" är satt medvetet, inte som en bakdörr.
+*This criterion fails if* the drop occurs evenly or late. The literature (PNAS 2024, Dataset S4D) places class 2 closure between P1 and P6. If it occurs instead between P6 and P21, we are describing a different process than the paper describes, and the P6 step — the entire reason for fetching these data — adds nothing. Noted in advance: Eh5 and Eh7 already behave differently in what I have seen (Eh7 drops early, Eh5 late), so "at least one of two" is set deliberately, not as a back door.
 
-### K4 — modellen slår alla fyra kontroller
+### K4 — the model beats all four controls
 
-Spearman ρ för huvudsignalen ska vara **≥ 0,25** över Dataset S4D-regionerna på chr6/chr18, med
-95 %-CI (1 000 bootstrap) som **inte överlappar** någon av de fyra kontrollarmarnas CI.
+Spearman ρ for the main signal must be **≥ 0.25** across Dataset S4D regions on chr6/chr18, with 95% CI (1,000 bootstraps) **non-overlapping** with any of the four control arms' CIs.
 
-*Detta kriterium misslyckas om* den naiva baslinjen kommer inom CI. Det har hänt förut i det här
-projektet: marginalen mot naiv var bara +0,073 på celltypsaxeln. En modell som bara lärt sig
-"starka toppar förblir starka" får hög korrelation på en axel där nästan allt sjunker, utan att
-veta något om mognad.
+*This criterion fails if* the naive baseline enters the CI. That has happened before in this project: the margin over naive was only +0.073 on the cell-type axis. A model that has only learned "strong peaks stay strong" gets high correlation on an axis where nearly everything drops, without knowing anything about maturation.
 
-### K5 — den ortogonala kontrasten ska vara svag
+### K5 — the orthogonal contrast must be weak
 
-ρ för P21cSC vs P21uSC ska vara **under hälften** av huvudsignalens ρ.
+ρ for P21cSC vs P21uSC must be **less than half** of the main signal's ρ.
 
-*Detta kriterium misslyckas om* modellen predikterar skillnaden mellan två mogna stadier lika bra
-som mognadsövergången. Då har den lärt sig en generell "dessa regioner skiljer sig"-signal, inte
-en mognadsriktning, och tecknet på vår prediktion är inte tolkbart.
+*This criterion fails if* the model predicts the difference between two mature stages just as well as the maturation transition. Then it has learned a generic "these regions differ" signal, not a maturation direction, and the sign of our prediction is uninterpretable.
 
 ### Go / No-Go
 
-- **Go:** K1, K2 och K3 passerar (facit håller) **och** K4 och K5 passerar (modellen fångar det).
-- **Delvis:** K1–K3 passerar men K4 eller K5 faller → nedstängningen är verklig men vår modell
-  ser den inte. Rapporteras som ett negativt resultat **om modellen**, inte om biologin.
-- **No-Go:** K1 eller K2 faller → facit stöder inte premissen vid dessa regioner. Del 2 körs
-  **inte**. Ett negativt AP1-resultat är ett giltigt fynd (regel 1).
+- **Go:** K1, K2, and K3 pass (ground truth holds) **and** K4 and K5 pass (model captures it).
+- **Partial:** K1–K3 pass but K4 or K5 fails → closure is real but our model does not see it. Reported as a negative result **about the model**, not about the biology.
+- **No-Go:** K1 or K2 fails → the ground truth does not support the premise at these regions. Part 2 is **not** run. A negative AP1 result is a valid finding (Rule 1).
 
-Inga trösklar justeras efter körning. Faller ett kriterium rapporteras det som fallet.
+No thresholds are adjusted after the run. If a criterion fails, it is reported as failed.
 
 ---
 
-## 7. Dataläckage
+## 7. Data Leakage
 
-Indata till modellen: enbart DNA-sekvens. Facit (H3K4me1, P6SC, P21cSC, P21uSC) rörs aldrig i
-prediktionssteget. Modellen är tränad på ATAC vid P1SC/P1HC/P21cSC/P21uSC med chr6 och chr18
-strikt undanhållna — den har aldrig sett H3K4me1, aldrig sett P6, och aldrig sett dessa
-kromosomer.
+Input to the model: DNA sequence only. Ground truth (H3K4me1, P6SC, P21cSC, P21uSC) is never touched in the prediction step. The model was trained on ATAC at P1SC/P1HC/P21cSC/P21uSC with chr6 and chr18 strictly held out — it has never seen H3K4me1, never seen P6, and never seen these chromosomes.
 
-Kvarstående läckagerisk: modellen *har* tränats på P21cSC/P21uSC-**ATAC**. Mognadsaxeln i
-H3K4me1 är ett annat märke, men inte en oberoende observation av samma celler. Det ska stå i
-rapporten, och ρ för del 2 får inte beskrivas som zero-shot.
+Remaining leakage risk: the model *was* trained on P21cSC/P21uSC **ATAC**. The maturation axis in H3K4me1 is a different mark, but not an independent observation of the same cells. That must be stated in the report, and ρ for Part 2 must not be described as zero-shot.
 
 ---
 
-## 8. Vad som rapporteras
+## 8. What Is Reported
 
-En JSON till `results/` med: dataset-ID och sha256 per fil, normaliseringsläge, genombygge
-(mm10), alla regioner med koordinater, alla fem kontrollarmar, alla fem kriterier med utfall,
-replikatkonkordans per stadium, tidsstämpel, git-commit. Plus `docs/mognadsaxel_resultat.md`
-med utfallet mot denna förregistrering — inklusive de kriterier som faller.
+A JSON to `results/` with: dataset ID and sha256 per file, normalization mode, genome build (mm10), all regions with coordinates, all five control arms, all five criteria with outcomes, replicate concordance per stage, timestamp, git commit. Plus `docs/mognadsaxel_resultat.md` with the outcome against this pre-registration — including any failing criteria.

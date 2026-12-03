@@ -1,141 +1,110 @@
-# Resultat: `O1`:s fall var **inte** min winsorisering
+# Results: `O1`'s Failure Was **Not** My Winsorization
 
-Förregistrering `df0f12d`, skript `883f8ab` (träning) och `e31c58c` (utvärdering), båda
-committade före körning. Resultat: `results/malvarianter_eval_20261203-144818.json`.
-Genombygge **mm10**. Undanhållet: `chr4`/`chr19`. `chr6`/`chr18` orörda.
+Pre-registration `df0f12d`, scripts `883f8ab` (training) and `e31c58c` (evaluation), both committed before the run. Result: `results/malvarianter_eval_20261203-144818.json`. Genome build **mm10**. Held-out: `chr4`/`chr19`. `chr6`/`chr18` untouched.
 
-**Samlat utfall:** `P1` **FAIL**, `P2` **FAIL**, `P3a` **FAIL**, `P3b` **FAIL**, `P4` **PASS**.
+**Overall outcome:** `P1` **FAIL**, `P2` **FAIL**, `P3a` **FAIL**, `P3b` **FAIL**, `P4` **PASS**.
 
-Fyra fall, och varje fall svarar på sin fråga. Två av tre kandidatförklaringar till `O1` är
-nu **uteslutna**.
+Four failures, and each failure answers its question. Two of three candidate explanations for `O1` are now **ruled out**.
 
 ---
 
-## 1. Huvudtalen
+## 1. Main Numbers
 
-GSE157398 (annat labb), `10 228` toppar på `chr4`/`chr19`. Celldelningen ankrad mot de lagrade
-talen och identisk: `455` SC / `455` HC, `105 254` toppar.
+GSE157398 (different lab), `10,228` peaks on `chr4`/`chr19`. Cell split anchored against the stored numbers and identical: `455` SC / `455` HC, `105,254` peaks.
 
-| arm | ensemble ρ | per frö |
+| arm | ensemble ρ | per seed |
 |---|---:|---|
-| **`A_deras`** | **+0,4696** | +0,4580 / +0,4366 / +0,4521 |
-| `B_winsor` | +0,4282 | +0,4181 / +0,4081 / +0,3973 |
-| `C_rat` | +0,4275 | +0,4210 / +0,3997 / +0,4007 |
-| `D_bgkorr` | +0,4097 | +0,3881 / +0,3833 / +0,3937 |
+| **`A_deras`** | **+0.4696** | +0.4580 / +0.4366 / +0.4521 |
+| `B_winsor` | +0.4282 | +0.4181 / +0.4081 / +0.3973 |
+| `C_rat` | +0.4275 | +0.4210 / +0.3997 / +0.4007 |
+| `D_bgkorr` | +0.4097 | +0.3881 / +0.3833 / +0.3937 |
 
-## 2. `P2` — **winsoriseringen var oskyldig**. Det var frågan som drev körningen
+## 2. `P2` — **Winsorization Was Innocent**. That Was the Question Driving the Run
 
-`ρ(C_rat) − ρ(B_winsor)` = **`−0,0008`** [−0,0074; +0,0048].
+`ρ(C_rat) − ρ(B_winsor)` = **`−0.0008`** [−0.0074, +0.0048].
 
-CI är snävt och centrerat på noll. Att ta bort winsoriseringen ändrar ingenting mätbart.
+The CI is tight and centered on zero. Removing winsorization changes nothing measurable.
 
-Det förregistrerade felscenariot sa: *"Detta kriterium misslyckas om winsoriseringen inte har
-mätbar effekt. Då var den ett oskyldigt ingrepp, och `P1`:s utfall handlar helt om facitet."*
-Det är precis vad som hände, och tolkningen är därmed förregistrerad och inte efterhandskonstruerad.
+The pre-registered failure scenario stated: *"This criterion fails if winsorization has no measurable effect. Then it was a harmless intervention, and `P1`'s outcome is entirely about the ground truth."* That is exactly what happened, and the interpretation is therefore pre-registered rather than post hoc.
 
-**Följden:** `O1`:s slutsats är **inte** en artefakt av min asymmetri. Den kandidaten stryks
-från listan över oprövade, och `docs/omtraning_resultat.md` behöver ingen rättelse på den
-punkten.
+**Consequence:** `O1`'s conclusion is **not** an artifact of my asymmetry. That candidate is struck from the untested list, and `docs/omtraning_resultat.md` requires no correction on that point.
 
-## 3. `P1` — den rena facitjämförelsen bekräftar `O1`, och starkare
+## 3. `P1` — The Clean Ground-Truth Comparison Confirms `O1`, More Strongly
 
-`ρ(C_rat) − ρ(A_deras)` = **`−0,0421`** [−0,0504; −0,0328]. Inget ingrepp på någondera sidan.
+`ρ(C_rat) − ρ(A_deras)` = **`−0.0421`** [−0.0504, −0.0328]. No intervention on either side.
 
-`O1` mätte `−0,0226` med den winsoriserade armen. Utan ingrepp blir underskottet **större**,
-inte mindre. Den egna täckningen är alltså ett sämre träningsmål, och det var den hela tiden.
+`O1` measured `−0.0226` with the winsorized arm. Without intervention the deficit becomes **larger**, not smaller. Our own coverage is thus a worse training target, and it was all along.
 
-Frönas intervall överlappar inte (`A`: `0,4366`–`0,4580`, `C`: `0,3997`–`0,4210`), och ingen av
-de nio parvisa jämförelserna går åt `C`:s håll.
+The seeds' ranges do not overlap (`A`: `0.4366`–`0.4580`, `C`: `0.3997`–`0.4210`), and none of the nine pairwise comparisons go in `C`'s favor.
 
-## 4. `P3` — bakgrundskorrigeringen gör det **sämre**, inte bättre
+## 4. `P3` — Background Correction Makes It **Worse**, Not Better
 
-| jämförelse | parad skillnad |
+| comparison | paired difference |
 |---|---|
-| `D_bgkorr` − `C_rat` | **`−0,0181`** [−0,0258; −0,0107] |
-| `D_bgkorr` − `A_deras` | **`−0,0598`** [−0,0697; −0,0498] |
+| `D_bgkorr` − `C_rat` | **`−0.0181`** [−0.0258, −0.0107] |
+| `D_bgkorr` − `A_deras` | **`−0.0598`** [−0.0697, −0.0498] |
 
-Hypotesen som `O1` motiverade — att MACS2:s lokala `lambda`-korrigering tar bort en labbspecifik
-komponent, och att en egen bakgrundskorrigering därför skulle överföra bättre — är **motbevisad**.
-`D_bgkorr` är sämst av alla fyra armarna.
+The hypothesis motivated by `O1` — that MACS2's local `lambda` correction removes a lab-specific component, and that our own background correction would therefore transfer better — is **refuted**. `D_bgkorr` is the worst of all four arms.
 
-Den andra kandidaten är därmed också utesluten.
+The second candidate is thus also ruled out.
 
-## 5. `P4` — alla fyra armarna är verkliga celltypsprediktorer *(obligatoriskt)*
+## 5. `P4` — All Four Arms Are Genuine Cell-Type Predictors *(Mandatory)*
 
-| arm | naiv | fel kontrast | GC | permutation |
+| arm | naive | wrong contrast | GC | permutation |
 |---|---:|---:|---:|---:|
-| `A_deras` | +0,4456 | +0,4959 | +0,6072 | −0,0076 |
-| `B_winsor` | +0,4005 | +0,5509 | +0,5666 | −0,0007 |
-| `C_rat` | +0,3809 | +0,5621 | +0,5658 | −0,0001 |
-| `D_bgkorr` | +0,3508 | +0,5856 | +0,5466 | +0,0155 |
+| `A_deras` | +0.4456 | +0.4959 | +0.6072 | −0.0076 |
+| `B_winsor` | +0.4005 | +0.5509 | +0.5666 | −0.0007 |
+| `C_rat` | +0.3809 | +0.5621 | +0.5658 | −0.0001 |
+| `D_bgkorr` | +0.3508 | +0.5856 | +0.5466 | +0.0155 |
 
-Varje arm slår alla sina fyra kontroller. Ingen av dem är en öppenhetsdetektor, så `P1`–`P3`
-handlar om celltypsspecificitet och inte om generell tillgänglighet.
+Every arm beats all four of its controls. None of them is a generic openness detector, so `P1`–`P3` are about cell-type specificity rather than general accessibility.
 
-## 6. `P5` — fröspridningen är liten nog att kriterierna är avgörbara
+## 6. `P5` — Seed Spread Is Small Enough That the Criteria Are Decidable
 
-| arm | medel | sd | spann |
+| arm | mean | sd | span |
 |---|---:|---:|---:|
-| `A_deras` | +0,4489 | 0,0111 | 0,0214 |
-| `B_winsor` | +0,4078 | 0,0104 | 0,0209 |
-| `C_rat` | +0,4071 | 0,0120 | 0,0213 |
-| `D_bgkorr` | +0,3884 | 0,0052 | 0,0104 |
+| `A_deras` | +0.4489 | 0.0111 | 0.0214 |
+| `B_winsor` | +0.4078 | 0.0104 | 0.0209 |
+| `C_rat` | +0.4071 | 0.0120 | 0.0213 |
+| `D_bgkorr` | +0.3884 | 0.0052 | 0.0104 |
 
-Spridningen (`sd 0,005`–`0,012`) är mindre än varje effekt som avgörs (`0,018`–`0,060`), utom
-`P2`:s — och `P2`:s utfall *är* att det inte finns någon effekt, vilket är förenligt.
+The spread (`sd 0.005`–`0.012`) is smaller than every effect being decided (`0.018`–`0.060`), except `P2`'s — and `P2`'s outcome *is* that there is no effect, which is consistent.
 
-Spridningen är större än i förra körningen (`0,0022` för `A`), vilket är värt att notera: den
-beror på vilken mängd som hålls undan, inte bara på armen.
+The spread is larger than in the previous run (`0.0022` for `A`), which is worth noting: it depends on which set is held out, not only on the arm.
 
-## 7. Sekundärt: mönstret från `O3` upprepas i alla tre täckningsarmar
+## 7. Secondary: The Pattern from `O3` Repeats Across All Three Coverage Arms
 
-På de `35 710` undanhållna fönstren, utan kriterium:
+On the `35,710` held-out windows, without criterion:
 
-| arm | mot deras facit | mot vårt facit |
+| arm | vs. their ground truth | vs. our ground truth |
 |---|---:|---:|
-| `A_deras` | +0,4067 | +0,4392 |
-| `B_winsor` | **+0,4248** | **+0,4753** |
-| `C_rat` | **+0,4266** | **+0,4740** |
-| `D_bgkorr` | +0,4151 | +0,4683 |
+| `A_deras` | +0.4067 | +0.4392 |
+| `B_winsor` | **+0.4248** | **+0.4753** |
+| `C_rat` | **+0.4266** | **+0.4740** |
+| `D_bgkorr` | +0.4151 | +0.4683 |
 
-**Varje** täckningstränad arm slår `A_deras` inom datamängden, mot **båda** facit — och är sämre
-över labbgränsen. `O3` var alltså inte en egenskap hos en behandling utan hos täckningsmålet
-som sådant, och det är nu uppmätt i tre oberoende varianter.
+**Every** coverage-trained arm beats `A_deras` within the dataset, against **both** ground truths — and performs worse across the lab boundary. `O3` was thus not a property of a particular preprocessing treatment but of the coverage target as such, and it is now measured across three independent variants.
 
-## 8. Vad som därför står
+## 8. What Therefore Stands
 
-**Två av tre kandidater är uteslutna med mätning:**
+**Two of three candidates are ruled out by measurement:**
 
-1. ~~Asymmetrisk winsorisering~~ — `P2`: `−0,0008` [−0,0074; +0,0048]. Oskyldig.
-2. ~~Labbspecifik bakgrund som lokal korrigering kan ta bort~~ — `P3a`: `−0,0181`. Korrigeringen
-   gör det sämre.
-3. **Toppankringen** står kvar som den enda namngivna, oprövade kandidaten. Konsensusfönstren är
-   definierade ur deras toppanrop, så vårt facit lever på deras koordinatval
-   (`docs/sjalvgranskning.md` punkt 6, `ρ`-fall `0,1057`).
+1. ~~Asymmetric winsorization~~ — `P2`: `−0.0008` [−0.0074, +0.0048]. Innocent.
+2. ~~Lab-specific background removable by local correction~~ — `P3a`: `−0.0181`. Correction makes it worse.
+3. **Peak anchoring** remains as the only named, untested candidate. The consensus windows are defined from their peak calls, so our ground truth lives on their coordinate selection (`docs/sjalvgranskning.md` item 6, `ρ` drop `0.1057`).
 
-**En ny hypotes följer av att `P3` föll, och den namnges som obeprövad.** Om det inte är
-bakgrundsnormaliseringen som ger `signalValue` sin överförbarhet, är den närmast liggande
-kandidaten dess **tröskling** — att MACS2 kastar bort signal under `p < 0,01` helt, i stället för
-att skala ner den. Vår täckning behåller allt, inklusive det som i ett annat labb är brus. Det
-vore prövbart med ett tröskelsatt täckningsmål, och det kräver sin egen förregistrering.
+**A new hypothesis follows from `P3` failing, and it is named as untested.** If it is not background normalization that gives `signalValue` its transferability, the closest candidate is its **thresholding** — that MACS2 discards signal below `p < 0.01` entirely rather than scaling it down. Our coverage keeps everything, including what in another lab is noise. That would be testable with a thresholded coverage target, and requires its own pre-registration.
 
-**Det som inte ändras:**
+**What does not change:**
 
-- `planb` står kvar som projektets orakel. Inget byte.
-- `radata_matrix.parquet` används enbart som utvärderingsfacit. `R1`–`R3` i
-  `docs/radata_resultat.md` står.
-- De 30 kandidaterna ompoängsätts inte; oraklet är oförändrat.
-- `orakel_300` står kvar som `NO-GO`.
-- `chr6`/`chr18` är orörda, budgeten står på två användningar. `chr3`/`chr16` och `chr4`/`chr19`
-  är förbrukade som undanhållna mängder.
+- `planb` remains the project's oracle. No swap.
+- `radata_matrix.parquet` is used solely as an evaluation ground truth. `R1`–`R3` in `docs/radata_resultat.md` stand.
+- The 30 candidates are not rescored; the oracle is unchanged.
+- `orakel_300` remains `NO-GO`.
+- `chr6`/`chr18` are untouched, budget stands at two uses. `chr3`/`chr16` and `chr4`/`chr19` are spent as held-out sets.
 
-## 9. Och en ärlig avgränsning
+## 9. And an Honest Boundary
 
-Tre körningar i rad (`O1`, diagnosen, den här) har nu gett mer precisa svar om *varför* ett
-träningsmål fungerar sämre, utan att göra oraklet bättre. Varje steg har uteslutit en
-förklaring, vilket är riktig vetenskap men avtagande nytta.
+Three runs in a row (`O1`, the diagnosis, this one) have now given more precise answers about *why* a training target performs worse, without making the oracle better. Each step ruled out an explanation, which is real science but diminishing returns.
 
-**Det som binder projektet är inte beräkning.** Det är frånvaron av en tillgänglighetsmätning i
-mogna kokleära stödjeceller: `P21_SC_CUTAC` ger replikat-`ρ = 0,2667`, och vårt eget bästa är
-`0,3832`. Ingen arkitektur, inget träningsmål och ingen bootstrap löser det.
-`docs/projektlage_20261202.md` avsnitt 6 står oförändrat som projektets egentliga nästa steg.
+**What binds the project is not computation.** It is the absence of an accessibility measurement in mature cochlear supporting cells: `P21_SC_CUTAC` gives replicate `ρ = 0.2667`, and our own best is `0.3832`. No architecture, no training target, and no bootstrap solves that. `docs/projektlage_20261202.md` Section 6 stands unchanged as the project's actual next step.

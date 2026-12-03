@@ -1,123 +1,78 @@
-# Förregistrering: är målvariabeln flaskhalsen — och slår modellen k-mer-komposition alls?
+# Pre-registration: Is the Objective the Bottleneck — and Does the Model Beat k-mer Composition at All?
 
-Skriven 2026-12-02, **före** varje körning. Genombygge **mm10**. `chr6` och `chr18` rörs inte
-i något led. `chr9`/`chr13` (`val`) används inte som kriterium (`docs/klassificerare_prereg.md`
-avsnitt 3: minsta upptäckbara skillnad där är `+0,100`).
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-Denna plan ersätter inte `docs/klassificerare_prereg.md`. `K1` och `K2` står som **FAIL**.
+Written 2026-12-02, **before** any run. Genome build **mm10**. `chr6` and `chr18` are not touched at any stage. `chr9`/`chr13` (`val`) is not used as a criterion (`docs/klassificerare_prereg.md` Section 3: minimum detectable difference there is `+0.100`).
+
+This plan does not replace `docs/klassificerare_prereg.md`. `K1` and `K2` stand as **FAIL**.
 
 ---
 
-## 1. Varför en ny uppställning behövs
+## 1. Why a New Setup Is Needed
 
-Den förra körningen jämförde en klassificerare tränad på `≈ 2 400` fönster med en ensemble
-tränad på `199 956`. Skillnaden `−0,0873` gick därför inte att tolka: armarna skilde sig i
-träningsbudget, inte bara i mål (`docs/klassificerare_resultat.md` avsnitt 2).
+The previous run compared a classifier trained on `≈ 2,400` windows against an ensemble trained on `199,956`. The difference `−0.0873` was therefore uninterpretable: the arms differed in training budget, not only in objective (`docs/klassificerare_resultat.md` Section 2).
 
-Samma körning gav dock ett fynd som **inte** beror på budgeten: klassificeraren nådde
-`AUROC = 0,5792` på dinukleotidblandade sekvenser medan GC ensamt ger `0,5008`. Den
-skiljande informationen är alltså till övervägande del k-mer-sammansättning, inte
-arrangemang. Det reser en fråga som är viktigare än den ursprungliga: **tillför den djupa
-modellen något alls utöver k-mer-räkning?**
+The same run, however, produced a finding that does **not** depend on budget: the classifier reached `AUROC = 0.5792` on dinucleotide-shuffled sequences while GC alone yields `0.5008`. The discriminating information is thus predominantly k-mer composition, not arrangement. That raises a question more important than the original one: **does the deep model add anything at all beyond k-mer counting?**
 
-## 2. Armar — och allt som skiljer dem åt
+## 2. Arms — and Everything That Differs Between Them
 
-Lärdomen från förra körningen, tillämpad: skillnaderna listas uttömmande, inte bara den som
-är tänkt att prövas.
+The lesson from the previous run, applied: differences are listed exhaustively, not just the one intended to be tested.
 
-| arm | förträning | uppgiftsfönster | uppdateringssteg | arkitektur | mål |
+| arm | pretraining | task windows | update steps | architecture | objective |
 |---|---:|---:|---:|---|---|
-| **A** fryst ensemble | 199 956 | 0 | 0 | `SmallCNN300`, 6 utgångar | `log1p`-regression |
-| **A′** finjusterad regression | 199 956 | ≈ 2 400/fold | `S` | `SmallCNN300`, 6 utgångar | `log1p`-regression |
-| **B** finjusterad klassificering | 199 956 | ≈ 2 400/fold | `S` | `SmallCNN300`, 1 utgång | `BCEWithLogitsLoss` |
-| **C** k-mer-regression | 0 | ≈ 2 400/fold | — | linjär på 2 080 kanoniska 6-merer | `BCEWithLogitsLoss` |
-| **D** från grunden | 0 | ≈ 2 400/fold | `S` | `SmallCNN300`, 1 utgång | `BCEWithLogitsLoss` |
+| **A** frozen ensemble | 199,956 | 0 | 0 | `SmallCNN300`, 6 outputs | `log1p` regression |
+| **A′** fine-tuned regression | 199,956 | ≈ 2,400/fold | `S` | `SmallCNN300`, 6 outputs | `log1p` regression |
+| **B** fine-tuned classification | 199,956 | ≈ 2,400/fold | `S` | `SmallCNN300`, 1 output | `BCEWithLogitsLoss` |
+| **C** k-mer regression | 0 | ≈ 2,400/fold | — | linear on 2,080 canonical 6-mers | `BCEWithLogitsLoss` |
+| **D** from scratch | 0 | ≈ 2,400/fold | `S` | `SmallCNN300`, 1 output | `BCEWithLogitsLoss` |
 
-`D` är redan körd (`AUROC = 0,6947`) och räknas om här endast om folds ändras; den ingår för
-jämförelsens skull, inte som kriterium.
+`D` has already been run (`AUROC = 0.6947`) and is recomputed here only if folds change; it is included for comparison, not as a criterion.
 
-**`A′` mot `B` skiljer sig i exakt en sak: målet.** Samma förtränade vikter, samma fönster,
-samma antal uppdateringssteg `S`, samma inlärningstakt, samma viktminskning, samma
-RC-förstärkning (`RC_PROB`), samma folds, samma frö, samma enhet. Endast utgångslagret och
-förlustfunktionen byts. `A′`:s mål för dessa fönster finns redan i matrisen — de stängda
-negativen har giltiga nollor i alla sex kanaler (uppmätt 2026-12-02: `andel_valid = 1,000`,
-`andel > 0 = 0,000` för samtliga kanaler, `n = 30 000`).
+**`A′` vs. `B` differs in exactly one thing: the objective.** Same pretrained weights, same windows, same number of update steps `S`, same learning rate, same weight decay, same RC augmentation (`RC_PROB`), same folds, same seed, same device. Only the output layer and loss function are swapped. `A′`'s targets for these windows already exist in the matrix — the closed negatives have valid zeros across all six channels (measured 2026-12-02: `andel_valid = 1.000`, `andel > 0 = 0.000` for all channels, `n = 30,000`).
 
-`A′` poängsätts på `pred_P21cSC`, precis som `A`.
+`A′` is scored on `pred_P21cSC`, just like `A`.
 
-**Mängder och folds:** identiska med `klassificerare_prereg.md` — `O3`:s konstruktion på
-`train`, `530` positiva mot `2 646` GC-matchade negativa, `4` kromosomhållna folds
-(`135/131/131/133` positiva), girig deterministisk tilldelning. Allt mäts out-of-fold.
+**Sets and folds:** identical to `klassificerare_prereg.md` — `O3`'s construction on `train`, `530` positives vs. `2,646` GC-matched negatives, `4` chromosome-held folds (`135/131/131/133` positives), greedy deterministic assignment. Everything is measured out-of-fold.
 
-**`C` i detalj:** kanoniska 6-merer (en 6-mer och dess omvända komplement räknas ihop:
-`(4⁶ + 4³)/2 = 2 080` särdrag), räknade över de `295` positionerna i varje `300 bp`-fönster,
-`log1p`-transformerade och standardiserade med medelvärde och spridning **beräknade enbart på
-foldens träningsdel**. Logistisk regression med `L2`, straffstyrkan vald med `3`-faldig
-korsvalidering **inom** foldens träningsdel över det fasta rutnätet
-`C ∈ {0,01, 0,1, 1, 10}`. Ingen inställning sker på den utelämnade folden.
+**`C` in detail:** canonical 6-mers (a 6-mer and its reverse complement counted together: `(4⁶ + 4³)/2 = 2,080` features), counted across the `295` positions in each `300 bp` window, `log1p`-transformed and standardized using mean and standard deviation **computed solely on the fold's training split**. Logistic regression with `L2`, regularization strength selected via `3`-fold cross-validation **within** the fold's training split over the fixed grid `C ∈ {0.01, 0.1, 1, 10}`. No tuning takes place on the held-out fold.
 
-Valet `k = 6` är inte godtyckligt: `B1_MOTIV_SIGNATUR` i `docs/ap3_v3_audit_resultat.md` fann
-att skillnaden mellan persistenta och transienta kärnor bärs av 6-mer-frekvenser (`AGGTCA`,
-`GACTCA`, `FDR < 0,05`). `C` prövar alltså just den representation projektets egen mätning
-pekat ut.
+The choice `k = 6` is not arbitrary: `B1_MOTIV_SIGNATUR` in `docs/ap3_v3_audit_resultat.md` found that the difference between persistent and transient cores is carried by 6-mer frequencies (`AGGTCA`, `GACTCA`, `FDR < 0.05`). `C` thus tests the exact representation identified by the project's own measurement.
 
-**Kontrollarmar** på samma out-of-fold-mängd: GC ensamt, permuterade etiketter,
-dinukleotidblandad sekvens. De två första ska ligga vid `0,50`; gör de inte det är
-matchningen eller folds trasiga och ingenting annat i körningen gäller.
+**Control arms** on the same out-of-fold set: GC alone, permuted labels, dinucleotide-shuffled sequence. The first two must sit at `0.50`; if they do not, matching or folds are broken and nothing else in the run holds.
 
-## 3. Upplösning — uträknad före trösklarna
+## 3. Resolution — Computed Before the Thresholds
 
-Hanley-McNeils `SE` vid `n = 530/2 646` och `AUROC ≈ 0,78` är `0,0124`. För en **parad**
-skillnad på samma fönster, konservativt räknat som om prediktionerna vore oberoende, blir
-`SE(skillnad) = 0,0175` och gränsen för 80 % styrka **`+0,0491`**; vid korrelation `0,5` är
-gränsen `+0,0347`. Två modeller på samma sekvenser är positivt korrelerade, så den verkliga
-upplösningen ligger mellan dessa.
+Hanley-McNeil `SE` at `n = 530/2,646` and `AUROC ≈ 0.78` is `0.0124`. For a **paired** difference on the same windows, conservatively calculated as if the predictions were independent, `SE(difference) = 0.0175` and the 80% power threshold is **`+0.0491`**; at correlation `0.5` the threshold is `+0.0347`. Two models on the same sequences are positively correlated, so the true resolution lies between these values.
 
-Båda trösklarna nedan är satta till `0,05`, alltså över den konservativa gränsen.
+Both thresholds below are set to `0.05`, i.e., above the conservative bound.
 
-## 4. Kriterier
+## 4. Criteria
 
-### `T1` — var målet flaskhalsen? *(primärt)*
+### `T1` — was the objective the bottleneck? *(primary)*
 
-**Krav:** `AUROC(B) − AUROC(A′)`, parat på samma out-of-fold-fönster, ska ha
-95 %-konfidensintervall som utesluter noll **och** punktskattning `≥ +0,05`.
+**Requirement:** `AUROC(B) − AUROC(A′)`, paired on the same out-of-fold windows, must have a 95% confidence interval excluding zero **and** point estimate `≥ +0.05`.
 
-> *Detta kriterium misslyckas om* ett byte av enbart målet — allt annat identiskt — inte
-> lyfter separationen. Då är den sexkanaliga regressionen inte det som håller nere `pred_P21cSC`,
-> och nästa förklaring att pröva är arkitektur eller sekvenslängd.
+> *This criterion fails if* changing only the objective — everything else identical — does not lift separation. Then six-channel regression is not what is holding `pred_P21cSC` down, and the next explanation to test is architecture or sequence length.
 
-Varför `+0,05`: en mindre förbättring lämnar `AUROC` under `0,83` och därmed fortfarande
-under `O3`:s krav `0,85`. En skillnad som inte kan flytta grinden är ingen väg framåt.
+Why `+0.05`: a smaller improvement leaves `AUROC` below `0.83` and thus still below `O3`'s `0.85` requirement. A difference that cannot move the gate is not a path forward.
 
-### `T2` — slår den djupa modellen k-mer-komposition? *(primärt, och det som kan ändra projektets riktning)*
+### `T2` — does the deep model beat k-mer composition? *(primary, and the one that can change project direction)*
 
-**Krav:** `AUROC(bästa djupa arm) − AUROC(C)`, parat, ska ha 95 %-CI som utesluter noll
-**och** punktskattning `≥ +0,05`. Bästa djupa arm bestäms som den av `A`, `A′`, `B` med högst
-out-of-fold `AUROC` — valet görs på armarnas utfall, inte på skillnaden mot `C`, och gynnar
-den djupa sidan.
+**Requirement:** `AUROC(best deep arm) − AUROC(C)`, paired, must have a 95% CI excluding zero **and** point estimate `≥ +0.05`. Best deep arm is defined as whichever of `A`, `A′`, `B` has the highest out-of-fold `AUROC` — the selection is made on the arms' own outcomes, not on the difference against `C`, and favors the deep side.
 
-> *Detta kriterium misslyckas om* en linjär modell på 2 080 k-mer-räkningar når lika långt som
-> ett nät med `874 182` parametrar förtränat på `199 956` fönster. Då tillför den djupa
-> modellen ingenting utöver sammansättning på denna uppgift, och `300 bp`-orakelspåret är
-> inte en modelleringsfråga utan en datafråga.
+> *This criterion fails if* a linear model on 2,080 k-mer counts reaches as far as a network with `874,182` parameters pretrained on `199,956` windows. Then the deep model adds nothing beyond composition on this task, and the `300 bp` oracle track is not a modeling question but a data question.
 
-Biologiskt skäl att det inte är en formalitet: en enhancer definieras av vilka faktorer som
-binder och hur de står i förhållande till varandra. Bär diskrimineringen ingen
-arrangemangsinformation utöver sammansättning, finns inget för en sekvensmodell att lära sig
-som en frekvenstabell inte redan fångar — och då kan ingen arkitektur rädda `O3`.
+Biological reason this is not a formality: an enhancer is defined by which factors bind and how they are positioned relative to one another. If the discrimination carries no arrangement information beyond composition, there is nothing for a sequence model to learn that a frequency table does not already capture — and then no architecture can rescue `O3`.
 
-## 5. Tolkning, bestämd i förväg
+## 5. Interpretation, Fixed in Advance
 
-| `T1` | `T2` | slutsats |
+| `T1` | `T2` | conclusion |
 |---|---|---|
-| PASS | PASS | Målet var flaskhalsen och djup modellering tillför något. Ett nytt orakel med separat klassificeringshuvud är motiverat; `O3` prövas om i en **ny** förregistrering. |
-| FAIL | PASS | Målet var inte flaskhalsen, men sekvensen bär mer än sammansättning. Kvar står arkitektur och sekvenslängd — eget experiment krävs. |
-| PASS | FAIL | Motsägelsefullt: målbytet hjälper men ingen djup arm slår k-mer. Rapporteras som sådant; sannolikast ett tecken på att båda ligger nära k-mer-taket. |
-| FAIL | FAIL | **Taket är uppgiften, inte modellen.** `300 bp` kring dessa fönster bär inte mer än k-mer-sammansättning. Nästa steg är inte en ny arkitektur utan nya data (`docs/experiment_som_saknas.md`). |
+| PASS | PASS | The objective was the bottleneck and deep modeling adds value. A new oracle with a separate classification head is justified; `O3` is retested in a **new** pre-registration. |
+| FAIL | PASS | The objective was not the bottleneck, but the sequence carries more than composition. Architecture and sequence length remain — a separate experiment is required. |
+| PASS | FAIL | Contradictory: switching the objective helps, yet no deep arm beats k-mers. Reported as such; most likely a sign that both sit near the k-mer ceiling. |
+| FAIL | FAIL | **The ceiling is the task, not the model.** `300 bp` around these windows carries no more than k-mer composition. The next step is not a new architecture but new data (`docs/experiment_som_saknas.md`). |
 
-`orakel_300` står kvar som **NO-GO** oavsett utfall. Ingen kandidatgenerering startas på något
-av utfallen (projektregel 1). Ett negativt `T2` är det mest informativa utfallet, och det
-pekar bort från modellering.
+`orakel_300` remains **NO-GO** regardless of outcome. No candidate generation is started on any outcome (Project Rule 1). A negative `T2` is the most informative outcome, pointing away from modeling.
 
-**En körning.** Hyperparametrar, folds, frön och `S` låses i koden och committas före körning.
-Inga trösklar ändras efter utfall.
+**Single run.** Hyperparameters, folds, seeds, and `S` are locked in code and committed before the run. No thresholds are changed after seeing the outcome.

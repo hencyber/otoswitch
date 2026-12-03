@@ -1,173 +1,155 @@
-# Resultat: replikatöverensstämmelse i GSE150010 (självgranskningens punkt 2)
+# Results: Replicate Concordance in GSE150010 (Self-Audit Item 2)
 
-**Förregistrering:** [`docs/idr_prereg.md`](../docs/idr_prereg.md), commit `21fe3f7`.
-**Körd på:** [`scripts/replikat_idr.py`](../scripts/replikat_idr.py), commit `73d229c`, genombygge `mm10`, `contains_alphagenome_output: false`, tidsstämpel `2026-12-02T01:20:40+00:00`.
-**Rådata / rapport:** [`results/replikat_idr_20261202-022408.json`](../results/replikat_idr_20261202-022408.json).
-**Utfall:** **GO (facitet är stabilt)** — `I0`, `I1`, `I3a` och `I3b` passerar. `V1` och `V2` faller som väntat på den syntetiska valideringen/kvantiseringen; ingen IDR-siffra beräknas eller rapporteras för GSE150010.
-
----
-
-## 0. Buggrapport från första körningsförsöket (`CHROMSIZES` och `--dry-run`)
-
-I ursprungsversionen av `scripts/replikat_idr.py` (`d798bf6`) kraschade steg `I1` med `FileNotFoundError` på rad 46:
-
-- **Orsak:** `CHROMSIZES` pekade på `data/raw/ucsc_mm10/mm10.chrom.sizes`, som inte finns i projektet; den verkliga filen ligger på `data/raw/genome/mm10.chrom.sizes`.
-- **Varför `--dry-run` missade felet:** `--dry-run` körde enbart `V1` och `V2` på syntetiska data och avslutade före `I1–I4` utan att verifiera att externa indatafiler existerade på disk.
-- **Åtgärd (commit `73d229c`, före skarp körning):** `CHROMSIZES` ändrades till `ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes"`, och `--dry-run` utökades med `kontrollera_indatafiler()` som kontrollerar samtliga 11 nödvändiga filer (`CHROMSIZES`, `MATRIX`, `MODEL` samt de 8 `narrowPeak.gz`-filerna i `C.MEASURED`). Enhetstester som verifierar både filvägarna och att `--dry-run` returnerar felkod vid saknad fil lades till i `tests/test_replikat_intervall.py`.
+**Pre-registration:** [`docs/idr_prereg.md`](../docs/idr_prereg.md), commit `21fe3f7`.
+**Run on:** [`scripts/replikat_idr.py`](../scripts/replikat_idr.py), commit `73d229c`, genome build `mm10`, `contains_alphagenome_output: false`, timestamp `2026-12-02T01:20:40+00:00`.
+**Raw data / report:** [`results/replikat_idr_20261202-022408.json`](../results/replikat_idr_20261202-022408.json).
+**Outcome:** **GO (ground truth is stable)** — `I0`, `I1`, `I3a`, and `I3b` pass. `V1` and `V2` fail as expected on synthetic validation/quantization; no IDR figure is computed or reported for GSE150010.
 
 ---
 
-## 1. Verktygsvalidering och gaffel (`V1`, `V2` och diagnosstegen)
+## 0. Bug Report from the First Run Attempt (`CHROMSIZES` and `--dry-run`)
 
-Kört med `idr` 2.0.3 (`nboley/idr`, `numpy.int` → `int` på rad 293–294 i `idr/idr.py`) på syntetiska data (5 000 korrelerade + 5 000 oberoende regioner, frö `20261122`, spärr `IDR ≤ 0,05`).
+In the original version of `scripts/replikat_idr.py` (`d798bf6`), step `I1` crashed with `FileNotFoundError` at line 46:
 
-### `V1` och `V2` (förregistrerade)
+- **Cause:** `CHROMSIZES` pointed to `data/raw/ucsc_mm10/mm10.chrom.sizes`, which does not exist in the project; the actual file is at `data/raw/genome/mm10.chrom.sizes`.
+- **Why `--dry-run` missed the bug:** `--dry-run` ran only `V1` and `V2` on synthetic data and exited before `I1–I4` without verifying that external input files existed on disk.
+- **Fix (commit `73d229c`, before the real run):** `CHROMSIZES` was changed to `ROOT / "data" / "raw" / "genome" / "mm10.chrom.sizes"`, and `--dry-run` was extended with `kontrollera_indatafiler()` checking all 11 required files (`CHROMSIZES`, `MATRIX`, `MODEL`, and the 8 `narrowPeak.gz` files in `C.MEASURED`). Unit tests verifying both the file paths and that `--dry-run` returns a non-zero exit code on a missing file were added to `tests/test_replikat_intervall.py`.
 
-| steg | upplösning | gap | n kallade | recall | precision | krav | utfall |
+---
+
+## 1. Tool Validation and Fork (`V1`, `V2`, and Diagnostic Ladder)
+
+Run with `idr` 2.0.3 (`nboley/idr`, `numpy.int` → `int` at lines 293–294 of `idr/idr.py`) on synthetic data (5,000 correlated + 5,000 independent regions, seed `20261122`, gate `IDR ≤ 0.05`).
+
+### `V1` and `V2` (Pre-registered)
+
+| step | resolution | gap | n called | recall | precision | requirement | outcome |
 |---|---|---|---|---|---|---|---|
-| **V1** | kontinuerlig | 1,0 | 2 793 | 0,5296 | 0,9481 | recall ≥ 0,90 & precision ≥ 0,90 | **FAIL** |
-| **V2** | 58 kvantiler | 1,0 | 2 972 | 0,5564 | 0,9361 | min(recall, precision) ≥ 0,70 | **FAIL (IDR otillämpligt)** |
+| **V1** | continuous | 1.0 | 2,793 | 0.5296 | 0.9481 | recall ≥ 0.90 & precision ≥ 0.90 | **FAIL** |
+| **V2** | 58 quantiles | 1.0 | 2,972 | 0.5564 | 0.9361 | min(recall, precision) ≥ 0.70 | **FAIL (IDR inapplicable)** |
 
-### Diagnosstege (ej trösklad): separation × `GSM4519350`:s 48,6 %-tie-gitter
+### Diagnostic Ladder (Unthresholded): Separation × `GSM4519350`'s 48.6% Tie Lattice
 
-Eftersom `V1` föll vid `gap = 1,0` kördes den diagnostiska stegen (`--stege`) för att skilja ett trasigt `idr`-bygge från en för svår syntetisk separation respektive kollaps orsakad av tie-gittret i `GSM4519350` (där 48,6 % av topparna delar exakt samma `signalValue`).
+Because `V1` failed at `gap = 1.0`, the diagnostic ladder (`--stege`) was run to distinguish a broken `idr` build from overly difficult synthetic separation versus collapse caused by the tie lattice in `GSM4519350` (where 48.6% of peaks share the exact same `signalValue`).
 
-| gap | arm | n kallade | recall | precision |
+| gap | arm | n called | recall | precision |
 |---:|---|---:|---:|---:|
-| 1,0 | kontinuerlig | 2 793 | 0,5296 | 0,9481 |
-| 1,0 | `GSM4519350`-gitter | 1 638 | 0,3204 | 0,9780 |
-| 2,0 | kontinuerlig | 4 849 | 0,9224 | 0,9511 |
-| 2,0 | `GSM4519350`-gitter | 2 538 | 0,4932 | 0,9716 |
-| 3,0 | kontinuerlig | 5 088 | 0,9898 | 0,9727 |
-| 3,0 | `GSM4519350`-gitter | 2 634 | 0,5120 | 0,9719 |
+| 1.0 | continuous | 2,793 | 0.5296 | 0.9481 |
+| 1.0 | `GSM4519350` lattice | 1,638 | 0.3204 | 0.9780 |
+| 2.0 | continuous | 4,849 | 0.9224 | 0.9511 |
+| 2.0 | `GSM4519350` lattice | 2,538 | 0.4932 | 0.9716 |
+| 3.0 | continuous | 5,088 | 0.9898 | 0.9727 |
+| 3.0 | `GSM4519350` lattice | 2,634 | 0.5120 | 0.9719 |
 
-**Tolkning:** På kontinuerliga poäng når `idr` 2.0.3 recall `0,9224` vid `gap = 2,0` och `0,9898` vid `gap = 3,0` (precision `0,9511`–`0,9727`) — verktyget och EM-konvergensen fungerar alltså. När exakt samma data läggs på `GSM4519350`:s verkliga gitter fastnar recall på `0,4932`–`0,5120`: nästan hälften av alla äkta reproducerbara toppar kan inte återfinnas vid IDR ≤ 0,05. I enlighet med förregistreringen rapporteras inga IDR-siffror för GSE150010, och överlapps- och replikatmått (`I1–I4`) används som primär prövning.
+**Interpretation:** On continuous scores, `idr` 2.0.3 reaches recall `0.9224` at `gap = 2.0` and `0.9898` at `gap = 3.0` (precision `0.9511`–`0.9727`) — so the tool and EM convergence work. When the exact same data are placed on `GSM4519350`'s real lattice, recall stalls at `0.4932`–`0.5120`: nearly half of all genuinely reproducible peaks cannot be recovered at IDR ≤ 0.05. In accordance with the pre-registration, no IDR figures are reported for GSE150010, and overlap and replicate metrics (`I1–I4`) serve as the primary test.
 
 ---
 
-## 2. Replikatöverensstämmelse per population (`I1`)
+## 2. Replicate Concordance per Population (`I1`)
 
-Andel toppar i det mindre replikatet (`chr1–19`, `chrX`) som överlappar ≥ 1 bp i det större, mot 10 inom-kromosomala slumpdragningar med bevarad längdfördelning. Krav: kvot ≥ 2,0 **och** observerad andel > `noll_max` i alla fyra populationerna.
+Fraction of peaks in the smaller replicate (`chr1–19`, `chrX`) overlapping ≥ 1 bp in the larger replicate, against 10 within-chromosome random shuffles preserving length distribution. Requirement: ratio ≥ 2.0 **and** observed fraction > `noll_max` in all four populations.
 
-| population | n toppar (r1 / r2) | n frågetoppar | observerat överlapp | noll medel | noll max | kvot | utfall |
+| population | n peaks (r1 / r2) | n query peaks | observed overlap | null mean | null max | ratio | outcome |
 |---|---|---|---|---|---|---|---|
-| `P1SC` | 174 997 / 141 370 | 141 245 | 0,6544 | 0,0474 | 0,0481 | 13,80× | **PASS** |
-| `P1HC` | 112 658 / 419 011 | 112 501 | 0,6800 | 0,0577 | 0,0591 | 11,78× | **PASS** |
-| `P21cSC` | 78 738 / 83 001 | 78 618 | 0,4454 | 0,0166 | 0,0174 | 26,86× | **PASS** |
-| `P21uSC` | 130 838 / 211 151 | 130 715 | 0,5464 | 0,0411 | 0,0418 | 13,31× | **PASS** |
+| `P1SC` | 174,997 / 141,370 | 141,245 | 0.6544 | 0.0474 | 0.0481 | 13.80× | **PASS** |
+| `P1HC` | 112,658 / 419,011 | 112,501 | 0.6800 | 0.0577 | 0.0591 | 11.78× | **PASS** |
+| `P21cSC` | 78,738 / 83,001 | 78,618 | 0.4454 | 0.0166 | 0.0174 | 26.86× | **PASS** |
+| `P21uSC` | 130,838 / 211,151 | 130,715 | 0.5464 | 0.0411 | 0.0418 | 13.31× | **PASS** |
 
-Alla fyra populationer passerar med 11,8×–26,9× över slumpnivå. Även i `P1HC`, där replikat 2 har 419 011 toppar, stannar slumpöverlappet vid `0,0591` (mot `0,6800` observerat); täthetsvarningen i `I1` utlöses alltså inte.
+All four populations pass at 11.8×–26.9× above chance. Even in `P1HC`, where replicate 2 has 419,011 peaks, random overlap stays at `0.0591` (vs. `0.6800` observed); the density warning in `I1` is therefore not triggered.
 
 ---
 
-## 3. Enreplikatsstött facit över hela konsensusmatrisen (`I2`)
+## 3. Single-Replicate-Supported Ground Truth Across the Full Consensus Matrix (`I2`)
 
-Samtliga `505 637` konsensusfönster i `data/processed/peak_matrix.parquet` (deskriptivt, ingen tröskel).
+All `505,637` consensus windows in `data/processed/peak_matrix.parquet` (descriptive, no threshold).
 
-| population | båda replikaten | ett replikat | inget | andel av stödda som är enreplikat | samstämmighet med matris |
+| population | both replicates | one replicate | neither | fraction of supported that are single-replicate | consistency with matrix |
 |---|---|---|---|---|---|
-| `P1SC` | 0,1730 | 0,2111 | 0,6159 | **54,95 %** | 1,000000 |
-| `P1HC` | 0,1395 | 0,4957 | 0,3648 | **78,04 %** | 1,000000 |
-| `P21cSC` | 0,0672 | 0,1305 | 0,8023 | **65,99 %** | 1,000000 |
-| `P21uSC` | 0,1451 | 0,2655 | 0,5894 | **64,67 %** | 1,000000 |
+| `P1SC` | 0.1730 | 0.2111 | 0.6159 | **54.95%** | 1.000000 |
+| `P1HC` | 0.1395 | 0.4957 | 0.3648 | **78.04%** | 1.000000 |
+| `P21cSC` | 0.0672 | 0.1305 | 0.8023 | **65.99%** | 1.000000 |
+| `P21uSC` | 0.1451 | 0.2655 | 0.5894 | **64.67%** | 1.000000 |
 
-Samstämmigheten mellan `(mat[pop] > 0)` och `(r1 | r2)` är exakt `1,000000` för alla fyra populationerna. En majoritet av de stödda fönstren i varje population (55 %–78 %) har enbart toppanrop i ett av två replikat.
+Consistency between `(mat[pop] > 0)` and `(r1 | r2)` is exactly `1.000000` for all four populations. A majority of supported windows in every population (55%–78%) have peak calls in only one of the two replicates.
 
 ---
 
-## 4. Huvudkriteriet: `I0`, `I3` och `I4` (`log2(P1SC / P1HC)` på `chr6` och `chr18`)
+## 4. Primary Criterion: `I0`, `I3`, and `I4` (`log2(P1SC / P1HC)` on `chr6` and `chr18`)
 
-Utvärdering av fryst Plan B-modell (`results/planb/model_best.pt`) på testkromosomerna utan omträning.
+Evaluation of the frozen Plan B model (`results/planb/model_best.pt`) on the test chromosomes without retraining.
 
-| mängd | n | ρ modell | ρ naiv | ρ GC | parad skillnad (modell − naiv) | parad 95 %-CI | utesluter noll |
+| set | n | ρ model | ρ naive | ρ GC | paired difference (model − naive) | paired 95% CI | excludes zero |
 |---|---:|---:|---:|---:|---:|---|---|
-| **T0_publicerat** | 37 210 | **+0,4084** | +0,3345 | +0,0696 | +0,0739 | [+0,0648; +0,0824] | ja |
-| **T1_reproducerbar** | 11 118 | **+0,5137** | −0,1348 | −0,2803 | +0,6485 | [+0,6284; +0,6685] | ja |
-| **T2_strikt** | 7 086 | **+0,5449** | −0,1947 | −0,3161 | +0,7396 | [+0,7152; +0,7637] | ja |
-| **I4_komplement** *(diagnos)* | 30 124 | +0,3143 | +0,2788 | +0,0649 | +0,0355 | [+0,0263; +0,0447] | ja |
+| **T0_publicerat** | 37,210 | **+0.4084** | +0.3345 | +0.0696 | +0.0739 | [+0.0648, +0.0824] | yes |
+| **T1_reproducerbar** | 11,118 | **+0.5137** | −0.1348 | −0.2803 | +0.6485 | [+0.6284, +0.6685] | yes |
+| **T2_strikt** | 7,086 | **+0.5449** | −0.1947 | −0.3161 | +0.7396 | [+0.7152, +0.7637] | yes |
+| **I4_komplement** *(diagnostic)* | 30,124 | +0.3143 | +0.2788 | +0.0649 | +0.0355 | [+0.0263, +0.0447] | yes |
 
-### Förregistrerade kriterier
+### Pre-registered Criteria
 
-| kriterium | krav | utfall | status |
+| criterion | requirement | outcome | status |
 |---|---|---|---|
-| **V1_verktyget_validerat** | recall ≥ 0,90 & precision ≥ 0,90 (gap 1,0) | 0,5296 / 0,9481 | **FAIL** |
-| **V2_idr_tillampligt** | min(recall, precision) ≥ 0,70 (58 nivåer) | 0,5564 | **FAIL** |
-| **I0_reproduktion_av_publicerat_rho** | \|ρ(T0) − 0,4084\| ≤ 0,002 | +0,4084 (Δ = 0,0000) | **PASS** |
-| **I1_overlapp_over_slumpniva** | kvot ≥ 2,0 & obs > noll_max i alla 4 pop | 11,78×–26,86×, alla > max | **PASS** |
-| **I3a_rho_haller_pa_rent_facit** | ρ(T1) ≥ ρ(T0) − 0,05 & ρ(T2) ≥ ρ(T0) − 0,05 | +0,5137 & +0,5449 (≥ +0,3584) | **PASS** |
-| **I3b_slar_naiv_pa_rent_facit** | parad 95 %-CI(modell − naiv) > 0 på T1 & T2 | [+0,6284; +0,6685] & [+0,7152; +0,7637] | **PASS** |
+| **V1_verktyget_validerat** | recall ≥ 0.90 & precision ≥ 0.90 (gap 1.0) | 0.5296 / 0.9481 | **FAIL** |
+| **V2_idr_tillampligt** | min(recall, precision) ≥ 0.70 (58 levels) | 0.5564 | **FAIL** |
+| **I0_reproduktion_av_publicerat_rho** | \|ρ(T0) − 0.4084\| ≤ 0.002 | +0.4084 (Δ = 0.0000) | **PASS** |
+| **I1_overlapp_over_slumpniva** | ratio ≥ 2.0 & obs > noll_max in all 4 pop | 11.78×–26.86×, all > max | **PASS** |
+| **I3a_rho_haller_pa_rent_facit** | ρ(T1) ≥ ρ(T0) − 0.05 & ρ(T2) ≥ ρ(T0) − 0.05 | +0.5137 & +0.5449 (≥ +0.3584) | **PASS** |
+| **I3b_slar_naiv_pa_rent_facit** | paired 95% CI(model − naive) > 0 on T1 & T2 | [+0.6284, +0.6685] & [+0.7152, +0.7637] | **PASS** |
 
-**Vetenskaplig tolkning av `I3` / `I4`:**
-1. Att städa facitet till reproducerbara regioner sänker **inte** modellens korrelation — tvärtom stiger ρ från `+0,4084` (`T0`) till `+0,5137` (`T1`) och `+0,5449` (`T2`).
-2. I `T0` hålls `ρ_naiv` konstlat uppe på `+0,3345` av de `30 124` enreplikatsfönstren (`I4_komplement`, där naiv `+0,2788` nästan når upp till modellens `+0,3143`, parad skillnad `+0,0355`). När dessa fönster tas bort i `T1` och `T2` kollapsar den naiva baslinjen (`−0,1348` och `−0,1947`) och GC-kontrollen (`−0,2803` och `−0,3161`), medan modellen behåller stark positiv förutsägelseförmåga och slår den naiva armen med `+0,6485` respektive `+0,7396`.
-3. Enreplikatsanropen i `T0` späder alltså ut den egentliga celltypssignalen snarare än att bära den.
+**Scientific interpretation of `I3` / `I4`:**
+1. Cleaning the ground truth to reproducible regions does **not** reduce the model's correlation — on the contrary, ρ rises from `+0.4084` (`T0`) to `+0.5137` (`T1`) and `+0.5449` (`T2`).
+2. In `T0`, `ρ_naiv` is artificially propped up at `+0.3345` by the `30,124` single-replicate windows (`I4_komplement`, where naive `+0.2788` nearly reaches the model's `+0.3143`, paired difference `+0.0355`). When those windows are removed in `T1` and `T2`, the naive baseline collapses (`−0.1348` and `−0.1947`) along with the GC control (`−0.2803` and `−0.3161`), while the model retains strong positive predictive power and beats the naive arm by `+0.6485` and `+0.7396`, respectively.
+3. Single-replicate calls in `T0` thus dilute the genuine cell-type signal rather than carrying it.
 
-### 4.1 Rättelse 2026-12-02: `I3b`:s marginal är inte ett mått på modellens förmåga
+### 4.1 Correction 2026-12-02: The `I3b` Margin Is Not a Measure of Model Capability
 
-`I3b` passerade som förregistrerat och står som `PASS`. Men marginalen `+0,6485` / `+0,7396`
-får **inte** citeras som modellens försprång mot den naiva armen, och punkt 2 i tolkningen
-ovan ("kollapsar den naiva baslinjen ... och slår den naiva armen med `+0,6485`") beskriver
-mekanismen fel. Teckenbytet i den naiva armen är en egenskap hos **facitet**, inte hos
-modellen.
+`I3b` passed as pre-registered and stands as `PASS`. However, the margin `+0.6485` / `+0.7396` must **not** be cited as the model's lead over the naive arm, and item 2 in the interpretation above ("the naive baseline collapses ... and beats the naive arm by `+0.6485`") misdescribes the mechanism. The sign flip in the naive arm is a property of the **ground truth**, not of the model.
 
-Mätt direkt på det uppmätta facitet, helt utan modellen:
+Measured directly on the measured ground truth, completely without the model:
 
-| mängd | n | bara `P1SC` | bara `P1HC` | båda | median `\|kontrast\|` | **ρ(uppmätt total, uppmätt kontrast)** |
+| set | n | `P1SC` only | `P1HC` only | both | median `\|contrast\|` | **ρ(measured total, measured contrast)** |
 |---|---:|---:|---:|---:|---:|---:|
-| `T0` | 37 210 | 0,208 | **0,498** | 0,294 | 9,450 | **+0,4310** |
-| `T1` | 11 118 | 0,236 | 0,065 | 0,699 | 1,750 | **−0,2329** |
-| `T2` | 7 086 | 0,370 | 0,102 | 0,527 | 1,370 | **−0,2527** |
+| `T0` | 37,210 | 0.208 | **0.498** | 0.294 | 9.450 | **+0.4310** |
+| `T1` | 11,118 | 0.236 | 0.065 | 0.699 | 1.750 | **−0.2329** |
+| `T2` | 7,086 | 0.370 | 0.102 | 0.527 | 1.370 | **−0.2527** |
 
-Mekanismen är kompositionell. I `T0` är `49,8 %` av fönstren `P1HC`-only, och de bär en
-starkt negativ kontrast vid låg total signal — därför korrelerar total aktivitet `+0,431`
-med kontrasten, och en naiv totalaktivitetsarm ser bra ut. `P1HC`-only-klassen består till
-övervägande del av enreplikatsanrop (`GSM4519350` har `419 011` toppar mot `GSM4519349`:s
-`112 658`), så den krymper till `6,5 %` / `10,2 %` i `T1` / `T2`. Då vänder korrelationen i
-facitet själv till `−0,23` / `−0,25`. Den naiva armen följer den vändningen. En parad
-skillnad mot en kontroll som av konstruktion pekar åt fel håll mäter urvalsregeln, inte
-modellen.
+The mechanism is compositional. In `T0`, `49.8%` of windows are `P1HC`-only, carrying a strongly negative contrast at low total signal — hence total activity correlates `+0.431` with the contrast, making a naive total-activity arm look strong. The `P1HC`-only class consists predominantly of single-replicate calls (`GSM4519350` has `419,011` peaks vs. `GSM4519349`'s `112,658`), so it shrinks to `6.5%` / `10.2%` in `T1` / `T2`. At that point the correlation in the ground truth itself flips to `−0.23` / `−0.25`. The naive arm simply follows that flip. A paired difference against a control that points in the wrong direction by construction measures the selection rule, not the model.
 
-**Vad som däremot står, och står starkare än rapporterat:** `I3a`. ρ stiger `+0,4084` →
-`+0,5137` → `+0,5449` samtidigt som kontrastens spännvidd krymper med en faktor `6,9`
-(median `\|kontrast\|` `9,450` → `1,370`). Områdesinskränkning sänker normalt en
-rangkorrelation; här stiger den ändå. Det är ett starkare belägg för att facitets
-enreplikatsfönster späder ut signalen än den parade marginalen någonsin var.
+**What does stand, and stands more strongly than reported:** `I3a`. ρ rises `+0.4084` → `+0.5137` → `+0.5449` even as the span of the contrast shrinks by a factor of `6.9` (median `\|contrast\|` `9.450` → `1.370`). Range restriction normally lowers a rank correlation; here it rises anyway. That is stronger evidence that single-replicate ground-truth windows dilute the signal than the paired margin ever was.
 
-Detta är tolfte gången i projektet ett förregistrerat kriterium visar sig mäta en annan
-storhet än den avsedda, och tredje gången felet är **en kontrollarm vars innebörd ändras när
-urvalsregeln ändras**. Kriteriet står kvar som `PASS` — det prövades som det skrevs, och att
-döpa om det i efterhand vore precis vad regel 4 ska hindra. Men siffran används inte.
+This is the twelfth time in the project that a pre-registered criterion has turned out to measure a different quantity than intended, and the third time the error is **a control arm whose meaning changes when the selection rule changes**. The criterion remains `PASS` — it was tested as written, and renaming it afterward would be exactly what Rule 4 exists to prevent. But the number is not used.
 
 ---
 
-## 5. Icke-trösklad diagnos: `I5_diagnos_p21` (mogna kontraster)
+## 5. Unthresholded Diagnostic: `I5_diagnos_p21` (Mature Contrasts)
 
-Samma `T0/T1/T2/komplement`-tabell (definierad på respektive kontrasts två populationer, utan påverkan på `verdict` eller `prereg_criteria`) för `log2(P21cSC / P1HC)` och vävnadskontrasten `log2(P21cSC / P21uSC)` på `chr6` och `chr18`.
+Same `T0/T1/T2/komplement` table (defined on each contrast's two populations, without affecting `verdict` or `prereg_criteria`) for `log2(P21cSC / P1HC)` and the tissue contrast `log2(P21cSC / P21uSC)` on `chr6` and `chr18`.
 
-### Kontrast `log2(P21cSC / P1HC)`
+### Contrast `log2(P21cSC / P1HC)`
 
-| mängd | n | ρ modell | ρ naiv | ρ GC | parad skillnad (modell − naiv) | parad 95 %-CI | utesluter noll |
+| set | n | ρ model | ρ naive | ρ GC | paired difference (model − naive) | paired 95% CI | excludes zero |
 |---|---:|---:|---:|---:|---:|---|---|
-| `T0_publicerat` | 33 211 | +0,2182 | −0,0023 | +0,0277 | +0,2205 | [+0,2070; +0,2344] | ja |
-| `T1_reproducerbar` | 6 712 | +0,4521 | +0,2408 | +0,1603 | +0,2113 | [+0,1877; +0,2338] | ja |
-| `T2_strikt` | 5 200 | +0,4885 | +0,3072 | +0,2164 | +0,1813 | [+0,1580; +0,2047] | ja |
-| `komplement` | 28 011 | +0,1349 | −0,0013 | +0,0180 | +0,1361 | [+0,1205; +0,1516] | ja |
+| `T0_publicerat` | 33,211 | +0.2182 | −0.0023 | +0.0277 | +0.2205 | [+0.2070, +0.2344] | yes |
+| `T1_reproducerbar` | 6,712 | +0.4521 | +0.2408 | +0.1603 | +0.2113 | [+0.1877, +0.2338] | yes |
+| `T2_strikt` | 5,200 | +0.4885 | +0.3072 | +0.2164 | +0.1813 | [+0.1580, +0.2047] | yes |
+| `komplement` | 28,011 | +0.1349 | −0.0013 | +0.0180 | +0.1361 | [+0.1205, +0.1516] | yes |
 
-### Kontrast `log2(P21cSC / P21uSC)` (koklea vs utrikel vid P21)
+### Contrast `log2(P21cSC / P21uSC)` (Cochlea vs. Utricle at P21)
 
-| mängd | n | ρ modell | ρ naiv | ρ GC | parad skillnad (modell − naiv) | parad 95 %-CI | utesluter noll |
+| set | n | ρ model | ρ naive | ρ GC | paired difference (model − naive) | paired 95% CI | excludes zero |
 |---|---:|---:|---:|---:|---:|---|---|
-| `T0_publicerat` | 21 558 | +0,2141 | +0,0145 | +0,0159 | +0,1995 | [+0,1821; +0,2164] | ja |
-| `T1_reproducerbar` | 6 763 | +0,3982 | +0,3247 | +0,2445 | +0,0735 | [+0,0538; +0,0937] | ja |
-| `T2_strikt` | 5 213 | +0,4509 | +0,3806 | +0,3043 | +0,0703 | [+0,0491; +0,0909] | ja |
-| `komplement` | 16 345 | +0,1363 | +0,0056 | −0,0215 | +0,1307 | [+0,1101; +0,1522] | ja |
+| `T0_publicerat` | 21,558 | +0.2141 | +0.0145 | +0.0159 | +0.1995 | [+0.1821, +0.2164] | yes |
+| `T1_reproducerbar` | 6,763 | +0.3982 | +0.3247 | +0.2445 | +0.0735 | [+0.0538, +0.0937] | yes |
+| `T2_strikt` | 5,213 | +0.4509 | +0.3806 | +0.3043 | +0.0703 | [+0.0491, +0.0909] | yes |
+| `komplement` | 16,345 | +0.1363 | +0.0056 | −0.0215 | +0.1307 | [+0.1101, +0.1522] | yes |
 
-**Observation:** Även för båda de mogna kontrasterna döljer `T0` en mycket starkare signal i `T2_strikt` (`+0,4885` resp. `+0,4509` mot `+0,2182` resp. `+0,2141` i `T0`), eftersom 76–84 % av fönstren ligger i `komplement` med svagare signal (`+0,1349` resp. `+0,1363`). Samtidigt stiger både den naiva baslinjen (`+0,3806`) och GC-kontrollen (`+0,3043`) kraftigt i `P21cSC / P21uSC` på `T2_strikt`, så den parade marginalen över naiv krymper till `+0,0703` [`+0,0491`; `+0,0909`].
+**Observation:** For both mature contrasts as well, `T0` conceals a much stronger signal in `T2_strikt` (`+0.4885` and `+0.4509` vs. `+0.2182` and `+0.2141` in `T0`), because 76–84% of windows lie in `komplement` with weaker signal (`+0.1349` and `+0.1363`). At the same time, both the naive baseline (`+0.3806`) and the GC control (`+0.3043`) rise sharply in `P21cSC / P21uSC` on `T2_strikt`, shrinking the paired margin over naive to `+0.0703` [`+0.0491`, `+0.0909`].
 
 ---
 
-## Beslutslogg
+## Decision Log
 
-- **2026-12-01 (commit `21fe3f7`):** Förregistrering av V1/V2, I0–I4 och Go/No-Go-regler i `docs/idr_prereg.md`.
-- **2026-12-02 (commit `73d229c`):** Rättade felaktig `CHROMSIZES`-sökväg (`ucsc_mm10` → `genome`) som orsakade `FileNotFoundError` i `I1`, utökade `--dry-run` till att kontrollera samtliga 11 externa indatafiler, lade till enhetstester i `tests/test_replikat_intervall.py` samt lade till den icke-trösklade diagnosen `i5_mogen_diagnos` (`I5_diagnos_p21`). Alla förregistrerade trösklar och formler i `V1`, `V2`, `I0–I4` lämnades orörda.
-- **2026-12-02 (körning `results/replikat_idr_20261202-022408.json`):** `I0`, `I1`, `I3a` och `I3b` passerade. Enligt förregistreringens avsnitt 5 stängs självgranskningens punkt 2 med utfallet **GO (facitet är stabilt)**: nuvarande Plan B-tal behöver inte tränas om på grund av replikatbrus, men begränsningarna i `docs/idr_prereg.md` avsnitt 6 (peak-calls i stället för rådata, samt slumpregionsarmens degradering ovanpå) kvarstår.
+- **2026-12-01 (commit `21fe3f7`):** Pre-registration of V1/V2, I0–I4, and Go/No-Go rules in `docs/idr_prereg.md`.
+- **2026-12-02 (commit `73d229c`):** Fixed erroneous `CHROMSIZES` path (`ucsc_mm10` → `genome`) that caused `FileNotFoundError` in `I1`, extended `--dry-run` to check all 11 external input files, added unit tests in `tests/test_replikat_intervall.py`, and added the unthresholded diagnostic `i5_mogen_diagnos` (`I5_diagnos_p21`). All pre-registered thresholds and formulas in `V1`, `V2`, `I0–I4` were left untouched.
+- **2026-12-02 (run `results/replikat_idr_20261202-022408.json`):** `I0`, `I1`, `I3a`, and `I3b` passed. Under Section 5 of the pre-registration, self-audit item 2 is closed with outcome **GO (ground truth is stable)**: current Plan B numbers do not need to be retrained due to replicate noise, but the limitations in `docs/idr_prereg.md` Section 6 (peak calls instead of raw data, plus the random-region arm's degradation on top) remain.
