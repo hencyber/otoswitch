@@ -1,253 +1,255 @@
-# Förregistrering: den Notch-responsiva subpopulationen som testmiljö
+# Pre-registration: The Notch-Responsive Subpopulation as a Test Environment
 
-Skriven 2026-12-02, **före** all analys av GSE310785. Genombygge **mm10**.
-`chr6`/`chr18` berörs inte av något kriterium här.
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+Written 2026-12-02, **before** any analysis of GSE310785. Genome build **mm10**.
+`chr6`/`chr18` are not touched by any criterion here.
 
 ---
 
-## 1. Vad detta är, och vad det inte är
+## 1. What This Is, and What It Is Not
 
-GSE310785 (delserie av GSE327017, GEO 2026-04-30) är 10x multiome av **P0-kokleaexplantat**
-behandlade med Notch-hämmare (CompE) eller vehikel (DMSO), två replikat vardera. Studien
-definierar en **Notch-responsiv regenerativ subpopulation** av stödjeceller.
+GSE310785 (subseries of GSE327017, GEO 2026-04-30) is 10x multiome of **P0 cochlear explants**
+treated with a Notch inhibitor (CompE) or vehicle (DMSO), two replicates each. The study
+defines a **Notch-responsive regenerative subpopulation** of supporting cells.
 
-**Detta löser inte mognadsmålet.** Explantaten är neonatala, och ingenting i denna plan får
-användas som om de vore vuxna. `orakel_300` står kvar som `NO-GO`, och ingen
-kandidatgenerering startas (projektregel 1).
+**This does not solve the maturation target.** The explants are neonatal, and nothing in this plan may
+be used as if they were adult. `orakel_300` remains `NO-GO`, and no
+candidate generation is started (project rule 1).
 
-**De 30 kandidaterna kan inte mätas här.** De är syntetiska och har ingen uppmätt
-tillgänglighet någonstans. Att påstå annat vore att hitta på. Vad som däremot går att pröva
-är de två led som gör kandidatpoäng tolkbara alls:
+**The 30 candidates cannot be measured here.** They are synthetic and have no measured
+accessibility anywhere. Claiming otherwise would be fabricating results. What can be tested, however,
+are the two links that make candidate scores interpretable at all:
 
-1. **Gäller oraklet i detta cellsystem?** Nytt labb, ny metod (scATAC i stället för bulk
-   ATAC), nytt celltillstånd.
-2. **Är de regioner designen efterliknar öppna i de celler som faktiskt konverterar?**
-   Hela AP3-logiken bygger på att klass 2-element kan återöppnas. Här finns för första
-   gången celler som bevisligen byter öde.
+1. **Does the oracle hold in this cellular system?** New lab, new method (scATAC instead of bulk
+   ATAC), new cell state.
+2. **Are the regions the design imitates open in the cells that actually convert?**
+   The entire AP3 logic rests on the premise that class 2 elements can be reopened. Here, for the first
+   time, we have cells that demonstrably change fate.
 
-## 2. Celltypsgrinden — och varför markörvalet står först
+## 2. The Cell-Type Gate — and Why Marker Selection Comes First
 
-Den förra multiome-grinden (`GSE224563`, 2026-11-24) föll på för få celler och fel
-vävnadssammansättning, och dess första kriterium gav rätt svar av fel skäl. Två lärdomar
-tillämpas här **före** analys.
+The previous multiome gate (`GSE224563`, 2026-11-24) failed due to too few cells and wrong
+tissue composition, and its first criterion gave the right answer for the wrong reason. Two lessons
+are applied here **before** analysis.
 
-**Markörer får inte vara Notch-mål.** Detta är ett Notch-hämningsexperiment. `Hes5`, `Hes1`,
-`Hey1` och `Heyl` undertrycks av behandlingen per konstruktion, och att använda dem som
-stödjecellsmarkörer skulle få CompE-armens stödjeceller att försvinna som artefakt. Projektet
-har redan straffats för exakt det felslutet en gång (`decisions.md`, noteringen om `Hes5` vid
-P70). Även `Lfng` undviks: det är både en Notch-modulator och reporterlinjens gen.
+**Markers must not be Notch targets.** This is a Notch-inhibition experiment. `Hes5`, `Hes1`,
+`Hey1`, and `Heyl` are repressed by the treatment by construction, and using them as
+supporting-cell markers would make the supporting cells in the CompE arm disappear as an artifact. The project
+has already been penalized for that exact fallacy once (`decisions.md`, the note on `Hes5` at
+P70). `Lfng` is also avoided: it is both a Notch modulator and the reporter line gene.
 
-Markörer som används, inga av dem kanoniska Notch-mål:
+Markers used, none of them canonical Notch targets:
 
-| roll | gener |
+| role | genes |
 |---|---|
-| stödjecell | `Sox2`, `Sox9`, `Slc1a3` |
-| hårcell | `Atoh1`, `Pou4f3`, `Myo7a`, `Myo6` |
-| icke-sensorisk kontroll | `Mpz` (Schwann), `Col1a1` (mesenkym) |
+| supporting cell | `Sox2`, `Sox9`, `Slc1a3` |
+| hair cell | `Atoh1`, `Pou4f3`, `Myo7a`, `Myo6` |
+| non-sensory control | `Mpz` (Schwann), `Col1a1` (mesenchyme) |
 
-**Absoluta nivåer, inte anrikningskvoter.** Förra gången blev kvoten meningslös när alla
-kluster annoterades som samma typ. Annotering sker på absoluta uttrycksnivåer per kluster.
+**Absolute levels, not enrichment ratios.** Last time the ratio became meaningless when all
+clusters were annotated as the same type. Annotation is performed on absolute expression levels per cluster.
 
-### `N1` — finns tillräckligt med stödjeceller?
+### `N1` — Are There Enough Supporting Cells?
 
-**Krav:** `≥ 500` celler annoterade som stödjeceller per behandlingsarm (replikat poolade).
+**Requirement:** `≥ 500` cells annotated as supporting cells per treatment arm (replicates pooled).
 
-> *Detta kriterium misslyckas om* explantaten, liksom `P70`-proverna, domineras av
-> icke-sensorisk vävnad eller helt enkelt är för små. Då bär datan inte frågan, och inga
-> fragmentfiler ska hämtas.
+> *This criterion fails if* the explants, like the `P70` samples, are dominated by
+> non-sensory tissue or are simply too small. Then the data cannot carry the question, and no
+> fragment files should be downloaded.
 
-`500` är inte godtyckligt: pseudobulk över `500` celler med 10x multiomets typiska
-fragmentdjup ger en täckningsprofil som närmar sig bulk, medan den förra grindens
-`396–754` celler **totalt, alla celltyper** inte gjorde det.
+`500` is not arbitrary: pseudobulk over `500` cells at the typical 10x multiome
+fragment depth yields a coverage profile approaching bulk, whereas the previous gate's
+`396–754` cells **in total, all cell types** did not.
 
-### `N2` — finns den konverterande subpopulationen?
+### `N2` — Is the Converting Subpopulation Present?
 
-**Krav:** celler med stödjecellsidentitet **och** påslaget hårcellsprogram
-(`Atoh1 > 0` och `Pou4f3 > 0`) ska utgöra en större andel i CompE än i DMSO
-(Fishers exakta test, `p < 0,01`), och uppgå till `≥ 100` celler i CompE-armen.
+**Requirement:** cells with supporting-cell identity **and** an activated hair-cell program
+(`Atoh1 > 0` and `Pou4f3 > 0`) must constitute a larger fraction in CompE than in DMSO
+(Fisher's exact test, `p < 0.01`), and amount to `≥ 100` cells in the CompE arm.
 
-> *Detta kriterium misslyckas om* konverteringen inte syns i våra händer med vår
-> annotering. Studiens författare rapporterar den, så ett fall säger i första hand något om
-> vår panel och vår klustring — precis som vid `P70` — och ska skrivas ut så, inte tolkas
-> som att fyndet inte finns.
+> *This criterion fails if* the conversion is not visible in our hands with our
+> annotation. The study authors report it, so a failure primarily says something about
+> our panel and our clustering — just as at `P70` — and must be stated as such, not interpreted
+> as the finding not existing.
 
-## 3. Vad som mäts om grinden håller
+## 3. What Is Measured If the Gate Holds
 
-Pseudobulk-tillgänglighet byggs per population: `SC_DMSO`, `SC_CompE`, `tDC_CompE`
-(konverterande), `HC`. Toppmatrisen i h5 används som den är; inga egna toppanrop.
+Pseudobulk accessibility is built per population: `SC_DMSO`, `SC_CompE`, `tDC_CompE`
+(converting), `HC`. The peak matrix in the h5 files is used as is; no custom peak calling.
 
-### `P1` — gäller oraklet här? *(primärt)*
+### `P1` — Does the Oracle Hold Here? *(primary)*
 
-**Krav:** Spearman mellan oraklets `log2(P1SC / P1HC)` och den uppmätta
-`log2(SC_DMSO / HC)`-kontrasten över gemensamma regioner ska vara `> 0` med
-95 %-bootstrap-CI som utesluter noll, **och** slå alla fyra kontrollarmar
-(naiv medelaktivitet, GC, permuterade etiketter, fel kontrast) med parad bootstrap.
+**Requirement:** Spearman between the oracle's `log2(P1SC / P1HC)` and the measured
+`log2(SC_DMSO / HC)` contrast across shared regions must be `> 0` with a
+95% bootstrap CI excluding zero, **and** beat all four control arms
+(naive mean activity, GC, permuted labels, wrong contrast) by paired bootstrap.
 
-> *Detta kriterium misslyckas om* oraklet inte överför till scATAC-pseudobulk. Då är varje
-> uttalande om kandidater i detta system meningslöst, och punkt 2 nedan rapporteras utan
-> orakelkoppling.
+> *This criterion fails if* the oracle does not transfer to scATAC pseudobulk. Then any
+> statement about candidates in this system is meaningless, and item 2 below is reported without
+> an oracle link.
 
-Ingen absolut tröskel på ρ sätts. Den externa valideringen mot GSE157398 gav `0,459` och
-slumpregionsarmen visade att ρ beror starkt på regionurval; ett tak draget på en siffra här
-vore en gissning med auktoritet (regel 13).
+No absolute threshold on ρ is set. External validation against GSE157398 gave `0.459` and
+the random-regions arm showed that ρ depends strongly on region selection; a cutoff drawn on a number here
+would be a guess with authority (rule 13).
 
-### `P2` — är designens målregioner öppna i de celler som konverterar? *(primärt)*
+### `P2` — Are the Design's Target Regions Open in the Cells That Convert? *(primary)*
 
-**Krav:** de klass 2-kärnor som AP3:s referensfördelning bygger på ska ha högre
-pseudobulk-tillgänglighet i `tDC_CompE` än i `SC_DMSO` (parad Wilcoxon över regioner,
-`p < 0,01`), och skillnaden ska överstiga den för GC-matchade kontrollregioner.
+**Requirement:** the class 2 cores on which AP3's reference distribution is built must have higher
+pseudobulk accessibility in `tDC_CompE` than in `SC_DMSO` (paired Wilcoxon across regions,
+`p < 0.01`), and the difference must exceed that of GC-matched control regions.
 
-> *Detta kriterium misslyckas om* klass 2-elementen förblir stängda även i celler som
-> bevisligen byter öde. Då är AP3:s premiss — att dessa element är rätt mål att återöppna —
-> inte stödd ens i det mest gynnsamma system som finns mätt, och det är ett tungt negativt
-> besked om designstrategin.
+> *This criterion fails if* the class 2 elements remain closed even in cells that
+> demonstrably change fate. Then AP3's premise — that these elements are the right targets to reopen —
+> is unsupported even in the most favorable measured system, and that is a heavy negative
+> verdict on the design strategy.
 
-## 4. Vad som inte får sägas oavsett utfall
+## 4. What Must Not Be Claimed Regardless of Outcome
 
-- Ingenting om **vuxna** stödjeceller. Explantaten är P0.
-- Ingenting om att kandidaterna fungerar. De är inte mätta.
-- `orakel_300` förblir `NO-GO`.
+- Nothing about **adult** supporting cells. The explants are P0.
+- Nothing about the candidates working. They are not measured.
+- `orakel_300` remains `NO-GO`.
 
-Negativt utfall är ett giltigt utfall (projektregel 1). Ett fall på `P2` är det mest
-informativa, eftersom det träffar designpremissen och inte bara ett modellval.
+A negative outcome is a valid outcome (project rule 1). A failure on `P2` is the most
+informative, because it hits the design premise rather than just a model choice.
 
 ---
 
-# Tillägg 2026-12-02: författarnas annotering ersätter vår
+# Addendum 2026-12-02: Authors' Annotation Replaces Ours
 
-Skrivet **efter** att `N2` fallit och **före** varje beräkning av `P1` eller `P2`.
+Written **after** `N2` failed and **before** any computation of `P1` or `P2`.
 
-`N2` står kvar som **FAIL**. Detta är inte en omkörning av kriteriet utan ett byte av
-underlag: från vår handskrivna markörpanel till författarnas egen cellindelning.
-Förregistreringens avsnitt 2 skrev i förväg att ett fall på `N2` *"säger i första hand något
-om vår panel och vår klustring"*, och det visade sig stämma.
+`N2` remains **FAIL**. This is not a re-run of the criterion but a change of
+substrate: from our hand-written marker panel to the authors' own cell classification.
+Section 2 of the pre-registration stated in advance that a failure on `N2` *"primarily says something
+about our panel and our clustering"*, and that proved to be true.
 
-## T1. Källa och matchning — verifierat
+## T1. Source and Matching — Verified
 
-Författarnas annotering hämtad från gEAR-portalen, som artikelns dataöverenskommelse pekar
-ut vid sidan av GEO (`scripts/download_gear_notch.py`, sha256 i
-`data/raw/gEAR_notch/MANIFEST.json`). Datamängd: *"Multimodal profiling of cochlear
-supporting cells — Annotated Cell Subset"*, `3 566` celler.
+Authors' annotation retrieved from the gEAR portal, which the article's data availability statement points
+to alongside GEO (`scripts/download_gear_notch.py`, sha256 in
+`data/raw/gEAR_notch/MANIFEST.json`). Dataset: *"Multimodal profiling of cochlear
+supporting cells — Annotated Cell Subset"*, `3,566` cells.
 
-Streckkodssuffixen mappar entydigt till proven (`_1` → DMSO_rep1, `_2` → DMSO_rep2,
-`_3` → CompE_rep1, `_4` → CompE_rep2), och **samtliga 3 566 celler matchar GEO-h5:ernas
-streckkoder**, inklusive alla `144` rDC. Matchningen är alltså inte en approximation.
+The barcode suffixes map unambiguously to the samples (`_1` → DMSO_rep1, `_2` → DMSO_rep2,
+`_3` → CompE_rep1, `_4` → CompE_rep2), and **all 3,566 cells match the GEO h5
+barcodes**, including all `144` rDCs. The matching is therefore not an approximation.
 
-Författarnas celltyper och vad vår grind missade:
+Authors' cell types and what our gate missed:
 
-| celltyp | CompE | DMSO |
+| cell type | CompE | DMSO |
 |---|---:|---:|
 | DC (Deiters) | 809 | 408 |
 | IPhC/BC | 559 | 354 |
-| PC (pelare) | 264 | 119 |
+| PC (pillar) | 264 | 119 |
 | OHC | 543 | 180 |
 | IHC | 128 | 58 |
-| **rDC** (transdifferentierande) | **139** | **5** |
+| **rDC** (transdifferentiating) | **139** | **5** |
 
-`rDC` utgör `5,69 %` av CompE-cellerna mot `0,44 %` i DMSO. Populationen finns och är
-kraftigt anrikad. Vår panel hittade den inte; det var panelen det var fel på.
+`rDC` accounts for `5.69%` of CompE cells versus `0.44%` in DMSO. The population exists and is
+strongly enriched. Our panel failed to find it; the panel was at fault.
 
-## T2. Mappning till planens populationer — låst här
+## T2. Mapping to Plan Populations — Locked Here
 
-| planens namn | författarnas etiketter |
+| plan name | authors' labels |
 |---|---|
-| `SC_DMSO` | `DC` + `PC` + `IPhC/BC`, behandling DMSO (`881` celler) |
-| `SC_CompE` | samma tre, behandling CompE (`1 632`) |
+| `SC_DMSO` | `DC` + `PC` + `IPhC/BC`, treatment DMSO (`881` cells) |
+| `SC_CompE` | same three, treatment CompE (`1,632`) |
 | `HC_DMSO` | `IHC` + `OHC`, DMSO (`238`) |
 | `tDC_CompE` | `rDC`, CompE (`139`) |
 
-`rDC` i DMSO (`5` celler) används inte till något — för få.
+`rDC` in DMSO (`5` cells) is not used for anything — too few.
 
-## T3. Täckningskrav — satt före beräkning
+## T3. Coverage Requirement — Set Before Computation
 
-Uppmätt pseudobulk-djup över toppmatrisen (`6 054`–`8 535` räkningar per cell):
+Measured pseudobulk depth across the peak matrix (`6,054`–`8,535` counts per cell):
 
-| population | celler | räkningar |
+| population | cells | counts |
 |---|---:|---:|
-| `SC_CompE` | 1 632 | 10 851 733 |
-| `SC_DMSO` | 881 | 7 519 024 |
-| `HC_CompE` | 671 | 4 062 162 |
-| `HC_DMSO` | 238 | 1 492 972 |
-| `tDC_CompE` | 139 | 889 796 |
+| `SC_CompE` | 1,632 | 10,851,733 |
+| `SC_DMSO` | 881 | 7,519,024 |
+| `HC_CompE` | 671 | 4,062,162 |
+| `HC_DMSO` | 238 | 1,492,972 |
+| `tDC_CompE` | 139 | 889,796 |
 
-En topp ingår i en jämförelse endast om summan av råa räkningar över de två jämförda
-populationerna är `≥ 20`. Skälet är konkret: vid `1,5` miljoner räkningar över `~150 000`
-toppar är medeltäckningen omkring `10` per topp i den tunnaste armen, och en log-kvot
-beräknad på ensiffriga tal mäter samplingsbrus. Antalet toppar som klarar kravet
-rapporteras.
+A peak is included in a comparison only if the sum of raw counts across the two compared
+populations is `≥ 20`. The reason is concrete: at `1.5` million counts across `~150,000`
+peaks, mean coverage is around `10` per peak in the thinnest arm, and a log-ratio
+computed on single-digit numbers measures sampling noise. The number of peaks passing the requirement
+is reported.
 
-Räkningar normaliseras per population till medelvärde 1 över de inkluderade topparna
-(samma normalisering som `build_peak_matrix.py` använder), så djupskillnader inte blir
-biologi.
+Counts are normalized per population to mean 1 across the included peaks
+(the same normalization used by `build_peak_matrix.py`), so depth differences do not become
+biology.
 
-## T4. `P1` och `P2` är oförändrade
+## T4. `P1` and `P2` Are Unchanged
 
-Kraven i avsnitt 3 står ordagrant. Det enda som ändras är vilka celler som bildar varje
-population. `P2`:s "klass 2-kärnor" är `data/processed/klass2_lika_toppar.bed`, samma mängd
-AP3:s referensfördelning bygger på, lyft till toppmatrisens koordinater genom överlapp.
+The requirements in section 3 stand verbatim. The only change is which cells form each
+population. `P2`'s "class 2 cores" are `data/processed/klass2_lika_toppar.bed`, the same set
+AP3's reference distribution is built on, mapped to the peak matrix coordinates by overlap.
 
-`orakel_300` står kvar som `NO-GO`. Explantaten är P0; ingenting sägs om vuxna celler.
-Kandidaterna är syntetiska och mäts inte här.
+`orakel_300` remains `NO-GO`. The explants are P0; nothing is claimed about adult cells.
+The candidates are synthetic and are not measured here.
 
-## T5. Hinder som upptäcktes före beräkning: proven delar inga toppar
+## T5. Obstacle Discovered Before Computation: Samples Share No Peaks
 
-Uppmätt 2026-12-02, före varje statistik: de fyra h5-filernas toppmängder är
-**disjunkta**. `159 471`, `129 153`, `156 958` respektive `92 101` toppar, och
-**noll** intervall är identiska mellan alla fyra. CellRanger ARC har anropat toppar per
-prov, så räkningar kan inte summeras på toppidentitet.
+Measured 2026-12-02, before any statistics: the peak sets of the four h5 files are
+**disjoint**. `159,471`, `129,153`, `156,958`, and `92,101` peaks respectively, and
+**zero** intervals are identical across all four. CellRanger ARC called peaks per
+sample, so counts cannot be summed by peak identity.
 
-**Vald lösning, låst här:** räkningarna aggregeras till projektets **befintliga
-konsensusfönster** (`data/processed/peak_matrix.parquet`, 1 000 bp, definierade ur
-GSE150010 och helt oberoende av denna datamängd). En topps räkningar läggs till det fönster
-den överlappar; toppar utan överlapp faller bort. Detta är ingen egen toppanropning —
-förregistreringens krav står — utan en aggregering till en gemensam referens.
+**Chosen solution, locked here:** counts are aggregated onto the project's **existing
+consensus windows** (`data/processed/peak_matrix.parquet`, 1,000 bp, defined from
+GSE150010 and completely independent of this dataset). A peak's counts are added to the window
+it overlaps; peaks without overlap are dropped. This is not custom peak calling —
+the pre-registration's requirement stands — but an aggregation onto a common reference.
 
-**Priset, som ska stå i rapporten:** mätningen sker därmed bara där GSE150010 hade toppar.
-Det är samma toppankring som punkt 6 i självgranskningen mätte, och degraderingen utanför
-toppar (`ρ` faller `0,1057`) gäller ovanpå det som mäts här.
+**The price, which must be stated in the report:** measurement therefore occurs only where GSE150010 had peaks.
+This is the same peak-anchoring measured in item 6 of the self-audit, and the degradation outside
+peaks (`ρ` drops `0.1057`) applies on top of what is measured here.
 
-**Oraklet som avses i `P1`:** `results/planb/model_best.pt` (1 000 bp, fyra kanaler), inte
-300 bp-ensemblen. Skälet är att det är den modell vars överföring till ett annat labb redan
-är uppmätt (GSE157398, `ρ = 0,459`), och `P1` frågar just om överföring. 300 bp-ensemblen
-rapporteras som sekundär beskrivning utan kriterium.
+**The oracle referred to in `P1`:** `results/planb/model_best.pt` (1,000 bp, four channels), not
+the 300 bp ensemble. The reason is that this is the model whose transfer to another lab has already
+been measured (GSE157398, `ρ = 0.459`), and `P1` specifically asks about transfer. The 300 bp ensemble
+is reported as a secondary description without a criterion.
 
-## T6. Läckagespärr: `P1` får inte mätas på oraklets träningsfönster
+## T6. Leakage Guard: `P1` Must Not Be Measured on the Oracle's Training Windows
 
-Skrivet 2026-12-02, **före** varje beräkning av `P1` eller `P2`. Detta är en **skärpning**
-av `P1`, inte en lättnad: kriteriet blir svårare att passera, och motivet beror inte på
-något tal som ännu är beräknat.
+Written 2026-12-02, **before** any computation of `P1` or `P2`. This is a **tightening**
+of `P1`, not a relaxation: the criterion becomes harder to pass, and the rationale does not depend on
+any number already computed.
 
-**Problemet T5 skapade.** T5 låste aggregeringen till `data/processed/peak_matrix.parquet`.
-Men det är exakt den matris `results/planb/model_best.pt` tränades på, och dess
-`train`-fönster (`409 680` av `505 637`) bär modellens memorerade `P1SC`/`P1HC`-värden. En
-hög `ρ` mot GSE310785 skulle då delvis mäta memorering av GSE150010:s kontrast, eftersom de
-två datamängdernas SC/HC-kontrast är korrelerade med varandra. Det är projektregel 5:s
-läcka, och den uppstår av koordinatsystemet — inte av något vi gör med cellerna.
+**The problem T5 created.** T5 locked aggregation onto `data/processed/peak_matrix.parquet`.
+However, that is the exact matrix `results/planb/model_best.pt` was trained on, and its
+`train` windows (`409,680` of `505,637`) carry the model's memorized `P1SC`/`P1HC` values. A
+high `ρ` against GSE310785 would then partly measure memorization of GSE150010's contrast, because the
+two datasets' SC/HC contrasts are correlated with each other. That is project rule 5's
+leakage, and it arises from the coordinate system — not from anything we do with the cells.
 
-Byte av koordinatsystem löser det inte. Läckan sitter på genomisk position, inte på
-intervallidentitet: varje koklearopp som överlappar ett träningsfönster bär samma
-memorering. Endast kromosomuppdelningen stänger den.
+Changing the coordinate system does not solve it. The leakage sits at genomic position, not at
+interval identity: any cochlear peak overlapping a training window carries the same
+memorization. Only the chromosome split closes it.
 
-**Låst beslut:** `P1`:s kriterium beräknas **enbart på valideringskromosomerna
-`chr13`/`chr9`** (`49 575` fönster före täckningskrav).
+**Locked decision:** `P1`'s criterion is computed **solely on the validation chromosomes
+`chr13`/`chr9`** (`49,575` windows before coverage filtering).
 
-- `train`-skiktet beräknas och **rapporteras som diagnostik**, aldrig som kriterium.
-  Skillnaden `ρ_train − ρ_val` är ett direkt mått på hur mycket memoreringen blåser upp
-  talet, och den siffran är värd att ha.
-- `chr6`/`chr18` **utesluts helt** ur den här körningen. Testmängdens budget
-  (`decisions.md`, 2026-12-02) står kvar oförbrukad på två användningar. Ett tredje uttag
-  ska förregistreras för sin egen skull, inte smygas in som bieffekt av ett byte av
-  underlag.
+- The `train` stratum is computed and **reported as a diagnostic**, never as a criterion.
+  The difference `ρ_train − ρ_val` is a direct measure of how much memorization inflates
+  the number, and that figure is worth having.
+- `chr6`/`chr18` are **completely excluded** from this run. The test-set budget
+  (`decisions.md`, 2026-12-02) remains unspent at two uses. A third draw
+  must be pre-registered for its own sake, not slipped in as a side effect of a change of
+  substrate.
 
-**Vad `val` inte är.** `chr13`/`chr9` valde checkpoint genom early stopping. Det är en
-selektion över epoker på en skalär, alltså en liten och avgränsad uppblåsning — inte
-oberoende i strikt mening. Det skrivs i rapporten; det påstås inte vara en undanhållen
-mängd.
+**What `val` is not.** `chr13`/`chr9` selected the checkpoint via early stopping. That is a
+selection over epochs on a scalar, hence a small and bounded inflation — not
+independent in the strict sense. This is stated in the report; it is not claimed to be a held-out
+set.
 
-> *Detta kriterium misslyckas om* `ρ_val` inte skiljer sig från noll medan `ρ_train` är
-> tydligt positiv. Då är den uppmätta överföringen memorering, och `P1` ska falla — vilket
-> den inte hade gjort med T5:s ursprungliga fönstermängd.
+> *This criterion fails if* `ρ_val` does not differ from zero while `ρ_train` is
+> clearly positive. Then the measured transfer is memorization, and `P1` must fail — which
+> it would not have done with T5's original window set.
 
-**`P2` berörs inte.** Där jämförs två uppmätta populationer (`tDC_CompE` mot `SC_DMSO`) utan
-att någon modell är inblandad, så oraklets träningsmängd är irrelevant. `P2` beräknas över
-alla autosomer utom `chr6`/`chr18`, som utesluts av samma budgetskäl.
+**`P2` is unaffected.** It compares two measured populations (`tDC_CompE` vs `SC_DMSO`) without
+any model involved, so the oracle's training set is irrelevant. `P2` is computed across
+all autosomes except `chr6`/`chr18`, which are excluded for the same budget reasons.

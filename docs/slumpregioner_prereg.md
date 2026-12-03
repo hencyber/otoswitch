@@ -1,108 +1,110 @@
-# Förregistrering: slumpregionsarmen
+# Pre-registration: The Random-Regions Arm
 
-**Skriven:** 2026-11-30, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-Åtgärdar punkt 6 i `docs/sjalvgranskning.md`, öppen sedan 2026-11-22. Min egen
-prioriteringstabell anger kostnad "timmar" och trovärdighetslyft "medel" — och den är den enda
-öppna punkten som kan köras på en kväll.
+**Written:** 2026-11-30, before measurement. **Committed before the first run.**
+
+Addresses item 6 of `docs/sjalvgranskning.md`, open since 2026-11-22. My own
+priority table lists cost "hours" and credibility lift "medium" — and it is the only
+open item that can be run in an evening.
 
 ---
 
-## 1. Problemet, ordagrant ur självgranskningen
+## 1. The Problem, Verbatim from the Self-Audit
 
-> Konsensusfönstren byggdes från toppar i *alla* prover, inklusive testkromosomerna, och vi
-> utvärderar bara där det finns uppmätt signal. Modellen såg aldrig testsekvenser eller
-> testetiketter under träning — det är rent. Men **var** vi mäter bestäms av facit.
+> The consensus windows were built from peaks in *all* samples, including the test chromosomes, and we
+> only evaluate where there is measured signal. The model never saw test sequences or
+> test labels during training — that is clean. But **where** we measure is determined by the ground truth.
 
-Samtliga rapporterade korrelationer i projektet — ρ = +0,4311 internt, +0,459 externt, och den
-tunna marginalen 0,408 mot naiv 0,335 — är mätta på **toppankrade** fönster. Ingen av dem säger
-vad modellen gör på genomet som helhet.
+All reported correlations in the project — ρ = +0.4311 internally, +0.459 externally, and the
+thin margin 0.408 vs naive 0.335 — are measured on **peak-anchored** windows. None of them tells us
+what the model does across the genome as a whole.
 
-Det kan vara flaterande av två skäl: toppankrade fönster är anrikade på regulatoriska element
-där modellen är tränad att vara bra, och inklusionsregeln `MIN_MEASURED_SIGNAL` utesluter
-fönster där båda jämförda populationerna är noll — alltså just de fönster där en modell lättast
-har fel.
+This can be flattering for two reasons: peak-anchored windows are enriched for regulatory elements
+where the model is trained to do well, and the inclusion rule `MIN_MEASURED_SIGNAL` excludes
+windows where both compared populations are zero — i.e., precisely the windows where a model is most likely
+to be wrong.
 
-## 2. Frågan
+## 2. The Question
 
-> Hur mycket av modellens rapporterade celltypsförmåga beror på att utvärderingsfönstren valts
-> med hjälp av facit?
+> How much of the model's reported cell-type capability depends on the evaluation windows having been chosen
+> using the ground truth?
 
-## 3. Armarna
+## 3. The Arms
 
-Samtliga mätningar på **chr6 och chr18**, projektets undanhållna testkromosomer, med samma
-fönsterbredd (1 000 bp) och samma mått: Spearman ρ mellan predikterad och uppmätt
+All measurements on **chr6 and chr18**, the project's held-out test chromosomes, with the same
+window width (1,000 bp) and the same metric: Spearman ρ between predicted and measured
 `log2(P1SC/P1HC)`.
 
-| arm | fönsterval | uppmätt signal |
+| arm | window selection | measured signal |
 |---|---|---|
-| **A toppankrad** *(nuvarande praxis)* | konsensusfönster ur peakmatrisen | minst en population > 0 |
-| **B slumpad, med signal** | slumpade genomiska fönster | minst en population > 0 |
-| **C slumpad, allt** | slumpade genomiska fönster | **ingen filtrering** |
+| **A peak-anchored** *(current practice)* | consensus windows from the peak matrix | at least one population > 0 |
+| **B random, with signal** | random genomic windows | at least one population > 0 |
+| **C random, all** | random genomic windows | **no filtering** |
 
-Per arm körs dessutom de obligatoriska kontrollerna (regel 2):
+For each arm, the mandatory controls are also run (rule 2):
 
-| kontroll | konstruktion |
+| control | construction |
 |---|---|
-| naiv | medelvärde över populationerna, samma fönster |
-| GC | sekvensens GC-halt |
-| permuterad | uppmätta etiketter permuterade |
+| naive | mean across populations, same windows |
+| GC | GC content of the sequence |
+| permuted | measured labels permuted |
 
-**Antal fönster:** 20 000 slumpade icke-överlappande fönster per arm, dragna med
-`RANDOM_SEED = 20261122` ur chr6+chr18 exklusive N-block, utan hänsyn till toppar. Arm A tar
-samtliga tillgängliga testfönster ur matrisen (48 945 totalt, varav chr6/chr18-delmängden).
+**Number of windows:** 20,000 random non-overlapping windows per arm, drawn with
+`RANDOM_SEED = 20261122` from chr6+chr18 excluding N-blocks, without regard to peaks. Arm A takes
+all available test windows from the matrix (48,945 total, of which the chr6/chr18 subset).
 
-## 4. Kriterier
+## 4. Criteria
 
-### R1 — modellen slår naiv även utan toppankring
+### R1 — The Model Beats Naive Even Without Peak Anchoring
 
-I arm **B** ska modellens ρ överstiga den naiva armens med icke-överlappande 95 %-bootstrap-CI.
+In arm **B**, the model's ρ must exceed the naive arm's with non-overlapping 95% bootstrap CIs.
 
-*Detta kriterium misslyckas om* marginalen mot naiv försvinner när fönstren inte längre väljs
-från toppar. Då är en betydande del av den rapporterade celltypsförmågan en effekt av
-regionvalet, och **varje ρ i projektet måste rapporteras med arm B vid sin sida.** Biologiskt
-skäl: ett orakel som ska poängsätta *designade* sekvenser måste fungera på sekvenser som inte
-plockats ut för att de redan är öppna — AP3-kandidater är per definition inte toppankrade.
+*This criterion fails if* the margin over naive disappears when windows are no longer chosen
+from peaks. Then a substantial portion of the reported cell-type capability is an effect of
+region selection, and **every ρ in the project must be reported with arm B alongside it.** Biological
+reason: an oracle intended to score *designed* sequences must work on sequences that were not
+picked because they are already open — AP3 candidates are by definition not peak-anchored.
 
-### R2 — arm C är tolkbar eller förklaras
+### R2 — Arm C Is Interpretable or Explained
 
-I arm **C** ska andelen fönster där båda populationerna är noll rapporteras, och ρ anges med
-den andelen vid sin sida.
+In arm **C**, the fraction of windows where both populations are zero must be reported, and ρ stated with
+that fraction alongside it.
 
-*Detta kriterium misslyckas om* arm C domineras så av nollor att ρ blir ett mått på
-nolldetektering i stället för celltypsselektivitet. Det är det väntade utfallet, och det ska
-då sägas rakt ut i stället för att ρ rapporteras utan sammanhang. Kriteriet är en
-tolkningsspärr, inte ett prestandakrav.
+*This criterion fails if* arm C is so dominated by zeros that ρ becomes a measure of
+zero detection rather than cell-type selectivity. That is the expected outcome, and must
+then be stated plainly rather than reporting ρ without context. The criterion is an
+interpretation guard, not a performance requirement.
 
-### R3 — degraderingen kvantifieras
+### R3 — Degradation Is Quantified
 
-Skillnaden ρ(A) − ρ(B) ska rapporteras med bootstrap-CI.
+The difference ρ(A) − ρ(B) must be reported with a bootstrap CI.
 
-*Detta kriterium misslyckas om* skillnaden inte går att skatta, exempelvis för att armarna har
-för få gemensamma fönster. Då är jämförelsen inte gjord och ingen slutsats får dras.
+*This criterion fails if* the difference cannot be estimated, for example because the arms have
+too few shared windows. Then the comparison has not been made and no conclusion may be drawn.
 
-### Utfall
+### Outcome
 
-- **Står:** R1 passerar → modellens celltypsförmåga är inte en artefakt av regionvalet, och
-  ρ(A) − ρ(B) anger hur mycket toppankringen flaterar.
-- **Faller:** R1 faller → en betydande del av projektets rapporterade förmåga beror på var vi
-  mätt. Det är **inte** ett No-Go för AP3 i sig, men det ska stå i varje sammanfattning och i
-  varje rapport som listan ingår i.
+- **Holds:** R1 passes → the model's cell-type capability is not an artifact of region selection, and
+  ρ(A) − ρ(B) quantifies how much peak anchoring flatters the number.
+- **Fails:** R1 fails → a substantial portion of the project's reported capability depends on where we
+  measured. That is **not** a No-Go for AP3 per se, but it must appear in every summary and in
+  every report containing the candidate list.
 
-Inga trösklar justeras efter körning.
+No thresholds are adjusted after execution.
 
-## 5. Vad jag redan vet
+## 5. What I Already Know
 
-De toppankrade talen: ρ = +0,4311 internt på 1 809 fönster, +0,5111 för hjärnkanalen på 48 945,
-+0,459 externt, naiv 0,335 mot modellens 0,408 på hela testmängden. Jag har **inte** mätt
-någonting på slumpade fönster, och jag vet inte hur stor andel av genomet som är noll i båda
-populationerna.
+The peak-anchored numbers: ρ = +0.4311 internally on 1,809 windows, +0.5111 for the brain channel on 48,945,
++0.459 externally, naive 0.335 vs model's 0.408 on the full test set. I have **not** measured
+anything on random windows, and I do not know what fraction of the genome is zero in both
+populations.
 
-## 6. Vad testet inte avgör
+## 6. What the Test Does Not Decide
 
-1. **Det prövar regionvalet, inte facit.** Punkt 1 och 2 i självgranskningen — att vi aldrig
-   sett rådata och aldrig mätt replikatöverensstämmelse — står kvar oberörda.
-2. **Det prövar inte AP3-kandidaterna.** De poängsätts i fast neutral flank, inte i genomiska
-   fönster.
-3. **Slumpade fönster är inte neutrala.** Genomet domineras av icke-regulatorisk sekvens, så
-   arm C mäter till stor del förmågan att förutsäga frånvaro av signal.
+1. **It tests region selection, not ground truth.** Items 1 and 2 of the self-audit — that we have never
+   seen raw data and never measured replicate agreement — remain untouched.
+2. **It does not test the AP3 candidates.** They are scored in fixed neutral flank, not in genomic
+   windows.
+3. **Random windows are not neutral.** The genome is dominated by non-regulatory sequence, so
+   arm C largely measures the ability to predict absence of signal.

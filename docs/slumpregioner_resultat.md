@@ -1,110 +1,110 @@
-# Resultat: slumpregionsarmen — toppankringen flaterar
+# Results: The Random-Regions Arm — Peak Anchoring Flatters
 
-**Förregistrering:** `docs/slumpregioner_prereg.md`, commit `aacc427`. Skriptet committat före
-resultatet.
-**Körd:** 2026-11-30. **Utfall: R1 FALLER.** R2 och R3 passerar.
+**Pre-registration:** `docs/slumpregioner_prereg.md`, commit `aacc427`. Script committed before
+the result.
+**Run:** 2026-11-30. **Outcome: R1 FAILS.** R2 and R3 pass.
 
-**Varje ρ i projektet ska härefter rapporteras med arm B vid sin sida.** Det är
-förregistreringens egen följd av detta utfall, inte en tolkning i efterhand.
+**Every ρ in the project must hereafter be reported with arm B alongside it.** That is
+the pre-registration's own consequence of this outcome, not a post-hoc interpretation.
 
 ---
 
-## 1. Talen
+## 1. The Numbers
 
-| arm | n | modell | naiv | GC | permuterad |
+| arm | n | model | naive | GC | permuted |
 |---|---|---|---|---|---|
-| **A** toppankrad | 37 204 | **+0,4048** [0,3961; 0,4135] | +0,3164 [0,3076; 0,3257] | +0,0694 | +0,0044 |
-| **B** slumpad, med signal | 4 185 | **+0,2991** [0,2702; 0,3273] | +0,2530 [0,2255; 0,2815] | +0,0455 | +0,0063 |
-| **C** slumpad, allt | 20 000 | +0,0641 [0,0485; 0,0781] | +0,0441 [0,0279; 0,0602] | −0,0333 | −0,0054 |
+| **A** peak-anchored | 37,204 | **+0.4048** [0.3961; 0.4135] | +0.3164 [0.3076; 0.3257] | +0.0694 | +0.0044 |
+| **B** random, with signal | 4,185 | **+0.2991** [0.2702; 0.3273] | +0.2530 [0.2255; 0.2815] | +0.0455 | +0.0063 |
+| **C** random, all | 20,000 | +0.0641 [0.0485; 0.0781] | +0.0441 [0.0279; 0.0602] | −0.0333 | −0.0054 |
 
-| kriterium | krav | utfall |
+| criterion | requirement | outcome |
 |---|---|---|
-| **R1** modellen slår naiv i arm B, icke-överlappande CI | +0,2702 mot +0,2815 | **FAIL** |
-| **R2** arm C tolkbar, nollandelen rapporterad | **79,1 %** noll i båda populationerna | **PASS** |
-| **R3** degraderingen kvantifierad | **ρ(A) − ρ(B) = +0,1057** | **PASS** |
+| **R1** model beats naive in arm B, non-overlapping CI | +0.2702 vs +0.2815 | **FAIL** |
+| **R2** arm C interpretable, zero fraction reported | **79.1%** zero in both populations | **PASS** |
+| **R3** degradation quantified | **ρ(A) − ρ(B) = +0.1057** | **PASS** |
 
-Arm A reproducerar de tidigare rapporterade talen (0,408 mot 0,335), vilket är en
-reproducerbarhetskontroll jag inte planerade men tar emot.
+Arm A reproduces the previously reported numbers (0.408 vs 0.335), which is a
+reproducibility check I did not plan but welcome.
 
-## 2. Två fynd som ska stå tillsammans
+## 2. Two Findings That Must Stand Together
 
-### Toppankringen flaterar, och mätbart
+### Peak Anchoring Flatters, and Measurably So
 
-**En fjärdedel av korrelationen försvinner** när fönstren inte längre väljs med hjälp av facit:
-+0,4048 → +0,2991. Det var exakt vad armen fanns för att mäta, och svaret är inte litet.
+**One quarter of the correlation disappears** when windows are no longer chosen using the ground truth:
++0.4048 → +0.2991. That was precisely what the arm existed to measure, and the answer is not small.
 
-Marginalen mot den naiva "var är kromatinet öppet"-armen **halveras** också: från +0,0884 till
-+0,0461 (parad skillnad, se nedan).
+The margin over the naive "where is chromatin open" arm is also **halved**: from +0.0884 to
++0.0461 (paired difference, see below).
 
-### Men modellen är inte bara en öppenhetsdetektor
+### Yet the Model Is Not Merely an Openness Detector
 
-R1 är formulerat som icke-överlappande **marginal**-CI. Det är ett svagt test för två
-korrelationer mätta på **samma** fönster, eftersom de delar brus. Den parade bootstrappen av
-skillnaden — samma metod projektet använder för AG2-jämförelsen (+0,198 [+0,142; +0,251]) — ger:
+R1 was formulated as non-overlapping **marginal** CIs. That is a weak test for two
+correlations measured on the **same** windows, because they share noise. Paired bootstrap of the
+difference — the same method the project uses for the AG2 comparison (+0.198 [+0.142; +0.251]) — yields:
 
-| arm | parad skillnad modell − naiv | 95 %-CI | utesluter noll |
+| arm | paired difference model − naive | 95% CI | excludes zero |
 |---|---|---|---|
-| A toppankrad | **+0,0884** | [+0,0803; +0,0963] | ja |
-| **B slumpad** | **+0,0461** | **[+0,0219; +0,0706]** | **ja** |
-| C slumpad, allt | +0,0200 | [+0,0092; +0,0310] | ja |
+| A peak-anchored | **+0.0884** | [+0.0803; +0.0963] | yes |
+| **B random** | **+0.0461** | **[+0.0219; +0.0706]** | **yes** |
+| C random, all | +0.0200 | [+0.0092; +0.0310] | yes |
 
-**Modellen slår den naiva armen även på fönster som inte valts från toppar.** Effekten är
-halverad, men den är där, och den är entydig med det test som passar datan.
+**The model beats the naive arm even on windows not chosen from peaks.** The effect is
+halved, but it is there, and it is unambiguous under the test suited to the data.
 
-### R1 står kvar som MISSLYCKAT
+### R1 Remains FAILED
 
-Förregistreringen angav marginal-CI. Det testet föll. **Att i efterhand byta till parad bootstrap
-och kalla kriteriet godkänt vore precis det regel 4 finns för att hindra**, och jag gör det inte.
-Utfallet står på R1 = FAIL.
+The pre-registration specified marginal CIs. That test failed. **Switching post hoc to paired bootstrap
+and calling the criterion passed would be precisely what rule 4 exists to prevent**, and I do not do it.
+The outcome stands at R1 = FAIL.
 
-Diagnosen rapporteras därför som en diagnos, tydligt skild från utfallet — men den måste
-rapporteras, för att skriva *"modellen slår inte naiv utanför toppar"* vore sakligt fel.
+The diagnosis is therefore reported as a diagnosis, clearly separated from the outcome — yet it must be
+reported, because writing *"the model does not beat naive outside peaks"* would be factually wrong.
 
-Detta är **elfte gången** i projektet ett förregistrerat kriterium visar sig ha valt fel
-mätredskap, och den gång det spelar mest roll: resultatet är negativt, och frestelsen att
-statistik-shoppa är som störst.
+This is the **eleventh time** in the project that a pre-registered criterion turned out to have chosen the wrong
+measurement tool, and the time it matters most: the result is negative, and the temptation to
+p-hack is at its greatest.
 
-## 3. Arm C: 79,1 % av genomet är noll i båda populationerna
+## 3. Arm C: 79.1% of the Genome Is Zero in Both Populations
 
-ρ = +0,0641 för modellen. Med fyra femtedelar nollor mäter arm C till stor del förmågan att
-förutsäga **frånvaro** av signal, inte celltypsselektivitet. Det var det väntade utfallet, och
-R2 fanns som tolkningsspärr snarare än prestandakrav: talet får inte rapporteras utan
-nollandelen vid sin sida.
+ρ = +0.0641 for the model. With four fifths zeros, arm C largely measures the ability to
+predict **absence** of signal, not cell-type selectivity. That was the expected outcome, and
+R2 existed as an interpretation guard rather than a performance requirement: the number must not be reported without
+the zero fraction alongside it.
 
-GC-kontrollen är **negativ** i arm C (−0,0333) men positiv i A och B. Alltså förutsäger GC-halt
-celltypskontrasten i motsatt riktning när man lämnar de öppna regionerna — ännu ett skäl att
-inte läsa arm C som ett prestandamått.
+The GC control is **negative** in arm C (−0.0333) but positive in A and B. Thus GC content predicts
+cell-type contrast in the opposite direction once you leave open regions — one more reason
+not to read arm C as a performance metric.
 
-## 4. Vad detta betyder för AP3
+## 4. What This Means for AP3
 
-**En kandidat är per definition inte toppankrad.** De trettio kandidaterna poängsätts i fast
-neutral flank, alltså i en sekvenskontext som liknar arm B och C mer än arm A.
+**A candidate is by definition not peak-anchored.** The thirty candidates are scored in fixed
+neutral flank, i.e., in a sequence context resembling arms B and C more than arm A.
 
-Det ändrar inte ett enda tal i `urval_v3_resultat.md` — kandidaterna rangordnas mot varandra,
-och alla trösklar är percentiler av naturliga kärnor mätta på samma sätt. Men det ändrar hur
-**oraklets** styrka ska beskrivas:
+This does not change a single number in `urval_v3_resultat.md` — candidates are ranked against one another,
+and all thresholds are percentiles of natural cores measured the same way. However, it changes how
+the **oracle's** strength must be described:
 
-> Modellen förutsäger celltypskontrast med ρ ≈ 0,40 på toppankrade fönster och ρ ≈ 0,30 på
-> slumpade fönster med signal, och slår en naiv öppenhetsbaslinje med +0,088 respektive +0,046
-> (parad bootstrap). Marginalen är reell men halveras utanför toppar.
+> The model predicts cell-type contrast with ρ ≈ 0.40 on peak-anchored windows and ρ ≈ 0.30 on
+> random windows with signal, and beats a naive openness baseline by +0.088 and +0.046 respectively
+> (paired bootstrap). The margin is real but halved outside peaks.
 
-Den formuleringen ska ersätta varje ensamt "ρ = 0,43" i projektets sammanfattningar.
+That formulation must replace every standalone "ρ = 0.43" in the project's summaries.
 
-## 5. Begränsningar
+## 5. Limitations
 
-1. **Det prövar regionvalet, inte facit.** Punkt 1 (aldrig sett rådata) och punkt 2 (ingen
-   IDR mellan replikat) i `sjalvgranskning.md` står oberörda, och punkt 2 är nu den högst
-   prioriterade öppna.
-2. **Normaliseringen är den kritiska detaljen.** Slumpfönstren normaliseras med konstanter
-   beräknade över **konsensusmängden**, inte över sig själva — annars vore armarna på olika
-   skalor. Projektet har gått i den fällan en gång.
-3. **4 185 fönster i arm B** mot 37 204 i arm A. CI:n är bredare, och det är en del av skälet
-   att marginal-CI överlappar.
-4. **Slumpade fönster är inte neutrala.** Genomet domineras av icke-regulatorisk sekvens.
+1. **It tests region selection, not ground truth.** Item 1 (never seen raw data) and item 2 (no
+   IDR between replicates) in `sjalvgranskning.md` remain untouched, and item 2 is now the highest-priority
+   open item.
+2. **Normalization is the critical detail.** Random windows are normalized using constants
+   computed over the **consensus set**, not over themselves — otherwise the arms would be on different
+   scales. The project has fallen into that trap once.
+3. **4,185 windows in arm B** vs 37,204 in arm A. The CI is wider, which is part of the reason
+   marginal CIs overlap.
+4. **Random windows are not neutral.** The genome is dominated by non-regulatory sequence.
 
-## Filer
+## Files
 
 - `results/slumpregioner_20261130-201411.json`
 - `results/slumpregioner_A_toppankrad.parquet`, `..._B_slump_med_signal.parquet`,
-  `..._C_slump_allt.parquet` (per-fönster-värden, så att diagnoser inte kräver ny körning)
+  `..._C_slump_allt.parquet` (per-window values, so diagnostics do not require a re-run)
 - `scripts/slumpregioner.py`

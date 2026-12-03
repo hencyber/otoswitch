@@ -1,248 +1,248 @@
-# Resultat: grinden N1/N2 — datan räcker, min definition gjorde det inte
+# Results: Gate N1/N2 — The Data Suffice, My Definition Did Not
 
-Förregistrering `9eca0ee` (`docs/notch_subpop_prereg.md`), skript committat `9dca3f5` före
-körning, resultat `results/grind_notch_subpop_20261202-172139.json`. Genombygge mm10,
-verifierat i h5-filerna. `chr6`/`chr18` berörs inte.
+Pre-registration `9eca0ee` (`docs/notch_subpop_prereg.md`), script committed `9dca3f5` before
+execution, results `results/grind_notch_subpop_20261202-172139.json`. Genome build mm10,
+verified in the h5 files. `chr6`/`chr18` are not touched.
 
-## 1. Utfall
+## 1. Outcome
 
-| kriterium | krav | utfall | status |
+| criterion | requirement | outcome | status |
 |---|---|---|---|
-| `N1` tillräckligt med stödjeceller | `≥ 500` per arm | CompE `36 833`, DMSO `21 164` | **PASS** |
-| `N2` konverterande subpopulation | `p < 0,01` och `≥ 100` celler i CompE | `68` mot `32`, `OR = 1,22`, `p = 0,204` | **FAIL** |
+| `N1` enough supporting cells | `≥ 500` per arm | CompE `36,833`, DMSO `21,164` | **PASS** |
+| `N2` converting subpopulation | `p < 0.01` and `≥ 100` cells in CompE | `68` vs `32`, `OR = 1.22`, `p = 0.204` | **FAIL** |
 
-Datamängden är i en helt annan storleksordning än den som fällde den förra
-multiome-grinden: `18 101`–`20 000` celler per prov mot `396`–`754` **totalt** vid P70.
+The dataset is of a completely different order of magnitude than the one that failed the previous
+multiome gate: `18,101`–`20,000` cells per sample versus `396`–`754` **in total** at P70.
 
-## 2. `N2` föll på min egen definition — verifierat enligt regel 12
+## 2. `N2` Failed on My Own Definition — Verified Under Rule 12
 
-Två saker gjorde utfallet otolkbart, och båda är mina:
+Two things made the outcome uninterpretable, and both are mine:
 
-**Annoteringen var trasig.** `96,8 %` av alla celler annoterades som stödjecell. Orsaken är
-att argmax över råa markörmedelvärden gynnar den bredast uttryckta uppsättningen:
-`Sox2`/`Sox9`/`Slc1a3` ligger på `0,28`–`1,09` i *varje* kluster medan hårcellsmarkörerna
-ligger på `0,13`–`0,59` utom i ett. Det är **exakt** samma fel som dokumenterades vid P70
-2026-11-24, där alla sex kluster fick samma etikett.
+**The annotation was broken.** `96.8%` of all cells were annotated as supporting cells. The reason is
+that argmax over raw marker means favors the most broadly expressed set:
+`Sox2`/`Sox9`/`Slc1a3` sit at `0.28`–`1.09` in *every* cluster whereas the hair-cell markers
+sit at `0.13`–`0.59` except in one. This is the **exact** same error documented at P70
+on 2026-11-24, where all six clusters received the same label.
 
-Med baslinjekorrigerad poängsättning (`scanpy.tl.score_genes`, som jämför varje
-marköruppsättning mot gener med liknande uttrycksnivå) ser det annorlunda ut:
+With baseline-corrected scoring (`scanpy.tl.score_genes`, which compares each
+marker set against genes with similar expression levels), the picture looks different:
 
-| prov | stödjecell | hårcell | Schwann | mesenkym |
+| sample | supporting cell | hair cell | Schwann | mesenchyme |
 |---|---:|---:|---:|---:|
-| CompE_rep1 | 13 261 | 1 007 | **3 695** | 138 |
-| CompE_rep2 | 16 207 | 688 | 3 105 | 0 |
-| DMSO_rep1 | 9 936 | 3 022 | 3 832 | 0 |
-| DMSO_rep2 | 4 459 | 168 | 835 | 153 |
+| CompE_rep1 | 13,261 | 1,007 | **3,695** | 138 |
+| CompE_rep2 | 16,207 | 688 | 3,105 | 0 |
+| DMSO_rep1 | 9,936 | 3,022 | 3,832 | 0 |
+| DMSO_rep2 | 4,459 | 168 | 835 | 153 |
 
-Min ursprungliga annotering gav **noll** Schwannceller i tre av fyra prov. Den dolde en
-femtedel av cellerna.
+My original annotation gave **zero** Schwann cells in three of four samples. It hid a
+fifth of the cells.
 
-**Kriteriet mätte fel sak.** `N2` krävde celler med *stödjecellsidentitet* **och** påslaget
-hårcellsprogram. Men en cell som håller på att konvertera slutar per definition se ut som en
-stödjecell — de dubbelpositiva cellerna annoteras som hårceller. Kriteriet valde därför ut en
-tunn skiva mitt i övergången, och var helt beroende av var annoteringens gräns råkar hamna.
-`9` sådana celler i CompE_rep1, `0` i DMSO_rep1.
+**The criterion measured the wrong thing.** `N2` required cells with *supporting-cell identity* **and** an activated
+hair-cell program. Yet a cell that is converting by definition stops looking like a
+supporting cell — the double-positive cells are annotated as hair cells. The criterion therefore selected a
+thin slice right in the middle of the transition, and depended entirely on where the annotation boundary happened to fall.
+`9` such cells in CompE_rep1, `0` in DMSO_rep1.
 
-Det är trettonde gången i projektet ett förregistrerat kriterium visar sig mäta en annan
-storhet än den avsedda. Det skrevs samma dag.
+This is the thirteenth time in the project that a pre-registered criterion turned out to measure a different
+quantity than intended. It was written the same day.
 
-## 3. Diagnosen räddar inte utfallet
+## 3. The Diagnosis Does Not Rescue the Outcome
 
-Med den korrigerade annoteringen och en definition som inte kräver identitet mitt i
-övergången — andelen celler med påslaget hårcellsprogram (`Atoh1 > 0` och `Pou4f3 > 0`),
-oavsett annotering:
+With the corrected annotation and a definition that does not require identity mid-transition —
+the fraction of cells with an activated hair-cell program (`Atoh1 > 0` and `Pou4f3 > 0`),
+regardless of annotation:
 
-| arm | celler | HC-program | andel |
+| arm | cells | HC program | fraction |
 |---|---:|---:|---:|
-| CompE | 38 101 | 499 | **1,310 %** |
-| DMSO | 22 405 | 251 | 1,120 % |
+| CompE | 38,101 | 499 | **1.310%** |
+| DMSO | 22,405 | 251 | 1.120% |
 
-`OR = 1,17`, `p = 0,0225` — i rätt riktning, men under den förregistrerade nivån `α = 0,01`
-och en liten effekt.
+`OR = 1.17`, `p = 0.0225` — in the right direction, but below the pre-registered level `α = 0.01`
+and a small effect.
 
-**Och en motsägelse som måste stå utskriven:** med den korrigerade annoteringen har
-DMSO_rep1 `3 022` hårceller mot CompE:s `1 007` och `688`. Fler hårceller i kontrollen är
-motsatsen till vad Notch-hämning ska ge. Det talar för att vår klusterannotering fortfarande
-inte är tillförlitlig i den här vävnaden — explantat innehåller sannolikt ett kontinuum
-snarare än skarpa typer — och det är ett skäl att **inte** fortsätta justera definitioner.
+**And a contradiction that must be stated explicitly:** with the corrected annotation,
+DMSO_rep1 has `3,022` hair cells versus CompE's `1,007` and `688`. More hair cells in the control is
+the opposite of what Notch inhibition should produce. This suggests that our cluster annotation is still
+unreliable in this tissue — explants likely contain a continuum
+rather than sharp types — and is a reason **not** to keep tuning definitions.
 
-> Projektets beslutslogg bär dessutom en notering om omkastade etiketter i `GSE224563`:s
-> DAPT-prover. Jag har **inte** mätt något som visar att något liknande gäller här, och
-> påstår det inte. Det nämns bara som skäl att hämta författarnas egen annotering i stället
-> för att fortsätta gissa.
+> The project decision log also carries a note on swapped labels in `GSE224563`'s
+> DAPT samples. I have **not** measured anything showing that something similar applies here, and
+> do not claim it. It is mentioned only as a reason to obtain the authors' own annotation instead
+> of continuing to guess.
 
-## 4. Vad som gäller nu
+## 4. What Stands Now
 
-`N2` står som **FAIL**. Den förregistrerade läsningen gäller ordagrant: *"ett fall säger i
-första hand något om vår panel och vår klustring"* — och den läsningen visade sig vara rätt.
+`N2` stands as **FAIL**. The pre-registered reading applies verbatim: *"a failure primarily says
+something about our panel and our clustering"* — and that reading proved correct.
 
-**Men grindens formella utfall, "datan bär inte frågan", är inte stött.** `N1` passerade med
-god marginal. Det är inte datan som brister utan vår förmåga att avgränsa subpopulationen med
-en handskriven markörpanel.
+**However, the gate's formal implication, "the data cannot carry the question", is not supported.** `N1` passed with
+ample margin. What is lacking is not the data, but our ability to delineate the subpopulation with
+a hand-written marker panel.
 
-**Nästa steg är inte fler definitioner.** Att fortsätta pröva avgränsningar tills en ger
-`p < 0,01` är precis den statistikshopping förregistreringen finns för att hindra.
-Författarna har gjort annoteringen i sin artikel; den finns inte i GEO-serien som
-tilläggsfil. Rätt väg är att få tag på den — ur artikelns tilläggsmaterial eller från
-författarna — och bygga vidare på deras cellindelning. Då prövar `P1` och `P2` det de ska
-pröva: om oraklet gäller i deras subpopulation, inte om vi kan återskapa deras klustring.
+**The next step is not more definitions.** Continuing to test boundaries until one yields
+`p < 0.01` is precisely the p-hacking that pre-registration exists to prevent.
+The authors performed the annotation in their paper; it is not in the GEO series as a
+supplementary file. The right path is to obtain it — from the paper's supplementary material or from
+the authors — and build on their cell classification. Then `P1` and `P2` test what they are meant to
+test: whether the oracle holds in their subpopulation, not whether we can reproduce their clustering.
 
-`orakel_300` står kvar som `NO-GO`. Inget sägs om vuxna celler — explantaten är P0. Inget
-sägs om kandidaterna; de är syntetiska och inte mätta här.
+`orakel_300` remains `NO-GO`. Nothing is claimed about adult cells — the explants are P0. Nothing
+is claimed about the candidates; they are synthetic and not measured here.
 
 ---
 
-# Körning 2026-12-02: `P1` och `P2` på författarnas cellindelning
+# Run 2026-12-02: `P1` and `P2` on the Authors' Cell Classification
 
-Förregistrering `9eca0ee`, tillägg `343ac54`/`bcd6a85`, läckagespärren `T6` `3488327`.
-Skript `054290f`, kört **efter** att allt ovanstående committats.
-Rapport: `results/notch_p1p2_20261202-223458.json`. Genombygge **mm10**, läst ur h5-filernas
-egen `genome`-kolumn och kontrollerat med en assertion, inte antaget.
+Pre-registration `9eca0ee`, addenda `343ac54`/`bcd6a85`, leakage guard `T6` `3488327`.
+Script `054290f`, run **after** all of the above were committed.
+Report: `results/notch_p1p2_20261202-223458.json`. Genome build **mm10**, read from the h5 files'
+own `genome` column and verified with an assertion, not assumed.
 
-## 1. Aggregeringen fungerade, och den kostade nästan ingenting
+## 1. Aggregation Worked, and It Cost Almost Nothing
 
-T5:s hinder — fyra prov utan ett enda gemensamt toppintervall — löstes genom aggregering
-till projektets 1 000 bp-konsensusfönster. Andelen räkningar som landade i ett fönster:
+T5's obstacle — four samples without a single shared peak interval — was resolved by aggregating
+onto the project's 1,000 bp consensus windows. Fraction of counts landing in a window:
 
-| population | celler | toppräkningar | i fönster | andel |
+| population | cells | peak counts | in windows | fraction |
 |---|---:|---:|---:|---:|
-| `SC_DMSO` | 881 | 7 519 024 | 7 323 540 | 97,4 % |
-| `SC_CompE` | 1 632 | 10 851 733 | 10 511 418 | 96,9 % |
-| `HC_DMSO` | 238 | 1 492 972 | 1 446 568 | 96,9 % |
-| `HC_CompE` | 671 | 4 062 162 | 3 930 516 | 96,8 % |
-| `tDC_CompE` | 139 | 889 796 | 865 377 | 97,3 % |
+| `SC_DMSO` | 881 | 7,519,024 | 7,323,540 | 97.4% |
+| `SC_CompE` | 1,632 | 10,851,733 | 10,511,418 | 96.9% |
+| `HC_DMSO` | 238 | 1,492,972 | 1,446,568 | 96.9% |
+| `HC_CompE` | 671 | 4,062,162 | 3,930,516 | 96.8% |
+| `tDC_CompE` | 139 | 889,796 | 865,377 | 97.3% |
 
-Att `97 %` av räkningarna faller inom fönster från en **annan** datamängd är i sig en
-observation: GSE150010:s konsensusfönster täcker nästan all tillgänglighet som 10x ARC
-anropar i P0-koklea. Den förväntade förlusten på toppankring (`T5`) gäller alltså var
-signalen *mäts*, inte hur mycket av den som går förlorad.
+That `97%` of counts fall within windows from a **different** dataset is an observation in itself:
+GSE150010's consensus windows cover nearly all accessibility that 10x ARC
+calls in P0 cochlea. The expected loss from peak-anchoring (`T5`) therefore concerns where
+the signal is *measured*, not how much of it is lost.
 
-Varje streckkod i annoteringen återfanns i rätt h5-fil (assertion i skriptet, inte en
-stickprovskontroll). Suffixmappningen i `T1` bekräftades oberoende: `orig.ident` är
-ett-till-ett mot suffixet. Kolumnen `replicate` i h5ad:en är **inte** ett replikatnummer
-utan ett löpnummer (1–1217) och används inte.
+Every barcode in the annotation was found in the right h5 file (assertion in the script, not a
+spot check). The suffix mapping in `T1` was independently confirmed: `orig.ident` is
+one-to-one with the suffix. The `replicate` column in the h5ad is **not** a replicate number
+but a running index (1–1217) and is not used.
 
-## 2. `P1` — **PASS**. Oraklet överför, och memoreringen är försumbar
+## 2. `P1` — **PASS**. The Oracle Transfers, and Memorization Is Negligible
 
-Läget `max` (en topp till det fönster den överlappar mest), valideringskromosomerna
-`chr13`/`chr9`, `n = 7 882` fönster:
+Mode `max` (each peak assigned to the window it overlaps most), validation chromosomes
+`chr13`/`chr9`, `n = 7,882` windows:
 
-| arm | ρ mot uppmätt `log2(SC_DMSO/HC_DMSO)` | parad marginal mot huvudsignalen |
+| arm | ρ vs measured `log2(SC_DMSO/HC_DMSO)` | paired margin over main signal |
 |---|---:|---|
-| **huvudsignal** `log2(P1SC/P1HC)` | **+0,3462** [+0,3263; +0,3659] | — |
-| naiv medelaktivitet | −0,1082 | +0,2382 [+0,2074; +0,2703] |
-| fel kontrast (`P21cSC/P21uSC`) | −0,1393 | +0,2073 [+0,1820; +0,2352] |
-| GC-halt | −0,1489 | +0,1973 [+0,1725; +0,2211] |
-| permuterade etiketter | −0,0080 | — |
+| **main signal** `log2(P1SC/P1HC)` | **+0.3462** [+0.3263; +0.3659] | — |
+| naive mean activity | −0.1082 | +0.2382 [+0.2074; +0.2703] |
+| wrong contrast (`P21cSC/P21uSC`) | −0.1393 | +0.2073 [+0.1820; +0.2352] |
+| GC content | −0.1489 | +0.1973 [+0.1725; +0.2211] |
+| permuted labels | −0.0080 | — |
 
-Alla fyra kontrollarmar slås med **parad** bootstrap, vars CI utesluter noll i samtliga
-fall. Kriteriet är uppfyllt ordagrant.
+All four control arms are beaten by **paired** bootstrap, whose CIs exclude zero in all
+cases. The criterion is met verbatim.
 
-**Den siffra `T6` fanns till för:**
+**The number `T6` existed to obtain:**
 
-| skikt | n | ρ |
+| stratum | n | ρ |
 |---|---:|---:|
-| `val` (`chr13`/`chr9`, kriteriebärande) | 7 882 | +0,3462 |
-| `train` (diagnostik, oraklets träningsfönster) | 64 267 | +0,3559 |
+| `val` (`chr13`/`chr9`, criterion-bearing) | 7,882 | +0.3462 |
+| `train` (diagnostic, oracle's training windows) | 64,267 | +0.3559 |
 
-Skillnaden är `0,0097`. Memoreringen blåser alltså upp talet med under en hundradel, och
-den läcka `T6` stängde fanns i uppställningen men inte i utfallet. Det är värt att ha mätt:
-utan spärren hade `+0,3559` rapporterats utan att någon kunnat veta hur mycket av det som
-var minne. Spärren kostade inget och gjorde talet tolkbart.
+The difference is `0.0097`. Memorization thus inflates the number by less than one hundredth, and
+the leak `T6` closed was present in the setup but not in the outcome. It was worth measuring:
+without the guard, `+0.3559` would have been reported without anyone knowing how much of it
+was memory. The guard cost nothing and made the number interpretable.
 
-Tilldelningsregeln styr inte utfallet. Läget `alla` (varje topp till alla fönster den
-överlappar) ger `ρ_val = +0,2982` [+0,2775; +0,3172] och slår samma fyra kontroller. Lägre,
-som väntat av dubbelräkningen, men samma slutsats.
+The assignment rule does not drive the outcome. Mode `alla` (each peak assigned to all windows it
+overlaps) yields `ρ_val = +0.2982` [+0.2775; +0.3172] and beats the same four controls. Lower,
+as expected from double-counting, but the same conclusion.
 
-**Vad `P1` betyder.** Oraklet tränades på bulk-ATAC från ett labb (Segil, GSE150010, P1/P21)
-och överför till 10x-multiome-scATAC från ett annat labb, i P0-explantat, med `ρ ≈ 0,35` på
-kromosomer det inte tränats på. Jämför den tidigare externa valideringen mot GSE157398
-(`ρ = 0,459`) — som dock beräknades över alla kromosomer, träningskromosomerna inbegripna,
-och alltså bär exakt den memorering som mätts här till `0,0097`. De två talen är nu
-jämförbara på ett sätt de inte var förut.
+**What `P1` means.** The oracle was trained on bulk ATAC from one lab (Segil, GSE150010, P1/P21)
+and transfers to 10x multiome scATAC from another lab, in P0 explants, with `ρ ≈ 0.35` on
+chromosomes it was not trained on. Compare the earlier external validation against GSE157398
+(`ρ = 0.459`) — which, however, was computed across all chromosomes, including training chromosomes,
+and thus carries the exact memorization measured here at `0.0097`. The two numbers are now
+comparable in a way they were not before.
 
-`chr6`/`chr18` är orörda. Testmängdens budget står kvar på två användningar.
+`chr6`/`chr18` are untouched. The test-set budget remains at two uses.
 
-## 3. `P2` — **FAIL**. Och kriteriet mätte fel sak
+## 3. `P2` — **FAIL**. And the Criterion Measured the Wrong Thing
 
-Pre-registrerat utfall, båda tilldelningslägena:
+Pre-registered outcome, both assignment modes:
 
-| läge | klass 2-fönster | median `log2(tDC_CompE/SC_DMSO)` | GC-matchad kontroll | skillnad |
+| mode | class 2 windows | median `log2(tDC_CompE/SC_DMSO)` | GC-matched control | difference |
 |---|---:|---:|---:|---:|
-| `max` | 2 607 | **−0,5815** | −0,2052 | −0,3763 [−0,4453; −0,2638] |
-| `alla` | 3 045 | −0,5175 | −0,2155 | −0,3020 [−0,3768; −0,2312] |
+| `max` | 2,607 | **−0.5815** | −0.2052 | −0.3763 [−0.4453; −0.2638] |
+| `alla` | 3,045 | −0.5175 | −0.2155 | −0.3020 [−0.3768; −0.2312] |
 
-Wilcoxon `p = 5,2 × 10⁻⁹¹` (`max`). Klass 2-kärnorna är alltså inte bara oförändrade i den
-konverterande cellen — de är **mindre** tillgängliga där än i obehandlade stödjeceller, och
-mer så än GC-matchade kontroller. `P2` faller.
+Wilcoxon `p = 5.2 × 10⁻⁹¹` (`max`). The class 2 cores are thus not merely unchanged in the
+converting cell — they are **less** accessible there than in untreated supporting cells, and
+more so than GC-matched controls. `P2` fails.
 
-Förregistreringen skrev i förväg att ett fall vore *"ett tungt negativt besked om
-designstrategin"*. **Den tolkningen håller inte, och dras tillbaka.** Skälet står i
-klass 2-definitionens fjärde villkor.
+The pre-registration stated in advance that a failure would be *"a heavy negative verdict on
+the design strategy"*. **That interpretation does not hold, and is retracted.** The reason lies in
+the fourth condition of the class 2 definition.
 
-### Diagnos (post hoc, `scripts/notch_p2_diagnos.py`, commit `4c861c0`, resultat `results/notch_p2_diagnos_20261202-223902.json`)
+### Diagnosis (post hoc, `scripts/notch_p2_diagnos.py`, commit `4c861c0`, results `results/notch_p2_diagnos_20261202-223902.json`)
 
-Tre förklaringar prövades innan utfallet fick betyda något (projektregel 12).
+Three explanations were tested before the outcome was allowed to mean anything (project rule 12).
 
-**A. Urvalsartefakt? Nej.** `tDC`-armen är `8,4×` tunnare än `SC`-armen och klass 2-fönster
-är högsignalfönster, så ett täckningskrav på summan kunde ge skendepletering i den tunna
-armen. Kontrollerna matchades därför om på `SC_DMSO`-signal i stället för på GC — exakt
-samma baslinje, `median 0,7702` i båda grupperna. Skillnaden blev `−0,3760`
-[−0,4472; −0,2685], alltså oförändrad från `−0,3763`. Korrelationen mellan `SC`-signal och
-log-kvoten i poolen är `−0,0540`. Artefakten finns, men är två tiopotenser för liten att
-förklara fyndet.
+**A. Sampling artifact? No.** The `tDC` arm is `8.4×` thinner than the `SC` arm and class 2 windows
+are high-signal windows, so a sum-based coverage requirement could produce apparent depletion in the thin
+arm. Controls were therefore re-matched on `SC_DMSO` signal instead of GC — exact
+same baseline, `median 0.7702` in both groups. The difference became `−0.3760`
+[−0.4472; −0.2685], i.e., unchanged from `−0.3763`. The correlation between `SC` signal and
+log-ratio in the pool is `−0.0540`. The artifact exists, but is two orders of magnitude too small to
+explain the finding.
 
-**B. Var klass 2 redan öppet? Ja.** Median normaliserad `SC_DMSO`-signal i klass 2-fönster
-är `0,7702` mot `0,5028` i poolen. `67,9 %` av klass 2-fönstren ligger över poolens median
-och `36,2 %` över dess övre kvartil. Kriteriets felscenario — *"klass 2-elementen förblir stängda"* — förutsatte en
-stängd utgångspunkt. Explantaten är P0, och klass 2 är per definition öppet då. Kriteriet
-begärde alltså en ökning från en redan hög nivå, utan att något biologiskt argument sagt
-varför den ökningen skulle komma.
+**B. Was class 2 already open? Yes.** Median normalized `SC_DMSO` signal in class 2 windows
+is `0.7702` versus `0.5028` in the pool. `67.9%` of class 2 windows lie above the pool median
+and `36.2%` above its upper quartile. The criterion's failure scenario — *"the class 2 elements remain closed"* — assumed a
+closed starting point. The explants are P0, and class 2 is open by definition at that stage. The criterion
+thus asked for an increase from an already high level, without any biological argument stating
+why that increase should occur.
 
-**C. Vad klass 2 är.** Villkor 4 i definitionen
-(`docs/klass2_genomtackande_prereg.md`, commit `ef05308`) är **SC-selektivitet**:
-`log2((P1SC + golv)/(P1HC + golv)) ≥ 0,585`. Mängden är konstruerad som
-stödjecellselement som är stängda i hårceller. Och den beter sig så även här:
+**C. What class 2 is.** Condition 4 of the definition
+(`docs/klass2_genomtackande_prereg.md`, commit `ef05308`) is **SC selectivity**:
+`log2((P1SC + golv)/(P1HC + golv)) ≥ 0.585`. The set is constructed as
+supporting-cell elements that are closed in hair cells. And it behaves that way here too:
 
-| jämförelse | n | median `log2` i klass 2 | pool | skillnad |
+| comparison | n | median `log2` in class 2 | pool | difference |
 |---|---:|---:|---:|---:|
-| `SC_DMSO` / `HC_DMSO` | 2 625 | **+1,5856** | +0,0895 | +1,4962 |
-| `SC_CompE` / `HC_CompE` | 2 779 | +1,1032 | +0,0184 | +1,0848 |
-| `SC_DMSO` / `tDC_CompE` | 2 607 | +0,5815 | +0,1309 | +0,4506 |
-| `tDC_CompE` / `HC_DMSO` | 724 | +0,7943 | −0,0385 | +0,8328 |
+| `SC_DMSO` / `HC_DMSO` | 2,625 | **+1.5856** | +0.0895 | +1.4962 |
+| `SC_CompE` / `HC_CompE` | 2,779 | +1.1032 | +0.0184 | +1.0848 |
+| `SC_DMSO` / `tDC_CompE` | 2,607 | +0.5815 | +0.1309 | +0.4506 |
+| `tDC_CompE` / `HC_DMSO` | 724 | +0.7943 | −0.0385 | +0.8328 |
 
-Alla `p < 10⁻⁴³`. `P2` bad alltså SC-identitetselement att **öppnas mer** i celler som
-lämnar SC-identitet. Det är fel riktning, och det var fel riktning redan när kriteriet
-skrevs — regel 13:s feltyp, den här gången ärvd från regionmängdens egen definition i
-stället för från en tröskel.
+All `p < 10⁻⁴³`. `P2` therefore asked SC-identity elements to **open more** in cells that are
+leaving SC identity. That is the wrong direction, and it was the wrong direction already when the criterion
+was written — rule 13's error type, this time inherited from the region set's own definition
+rather than from a threshold.
 
-## 4. Vad körningen faktiskt visade
+## 4. What the Run Actually Showed
 
-Två fynd, inget av dem det `P2` frågade om.
+Two findings, neither of them what `P2` asked about.
 
-**Klass 2-definitionen replikerar i oberoende data.** Den byggdes på bulk-ATAC från ett labb
-vid P1 med en egen, deklarerad avvikelse från artikelns definition. Här håller den i ett
-annat labbs 10x-multiome vid P0: `+1,5856` mot poolens `+0,0895` i `SC/HC`-kontrasten. Det
-var inte givet, och det är första gången mängden prövats mot data den inte härletts ur.
+**The class 2 definition replicates in independent data.** It was built on bulk ATAC from one lab
+at P1 with a declared deviation from the paper's definition. Here it holds in a
+different lab's 10x multiome at P0: `+1.5856` versus the pool's `+0.0895` in the `SC/HC` contrast. That
+was not guaranteed, and it is the first time the set has been tested against data it was not derived from.
 
-**Den konverterande cellen ligger mellan stödjecell och hårcell på klass 2-axeln.**
-`SC → tDC` är `+0,58` och `tDC → HC` är `+0,79`, båda specifika mot pool. `rDC` har alltså
-stängt ned en del av sitt klass 2-program men inte hela. Det är vad en
-transdifferentierande cell ska se ut som, uppmätt på just de element designen handlar om.
+**The converting cell lies between supporting cell and hair cell on the class 2 axis.**
+`SC → tDC` is `+0.58` and `tDC → HC` is `+0.79`, both specific relative to pool. `rDC` has thus
+shut down part of its class 2 program but not all of it. That is what a
+transdifferentiating cell should look like, measured on the exact elements the design concerns.
 
-**Och den begränsning som följer:** vid P0 är klass 2 öppet i stödjeceller (`0,77` mot
-poolens `0,50`), och de konverterar ändå inte utan Notch-hämning — `rDC` är `0,44 %` av
-DMSO-cellerna mot `5,69 %` i CompE. **Öppet klass 2 är därmed inte tillräckligt för
-konvertering.** Det motsäger inte AP3, som siktar på att öppna klass 2 i *mogna*
-stödjeceller där de är stängda, men det säger att en enhancer som enbart återöppnar klass 2
-inte kan förväntas räcka. Ett Notch-frisläppande steg behövdes här, i celler där elementen
-redan var öppna.
+**And the limitation that follows:** at P0, class 2 is open in supporting cells (`0.77` vs
+pool's `0.50`), yet they still do not convert without Notch inhibition — `rDC` is `0.44%` of
+DMSO cells versus `5.69%` in CompE. **Open class 2 is therefore not sufficient for
+conversion.** This does not contradict AP3, which aims to open class 2 in *mature*
+supporting cells where they are closed, but it says that an enhancer that solely reopens class 2
+cannot be expected to suffice. A Notch-releasing step was needed here, in cells where the elements
+were already open.
 
-## 5. Vad som inte får sägas, och inte sägs
+## 5. What Must Not Be Claimed, and Is Not Claimed
 
-- Ingenting om **vuxna** stödjeceller. Explantaten är P0, och `P1`:s `ρ = 0,3462` gäller
-  P0-explantat mot ett orakel tränat på P1/P21.
-- Ingenting om att de 30 kandidaterna fungerar. De är syntetiska och inte mätta här.
-- `orakel_300` står kvar som **NO-GO**. Ingenting i den här körningen rör den frågan.
-- `N2` står kvar som **FAIL**, och `P2` står kvar som **FAIL**. Ingen tröskel har ändrats.
-  Det som dragits tillbaka är `P2`:s förregistrerade *tolkning*, inte dess utfall.
+- Nothing about **adult** supporting cells. The explants are P0, and `P1`'s `ρ = 0.3462` applies to
+  P0 explants against an oracle trained on P1/P21.
+- Nothing about the 30 candidates working. They are synthetic and not measured here.
+- `orakel_300` remains **NO-GO**. Nothing in this run touches that question.
+- `N2` remains **FAIL**, and `P2` remains **FAIL**. No threshold has been changed.
+  What has been retracted is `P2`'s pre-registered *interpretation*, not its outcome.
