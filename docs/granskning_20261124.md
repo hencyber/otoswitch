@@ -129,7 +129,7 @@ V1, V2, V3 pass; M1, M2 fail; M3 passes. Unchanged.
 
 ### Maturation axis part 1 — unchanged
 
-K1 PASS, K2 FAIL, K3 PASS → **FACIT HÅLLER INTE**. Eh7 has 91.3% (was 91.5%) of its
+K1 PASS, K2 FAIL, K3 PASS → **GROUND TRUTH DOES NOT HOLD**. Eh7 has 91.3% (was 91.5%) of its
 decline complete by P6. The S4D fraction with log2(P1/P6) > 0.5 moves from 64.3% to **65.4%**.
 
 ### Rule 12 check — unchanged
