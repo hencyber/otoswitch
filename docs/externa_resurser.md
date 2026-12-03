@@ -1,105 +1,105 @@
-# Externa resurser från deepmind.google — genomgång 2026-11-22
+# External Resources from deepmind.google — Review 2026-11-22
 
-Genomgång av deepmind.google och underliggande sidor (Science, Gemini for Science,
-Google Labs Science, Antigravity, AlphaGenome Atlas, FAQ/Learning). Bedömt mot vad
-OtoSwitch faktiskt behöver, inte mot vad som låter imponerande.
+Review of deepmind.google and subpages (Science, Gemini for Science,
+Google Labs Science, Antigravity, AlphaGenome Atlas, FAQ/Learning). Assessed against what
+OtoSwitch actually needs, not against what sounds impressive.
 
 ---
 
-## Använd nu
+## Use now
 
-### 1. Nature-artikeln om AlphaGenome — högsta prioritet
+### 1. The Nature paper on AlphaGenome — highest priority
 Avsec et al., 2026, <https://www.nature.com/articles/s41586-025-10014-0>
 
-Vår NO-GO vilar på att koklea-spåren är `imputed_exploratory`. Den etiketten läste vi ur
-API-metadatan — vi vet ännu inte vad DeepMind **officiellt** menar med den, eller hur den
-skiljer sig från `imputed_supported` och `observed`.
+Our NO-GO rests on the cochlea tracks being `imputed_exploratory`. We read that label from the
+API metadata — we do not yet know what DeepMind **officially** means by it, or how it
+differs from `imputed_supported` and `observed`.
 
-Det är den enskilt viktigaste luckan i vår egen rapport. Står definitionen i artikeln går
-AP1-resultatet från "modellen presterade dåligt i en kategori vi inte förstår" till
-"modellen presterade som dess egen dokumenterade tillitsnivå förutsäger". Det är skillnaden
-mellan en observation och ett resultat.
+That is the single most important gap in our own report. If the definition is in the paper, the
+AP1 result moves from "the model performed poorly in a category we do not understand" to
+"the model performed as its own documented confidence tier predicts." That is the difference
+between an observation and a result.
 
-### 2. science-skills (Apache 2.0) — direkt användbart för Plan B och AP3
+### 2. science-skills (Apache 2.0) — directly usable for Plan B and AP3
 <https://github.com/google-deepmind/science-skills>
 
-40 skills, varav flera täcker precis det vi ska göra härnäst:
+40 skills, several of which cover exactly what we will do next:
 
-| skill | relevans för oss |
+| skill | relevance for us |
 |---|---|
-| `jaspar_database` | TF-motiv. Kärnan i AP3: SOX2-aktivering, GFI1-repressorsäten |
-| `unibind_database` | experimentellt validerade TF-bindningssiter |
-| `encode_ccres_database` | kandidat-cis-regulatoriska element |
-| `ucsc_conservation_and_tfbs` | konservering — tvärartsjämförelsen fisk/mus/människa |
-| `ensembl_database`, `ncbi_sequence_fetch` | ersätter delar av vår egen `fetch_regions.py` |
-| `literature_search_*`, `pubmed_database` | AP1:s kvarstående blockerare: klass 2-enhancerkoordinater ur PNAS 2024 |
+| `jaspar_database` | TF motifs. The core of AP3: SOX2 activation, GFI1 repressor sites |
+| `unibind_database` | experimentally validated TF binding sites |
+| `encode_ccres_database` | candidate cis-regulatory elements |
+| `ucsc_conservation_and_tfbs` | conservation — cross-species comparison fish/mouse/human |
+| `ensembl_database`, `ncbi_sequence_fetch` | replaces parts of our own `fetch_regions.py` |
+| `literature_search_*`, `pubmed_database` | AP1's remaining blocker: class 2 enhancer coordinates from PNAS 2024 |
 
-Apache 2.0 och CC-BY, och skripten är fristående `uv run`-CLI:er — de **kräver inte**
-Antigravity. Varje datakälla har egna villkor i `SKILL_LICENSES.md`.
+Apache 2.0 and CC-BY, and the scripts are standalone `uv run` CLIs — they **do not require**
+Antigravity. Each data source has its own terms in `SKILL_LICENSES.md`.
 
-Obekräftat: om Claude Code läser skills-katalogerna direkt. Formatet ser standardmässigt ut
-men jag har inte verifierat det.
+Unconfirmed: whether Claude Code reads the skills directories directly. The format looks standard,
+but I have not verified it.
 
 ### 3. AlphaGenome Motif resource
 <https://deepmind.google.com/science/alphagenome/learning>
 
-AlphaGenome-härledda motiv: seqlets (25–30 bp), patterns via TF-MoDISco, icke-redundanta
-motivkluster annoterade mot JASPAR/ENCODE, och motivinstanser med koordinater och riktning
-(aktiverande/repressiv).
+AlphaGenome-derived motifs: seqlets (25–30 bp), patterns via TF-MoDISco, non-redundant
+motif clusters annotated against JASPAR/ENCODE, and motif instances with coordinates and direction
+(activating/repressive).
 
-Relevant för AP3 på två sätt: som färdig motivsyntax att designa mot, och som ett sätt att se
-vilka motiv modellen faktiskt lärt sig. **Endast människa.**
+Relevant for AP3 in two ways: as ready-made motif syntax to design against, and as a way to see
+which motifs the model actually learned. **Human only.**
 
-### 4. Community-forum
+### 4. Community forum
 <https://www.alphagenomecommunity.com/>
 
-Rätt ställe att fråga om `imputed_exploratory`-prediktioner i vävnader utanför
-träningsdatan är avsedda att bära celltypsupplösning. Vi har ett kvantitativt svar på den
-frågan för koklea — det är både värt att dela och värt att få granskat av dem som byggt modellen.
+The right place to ask whether `imputed_exploratory` predictions in tissues outside the
+training data are intended to carry cell-type resolution. We have a quantitative answer to that
+question for cochlea — that is both worth sharing and worth having reviewed by those who built the model.
 
 ---
 
-## Ansök — gratis, kort fönster
+## Apply — free, short window
 
-### Google Antigravity, högsta nivån gratis
-<https://forms.gle/WvmBbPvRbpKG1BPn9> — 10 000 forskare erbjuds högsta användningsnivån
-och Gemini 4 Argon kostnadsfritt, med en Science-plugin som ger åtkomst till 30+
-livsvetenskapliga databaser och 1 PB AlphaGenome Atlas.
+### Google Antigravity, highest tier free
+<https://forms.gle/WvmBbPvRbpKG1BPn9> — 10,000 researchers are offered the highest usage tier
+and Gemini 4 Argon free of charge, with a Science plugin providing access to 30+
+life-science databases and 1 PB AlphaGenome Atlas.
 
-Kostar ingenting att söka. Men: vårt arbete körs i ett fungerande repo med tester och CI,
-och det ska inte flyttas för att en plattform är gratis. Värdet ligger i kvoten och
-databasåtkomsten, inte i att byta verktyg.
+Costs nothing to apply. However: our work runs in a functioning repo with tests and CI,
+and it should not be moved because a platform is free. The value lies in the quota and
+database access, not in switching tools.
 
 ### Co-Scientist Workbench — Early Access
-<https://labs.google/science> — tre verktyg: Literature Insights, Hypothesis Generation
-(multiagent-turnering som rankar hypoteser och flaggar kritiska brister) och Computational
+<https://labs.google/science> — three tools: Literature Insights, Hypothesis Generation
+(multi-agent tournament that ranks hypotheses and flags critical flaws), and Computational
 Discovery.
 
-Nykter bedömning: Hypothesis Generation producerar och rankar hypoteser. Det är inte vår
-flaskhals. Vi har redan fler hypoteser än vi kan validera, och det AP1 visade är att
-valideringen är det svåra. **Literature Insights** är däremot direkt användbar — den ursprungliga
-projektidén om en "failure-mode-databas" är i praktiken vad det verktyget gör.
+Sober assessment: Hypothesis Generation produces and ranks hypotheses. That is not our
+bottleneck. We already have more hypotheses than we can validate, and what AP1 showed is that
+validation is the hard part. **Literature Insights**, by contrast, is directly useful — the original
+project idea of a "failure-mode database" is in practice what that tool does.
 
 ---
 
-## Hjälper oss inte
+## Does not help us
 
-| resurs | varför inte |
+| resource | why not |
 |---|---|
-| AlphaGenome Atlas | alla 9 miljarder humana SNV:er, men **endast människa** och variantcentrerat. Vi behöver celltypsspecifika spår i mus |
-| AlphaFold / AlphaProteo | proteinstruktur och -design. Vår flaskhals är reglerande DNA, inte protein |
-| AlphaMissense | missense-varianter i kodande DNA. Våra enhancers är icke-kodande |
-| AlphaEvolve, WeatherNext, Genie, Gemini Robotics | fel domän |
+| AlphaGenome Atlas | all 9 billion human SNVs, but **human only** and variant-centered. We need cell-type-specific tracks in mouse |
+| AlphaFold / AlphaProteo | protein structure and design. Our bottleneck is regulatory DNA, not protein |
+| AlphaMissense | missense variants in coding DNA. Our enhancers are non-coding |
+| AlphaEvolve, WeatherNext, Genie, Gemini Robotics | wrong domain |
 
 ---
 
-## Att följa upp i NOTICE.md
+## To follow up in NOTICE.md
 
-Atlas-sidans villkorstext nämner *"Permissive Use Downloadable Artifacts for Commercial and
-Non-Commercial Use"* — alltså ett undantag från det icke-kommersiella förbudet för vissa
-nedladdningsbara artefakter. Vår `NOTICE.md` beskriver villkoren som generellt
-icke-kommersiella.
+The Atlas page's terms text mentions *"Permissive Use Downloadable Artifacts for Commercial and
+Non-Commercial Use"* — i.e., an exception from the non-commercial prohibition for certain
+downloadable artifacts. Our `NOTICE.md` describes the terms as generally
+non-commercial.
 
-Det kan ha betydelse om projektet någon gång ska kommersialiseras. **Måste läsas i
-primärkällan** (<https://deepmind.google.com/science/alphagenome/output-terms>) innan
-NOTICE.md ändras. Tills dess gäller den strängare tolkningen.
+That could matter if the project is ever to be commercialized. **Must be read in the
+primary source** (<https://deepmind.google.com/science/alphagenome/output-terms>) before
+`NOTICE.md` is changed. Until then, the stricter interpretation applies.

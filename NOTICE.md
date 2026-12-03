@@ -1,114 +1,114 @@
-# Villkor för data, modeller och resultat
+# Terms for Data, Models, and Results
 
-Koden i detta repo står under MIT (se LICENSE). Följande gäller **utöver** det och styr vad
-resultaten får användas till.
+The code in this repository is licensed under MIT (see LICENSE). The following applies **in addition** to that and governs how
+the results may be used.
 
-## Projektets hallning: privat bruk
+## Project stance: private use
 
-Detta projekt drivs som **privat, icke-kommersiell forskning**. Inget publiceras, delas eller
-sprids. Repot ar privat och ska forbli det tills annat beslutas.
+This project is conducted as **private, non-commercial research**. Nothing is published, shared, or
+distributed. The repo is private and shall remain so until decided otherwise.
 
-Det gor efterlevnaden enklare, inte svarare:
+This makes compliance simpler, not harder:
 
-| villkor | galler oss nu? |
+| condition | applies to us now? |
 |---|---|
-| Icke-kommersiellt | **Ja.** Privat forskning ar precis det villkoren tillater |
-| Far inte trana ML-modeller pa Output | **Ja.** CREsted tranas enbart pa uppmatt ATAC |
-| Inte for kliniska syften | **Ja.** Alltid |
-| Nyckeln ar personlig, far ej delas | **Ja.** .env + gitignore + CI-sparr |
-| Conspicuous notice vid publicering | **Nej, inte an.** Galler forst om vi publicerar |
-| Far inte vilseleda om ursprung | Ja, men irrelevant nar inget sprids |
+| Non-commercial | **Yes.** Private research is exactly what the terms permit |
+| May not train ML models on Output | **Yes.** CREsted is trained solely on measured ATAC |
+| Not for clinical purposes | **Yes.** Always |
+| Key is personal, may not be shared | **Yes.** .env + gitignore + CI guard |
+| Conspicuous notice upon publication | **No, not yet.** Applies only if we publish |
+| May not mislead about origin | Yes, though irrelevant while nothing is distributed |
 
-Notiskravet nedan star kvar i results/README.md eftersom det ar latt att gloma den dagen nagot
-*ska* delas - da ligger texten redan dar.
+The notice requirement below remains in `results/README.md` because it is easy to forget the day something
+*is* shared — then the text is already there.
 
-En konsekvens varu att vara medveten om: villkorens enda vag till kommersiell nytta gar via
-*"a scientific publication, open source release or to support journalism"*. Sa lange allt ar
-privat finns ingen sadan vag oppen. Det ar ett medvetet val nu, och kan omprovas senare.
+One consequence worth being aware of: the terms' only path to commercial benefit goes via
+*"a scientific publication, open source release or to support journalism"*. As long as everything is
+private, no such path is open. That is a deliberate choice now, and can be revisited later.
 
-> **Obligatorisk notis vid publicering.** AlphaGenome Output Terms of Use, punkt 3, kräver
-> "conspicuous notice" när Output eller Derivatives publiceras eller distribueras. Exakt
-> formulering ur villkoren:
+> **Mandatory notice upon publication.** AlphaGenome Output Terms of Use, section 3, requires
+> "conspicuous notice" when Output or Derivatives are published or distributed. Exact
+> wording from the terms:
 >
 > *"By using this information, you agree to AlphaGenome Output Terms of Use found at
 > http://deepmind.google.com/science/alphagenome/output-terms"*
 >
-> Detta gäller allt i `results/` som härrör ur AG2-anrop, och varje figur eller siffra
-> som bygger på dem.
+> This applies to everything in `results/` derived from AG2 calls, and every figure or number
+> based on them.
 
 ## AlphaGenome Output Terms of Use
 
-Läst i primärkällan (PDF, version daterad 9 oktober 2026) 2026-11-22:
+Read in the primary source (PDF, version dated 9 October 2026) 2026-11-22:
 <https://deepmind.google.com/science/alphagenome/output-terms>
 
-**"Output Derivatives"** är brett definierat: *"any visual representations, computational
+**"Output Derivatives"** is broadly defined: *"any visual representations, computational
 predictions, descriptions, modifications, copies, or adaptations that are substantially derived
-from Output."* Våra resultatfiler, mått och figurer är alltså Derivatives, inte bara råa
-API-svar.
+from Output."* Our result files, metrics, and figures are therefore Derivatives, not just raw
+API responses.
 
-### 1. Icke-kommersiellt — med ett uttryckligt undantag för publicering
+### 1. Non-commercial — with an explicit exception for publication
 
 *"We make Output available free of charge, for non-commercial use only."*
 
-Förbjudet är användning *"On behalf of a commercial organization or in connection with any
+Prohibited is use *"On behalf of a commercial organization or in connection with any
 commercial activities, including research on behalf of commercial organizations"*.
 
-Men villkoret fortsätter: **"in each case aside from indirectly via a scientific publication,
-open source release or to support journalism."** Att publicera resultaten öppet är alltså
-uttryckligen tillåtet, även om kommersiella aktörer därefter drar nytta av dem indirekt.
+However, the condition continues: **"in each case aside from indirectly via a scientific publication,
+open source release or to support journalism."** Publishing results openly is therefore
+explicitly permitted, even if commercial actors subsequently benefit from them indirectly.
 
-För OtoSwitch: akademisk publicering och öppen källkod är tillåtet. Ett bolag byggt på
-AG2-output är det inte.
+For OtoSwitch: academic publication and open source are permitted. A company built on
+AG2 output is not.
 
-### 2. Förbud mot att träna modeller — bredare än vi först skrev
+### 2. Prohibition on training models — broader than we initially wrote
 
-Tidigare version av denna fil påstod att förbudet gällde modeller som förutsäger
-varianteffekter "på liknande sätt som AlphaGenome". **Det var fel, och fel åt det tillåtande
-hållet.** Den faktiska lydelsen förbjuder att använda Output eller Derivatives:
+An earlier version of this file claimed the prohibition applied to models predicting
+variant effects "in a similar manner to AlphaGenome." **That was wrong, and wrong in the permissive
+direction.** The actual wording prohibits using Output or Derivatives:
 
 *"To train machine learning models or related technology, except that you may use Output and
 Output Derivatives to train models that function in a similar manner to AlphaGenome provided
 the model weights and parameters for those models are used in accordance with and governed by
 the AlphaGenome Model Parameters Terms of Use."*
 
-Alltså: **all** träning av maskininlärningsmodeller på AG2-output är förbjuden. Undantaget
-gäller enbart modeller som fungerar som AlphaGenome, och bara om deras vikter i sin tur lyder
-under Model Parameters Terms.
+Therefore: **all** training of machine learning models on AG2 output is prohibited. The exception
+applies only to models that function like AlphaGenome, and only if their weights in turn are governed
+by the Model Parameters Terms.
 
-Konsekvens för Plan B: **CREsted tränas enbart på uppmätt ATAC-seq.** Regeln stod redan i
-CLAUDE.md av vetenskapliga skäl — att träna på modellens egen output vore cirkulärt — men den
-är också ett licenskrav, och ett strängare sådant än vi trodde.
+Consequence for Plan B: **CREsted is trained solely on measured ATAC-seq.** The rule was already in
+`CLAUDE.md` for scientific reasons — training on the model's own output would be circular — but it
+is also a licensing requirement, and a stricter one than we thought.
 
-### 3. Inte för kliniska syften
+### 3. Not for clinical purposes
 
 *"AlphaGenome, Output and Derivatives are for theoretical modelling only. These are not
 intended, validated, or approved for clinical use."*
 
-Allt här är hypoteser för våtlabb. Inte medicinsk rådgivning.
+Everything here is hypotheses for the wet lab. Not medical advice.
 
-### 4. Övrigt
+### 4. Miscellaneous
 
-Förbjudet att vilseleda om ursprung eller relation till Google, och att sprida *"misleading
+Prohibited to mislead about origin or relationship to Google, and to spread *"misleading
 claims of expertise or capability made particularly in sensitive areas (e.g., health)"*.
-API-nycklar är personliga och får aldrig publiceras eller delas (därav `.env` + gitignore).
+API keys are personal and may never be published or shared (hence `.env` + gitignore).
 
-### Olöst
+### Unresolved
 
-Atlas-sidan hänvisar till *"Permissive Use Downloadable Artifacts for Commercial and
-Non-Commercial Use"* i AlphaGenome Services Additional Terms of Service. **Den formuleringen
-finns inte i Output Terms**, och Services-villkoren har vi inte läst i primärkällan. Tills dess
-gäller den strängare tolkningen ovan.
+The Atlas page refers to *"Permissive Use Downloadable Artifacts for Commercial and
+Non-Commercial Use"* in the AlphaGenome Services Additional Terms of Service. **That wording
+does not appear in the Output Terms**, and we have not read the Services terms in the primary source. Until then,
+the stricter interpretation above applies.
 
 ## Data
 
-Rådata laddas ned från NCBI GEO och versioneras inte här — bara checksummor och härkomst i
+Raw data is downloaded from NCBI GEO and is not versioned here — only checksums and provenance in
 `data/raw/*/MANIFEST.json`.
 
-| dataset | källa |
+| dataset | source |
 |---|---|
-| GSE150010 | NCBI GEO — enhancer decommissioning, muskoklea |
-| GSE157398 | NCBI GEO — muskoklea multiomik |
+| GSE150010 | NCBI GEO — enhancer decommissioning, mouse cochlea |
+| GSE157398 | NCBI GEO — mouse cochlea multiomics |
 
-## Medicinskt förbehåll
+## Medical disclaimer
 
-Ingenting i detta repo är medicinsk rådgivning eller underlag för behandlingsbeslut.
+Nothing in this repository is medical advice or a basis for treatment decisions.
