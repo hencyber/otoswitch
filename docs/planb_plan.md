@@ -1,89 +1,91 @@
-# Plan B — lokal sekvensmodell, plan och förregistrerad utvärdering
+# Plan B — Local Sequence Model, Plan, and Pre-registered Evaluation
 
-**Låses av commiten som inför denna fil, före all träning.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Varför Plan B
+**Locked by the commit introducing this file, before all training.**
 
-AG2-spåret gav NO-GO på Test 1 (två körningar, samma kriterier). Test 4 stängde dessutom
-hypotesen att modellen skulle vara användbar just vid regulatoriska element.
+## Why Plan B
 
-Plan B var inbyggd från början: en liten sekvensmodell tränad **enbart på uppmätt ATAC-seq**
-från innerörat — aldrig på AG2-output. Det är dels ett licenskrav (NOTICE.md), dels det enda
-vetenskapligt meningsfulla: att träna på den modell man ska jämföra mot är cirkulärt.
+The AG2 track yielded NO-GO on Test 1 (two runs, same criteria). Test 4 additionally closed
+the hypothesis that the model would be useful specifically at regulatory elements.
 
-## Frågan
+Plan B was built in from the start: a small sequence model trained **solely on measured ATAC-seq**
+from the inner ear — never on AG2 output. This is both a licensing requirement (NOTICE.md) and the only
+scientifically meaningful approach: training on the model one intends to compare against is circular.
 
-> Kan en liten modell tränad direkt på innerörats egen ATAC-seq lära sig den
-> celltypsspecifika sekvenskoden — det vill säga skilja stödjecell från hårcell — bättre än
-> AlphaGenome 2:s zero-shot-prediktioner?
+## The Question
 
-AG2:s ρ = 0,239 (Test 1, korrigerat fönster) är referensnivån att slå.
+> Can a small model trained directly on the inner ear's own ATAC-seq learn the
+> cell-type-specific sequence code — that is, distinguish supporting cell from hair cell — better than
+> AlphaGenome 2's zero-shot predictions?
+
+AG2's ρ = 0.239 (Test 1, corrected window) is the reference level to beat.
 
 ## Data
 
-Enbart `data/raw/GSE150010/` — fyra sorterade populationer, två replikat var, mm10:
-P1SC, P1HC, P21cSC, P21uSC. Plus mm10-genomet för sekvens.
+Solely `data/raw/GSE150010/` — four sorted populations, two replicates each, mm10:
+P1SC, P1HC, P21cSC, P21uSC. Plus the mm10 genome for sequence.
 
-Ingen AG2-output rör träningen i något steg.
+No AG2 output touches training at any step.
 
-## Uppdelning — bestämd i förväg
+## Split — Determined in Advance
 
-Kromosomhållen uppdelning, inte slumpmässig över toppar. Slumpad uppdelning läcker, eftersom
-närliggande toppar delar sekvenskontext.
+Chromosome-held split, not random across peaks. A random split leaks, because
+nearby peaks share sequence context.
 
-| del | kromosomer |
+| split | chromosomes |
 |---|---|
-| träning | alla utom nedan |
-| validering | chr9, chr13 |
+| train | all except below |
+| validation | chr9, chr13 |
 | **test** | **chr6, chr18** |
 
-**chr6 bär Atoh1 och chr18 bär Pou4f3.** Testmängden innehåller alltså projektets viktigaste
-loci, och modellen får aldrig se dem under träning. Det är avsiktligt: en modell som bara
-fungerar på gener den redan sett är värdelös för AP3.
+**chr6 carries Atoh1 and chr18 carries Pou4f3.** The test set thus contains the project's most important
+loci, and the model never sees them during training. This is intentional: a model that only
+works on genes it has already seen is worthless for AP3.
 
-## Utvärdering — samma fyra kontrollarmar som AG2
+## Evaluation — Same Four Control Arms as AG2
 
-Detta är Test 4:s dyrköpta lärdom: inom öppna regioner kan både naiv aktivitet och fel
-celltyp nå ρ = 0,3–0,4. Vår egen modell ska mötas av exakt samma granskning som AG2, på
-samma bins, med samma mått.
+This is the hard-won lesson of Test 4: within open regions, both naive activity and wrong
+cell type can reach ρ = 0.3–0.4. Our own model must face the exact same scrutiny as AG2, on
+the same bins, with the same metrics.
 
-| arm | vad den utesluter |
+| arm | what it rules out |
 |---|---|
-| Huvudsignal: predikterad log2(SC/HC) | — |
-| Naiv medelaktivitet | att signalen bara är "öppet kromatin" |
-| Fel celltyp | att den inte är celltypsspecifik |
-| Sekvens-GC | trivial nukleotidstatistik |
-| Permuterade etiketter | pipelinebrus |
+| Main signal: predicted log2(SC/HC) | — |
+| Naive mean activity | that the signal is merely "open chromatin" |
+| Wrong cell type | that it is not cell-type-specific |
+| Sequence GC | trivial nucleotide statistics |
+| Permuted labels | pipeline noise |
 
-## Kriterier — fastlagda före träning
+## Criteria — Locked Before Training
 
-**Lyckad modell** kräver samtliga:
+A **successful model** requires all of:
 
-1. ρ (delta mot delta, P1SC/P1HC) på **testkromosomerna** ≥ **0,35**.
-2. Slår alla fyra kontrollarmar med icke-överlappande 95 %-CI.
-3. Slår AG2:s 0,239 på samma regioner, med icke-överlappande CI.
-4. Riktningen korrekt vid de nio PNAS-kartlagda Atoh1-enhancerna (chr6 ligger i testmängden).
+1. ρ (delta vs delta, P1SC/P1HC) on the **test chromosomes** ≥ **0.35**.
+2. Beats all four control arms with non-overlapping 95% CIs.
+3. Beats AG2's 0.239 on the same regions, with non-overlapping CIs.
+4. Correct direction at the nine PNAS-mapped Atoh1 enhancers (chr6 is in the test set).
 
-Tröskeln 0,35 är satt över AG2:s 0,239 men under Test 1:s ursprungliga 0,30-krav på en
-otränad modell — en modell som faktiskt tränats på innerörats egen data ska prestera bättre
-än en zero-shot-modell, annars är den inte värd att bygga vidare på.
+The threshold 0.35 is set above AG2's 0.239 but below Test 1's original 0.30 requirement on an
+untrained model — a model actually trained on the inner ear's own data must perform better
+than a zero-shot model, otherwise it is not worth building upon.
 
-**Misslyckad modell** → projektets beräkningsspår har nått sin gräns med öppna data. Då är
-nästa steg att skaffa mer data (fler inneröredataset, tvärartsdata), inte att justera modellen
-tills siffran ser bra ut.
+**Failed model** → the project's computational track has reached its limit with open data. Then the
+next step is to acquire more data (more inner-ear datasets, cross-species data), not to tune the model
+until the number looks good.
 
-## Vad som INTE får göras
+## What Must NOT Be Done
 
-- Ingen träning på AG2-output, i något led.
-- Inga trösklar justerade efter utfall.
-- Ingen modellselektion på testmängden. Validering sker på chr9/chr13; testmängden rörs
-  **en gång**, när modellen är färdig.
-- Inga hyperparametersökningar som utvärderas på test.
+- No training on AG2 output, at any stage.
+- No thresholds adjusted after seeing outcomes.
+- No model selection on the test set. Validation takes place on chr9/chr13; the test set is touched
+  **once**, when the model is finished.
+- No hyperparameter searches evaluated on test.
 
-## Steg
+## Steps
 
-1. Konsensustoppar över de fyra populationerna; signalmatris per topp och population.
-2. Sekvensextraktion kring toppcentrum, mm10.
-3. Träna CREsted-modell (eller motsvarande liten CNN) på träningskromosomerna.
-4. Välj modell på valideringskromosomerna.
-5. **En** utvärdering på chr6/chr18 med alla kontrollarmar.
+1. Consensus peaks across the four populations; signal matrix per peak and population.
+2. Sequence extraction around peak center, mm10.
+3. Train CREsted model (or equivalent small CNN) on the training chromosomes.
+4. Select model on the validation chromosomes.
+5. **One** evaluation on chr6/chr18 with all control arms.

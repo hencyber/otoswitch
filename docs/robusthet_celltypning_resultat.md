@@ -1,80 +1,80 @@
-# Robusthetsanalys av celltypningen — resultat
+# Robustness Analysis of Cell Typing — Results
 
-**Förregistrering:** commit `ca535b5`.
-**Utfall: EJ ROBUST** mot kriterierna som de skrevs.
+**Pre-registration:** commit `ca535b5`.
+**Outcome: NOT ROBUST** against the criteria as written.
 
-## Resultat
+## Results
 
-### A. Slumpdelning (negativ kontroll, 20 upprepningar)
+### A. Random Split (Negative Control, 20 Replicates)
 
-| mått | ρ |
+| metric | ρ |
 |---|---|
-| medel | **+0,021** |
-| spann | [−0,058, **+0,152**] |
+| mean | **+0.021** |
+| range | [−0.058, **+0.152**] |
 
-Kriteriet krävde |ρ| < 0,10 i **alla** upprepningar. Den högsta nådde 0,152. **Kriteriet
-faller.**
+The criterion required |ρ| < 0.10 in **all** replicates. The highest reached 0.152. **The criterion
+fails.**
 
-### B–D. Känslighet mot celltypningens inställningar
+### B–D. Sensitivity to Cell-Typing Settings
 
 | variant | ρ |
 |---|---|
-| original (Atoh1, Pou4f3 / Sox2, Fgfr3; 1/3; ±5 kb) | +0,471 |
-| B1 endast Atoh1 / Sox2 | +0,404 |
-| B2 endast Pou4f3 / Fgfr3 | +0,469 |
-| B3 utökad panel (ej validerbar) | +0,488 |
-| C1 andel 20 % | +0,473 |
-| C2 andel 50 % | +0,466 |
-| D1 TSS ±2 kb | +0,468 |
-| D2 TSS ±10 kb | +0,457 |
+| original (Atoh1, Pou4f3 / Sox2, Fgfr3; 1/3; ±5 kb) | +0.471 |
+| B1 Atoh1 / Sox2 only | +0.404 |
+| B2 Pou4f3 / Fgfr3 only | +0.469 |
+| B3 expanded panel (not validatable) | +0.488 |
+| C1 fraction 20% | +0.473 |
+| C2 fraction 50% | +0.466 |
+| D1 TSS ±2 kb | +0.468 |
+| D2 TSS ±10 kb | +0.457 |
 
-Spannet är 0,404–0,488 över åtta helt olika sätt att dela cellerna. Resultatet beror alltså
-**inte** på de specifika markörerna, andelen eller fönsterbredden. Kriterium 2 och 3 passerar.
+The range is 0.404–0.488 across eight completely different ways of splitting the cells. The result therefore
+does **not** depend on the specific markers, fraction, or window width. Criteria 2 and 3 pass.
 
-## Konsekvens, enligt förregistreringen
+## Consequence, per Pre-registration
 
-Förregistreringen säger: *"Ej robust → den externa valideringen ska omklassas från 'godkänd'
-till 'ej avgjord'."*
+The pre-registration states: *"Not robust → the external validation must be reclassified from 'approved'
+to 'undecided'."*
 
-**Det gäller. Den externa valideringen är härmed omklassad till EJ AVGJORD.**
+**That holds. The external validation is hereby reclassified to UNDECIDED.**
 
-Jag flyttar inte tröskeln i efterhand, och jag omtolkar inte kriteriet till något det inte sa.
+I do not move the threshold after the fact, and I do not reinterpret the criterion into something it did not say.
 
-## Men kriteriet var illa konstruerat, och det ska också stå
+## However, the Criterion Was Poorly Constructed, and That Must Also Be Stated
 
-Kriterium 1 satte ett **absolut tak** på nollfördelningen (|ρ| < 0,10) i stället för att
-jämföra det observerade värdet **mot** nollfördelningen. Det är fel sorts test, och felet är
-mitt.
+Criterion 1 placed an **absolute ceiling** on the null distribution (|ρ| < 0.10) instead of
+comparing the observed value **against** the null distribution. That is the wrong kind of test, and the mistake is
+mine.
 
-Den korrekta jämförelsen:
+The proper comparison:
 
 | | ρ |
 |---|---|
-| observerat (verklig celltypning) | **+0,471** |
-| slumpdelning, medel | +0,021 |
-| slumpdelning, högsta av 20 | +0,152 |
+| observed (actual cell typing) | **+0.471** |
+| random split, mean | +0.021 |
+| random split, highest of 20 | +0.152 |
 
-Det observerade värdet överstiger **samtliga** 20 slumpdelningar. Som permutationstest ger
-det p < 0,05, och separationen är stor — 3,1 gånger den värsta slumpdelningen och 22 gånger
-medelvärdet.
+The observed value exceeds **all** 20 random splits. As a permutation test this gives
+p < 0.05, and the separation is large — 3.1 times the worst random split and 22 times
+the mean.
 
-Att slumpmässiga halvor av en heterogen cellpopulation ibland når 0,15 är dessutom väntat:
-en slumpdelning av 1 367 celler ger av en slump viss obalans mellan celltyper. Taket på
-0,10 var satt utan kunskap om nollfördelningens spridning.
+That random halves of a heterogeneous cell population occasionally reach 0.15 is moreover expected:
+a random split of 1,367 cells produces some imbalance between cell types by chance. The ceiling of
+0.10 was set without knowledge of the null distribution's spread.
 
-## Vad jag gör med detta
+## What I Do with This
 
-**Inte** förklara bort utfallet. Den externa valideringen står som *ej avgjord* tills ett
-korrekt specificerat test har körts.
+**Not** explain away the outcome. The external validation remains *undecided* until a
+properly specified test has been run.
 
-Nästa steg är en **ny förregistrering** med rätt test: observerat ρ ska överstiga samtliga
-N slumpdelningar (permutationstest med uttalat p-värde), i stället för ett godtyckligt
-absolut tak. Det är inte samma kriterium mildare — det är ett annat och riktigare test, och
-det ska skrivas och låsas innan det körs.
+The next step is a **new pre-registration** with the right test: observed ρ must exceed all
+N random splits (permutation test with explicit p-value), instead of an arbitrary
+absolute ceiling. This is not the same criterion made lenient — it is a different and more appropriate test, and
+it must be written and locked before it is run.
 
-## Vad som däremot är avgjort
+## What Is Decided, However
 
-Känslighetsanalysen är entydig: ρ ligger mellan 0,404 och 0,488 över åtta olika
-celltypningar, inklusive varianter som inte delar en enda markör med originalet (B2 mot B1).
-**Den tunna HC-marginalen i valideringssteget styr alltså inte resultatet.** Det var den
-farhåga som föranledde hela analysen, och den är besvarad.
+The sensitivity analysis is unambiguous: ρ lies between 0.404 and 0.488 across eight different
+cell typings, including variants that share not a single marker with the original (B2 vs B1).
+**The thin HC margin in the validation step therefore does not drive the result.** That was the
+concern that prompted the entire analysis, and it is answered.

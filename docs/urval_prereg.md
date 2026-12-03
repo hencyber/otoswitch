@@ -1,147 +1,149 @@
-# Förregistrering: urvalet till våtlabb
+# Pre-registration: Selection for the Wet Lab
 
-**Skriven:** 2026-11-30, före varje urval. **Committas före körning.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-Körning 2 gav 290 godkända kandidater (`docs/ap3_generering_v2_resultat.md`). Den
-förregistrerade topplistan rangordnar dem på exklusivitetsmarginalen och är och förblir
-körningens primära utfall. Detta dokument låser en **kompletterande** lista: den som faktiskt
-skulle skickas till ett våtlabb.
+**Written:** 2026-11-30, before any selection. **Committed before execution.**
+
+Run 2 yielded 290 qualified candidates (`docs/ap3_generering_v2_resultat.md`). The
+pre-registered top list ranks them by exclusivity margin and is and remains
+the run's primary outcome. This document locks a **complementary** list: the one that would actually
+be sent to a wet lab.
 
 ---
 
-## 1. Varför en annan lista än topplistan
+## 1. Why a Different List Than the Top List
 
-Topplistans 50 kandidater har SOX2-kopietal 1 / 12 / 37 i strata 1 / 2 / 3. Bland samtliga 290
-godkända är fördelningen 6 / 55 / 229. Rangordning på enbart marginal ger alltså **37 av 50
-kandidater med maximalt kopietal** — en lista med nästan en enda konstruktionsgrad.
+The top list's 50 candidates have SOX2 copy numbers 1 / 12 / 37 in strata 1 / 2 / 3. Across all 290
+qualified candidates, the distribution is 6 / 55 / 229. Ranking by margin alone therefore yields **37 of 50
+candidates at maximum copy number** — a list with almost a single design degree.
 
-Det är ett problem för ett våtlabb av två skäl:
+That is a problem for a wet lab for two reasons:
 
-1. **Ingen dos-responsinformation.** Om alla konstrukt har tre säten går det inte att se om
-   aktiviteten beror på kopietal eller på resten av sekvensen. En serie över 1, 2 och 3 säten
-   besvarar den frågan med samma antal konstrukt.
-2. **Kopietalet är den mest misstänkta parametern.** Kandidaterna ligger vid 99,9:e percentilen
-   av naturligt kopietal (`ap3_generering_v2_resultat.md` avsnitt 3), och mättnaden visade sig
-   vara en egenskap hos målfunktionen, inte ett krav från kriterierna: kandidater med **ett**
-   säte klarar D2′ i 100 % av fallen. Att testa bara den mättade änden vore att lägga labbtid på
-   det enda vi redan vet är extremt.
+1. **No dose-response information.** If every construct has three sites, it is impossible to tell whether
+   activity depends on copy number or on the rest of the sequence. A series across 1, 2, and 3 sites
+   answers that question with the same number of constructs.
+2. **Copy number is the most suspect parameter.** Candidates sit at the 99.9th percentile
+   of natural copy number (`ap3_generering_v2_resultat.md` section 3), and saturation turned out to
+   be a property of the objective function, not a requirement of the criteria: candidates with **one**
+   site pass D2′ in 100% of cases. Testing only the saturated end would spend lab time on
+   the one thing we already know is extreme.
 
-## 2. Urvalsregeln
+## 2. The Selection Rule
 
-**Mål: 30 kandidater.** Inom regel 11:s intervall 20–50, och tre jämna strata om 10.
+**Target: 30 candidates.** Within rule 11's range of 20–50, and three even strata of 10.
 
-| steg | regel |
+| step | rule |
 |---|---|
-| 1 | Strata efter SOX2-kopietal: **1**, **2**, **3**. Endast godkända kandidater (`qualified`). |
-| 2 | Ur varje stratum: **min(10, tillgängliga)**, rangordnade på **exklusivitetsmarginal** (A3 − GC-grannarnas median), fallande. |
-| 3 | Underskott fylls från det **största** stratumet, i samma rangordning, till totalt 30. |
-| 4 | Lika marginal bryts på: högre ΔSOX, sedan lägre A5, sedan sekvensens sha256 (determinism). |
+| 1 | Stratify by SOX2 copy number: **1**, **2**, **3**. Qualified candidates (`qualified`) only. |
+| 2 | From each stratum: **min(10, available)**, ranked by **exclusivity margin** (A3 − median of GC neighbors), descending. |
+| 3 | Any shortfall is filled from the **largest** stratum, in the same ranking order, to 30 total. |
+| 4 | Ties in margin are broken by: higher ΔSOX, then lower A5, then sequence sha256 (determinism). |
 
-Marginalen är samma mått som den förregistrerade topplistan rangordnar på. **Inget nytt
-rangordningsmått införs**, och ingen tröskel ändras: alla 30 är kandidater som redan passerat
-D1–D9 med det committade `reference_lock.json`.
+Margin is the same metric used to rank the pre-registered top list. **No new
+ranking metric is introduced**, and no threshold is changed: all 30 are candidates that have already passed
+D1–D9 with the committed `reference_lock.json`.
 
-## 3. Vad som rapporteras
+## 3. What Is Reported
 
-Per kandidat: sekvens, stratum, rang inom stratum, samtliga armar (A1, A3, A3-marginal, A4, A5,
-ΔSOX, kopietal, motivtäckning, upprepning), vilken GC-grannmängd D3 utvärderades mot, och
-GFI1-varianten. Plus strata-storlekarna före urvalet.
+Per candidate: sequence, stratum, rank within stratum, all arms (A1, A3, A3 margin, A4, A5,
+ΔSOX, copy number, motif coverage, repeat), which GC neighbor set D3 was evaluated against, and
+the GFI1 variant. Plus stratum sizes before selection.
 
-## 4. Kriterier
+## 4. Criteria
 
-### U1 — alla tre strata är representerade
+### U1 — All Three Strata Are Represented
 
-Varje stratum ska bidra med **minst 3** kandidater.
+Each stratum must contribute **at least 3** candidates.
 
-*Detta kriterium misslyckas om* stratum 1 är för litet — det har bara 6 godkända, och om färre
-än 3 av dem överlever rangordningen finns ingen dos-responsserie att leverera. Då ska listan
-rapporteras som tvåstratummig, **utan** att fyllas ut med fler 3-sätes-kandidater för att nå 30.
-Biologiskt skäl: en serie utan den nedre änden besvarar inte kopietalsfrågan, och att dölja det
-med fler konstrukt i den övre änden vore att sälja en dos-responsserie som inte är en.
+*This criterion fails if* stratum 1 is too small — it has only 6 qualified candidates, and if fewer
+than 3 of them survive ranking, there is no dose-response series to deliver. Then the list must be
+reported as two-stratum, **without** backfilling with additional 3-site candidates to reach 30.
+Biological reason: a series without the lower end does not answer the copy-number question, and hiding that
+with more constructs at the upper end would be selling a dose-response series that is not one.
 
-### U2 — urvalet sänker inte kvaliteten mätbart
+### U2 — Selection Does Not Measurably Lower Quality
 
-Medianmarginalen i de 30 ska vara **minst 80 %** av medianmarginalen i den förregistrerade
-topp-30.
+The median margin among the 30 must be **at least 80%** of the median margin in the pre-registered
+top-30.
 
-*Detta kriterium misslyckas om* stratifieringen tvingar in kandidater som är påtagligt sämre på
-det mått vi faktiskt rangordnar på. Då är priset för dos-responsen för högt, och valet mellan de
-två listorna är ett som ska läggas fram öppet i stället för avgöras här. Tröskeln 80 % är satt
-så att en måttlig kvalitetsförlust accepteras — stratifieringens vinst är information, inte
-poäng — men ett ras inte passerar obemärkt.
+*This criterion fails if* stratification forces in candidates that are noticeably worse on
+the metric we actually rank by. Then the price of the dose-response is too high, and the choice between the
+two lists is one to present openly rather than decide here. The 80% threshold is set
+so that a modest quality loss is accepted — the gain from stratification is information, not
+score — while a collapse does not pass unnoticed.
 
-### U3 — varje rad är oberoende validerad
+### U3 — Every Row Is Independently Validated
 
-Varje kandidat i listan ska klara en **omräkning från sekvensen** mot de låsta trösklarna: alla
-armar räknas om från grunden och jämförs med de sparade värdena.
+Every candidate in the list must pass a **recomputation from the sequence** against the locked thresholds: all
+arms are recomputed from scratch and compared with the saved values.
 
-*Detta kriterium misslyckas om* en sparad siffra inte går att återskapa ur sekvensen. Då är
-något fel i artefaktkedjan — fel rad, fel kolumn, trunkerad sekvens — och listan är inte
-leveransbar oavsett hur bra talen ser ut. Detta är den enda kontrollen som fångar ett fel mellan
-körningen och filen, och den behövs: körningarna sparade först bara topplistans 50 sekvenser, så
-240 av 290 godkända kandidaters sekvenser fanns inte kvar.
+*This criterion fails if* a saved number cannot be reproduced from the sequence. Then
+something is wrong in the artifact chain — wrong row, wrong column, truncated sequence — and the list is not
+deliverable no matter how good the numbers look. This is the only check that catches an error between
+the run and the file, and it is needed: earlier runs initially saved only the top list's 50 sequences, so
+240 of 290 qualified candidates' sequences were no longer on disk.
 
-## 5. Vad listan inte blir
+## 5. What the List Is Not
 
-Avsnitt 1.2 i `designspec_prereg.md` och avsnitt 6 i `ap3_generering_v2_resultat.md` gäller
-oförändrat: ingen kanal för skadad vuxen stödjecell, ingen *stria vascularis*, ingen avstängning
-i hårcell, ingen funktionell transkription, ingen vektorkontext, och varje kandidat ligger vid
-A1-takets gräns.
+Section 1.2 of `designspec_prereg.md` and section 6 of `ap3_generering_v2_resultat.md` apply
+unchanged: no channel for damaged adult supporting cell, no *stria vascularis*, no silencing
+in hair cell, no functional transcription, no vector context, and every candidate sits at
+the A1 ceiling boundary.
 
-Stratifieringen gör listan **mer informativ**, inte mer validerad. Trettio in-silico-hypoteser
-är fortfarande trettio in-silico-hypoteser.
+Stratification makes the list **more informative**, not more validated. Thirty in silico hypotheses
+are still thirty in silico hypotheses.
 
 ---
 
-## 6. Tillägg 2026-11-30: U3 föll som omöjligt, U3′ ersätter det
+## 6. Addendum 2026-11-30: U3 Failed as Impossible, U3′ Replaces It
 
-**U3 står som MISSLYCKAT i protokollet.** Detta avsnitt lägger till ett nytt kriterium, det
-tar inte tillbaka det gamla.
+**U3 stands as FAILED in the record.** This section adds a new criterion; it does
+not retract the old one.
 
-### Vad som hände
+### What Happened
 
-U3 krävde att varje rad räknas om från sekvensen med avvikelse **≤ 1 · 10⁻⁵**. Två körningar
-föll på det. Efter att en bugg i kontrollen rättats (den sådde ΔSOX-ablationen ur den gamla
-delade strömmen, vilket gav avvikelse 1,16) står utfallet så här:
+U3 required every row to recompute from the sequence with deviation **≤ 1 · 10⁻⁵**. Two runs
+failed it. After fixing a bug in the check (it seeded the ΔSOX ablation from the old
+shared stream, yielding a deviation of 1.16), the outcome stands as follows:
 
-| arm | avvikelse | δ, uppmätt | kvot |
+| arm | deviation | δ, measured | ratio |
 |---|---|---|---|
-| A1 | 5,53 · 10⁻³ | 1,47 · 10⁻² | **0,38×** |
-| A3 | 1,45 · 10⁻⁴ | 4,56 · 10⁻⁴ | **0,32×** |
-| A5 | 7,10 · 10⁻⁴ | 1,52 · 10⁻² | **0,05×** |
-| ΔSOX | 3,71 · 10⁻³ | 3,78 · 10⁻³ | **0,98×** |
-| GC, kopietal, täckning, upprepning | **0** | — | exakt |
+| A1 | 5.53 · 10⁻³ | 1.47 · 10⁻² | **0.38×** |
+| A3 | 1.45 · 10⁻⁴ | 4.56 · 10⁻⁴ | **0.32×** |
+| A5 | 7.10 · 10⁻⁴ | 1.52 · 10⁻² | **0.05×** |
+| ΔSOX | 3.71 · 10⁻³ | 3.78 · 10⁻³ | **0.98×** |
+| GC, copy number, coverage, repeat | **0** | — | exact |
 
-Varje modellbaserad arm reproducerar **inom** sin oberoende uppmätta precision. Men U3:s
-tolerans 1 · 10⁻⁵ är **0,0007× δ** för A1 — alltså ett krav på reproducerbarhet tusen gånger
-finare än modellens egen numeriska precision.
+Every model-based arm reproduces **within** its independently measured precision. However, U3's
+tolerance of 1 · 10⁻⁵ is **0.0007× δ** for A1 — i.e., a reproducibility requirement one thousand times
+finer than the model's own numerical precision.
 
-**U3 var inte ett hårt krav. Det var ett omöjligt krav.** Ingen implementation kan uppfylla det,
-eftersom gränsen ligger långt under mätbruset. Det är samma defekt som D8 hade: en tröskel satt
-utan att jämföras med mätprecisionen. Tionde gången i projektet ett förregistrerat kriterium
-visar sig mäta fel sak.
+**U3 was not a strict requirement. It was an impossible requirement.** No implementation can satisfy it,
+because the limit lies far below measurement noise. It is the same defect D8 had: a threshold set
+without comparing against measurement precision. The tenth time in the project a pre-registered criterion
+turns out to measure the wrong thing.
 
-### U3′ — omräkning inom mätprecisionen
+### U3′ — Recomputation Within Measurement Precision
 
-Varje kandidat ska klara en omräkning från sekvensen med avvikelse **≤ δ** per arm, där δ är de
-värden som ligger i `reference_lock.json`. Sekvensbaserade mått (GC, kopietal, motivtäckning,
-upprepning) kräver **exakt** likhet, utan tolerans.
+Every candidate must pass recomputation from the sequence with deviation **≤ δ** per arm, where δ are the
+values stored in `reference_lock.json`. Sequence-based metrics (GC, copy number, motif coverage,
+repeat) require **exact** equality, with zero tolerance.
 
-*Detta kriterium misslyckas om* en sparad siffra avviker mer än hårdvarans egen precision — då
-är något fel i artefaktkedjan, vilket var hela U3:s avsikt. Det fångar fortfarande fel rad, fel
-kolumn och trunkerad sekvens, och det fångade en verklig bugg: ΔSOX-avvikelsen 1,16 var
-kontrollen som använde en annan ablationsdefinition än körningen.
+*This criterion fails if* a saved number deviates by more than the hardware's own precision — then
+something is wrong in the artifact chain, which was U3's entire intent. It still catches wrong row, wrong
+column, and truncated sequence, and it caught a real bug: the ΔSOX deviation of 1.16 was
+the check using a different ablation definition than the run.
 
-**Att detta är en uppmjukad tolerans efter ett misslyckande ska stå utan omskrivning.** Tre
-saker gör den försvarbar, och de ska prövas av en läsare, inte av mig:
+**That this is a relaxed tolerance after a failure must be stated without euphemism.** Three
+things make it defensible, and they are for a reader to judge, not me:
 
-1. δ mättes på **naturliga referenskärnor**, aldrig på kandidater, och låstes i
-   `reference_lock.json` (commit `c1eabc8`) **före** den körning som nu utvärderas.
-2. U3:s 1 · 10⁻⁵ skrevs innan δ var mätt. Det var en gissning om precision, inte ett krav grundat
-   på en mätning.
-3. U3′ kräver fortfarande reproducerbarhet till **hårdvarans gräns**, och exakthet för allt som
-   räknas ur sekvensen. Det är strängare än det låter: ΔSOX ligger på 0,98× δ, alltså precis
-   innanför.
+1. δ was measured on **natural reference cores**, never on candidates, and locked in
+   `reference_lock.json` (commit `c1eabc8`) **before** the run now being evaluated.
+2. U3's 1 · 10⁻⁵ was written before δ was measured. It was a guess about precision, not a requirement grounded
+   in a measurement.
+3. U3′ still requires reproducibility to the **hardware limit**, and exactness for everything
+   computed from sequence. That is stricter than it sounds: ΔSOX sits at 0.98× δ, i.e., just
+   inside.
 
-Om U3′ hade satts lösare än δ vore invändningen berättigad. Det är den fortfarande mot själva
-ordningsföljden, och därför står U3:s misslyckande kvar i protokollet.
+Had U3′ been set looser than δ, the objection would be warranted. It still is against the
+order of events itself, and therefore U3's failure remains in the record.

@@ -1,126 +1,128 @@
-# Förregistrering: förklarar signalrepresentationen replikeringens magnitudfall?
+# Pre-registration: Does Signal Representation Explain the Replication's Magnitude Drop?
 
-**Skriven:** 2026-11-24, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+**Written:** 2026-11-24, before measurement. **Committed before the first run.**
 
 ---
 
-## 1. Den öppna frågan
+## 1. The Open Question
 
-Replikeringen (`a982bb0`) gav: **riktningen replikerar, storleken inte.**
+The replication (`a982bb0`) yielded: **the direction replicates, the magnitude does not.**
 
-| | skillnad klass 2 mot matchad bakgrund |
+| | difference class 2 vs matched background |
 |---|---|
-| GSE150010, log2(P1SC/P6SC) | **−0,248** |
-| GSE224563, log2(P1SC/P8SC) | **−0,048** |
+| GSE150010, log2(P1SC/P6SC) | **−0.248** |
+| GSE224563, log2(P1SC/P8SC) | **−0.048** |
 
-R2 krävde att magnituden skulle ligga inom [0,131; 0,524]. Den landade 2,7× under.
+R2 required the magnitude to lie within [0.131; 0.524]. It landed 2.7× below.
 
-Projektets dokument säger att detta "troligast" är en artefakt av GSE150010:s toppanrop. **Det
-är en gissning.** Den här analysen gör den till en mätning.
-
----
-
-## 2. Hypotesen, och varför den är rimlig
-
-De två måtten skiljer sig på tre sätt: labb/protokoll, ålder (P6 mot P8), och **hur signalen
-representeras**.
-
-Det tredje är inte en detalj:
-
-- GSE150010:s H3K4me1 finns bara som `.narrowPeak`. Vår `_profile` ger **noll** i varje bin utan
-  anropad topp. Toppar täcker **4,79 %** av chr6+chr18 vid P1SC och **4,06 %** vid P6SC —
-  alltså är signalen noll på **~95 % av genomet**.
-- GSE224563:s H3K4me1 finns som bigWig, med kontinuerlig täckning överallt.
-
-En log2-kvot mellan två nästan överallt nollade profiler beter sig helt annorlunda än mellan två
-kontinuerliga. Där en region tappar sin toppanropning helt går kvoten mot pseudocount-taket;
-där täckningen bara sjunker något ger kontinuerlig signal en måttlig kvot.
-
-**Hypotes:** representationen, inte biologin, bär merparten av skillnaden mellan −0,248 och
-−0,048.
+The project's documents state that this is "most likely" an artifact of GSE150010's peak calls. **That
+is a guess.** This analysis turns it into a measurement.
 
 ---
 
-## 3. Designen: håll allt annat konstant
+## 2. The Hypothesis, and Why It Is Plausible
 
-Hela testet körs **inom GSE224563**, så labb, protokoll, sortering och åldrar är identiska
-mellan de två armarna. Det enda som varierar är representationen.
+The two measurements differ in three ways: lab/protocol, age (P6 vs P8), and **how the signal
+is represented**.
+
+The third is not a minor detail:
+
+- GSE150010's H3K4me1 exists only as `.narrowPeak`. Our `_profile` gives **zero** in every bin without
+  a called peak. Peaks cover **4.79%** of chr6+chr18 at P1SC and **4.06%** at P6SC —
+  meaning the signal is zero across **~95% of the genome**.
+- GSE224563's H3K4me1 exists as bigWig, with continuous coverage everywhere.
+
+A log2 ratio between two almost-everywhere-zero profiles behaves completely differently from one between two
+continuous profiles. Where a region loses its peak call completely, the ratio hits the pseudocount ceiling;
+where coverage merely dips slightly, continuous signal yields a modest ratio.
+
+**Hypothesis:** representation, not biology, carries the majority of the difference between −0.248 and
+−0.048.
+
+---
+
+## 3. Design: Hold Everything Else Constant
+
+The entire test runs **within GSE224563**, so lab, protocol, sorting, and ages are identical
+between the two arms. The only thing that varies is the representation.
 
 | arm | signal |
 |---|---|
-| **A kontinuerlig** | bigWig-medelvärde över regionen (detta är redan kört: −0,048) |
-| **B topplik** | bigWig tröskladd så att allt under tröskeln sätts till noll, därefter max per 100 bp-bin — samma operation `_profile` gör på narrowPeak |
+| **A continuous** | bigWig mean over the region (already run: −0.048) |
+| **B peak-like** | bigWig thresholded so everything below the threshold is set to zero, then max per 100 bp bin — the same operation `_profile` performs on narrowPeak |
 
-**Tröskeln väljs för att matcha GSE150010:s toppteckning**, per stadium, inte för att få ett
-utfall: den sätts som den percentil i filens egen fördelning där andelen genom över tröskeln är
-**4,79 % för P1SC** och **4,06 % för P8SC** (mätt ur GSE150010:s P1SC- respektive
-P6SC-toppar, `docs/representationstest_prereg.md` avsnitt 2). Det är en datadriven matchning med
-ett förspecificerat mål.
+**The threshold is chosen to match GSE150010's peak coverage**, per stage, not to obtain an
+outcome: it is set as the percentile of the file's own distribution where the genome fraction above threshold is
+**4.79% for P1SC** and **4.06% for P8SC** (measured from GSE150010's P1SC and
+P6SC peaks respectively, `docs/representationstest_prereg.md` section 2). This is a data-driven matching with
+a pre-specified target.
 
-Regioner, bakgrund, kalibermatchning och pseudocount är oförändrade från `a982bb0`.
-Klass 2-mängden är den i `data/processed/klass2_lika_toppar.bed`.
-
----
-
-## 4. Kriterier
-
-### P1 — tröskeln träffar sitt mål
-
-Andelen av chr6+chr18 över tröskeln ska ligga inom **±20 %** av målfraktionen i båda stadierna
-(alltså 3,83–5,75 % för P1SC och 3,25–4,87 % för P8SC).
-
-*Detta kriterium misslyckas om* fördelningen inte tillåter en matchande tröskel — till exempel
-om bigWig-värdena är så koncentrerade att andelen hoppar över intervallet. Då jämförs inte de
-två representationerna på lika villkor, och R1/R2 är inte tolkbara.
-
-### R1 — representationen förstorar effekten
-
-Magnituden i arm B ska vara **större** än i arm A: |diff_B| > |diff_A|.
-
-*Detta kriterium misslyckas om* trösklingen inte ändrar magnituden. Då är representationen inte
-förklaringen, och skillnaden mellan −0,248 och −0,048 måste bero på labb, protokoll eller
-åldersskillnaden P6 mot P8. Det vore ett lika användbart svar — det skulle betyda att vårt
-ursprungsfynd var en verklig men labbspecifik observation snarare än ett mätartefakt.
-
-### R2 — förstoringen räcker för att förklara fallet
-
-Arm B:s magnitud ska nå **in i** det ursprungliga R2-fönstret [0,131; 0,524].
-
-*Detta kriterium misslyckas om* trösklingen förstorar effekten men inte tillräckligt — säg till
-−0,09. Då är representationen en **delförklaring**, och resten ligger i labb, protokoll eller
-ålder. Det är det mest sannolika utfallet av de tre, och det ska rapporteras som en
-delförklaring och inte som ett svar.
-
-### Utfall
-
-- **Representationen förklarar fallet:** P1, R1 och R2 passerar. Vårt −0,248 var då i allt
-  väsentligt en konsekvens av att mäta på toppanrop, och `sjalvgranskning.md`-punkten om
-  "toppanrop i stället för läsningar" är därmed inte en teoretisk invändning utan en kvantifierad
-  felkälla.
-- **Delförklaring:** P1 och R1 passerar, R2 faller. Rapporteras med den andel av gapet som
-  representationen täcker.
-- **Representationen förklarar inte fallet:** R1 faller. Då står vårt ursprungsfynd som en
-  verklig labbspecifik observation, och förklaringen ska sökas i protokoll eller ålder.
-- **Ej tolkbart:** P1 faller.
-
-Inga trösklar justeras efter körning. Percentilmålen 4,79 % och 4,06 % är mätta före denna
-förregistrering och låsta här.
+Regions, background, caliber matching, and pseudocount are unchanged from `a982bb0`.
+The class 2 set is the one in `data/processed/klass2_lika_toppar.bed`.
 
 ---
 
-## 5. Vad testet inte kan avgöra
+## 4. Criteria
 
-1. **Det separerar inte labb från ålder.** Faller R2 vet vi att representationen bara är en
-   delförklaring, men inte om resten är protokoll eller P6-mot-P8.
-2. **Det validerar inte vilken representation som är "rätt".** Kontinuerlig täckning är
-   närmare rådata och därmed att föredra, men testet mäter bara hur mycket valet betyder — inte
-   vilket av −0,248 och −0,048 som är det sanna biologiska svaret. Den frågan kräver läsningar,
-   som för P6 inte finns.
-3. **Det ändrar inte något förregistrerat utfall.** M1, M2, R1–R3 står som de står. Detta är en
-   metodanalys av varför de ser ut som de gör.
+### P1 — Threshold Hits Its Target
 
-## 6. Rapportering
+The fraction of chr6+chr18 above threshold must lie within **±20%** of the target fraction in both stages
+(i.e., 3.83–5.75% for P1SC and 3.25–4.87% for P8SC).
 
-JSON till `results/`: båda armarnas medianer och skillnader, den valda tröskeln och den uppnådda
-genomandelen per stadium, alla tre kriterier, regionantal, sha256 för toppmängden, genombygge,
-git-commit, tidsstämpel. Plus `docs/representationstest_resultat.md`.
+*This criterion fails if* the distribution does not allow a matching threshold — for example,
+if bigWig values are so concentrated that the fraction jumps past the interval. Then the
+two representations are not compared on equal terms, and R1/R2 are uninterpretable.
+
+### R1 — Representation Amplifies the Effect
+
+The magnitude in arm B must be **larger** than in arm A: |diff_B| > |diff_A|.
+
+*This criterion fails if* thresholding does not change the magnitude. Then representation is not
+the explanation, and the difference between −0.248 and −0.048 must be due to lab, protocol, or
+the P6 vs P8 age difference. That would be an equally useful answer — it would mean our
+original finding was a genuine but lab-specific observation rather than a measurement artifact.
+
+### R2 — Amplification Suffices to Explain the Drop
+
+Arm B's magnitude must reach **into** the original R2 window [0.131; 0.524].
+
+*This criterion fails if* thresholding amplifies the effect but not enough — say to
+−0.09. Then representation is a **partial explanation**, and the rest lies in lab, protocol, or
+age. That is the most likely outcome of the three, and must be reported as a
+partial explanation rather than as an answer.
+
+### Outcome
+
+- **Representation explains the drop:** P1, R1, and R2 pass. Our −0.248 was then essentially
+  a consequence of measuring on peak calls, and the `sjalvgranskning.md` item on
+  "peak calls instead of reads" is thus not a theoretical objection but a quantified
+  source of error.
+- **Partial explanation:** P1 and R1 pass, R2 fails. Reported with the fraction of the gap
+  covered by representation.
+- **Representation does not explain the drop:** R1 fails. Then our original finding stands as a
+  genuine lab-specific observation, and the explanation must be sought in protocol or age.
+- **Uninterpretable:** P1 fails.
+
+No thresholds are adjusted after execution. The percentile targets 4.79% and 4.06% are measured prior to this
+pre-registration and locked here.
+
+---
+
+## 5. What the Test Cannot Decide
+
+1. **It does not separate lab from age.** If R2 fails, we know representation is only a
+   partial explanation, but not whether the rest is protocol or P6 vs P8.
+2. **It does not validate which representation is "right".** Continuous coverage is
+   closer to raw data and therefore preferable, but the test only measures how much the choice matters — not
+   which of −0.248 and −0.048 is the true biological answer. That question requires reads,
+   which do not exist for P6.
+3. **It does not change any pre-registered outcome.** M1, M2, R1–R3 stand as they are. This is a
+   methodological analysis of why they look the way they do.
+
+## 6. Reporting
+
+JSON to `results/`: medians and differences of both arms, chosen threshold and achieved
+genome fraction per stage, all three criteria, region counts, sha256 of the peak set, genome build,
+git commit, timestamp. Plus `docs/representationstest_resultat.md`.

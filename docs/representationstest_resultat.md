@@ -1,131 +1,131 @@
-# Resultat: representationstestet
+# Results: The Representation Test
 
-**Förregistrering:** `docs/representationstest_prereg.md`, commit `5ef6bdf`.
-**Körd:** 2026-11-24. **Utfall: DELFÖRKLARING.**
+**Pre-registration:** `docs/representationstest_prereg.md`, commit `5ef6bdf`.
+**Run:** 2026-11-24. **Outcome: PARTIAL EXPLANATION.**
 
 ---
 
-## Kort
+## Summary
 
-Signalrepresentationen förstorar effekten, men förklarar bara **16 %** av gapet.
+Signal representation amplifies the effect, but explains only **16%** of the gap.
 
-| arm | klass 2 | bakgrund | skillnad |
+| arm | class 2 | background | difference |
 |---|---|---|---|
-| **A kontinuerlig** (bigWig-medelvärde) | −0,0198 | +0,0282 | **−0,0481** |
-| **B topplik** (tröskladd, max per bin) | +0,0513 | +0,1309 | **−0,0796** |
-| GSE150010 (narrowPeak) som referens | | | **−0,248** |
+| **A continuous** (bigWig mean) | −0.0198 | +0.0282 | **−0.0481** |
+| **B peak-like** (thresholded, max per bin) | +0.0513 | +0.1309 | **−0.0796** |
+| GSE150010 (narrowPeak) as reference | | | **−0.248** |
 
-Trösklingen förstorar magnituden **1,65×**. För att nå −0,248 hade den behövt förstora 5,2×.
+Thresholding amplifies the magnitude **1.65×**. Reaching −0.248 would have required 5.2× amplification.
 
-**Det korrigerar projektets egen gissning.** `docs/replikering_h3k4me1_resultat.md` och
-`decisions.md` har sagt att magnitudfallet "troligast" var en artefakt av GSE150010:s toppanrop.
-Mätt: representationen står för ungefär en sjättedel. **Resten — cirka 84 % — ligger i labb,
-protokoll eller åldersskillnaden P6 mot P8.**
+**This corrects the project's own guess.** `docs/replikering_h3k4me1_resultat.md` and
+`decisions.md` had stated that the magnitude drop was "most likely" an artifact of GSE150010's peak calls.
+Measured: representation accounts for roughly one sixth. **The rest — approximately 84% — lies in lab,
+protocol, or the P6 vs P8 age difference.**
 
 ---
 
-## Utfall mot förregistrering
+## Outcome Against Pre-registration
 
-| kriterium | krav | uppmätt | utfall |
+| criterion | requirement | measured | outcome |
 |---|---|---|---|
-| **P1** tröskeln träffar målet | inom ±20 % av 4,79 / 4,06 % | **exakt** i alla fyra filer | **PASS** |
-| **R1** representationen förstorar | \|B\| > \|A\| | 0,0796 mot 0,0481 | **PASS** |
-| **R2** förstoringen räcker | \|B\| i [0,131; 0,524] | **0,0796** | **FAIL** |
+| **P1** threshold hits target | within ±20% of 4.79 / 4.06% | **exact** in all four files | **PASS** |
+| **R1** representation amplifies | \|B\| > \|A\| | 0.0796 vs 0.0481 | **PASS** |
+| **R2** amplification suffices | \|B\| in [0.131; 0.524] | **0.0796** | **FAIL** |
 
-Enligt förregistreringen: P1 och R1 passerar, R2 faller → **delförklaring**, och den andel av
-gapet som representationen täcker ska rapporteras. Den är 16 %.
+Per pre-registration: P1 and R1 pass, R2 fails → **partial explanation**, and the fraction of
+the gap covered by representation must be reported. It is 16%.
 
-### Trösklarna
+### Thresholds
 
-| stadium | fil | tröskel | uppnådd andel | mål |
+| stage | file | threshold | achieved fraction | target |
 |---|---|---|---|---|
-| P1SC | rep1 / rep2 | 35,39 / 28,75 | 4,79 % | 4,79 % |
-| P8SC | rep1 / rep2 | 35,31 / 37,24 | 4,06 % | 4,06 % |
+| P1SC | rep1 / rep2 | 35.39 / 28.75 | 4.79% | 4.79% |
+| P8SC | rep1 / rep2 | 35.31 / 37.24 | 4.06% | 4.06% |
 
-Målfraktionerna är GSE150010:s egen H3K4me1-toppteckning, mätta och låsta i förregistreringen.
-
----
-
-## Den inbyggda kontrollen som gör resultatet trovärdigt
-
-**Arm A ger −0,0481. Replikeringen gav −0,0481.** Samma data, samma regioner, samma
-kalibermatchning — och samma svar till fyra decimaler.
-
-Det är inte en slump utan testets referenspunkt: arm A *är* replikeringens mätning, körd om
-genom en annan kodväg. Att den stämmer visar att pipelinen är korrekt och att arm B:s avvikelse
-kommer av representationen och inget annat.
-
-**Utan den kontrollen hade resultatet varit värdelöst**, och det är inte en efterklok
-formulering. Se nedan.
+The target fractions are GSE150010's own H3K4me1 peak coverage, measured and locked in the pre-registration.
 
 ---
 
-## Fyra körningar, fyra svar — och hur jag visste vilket som gällde
+## The Built-In Control That Makes the Result Credible
 
-Under arbetet gav olika konfigurationer helt olika tal:
+**Arm A gives −0.0481. The replication gave −0.0481.** Same data, same regions, same
+caliber matching — and the exact same answer to four decimal places.
 
-| konfiguration | n toppar | arm A | arm B | utfall |
+This is not a coincidence but the test's anchor point: arm A *is* the replication measurement, re-run
+through a different code path. That it matches shows the pipeline is correct and that arm B's deviation
+comes from representation and nothing else.
+
+**Without that control, the result would have been worthless**, and that is not a hindsight
+formulation. See below.
+
+---
+
+## Four Runs, Four Answers — and How I Knew Which One Applied
+
+During development, different configurations gave completely different numbers:
+
+| configuration | n peaks | arm A | arm B | outcome |
 |---|---|---|---|---|
-| chr6+chr18, var fjärde topp | 116 | −0,098 | −0,271 | R2 PASS, 115 % av gapet |
-| chr6+chr18, alla | 463 | −0,002 | −0,050 | R2 FAIL, 20 % |
-| genomtäckande, var tionde | 438 | **+0,091** | +0,011 | R1 FAIL, −51 % |
-| **genomtäckande, alla** | **4 378** | **−0,048** | **−0,080** | **R2 FAIL, 16 %** |
+| chr6+chr18, every fourth peak | 116 | −0.098 | −0.271 | R2 PASS, 115% of gap |
+| chr6+chr18, all | 463 | −0.002 | −0.050 | R2 FAIL, 20% |
+| genome-wide, every tenth | 438 | **+0.091** | +0.011 | R1 FAIL, −51% |
+| **genome-wide, all** | **4,378** | **−0.048** | **−0.080** | **R2 FAIL, 16%** |
 
-Punktskattningarna spänner från +0,09 till −0,27, och arm A byter tecken. Vid n i hundratal är
-en medianskillnad på 0,05 helt enkelt inte skattbar — CI:erna överlappade varandra genomgående
-(arm A vid n=463: −0,002 med undre gräns −0,148).
+Point estimates span from +0.09 to −0.27, and arm A flips sign. At n in the hundreds,
+a median difference of 0.05 is simply not estimable — CIs overlapped throughout
+(arm A at n=463: −0.002 with lower bound −0.148).
 
-**Det enda sättet att avgöra vilken rad som gällde var att arm A måste reproducera
-replikeringens −0,0481.** Bara den sista raden gör det. Utan en förspecificerad referenspunkt
-hade jag kunnat välja vilken som helst av de fyra och motivera den i efterhand — vilket är
-precis vad förregistreringsdisciplinen finns för att hindra.
+**The only way to determine which row applied was that arm A had to reproduce
+the replication's −0.0481.** Only the last row does. Without a pre-specified anchor point,
+I could have picked any of the four and rationalized it afterward — which is
+precisely what pre-registration discipline exists to prevent.
 
-### En avvikelse jag gjorde och tog tillbaka
+### A Deviation I Made and Reverted
 
-De två första raderna begränsar analysen till chr6+chr18. Det gjorde jag under felsökning, för
-att matcha att jag kalibrerat trösklarna på de kromosomerna. **Begränsningen stod inte i
-förregistreringen**, och den kapade n från 4 378 till 463.
+The first two rows restrict the analysis to chr6+chr18. I did that during debugging, to
+match calibrating the thresholds on those chromosomes. **That restriction was not in the
+pre-registration**, and it cut n from 4,378 to 463.
 
-Rättningen var att kalibrera trösklarna genomtäckande i stället — målfraktionerna (4,79 % och
-4,06 %) är de låsta, och det är bara domänen som nu matchar den förregistrerade regionmängden.
-
----
-
-## Vad det betyder
-
-**Vårt −0,248 var inte huvudsakligen ett mätartefakt.** Det är den viktiga slutsatsen, och den
-går mot vad projektets dokument har antagit.
-
-Att mäta på toppanrop — där signalen är noll på ~95 % av genomet — förstorar effekten med
-1,65×. Verkligt, men litet. De återstående 84 % av skillnaden mellan −0,248 och −0,048 måste
-komma från något annat:
-
-1. **Labb och protokoll.** CUT&RUN (Tao) mot CUT&Tag (Nguyen), olika sortering, olika djup.
-2. **Åldern.** P6 mot P8. Litteraturen placerar klass 2-stängningen mellan P1 och P6, så P8
-   ligger efter fönstret — men då borde effekten vara *större*, inte mindre.
-
-Testet kan inte skilja dem åt. Det kräver samma märke vid samma ålder i två labb, vilket inte
-finns.
-
-**Konsekvens för hur replikeringen ska läsas:** utfallet står (*delvis replikerat* — riktningen
-håller, storleken inte), men förklaringen till magnitudfallet är inte längre "toppanrop". Den är
-öppen, och de två dataseten är genuint oense om storleken.
+The fix was to calibrate the thresholds genome-wide instead — the target fractions (4.79% and
+4.06%) are what is locked, and only the domain now matches the pre-registered region set.
 
 ---
 
-## Begränsningar
+## What It Means
 
-1. **Ingen separation av labb och ålder.** Se ovan.
-2. **Trösklingen är en approximation av peak calling**, inte peak calling. MACS2 använder lokal
-   bakgrund och statistisk signifikans, inte en global percentil. Att matcha genomteckningen är
-   det närmaste man kommer utan att köra om anropningen.
-3. **Vilken representation som är "rätt" prövas inte.** Kontinuerlig täckning ligger närmare
-   rådata och är att föredra, men testet mäter bara hur mycket valet betyder — inte om −0,248
-   eller −0,048 är det sanna biologiska svaret. Det kräver läsningar, som för P6 inte finns.
-4. **Inget förregistrerat utfall ändras.** M1, M2, R1–R3 står. Detta är en metodanalys.
+**Our −0.248 was not predominantly a measurement artifact.** That is the key conclusion, and it
+goes against what the project's documents had assumed.
 
-## Filer
+Measuring on peak calls — where signal is zero across ~95% of the genome — amplifies the effect by
+1.65×. Real, but modest. The remaining 84% of the difference between −0.248 and −0.048 must
+come from something else:
 
-- `results/representationstest_20261124-111909.json` (den gällande körningen)
+1. **Lab and protocol.** CUT&RUN (Tao) vs CUT&Tag (Nguyen), different sorting, different depth.
+2. **Age.** P6 vs P8. The literature places class 2 closure between P1 and P6, so P8
+   lies past the window — yet then the effect should be *larger*, not smaller.
+
+The test cannot distinguish them. That requires the same mark at the same age in two labs, which does not
+exist.
+
+**Consequence for how the replication should be read:** the outcome stands (*partially replicated* — direction
+holds, magnitude does not), but the explanation for the magnitude drop is no longer "peak calling". It is
+open, and the two datasets genuinely disagree on magnitude.
+
+---
+
+## Limitations
+
+1. **No separation of lab and age.** See above.
+2. **Thresholding is an approximation of peak calling**, not peak calling. MACS2 uses local
+   background and statistical significance, not a global percentile. Matching genome coverage is
+   the closest one gets without re-running peak calling.
+3. **Which representation is "right" is not tested.** Continuous coverage is closer to
+   raw data and preferable, but the test only measures how much the choice matters — not whether −0.248
+   or −0.048 is the true biological answer. That requires reads, which do not exist for P6.
+4. **No pre-registered outcome is changed.** M1, M2, R1–R3 stand. This is a methodological analysis.
+
+## Files
+
+- `results/representationstest_20261124-111909.json` (the authoritative run)
 - `scripts/representationstest.py`
 - `docs/representationstest_prereg.md`
