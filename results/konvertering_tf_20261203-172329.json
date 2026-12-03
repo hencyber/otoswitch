@@ -1,0 +1,3812 @@
+{
+  "test": "Konverterings-TF:er i GSE310785 scRNA-seq (författarannotering)",
+  "prereg_commit": "0a24bec",
+  "git_commit": "4ff40b0",
+  "timestamp_utc": "2026-12-03T16:23:29+00:00",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "forbehall": [
+    "P0-kokleaexplantat (neonatala), inte vuxna stödjeceller.",
+    "tDC_CompE har n=139 celler (CompE_rep1: 57, CompE_rep2: 82).",
+    "Mäter enbart mRNA-uttryck (scRNA-seq), inte kromatintillgänglighet."
+  ],
+  "cellantal": {
+    "totalt_annoterade": 3566,
+    "streckkodstraff_procent": 100.0,
+    "per_population": {
+      "HC_CompE": 671,
+      "HC_DMSO": 238,
+      "SC_CompE": 1632,
+      "SC_DMSO": 881,
+      "tDC_CompE": 139,
+      "tDC_DMSO": 5
+    },
+    "per_prov_population": {
+      "CompE_rep1": {
+        "HC_CompE": 226,
+        "SC_CompE": 729,
+        "tDC_CompE": 57
+      },
+      "CompE_rep2": {
+        "HC_CompE": 445,
+        "SC_CompE": 903,
+        "tDC_CompE": 82
+      },
+      "DMSO_rep1": {
+        "HC_DMSO": 211,
+        "SC_DMSO": 686,
+        "tDC_DMSO": 5
+      },
+      "DMSO_rep2": {
+        "HC_DMSO": 27,
+        "SC_DMSO": 195
+      }
+    }
+  },
+  "normalisering": {
+    "metod": "CP10k + log1p",
+    "target_sum": 10000,
+    "log2fc_eps": 0.01,
+    "n_gener_totalt": 32285,
+    "n_gener_testade_tdc_vs_sc": 14564,
+    "n_gener_testade_tdc_vs_hc": 15436,
+    "min_detektionsandel": 0.01
+  },
+  "permutation": {
+    "n_perm": 500,
+    "seed": 20261122,
+    "obs_signifikanta_panel": 18,
+    "falskt_signifikanta_medel": 0.064,
+    "falskt_signifikanta_median": 0.0,
+    "falskt_signifikanta_p99": 1.0,
+    "falskt_signifikanta_max": 2,
+    "p_perm_antal": 0.001996
+  },
+  "replikatkonsistens": {
+    "projekt_tf_n": 33,
+    "projekt_tf_spearman_rho": 0.7483,
+    "projekt_tf_spearman_p": 5.526137411768416e-07,
+    "genomvid_sig_n": 1547,
+    "genomvid_sig_spearman_rho": 0.8817,
+    "genomvid_sig_spearman_p": 0.0,
+    "genomvid_sig_teckenkonsistens": 0.9722
+  },
+  "kriterier": {
+    "T1_KANONISK_SANITY": {
+      "pass": true,
+      "atoh1_ok": true,
+      "pou4f3_ok": true,
+      "notch_ned_ok": true,
+      "perm_ok": true
+    },
+    "T2_REPLIKAT": {
+      "pass": true,
+      "projekt_tf_rho": 0.7483,
+      "projekt_tf_p": 5.526137411768416e-07,
+      "genomvid_sig_rho": 0.8817,
+      "genomvid_sig_teckenkonsistens": 0.9722
+    },
+    "T3_TRANSIENT_TF": {
+      "pass": true,
+      "n_tf_unik": 2,
+      "gener": [
+        "Nr2f2",
+        "Nfib"
+      ]
+    },
+    "T4_MOGNA_FAKTORER": {
+      "pass": true,
+      "n_mogen_kandidater": 25,
+      "n_signifikanta": 12,
+      "signifikanta_gener": [
+        "Thrb",
+        "Thra",
+        "Rora",
+        "Rorb",
+        "Nr2f2",
+        "Nr4a1",
+        "Jun",
+        "Junb",
+        "Atf3",
+        "Bach2",
+        "Nfib",
+        "Sox9"
+      ],
+      "n_konverteringsspecifika": 10,
+      "konverteringsspecifika_gener": [
+        "Thra",
+        "Rora",
+        "Rorb",
+        "Nr4a1",
+        "Jun",
+        "Junb",
+        "Atf3",
+        "Bach2",
+        "Nfib",
+        "Sox9"
+      ]
+    }
+  },
+  "klass_summering_panel": {
+    "TF_UNIK": [
+      "Esrrb",
+      "Nr2f2",
+      "Nfib"
+    ],
+    "TF_TILL_HC": [
+      "Atoh1",
+      "Pou4f3",
+      "Gfi1",
+      "Bach2"
+    ],
+    "TF_STANG": [
+      "Sox2",
+      "Ikzf2",
+      "Thrb",
+      "Thra",
+      "Rora",
+      "Rorb",
+      "Nr4a1",
+      "Jun",
+      "Junb",
+      "Atf3",
+      "Sox9"
+    ],
+    "OFORANDRAD": [
+      "Hes1",
+      "Hey1",
+      "Tbx2",
+      "Esrra",
+      "Nr2f1",
+      "Rxra",
+      "Rara",
+      "Rarb",
+      "Nr1d1",
+      "Fos",
+      "Fosl2",
+      "Rfx1",
+      "Rfx3",
+      "Nfix",
+      "Prox1"
+    ]
+  },
+  "projekt_tf_gener": [
+    {
+      "gen": "Pou4f3",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "POU4F3"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "TF_TILL_HC",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 3.9605,
+        "delta_log1p": 0.5003,
+        "pct_tdc": 36.69,
+        "pct_sc": 3.19,
+        "mean_cp10k_tdc": 1.3817,
+        "mean_cp10k_sc": 0.0794,
+        "z": 16.3934,
+        "p": 2.1306840004457465e-60,
+        "fdr_panel": 7.031257201470963e-59,
+        "fdr_genom": 1.3491861644561677e-57,
+        "log2fc_rep1": 4.5303,
+        "log2fc_rep2": 3.5316,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.5662,
+        "delta_log1p": -0.3303,
+        "pct_hc": 65.87,
+        "mean_cp10k_hc": 2.0506,
+        "z": -4.6538,
+        "p": 3.2589781061557584e-06,
+        "fdr_panel": 1.194958638923778e-05,
+        "fdr_genom": 3.577922193927474e-05,
+        "log2fc_rep1": -0.4552,
+        "log2fc_rep2": -0.7034,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.6802,
+        "delta_log1p": 0.0148,
+        "pct_sc_dmso": 2.16,
+        "mean_cp10k_sc_dmso": 0.0458,
+        "p": 0.13138849594582563,
+        "fdr_panel": 0.1885139289657498
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 55.46,
+        "mean_cp10k_hc_dmso": 1.384
+      }
+    },
+    {
+      "gen": "Atoh1",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "ATOH1"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "TF_TILL_HC",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 2.7162,
+        "delta_log1p": 0.4747,
+        "pct_tdc": 38.85,
+        "pct_sc": 8.27,
+        "mean_cp10k_tdc": 1.4425,
+        "mean_cp10k_sc": 0.211,
+        "z": 11.6946,
+        "p": 1.3590177406502632e-31,
+        "fdr_panel": 1.4949195147152895e-30,
+        "fdr_genom": 3.092614746067255e-29,
+        "log2fc_rep1": 3.2428,
+        "log2fc_rep2": 2.1162,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.2703,
+        "delta_log1p": -0.188,
+        "pct_hc": 60.06,
+        "mean_cp10k_hc": 1.7418,
+        "z": -2.6841,
+        "p": 0.007272213033071014,
+        "fdr_panel": 0.015998868672756232,
+        "fdr_genom": 0.03147893448639489,
+        "log2fc_rep1": 0.3683,
+        "log2fc_rep2": -0.9628,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 1.813,
+        "delta_log1p": 0.07,
+        "pct_sc_dmso": 2.95,
+        "mean_cp10k_sc_dmso": 0.0529,
+        "p": 1.3007166868358088e-07,
+        "fdr_panel": 4.769294518397966e-07
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 47.48,
+        "mean_cp10k_hc_dmso": 1.1507
+      }
+    },
+    {
+      "gen": "Gfi1",
+      "kallor": [
+        "motifs",
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "GFI1"
+      ],
+      "familjer": [
+        "Kärna",
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "TF_TILL_HC",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 2.1397,
+        "delta_log1p": 0.0776,
+        "pct_tdc": 7.19,
+        "pct_sc": 1.23,
+        "mean_cp10k_tdc": 0.1967,
+        "mean_cp10k_sc": 0.0369,
+        "z": 5.2362,
+        "p": 1.6394842690959725e-07,
+        "fdr_panel": 6.762872610020886e-07,
+        "fdr_genom": 5.329787699802175e-06,
+        "log2fc_rep1": 3.0913,
+        "log2fc_rep2": 1.6256,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -2.2034,
+        "delta_log1p": -0.3757,
+        "pct_hc": 41.28,
+        "mean_cp10k_hc": 0.9421,
+        "z": -7.1544,
+        "p": 8.405753575850462e-13,
+        "fdr_panel": 6.934746700076631e-12,
+        "fdr_genom": 2.1029369886033668e-11,
+        "log2fc_rep1": -2.4271,
+        "log2fc_rep2": -2.0797,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.6713,
+        "delta_log1p": 0.0066,
+        "pct_sc_dmso": 0.79,
+        "mean_cp10k_sc_dmso": 0.0195,
+        "p": 0.31547087614108804,
+        "fdr_panel": 0.3855755152835521
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 46.64,
+        "mean_cp10k_hc_dmso": 1.0382
+      }
+    },
+    {
+      "gen": "Esrrb",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "ESRRB"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_UNIK",
+      "konverteringsspecifik": true,
+      "p_perm": 0.025948,
+      "tdc_vs_sc": {
+        "log2fc": 1.4296,
+        "delta_log1p": 0.0202,
+        "pct_tdc": 2.16,
+        "pct_sc": 0.43,
+        "mean_cp10k_tdc": 0.0505,
+        "mean_cp10k_sc": 0.0124,
+        "z": 2.6093,
+        "p": 0.009072888583063002,
+        "fdr_panel": 0.01871283270256744,
+        "fdr_genom": 0.07486546703894026,
+        "log2fc_rep1": 2.3587,
+        "log2fc_rep2": 0.9621,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 2.5958,
+        "delta_log1p": 0.0258,
+        "pct_hc": 0.0,
+        "mean_cp10k_hc": 0.0,
+        "z": 3.8102,
+        "p": 0.000138838045827287,
+        "fdr_panel": 0.0003818046260250392,
+        "fdr_genom": 0.0010593692908502236,
+        "log2fc_rep1": 2.5942,
+        "log2fc_rep2": 2.597,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.7326,
+        "delta_log1p": 0.0035,
+        "pct_sc_dmso": 0.23,
+        "mean_cp10k_sc_dmso": 0.0035,
+        "p": 0.41796038030002847,
+        "fdr_panel": 0.49259616249646215
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 0.42,
+        "mean_cp10k_hc_dmso": 0.0062
+      }
+    },
+    {
+      "gen": "Bach2",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "BACH2"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_TILL_HC",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 1.3543,
+        "delta_log1p": 0.4971,
+        "pct_tdc": 53.96,
+        "pct_sc": 27.02,
+        "mean_cp10k_tdc": 2.5042,
+        "mean_cp10k_sc": 0.9733,
+        "z": 7.6172,
+        "p": 2.5925881652024537e-14,
+        "fdr_panel": 1.7111081890336194e-13,
+        "fdr_genom": 1.7810591527362517e-12,
+        "log2fc_rep1": 1.6699,
+        "log2fc_rep2": 1.1017,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.2106,
+        "delta_log1p": -0.1938,
+        "pct_hc": 71.09,
+        "mean_cp10k_hc": 2.8993,
+        "z": -2.1208,
+        "p": 0.03393443371059729,
+        "fdr_panel": 0.05893875328682687,
+        "fdr_genom": 0.10596635711091748,
+        "log2fc_rep1": -0.1447,
+        "log2fc_rep2": -0.308,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.5698,
+        "delta_log1p": 0.0933,
+        "pct_sc_dmso": 22.59,
+        "mean_cp10k_sc_dmso": 0.6525,
+        "p": 0.002957116405664946,
+        "fdr_panel": 0.006099052586683951
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 74.37,
+        "mean_cp10k_hc_dmso": 3.7165
+      }
+    },
+    {
+      "gen": "Nfib",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NFIB"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_UNIK",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 0.5296,
+        "delta_log1p": 0.2682,
+        "pct_tdc": 84.89,
+        "pct_sc": 84.99,
+        "mean_cp10k_tdc": 9.5832,
+        "mean_cp10k_sc": 6.6358,
+        "z": 4.429,
+        "p": 9.466472807082255e-06,
+        "fdr_panel": 3.4710400292634934e-05,
+        "fdr_genom": 0.00021048810681274194,
+        "log2fc_rep1": 0.6621,
+        "log2fc_rep2": 0.4297,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 2.3581,
+        "delta_log1p": 1.2874,
+        "pct_hc": 50.67,
+        "mean_cp10k_hc": 1.8611,
+        "z": 12.9307,
+        "p": 3.02017163942537e-38,
+        "fdr_panel": 9.96656641010372e-37,
+        "fdr_genom": 4.526152371472817e-36,
+        "log2fc_rep1": 2.3318,
+        "log2fc_rep2": 2.3465,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.2066,
+        "delta_log1p": 0.1046,
+        "pct_sc_dmso": 84.45,
+        "mean_cp10k_sc_dmso": 5.7492,
+        "p": 0.0003034925459798771,
+        "fdr_panel": 0.0006676836011557297
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 50.84,
+        "mean_cp10k_hc_dmso": 1.7522
+      }
+    },
+    {
+      "gen": "Nr2f2",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NR2F2"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_UNIK",
+      "konverteringsspecifik": false,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": 0.4367,
+        "delta_log1p": 0.2279,
+        "pct_tdc": 56.83,
+        "pct_sc": 44.36,
+        "mean_cp10k_tdc": 2.3831,
+        "mean_cp10k_sc": 1.7581,
+        "z": 3.3129,
+        "p": 0.0009233061497269063,
+        "fdr_panel": 0.002031273529399194,
+        "fdr_genom": 0.012081788647459716,
+        "log2fc_rep1": 0.5503,
+        "log2fc_rep2": 0.3515,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.7687,
+        "delta_log1p": 0.2774,
+        "pct_hc": 48.29,
+        "mean_cp10k_hc": 1.3946,
+        "z": 3.9672,
+        "p": 7.27349542180992e-05,
+        "fdr_panel": 0.0002182048626542976,
+        "fdr_genom": 0.0005980128553020706,
+        "log2fc_rep1": 1.141,
+        "log2fc_rep2": 0.5893,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.7211,
+        "delta_log1p": 0.2087,
+        "pct_sc_dmso": 34.73,
+        "mean_cp10k_sc_dmso": 1.0626,
+        "p": 3.0970360427789785e-10,
+        "fdr_panel": 1.5947844895098832e-09
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 31.51,
+        "mean_cp10k_hc_dmso": 0.7494
+      }
+    },
+    {
+      "gen": "Rxra",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RXRA"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.598802,
+      "tdc_vs_sc": {
+        "log2fc": 0.3978,
+        "delta_log1p": 0.0154,
+        "pct_tdc": 5.76,
+        "pct_sc": 4.72,
+        "mean_cp10k_tdc": 0.1505,
+        "mean_cp10k_sc": 0.1118,
+        "z": 0.5658,
+        "p": 0.5714998825601689,
+        "fdr_panel": 0.7253652355571374,
+        "fdr_genom": 0.7994740456830565,
+        "log2fc_rep1": -0.853,
+        "log2fc_rep2": 0.7536,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.555,
+        "delta_log1p": -0.0551,
+        "pct_hc": 12.82,
+        "mean_cp10k_hc": 0.2258,
+        "z": -2.2495,
+        "p": 0.024481615461786548,
+        "fdr_panel": 0.047523135896409184,
+        "fdr_genom": 0.08261876175516772,
+        "log2fc_rep1": -1.1898,
+        "log2fc_rep2": -0.3179,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.1328,
+        "delta_log1p": 0.0059,
+        "pct_sc_dmso": 4.2,
+        "mean_cp10k_sc_dmso": 0.1011,
+        "p": 0.5501332969573214,
+        "fdr_panel": 0.6051466266530535
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 12.18,
+        "mean_cp10k_hc_dmso": 0.1836
+      }
+    },
+    {
+      "gen": "Hes1",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "HES1"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.806387,
+      "tdc_vs_sc": {
+        "log2fc": 0.2987,
+        "delta_log1p": -0.0011,
+        "pct_tdc": 4.32,
+        "pct_sc": 5.09,
+        "mean_cp10k_tdc": 0.1477,
+        "mean_cp10k_sc": 0.1182,
+        "z": -0.3772,
+        "p": 0.7060120955772331,
+        "fdr_panel": 0.7917449665921671,
+        "fdr_genom": 0.8704720344686039,
+        "log2fc_rep1": -0.0286,
+        "log2fc_rep2": 0.6746,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": 1.4021,
+        "delta_log1p": 0.0299,
+        "pct_hc": 2.83,
+        "mean_cp10k_hc": 0.0497,
+        "z": 0.9618,
+        "p": 0.33613505207257477,
+        "fdr_panel": 0.4621856965997903,
+        "fdr_genom": 0.5041372584329833,
+        "log2fc_rep1": 1.505,
+        "log2fc_rep2": 1.3348,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -3.3559,
+        "delta_log1p": -0.4677,
+        "pct_sc_dmso": 38.37,
+        "mean_cp10k_sc_dmso": 1.3026,
+        "p": 4.549171068041305e-103,
+        "fdr_panel": 1.5012264524536308e-101
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 8.4,
+        "mean_cp10k_hc_dmso": 0.1414
+      }
+    },
+    {
+      "gen": "Rara",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RARA"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.510978,
+      "tdc_vs_sc": {
+        "log2fc": 0.2685,
+        "delta_log1p": 0.0247,
+        "pct_tdc": 12.23,
+        "pct_sc": 10.36,
+        "mean_cp10k_tdc": 0.3247,
+        "mean_cp10k_sc": 0.2678,
+        "z": 0.7043,
+        "p": 0.4812563979712957,
+        "fdr_panel": 0.6617275472105316,
+        "fdr_genom": 0.7414573402398157,
+        "log2fc_rep1": -0.2611,
+        "log2fc_rep2": 0.5357,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.6994,
+        "delta_log1p": -0.1242,
+        "pct_hc": 26.08,
+        "mean_cp10k_hc": 0.5335,
+        "z": -3.1805,
+        "p": 0.001470144902156144,
+        "fdr_panel": 0.003731906290088673,
+        "fdr_genom": 0.008380043098110131,
+        "log2fc_rep1": -0.9056,
+        "log2fc_rep2": -0.5594,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.1514,
+        "delta_log1p": 0.0032,
+        "pct_sc_dmso": 10.9,
+        "mean_cp10k_sc_dmso": 0.2402,
+        "p": 0.7764946328828661,
+        "fdr_panel": 0.8007600901604557
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 22.27,
+        "mean_cp10k_hc_dmso": 0.3497
+      }
+    },
+    {
+      "gen": "Nr2f1",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NR2F1"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.103792,
+      "tdc_vs_sc": {
+        "log2fc": 0.2189,
+        "delta_log1p": 0.1208,
+        "pct_tdc": 88.49,
+        "pct_sc": 86.09,
+        "mean_cp10k_tdc": 6.9275,
+        "mean_cp10k_sc": 5.9506,
+        "z": 1.5358,
+        "p": 0.12457964690599906,
+        "fdr_panel": 0.17874471077817256,
+        "fdr_genom": 0.3929598480949485,
+        "log2fc_rep1": 0.3214,
+        "log2fc_rep2": 0.1425,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.3903,
+        "delta_log1p": 0.1111,
+        "pct_hc": 94.34,
+        "mean_cp10k_hc": 5.283,
+        "z": 2.4174,
+        "p": 0.015629738906166975,
+        "fdr_panel": 0.032236336493969384,
+        "fdr_genom": 0.058217511744598716,
+        "log2fc_rep1": 0.6025,
+        "log2fc_rep2": 0.2732,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.2279,
+        "delta_log1p": -0.1861,
+        "pct_sc_dmso": 92.17,
+        "mean_cp10k_sc_dmso": 6.9708,
+        "p": 2.5394865432400705e-07,
+        "fdr_panel": 7.618459629720212e-07
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 92.86,
+        "mean_cp10k_hc_dmso": 4.5314
+      }
+    },
+    {
+      "gen": "Prox1",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "PROX1"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.734531,
+      "tdc_vs_sc": {
+        "log2fc": 0.0323,
+        "delta_log1p": 0.0254,
+        "pct_tdc": 56.83,
+        "pct_sc": 58.09,
+        "mean_cp10k_tdc": 4.509,
+        "mean_cp10k_sc": 4.4089,
+        "z": 0.3588,
+        "p": 0.7197681514474246,
+        "fdr_panel": 0.7917449665921671,
+        "fdr_genom": 0.874688837980899,
+        "log2fc_rep1": 0.1272,
+        "log2fc_rep2": -0.0329,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": 3.5985,
+        "delta_log1p": 0.9873,
+        "pct_hc": 15.8,
+        "mean_cp10k_hc": 0.3631,
+        "z": 12.2956,
+        "p": 9.56746331911446e-35,
+        "fdr_panel": 1.5786314476538857e-33,
+        "fdr_genom": 1.1814669103508064e-32,
+        "log2fc_rep1": 3.9578,
+        "log2fc_rep2": 3.3483,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.2396,
+        "delta_log1p": -0.1029,
+        "pct_sc_dmso": 58.12,
+        "mean_cp10k_sc_dmso": 5.207,
+        "p": 0.011852879783191146,
+        "fdr_panel": 0.023008531343841634
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 13.03,
+        "mean_cp10k_hc_dmso": 0.2448
+      }
+    },
+    {
+      "gen": "Rfx3",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RFX3"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.598802,
+      "tdc_vs_sc": {
+        "log2fc": -0.1304,
+        "delta_log1p": -0.039,
+        "pct_tdc": 72.66,
+        "pct_sc": 73.41,
+        "mean_cp10k_tdc": 3.5734,
+        "mean_cp10k_sc": 3.9125,
+        "z": -0.5192,
+        "p": 0.6036107089363856,
+        "fdr_panel": 0.7377464220333602,
+        "fdr_genom": 0.8186208177290092,
+        "log2fc_rep1": -0.2281,
+        "log2fc_rep2": -0.0027,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.5777,
+        "delta_log1p": -0.4313,
+        "pct_hc": 92.4,
+        "mean_cp10k_hc": 5.3383,
+        "z": -5.4293,
+        "p": 5.658816511663493e-08,
+        "fdr_panel": 2.6677277840699326e-07,
+        "fdr_genom": 8.263906497070736e-07,
+        "log2fc_rep1": -0.7915,
+        "log2fc_rep2": -0.4662,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.0705,
+        "delta_log1p": -0.0747,
+        "pct_sc_dmso": 78.43,
+        "mean_cp10k_sc_dmso": 4.109,
+        "p": 0.0912402865863251,
+        "fdr_panel": 0.13686042987948766
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 97.9,
+        "mean_cp10k_hc_dmso": 8.4361
+      }
+    },
+    {
+      "gen": "Nfix",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NFIX"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.499002,
+      "tdc_vs_sc": {
+        "log2fc": -0.1709,
+        "delta_log1p": -0.0247,
+        "pct_tdc": 12.95,
+        "pct_sc": 15.2,
+        "mean_cp10k_tdc": 0.3768,
+        "mean_cp10k_sc": 0.4254,
+        "z": -0.6708,
+        "p": 0.5023564823597177,
+        "fdr_panel": 0.6631105567148274,
+        "fdr_genom": 0.7551940347942744,
+        "log2fc_rep1": -0.8533,
+        "log2fc_rep2": 0.0529,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.2485,
+        "delta_log1p": 0.0005,
+        "pct_hc": 16.39,
+        "mean_cp10k_hc": 0.3156,
+        "z": -0.7014,
+        "p": 0.4830752026498776,
+        "fdr_panel": 0.6131339110556138,
+        "fdr_genom": 0.6400642770904301,
+        "log2fc_rep1": -0.5197,
+        "log2fc_rep2": 0.5773,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.2696,
+        "delta_log1p": 0.016,
+        "pct_sc_dmso": 15.44,
+        "mean_cp10k_sc_dmso": 0.3512,
+        "p": 0.8809328273687788,
+        "fdr_panel": 0.8809328273687788
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 13.45,
+        "mean_cp10k_hc_dmso": 0.2002
+      }
+    },
+    {
+      "gen": "Thrb",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "THRB"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": false,
+      "p_perm": 0.00998,
+      "tdc_vs_sc": {
+        "log2fc": -0.208,
+        "delta_log1p": -0.1168,
+        "pct_tdc": 93.53,
+        "pct_sc": 93.01,
+        "mean_cp10k_tdc": 9.1218,
+        "mean_cp10k_sc": 10.5383,
+        "z": -2.4187,
+        "p": 0.015575722689926175,
+        "fdr_panel": 0.030235226398091987,
+        "fdr_genom": 0.11229941844360634,
+        "log2fc_rep1": -0.3976,
+        "log2fc_rep2": -0.0392,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 1.0243,
+        "delta_log1p": 0.6027,
+        "pct_hc": 86.14,
+        "mean_cp10k_hc": 4.4798,
+        "z": 8.3926,
+        "p": 4.7541803820026135e-17,
+        "fdr_panel": 5.229598420202875e-16,
+        "fdr_genom": 1.7725973037824237e-15,
+        "log2fc_rep1": 1.0032,
+        "log2fc_rep2": 1.0375,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.3485,
+        "delta_log1p": -0.1454,
+        "pct_sc_dmso": 92.51,
+        "mean_cp10k_sc_dmso": 13.4206,
+        "p": 7.106075506734533e-08,
+        "fdr_panel": 2.9312561465279945e-07
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 89.92,
+        "mean_cp10k_hc_dmso": 4.9468
+      }
+    },
+    {
+      "gen": "Fos",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "FOS::JUN",
+        "FOS"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.067864,
+      "tdc_vs_sc": {
+        "log2fc": -0.2242,
+        "delta_log1p": -0.1507,
+        "pct_tdc": 76.98,
+        "pct_sc": 82.84,
+        "mean_cp10k_tdc": 4.572,
+        "mean_cp10k_sc": 5.3423,
+        "z": -1.9562,
+        "p": 0.05044106439337117,
+        "fdr_panel": 0.08322775624906242,
+        "fdr_genom": 0.23961012475657648,
+        "log2fc_rep1": -0.401,
+        "log2fc_rep2": -0.1663,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.4334,
+        "delta_log1p": 0.2191,
+        "pct_hc": 74.52,
+        "mean_cp10k_hc": 3.383,
+        "z": 3.1134,
+        "p": 0.0018492867836893058,
+        "fdr_panel": 0.004359033132981935,
+        "fdr_genom": 0.01012973413521225,
+        "log2fc_rep1": 1.4259,
+        "log2fc_rep2": 0.2789,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.2797,
+        "delta_log1p": 0.1505,
+        "pct_sc_dmso": 81.16,
+        "mean_cp10k_sc_dmso": 4.3991,
+        "p": 1.9738281611919504e-07,
+        "fdr_panel": 6.513632931933436e-07
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 50.42,
+        "mean_cp10k_hc_dmso": 1.3307
+      }
+    },
+    {
+      "gen": "Fosl2",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "FOSL2::JUNB"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.782435,
+      "tdc_vs_sc": {
+        "log2fc": -0.2962,
+        "delta_log1p": -0.0115,
+        "pct_tdc": 5.76,
+        "pct_sc": 6.31,
+        "mean_cp10k_tdc": 0.1348,
+        "mean_cp10k_sc": 0.1678,
+        "z": -0.2807,
+        "p": 0.778945097507029,
+        "fdr_panel": 0.8291996199268373,
+        "fdr_genom": 0.9036416675126935,
+        "log2fc_rep1": -0.1288,
+        "log2fc_rep2": -0.4134,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.8256,
+        "delta_log1p": 0.0252,
+        "pct_hc": 4.47,
+        "mean_cp10k_hc": 0.0717,
+        "z": 0.712,
+        "p": 0.4764348397819742,
+        "fdr_panel": 0.6131339110556138,
+        "fdr_genom": 0.6364559227065819,
+        "log2fc_rep1": 1.7147,
+        "log2fc_rep2": 0.5937,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.0663,
+        "delta_log1p": -0.0099,
+        "pct_sc_dmso": 7.72,
+        "mean_cp10k_sc_dmso": 0.1761,
+        "p": 0.21153665768546803,
+        "fdr_panel": 0.2787167568519231
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 1.68,
+        "mean_cp10k_hc_dmso": 0.0247
+      }
+    },
+    {
+      "gen": "Rfx1",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RFX1"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.852295,
+      "tdc_vs_sc": {
+        "log2fc": -0.2989,
+        "delta_log1p": -0.0046,
+        "pct_tdc": 2.88,
+        "pct_sc": 2.94,
+        "mean_cp10k_tdc": 0.0573,
+        "mean_cp10k_sc": 0.0728,
+        "z": -0.0591,
+        "p": 0.9528878686534724,
+        "fdr_panel": 0.9528878686534724,
+        "fdr_genom": 0.9807707315193738,
+        "log2fc_rep1": 0.5101,
+        "log2fc_rep2": -1.1743,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.7681,
+        "delta_log1p": -0.0283,
+        "pct_hc": 6.11,
+        "mean_cp10k_hc": 0.1046,
+        "z": -1.4855,
+        "p": 0.1374131627314824,
+        "fdr_panel": 0.2159349700066152,
+        "fdr_genom": 0.28505705952468247,
+        "log2fc_rep1": 0.3598,
+        "log2fc_rep2": -1.7295,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.361,
+        "delta_log1p": -0.0142,
+        "pct_sc_dmso": 4.54,
+        "mean_cp10k_sc_dmso": 0.0963,
+        "p": 0.04219155851384123,
+        "fdr_panel": 0.07735119060870892
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 7.14,
+        "mean_cp10k_hc_dmso": 0.0956
+      }
+    },
+    {
+      "gen": "Esrra",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "ESRRA"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.668663,
+      "tdc_vs_sc": {
+        "log2fc": -0.4721,
+        "delta_log1p": -0.0139,
+        "pct_tdc": 4.32,
+        "pct_sc": 5.02,
+        "mean_cp10k_tdc": 0.0858,
+        "mean_cp10k_sc": 0.1229,
+        "z": -0.3974,
+        "p": 0.6910942171127425,
+        "fdr_panel": 0.7917449665921671,
+        "fdr_genom": 0.8627718307929009,
+        "log2fc_rep1": -0.7627,
+        "log2fc_rep2": -0.3255,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.8642,
+        "delta_log1p": -0.0508,
+        "pct_hc": 10.28,
+        "mean_cp10k_hc": 0.1645,
+        "z": -2.1644,
+        "p": 0.0304331820579043,
+        "fdr_panel": 0.05579416710615788,
+        "fdr_genom": 0.09760369795258898,
+        "log2fc_rep1": -1.2552,
+        "log2fc_rep2": -0.6433,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.4376,
+        "delta_log1p": 0.0152,
+        "pct_sc_dmso": 3.97,
+        "mean_cp10k_sc_dmso": 0.0882,
+        "p": 0.21959502055000002,
+        "fdr_panel": 0.2787167568519231
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 9.66,
+        "mean_cp10k_hc_dmso": 0.1438
+      }
+    },
+    {
+      "gen": "Sox2",
+      "kallor": [
+        "motifs",
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "SOX2"
+      ],
+      "familjer": [
+        "Kärna",
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": false,
+      "p_perm": 0.021956,
+      "tdc_vs_sc": {
+        "log2fc": -0.4801,
+        "delta_log1p": -0.1572,
+        "pct_tdc": 40.29,
+        "pct_sc": 48.41,
+        "mean_cp10k_tdc": 1.3339,
+        "mean_cp10k_sc": 1.8645,
+        "z": -2.2222,
+        "p": 0.026270119645757876,
+        "fdr_panel": 0.04816188601722277,
+        "fdr_genom": 0.16062049644030968,
+        "log2fc_rep1": -0.5928,
+        "log2fc_rep2": -0.2794,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 1.4609,
+        "delta_log1p": 0.3228,
+        "pct_hc": 22.21,
+        "mean_cp10k_hc": 0.4782,
+        "z": 5.5843,
+        "p": 2.3463384142002456e-08,
+        "fdr_panel": 1.290486127810135e-07,
+        "fdr_genom": 3.632706094442828e-07,
+        "log2fc_rep1": 1.7788,
+        "log2fc_rep2": 1.1939,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.6103,
+        "delta_log1p": -0.3486,
+        "pct_sc_dmso": 70.15,
+        "mean_cp10k_sc_dmso": 2.8515,
+        "p": 7.133736573612035e-24,
+        "fdr_panel": 7.847110230973239e-23
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 21.43,
+        "mean_cp10k_hc_dmso": 0.3566
+      }
+    },
+    {
+      "gen": "Jun",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "FOS::JUN"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -0.4977,
+        "delta_log1p": -0.3404,
+        "pct_tdc": 59.71,
+        "pct_sc": 76.41,
+        "mean_cp10k_tdc": 3.0893,
+        "mean_cp10k_sc": 4.3659,
+        "z": -4.1078,
+        "p": 3.994760533734536e-05,
+        "fdr_panel": 0.0001198428160120361,
+        "fdr_genom": 0.0007625123514195254,
+        "log2fc_rep1": -0.8183,
+        "log2fc_rep2": -0.3825,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.9968,
+        "delta_log1p": 0.3594,
+        "pct_hc": 51.12,
+        "mean_cp10k_hc": 1.5431,
+        "z": 4.781,
+        "p": 1.7443076220863754e-06,
+        "fdr_panel": 7.195268941106299e-06,
+        "fdr_genom": 1.9974133868342205e-05,
+        "log2fc_rep1": 2.1198,
+        "log2fc_rep2": 0.8651,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.4421,
+        "delta_log1p": 0.2646,
+        "pct_sc_dmso": 68.79,
+        "mean_cp10k_sc_dmso": 3.211,
+        "p": 1.3523006352115855e-15,
+        "fdr_panel": 1.115648024049558e-14
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 20.59,
+        "mean_cp10k_hc_dmso": 0.4586
+      }
+    },
+    {
+      "gen": "Hey1",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "HEY1"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": false,
+      "p_perm": 0.0998,
+      "tdc_vs_sc": {
+        "log2fc": -0.6076,
+        "delta_log1p": -0.0451,
+        "pct_tdc": 5.04,
+        "pct_sc": 9.44,
+        "mean_cp10k_tdc": 0.1573,
+        "mean_cp10k_sc": 0.2448,
+        "z": -1.6568,
+        "p": 0.0975554717476863,
+        "fdr_panel": 0.14633320762152946,
+        "fdr_genom": 0.34451937209827915,
+        "log2fc_rep1": -0.1306,
+        "log2fc_rep2": -1.2446,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 1.7083,
+        "delta_log1p": 0.0473,
+        "pct_hc": 2.24,
+        "mean_cp10k_hc": 0.0412,
+        "z": 1.9046,
+        "p": 0.05682697591578641,
+        "fdr_panel": 0.09376451026104757,
+        "fdr_genom": 0.1549790106424168,
+        "log2fc_rep1": 4.7903,
+        "log2fc_rep2": 0.3385,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -2.3647,
+        "delta_log1p": -0.4579,
+        "pct_sc_dmso": 44.27,
+        "mean_cp10k_sc_dmso": 1.3026,
+        "p": 1.2487268398966511e-91,
+        "fdr_panel": 2.0603992858294743e-90
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 4.2,
+        "mean_cp10k_hc_dmso": 0.0516
+      }
+    },
+    {
+      "gen": "Nr1d1",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NR1D1"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.644711,
+      "tdc_vs_sc": {
+        "log2fc": -0.6471,
+        "delta_log1p": -0.0042,
+        "pct_tdc": 0.72,
+        "pct_sc": 0.86,
+        "mean_cp10k_tdc": 0.0085,
+        "mean_cp10k_sc": 0.0189,
+        "z": -0.1785,
+        "p": 0.8583168679919965,
+        "fdr_panel": 0.8851392701167463,
+        "fdr_genom": null,
+        "log2fc_rep1": 0.0053,
+        "log2fc_rep2": -1.465,
+        "rep_konsistent": false
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.2981,
+        "delta_log1p": -0.0016,
+        "pct_hc": 0.75,
+        "mean_cp10k_hc": 0.0127,
+        "z": -0.0335,
+        "p": 0.9732578207026799,
+        "fdr_panel": 0.9732578207026799,
+        "fdr_genom": null,
+        "log2fc_rep1": 1.0663,
+        "log2fc_rep2": -1.422,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.1199,
+        "delta_log1p": -0.0021,
+        "pct_sc_dmso": 1.14,
+        "mean_cp10k_sc_dmso": 0.0214,
+        "p": 0.4986979903564802,
+        "fdr_panel": 0.5674839200608224
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 0.42,
+        "mean_cp10k_hc_dmso": 0.0043
+      }
+    },
+    {
+      "gen": "Junb",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "FOSL2::JUNB",
+        "JUNB"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -0.6792,
+        "delta_log1p": -0.3128,
+        "pct_tdc": 51.08,
+        "pct_sc": 64.95,
+        "mean_cp10k_tdc": 2.0451,
+        "mean_cp10k_sc": 3.2807,
+        "z": -3.9907,
+        "p": 6.587917570942864e-05,
+        "fdr_panel": 0.00018116773320092877,
+        "fdr_genom": 0.0011963395449278288,
+        "log2fc_rep1": -0.9708,
+        "log2fc_rep2": -0.5054,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.1665,
+        "delta_log1p": -0.0293,
+        "pct_hc": 61.25,
+        "mean_cp10k_hc": 1.8211,
+        "z": -0.4042,
+        "p": 0.6860778099438638,
+        "fdr_panel": 0.7546855909382503,
+        "fdr_genom": 0.7998180247338589,
+        "log2fc_rep1": 0.468,
+        "log2fc_rep2": 0.1105,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.1808,
+        "delta_log1p": 0.0653,
+        "pct_sc_dmso": 64.93,
+        "mean_cp10k_sc_dmso": 2.8932,
+        "p": 0.04855797935658649,
+        "fdr_panel": 0.08433754309301865
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 46.22,
+        "mean_cp10k_hc_dmso": 0.974
+      }
+    },
+    {
+      "gen": "Tbx2",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "TBX2"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.041916,
+      "tdc_vs_sc": {
+        "log2fc": -0.702,
+        "delta_log1p": -0.1243,
+        "pct_tdc": 16.55,
+        "pct_sc": 24.02,
+        "mean_cp10k_tdc": 0.6109,
+        "mean_cp10k_sc": 1.0002,
+        "z": -2.0345,
+        "p": 0.041904212264349594,
+        "fdr_panel": 0.07278100024860719,
+        "fdr_genom": 0.21351735518800813,
+        "log2fc_rep1": -1.5242,
+        "log2fc_rep2": -0.1451,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.487,
+        "delta_log1p": 0.0326,
+        "pct_hc": 18.48,
+        "mean_cp10k_hc": 0.433,
+        "z": -0.1111,
+        "p": 0.911513849372969,
+        "fdr_panel": 0.9703211944938056,
+        "fdr_genom": 0.9489531111432622,
+        "log2fc_rep1": 0.0515,
+        "log2fc_rep2": 0.7199,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.1741,
+        "delta_log1p": -0.0491,
+        "pct_sc_dmso": 27.24,
+        "mean_cp10k_sc_dmso": 1.1297,
+        "p": 0.08791945925505353,
+        "fdr_panel": 0.13686042987948766
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 20.17,
+        "mean_cp10k_hc_dmso": 0.3952
+      }
+    },
+    {
+      "gen": "Thra",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "THRA"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.003992,
+      "tdc_vs_sc": {
+        "log2fc": -0.8075,
+        "delta_log1p": -0.1574,
+        "pct_tdc": 12.95,
+        "pct_sc": 26.96,
+        "mean_cp10k_tdc": 0.4105,
+        "mean_cp10k_sc": 0.726,
+        "z": -3.3481,
+        "p": 0.0008135684300325616,
+        "fdr_panel": 0.001917697013648181,
+        "fdr_genom": 0.010860504688354013,
+        "log2fc_rep1": -1.4581,
+        "log2fc_rep2": -0.5135,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.7109,
+        "delta_log1p": -0.1798,
+        "pct_hc": 33.38,
+        "mean_cp10k_hc": 0.6783,
+        "z": -4.1447,
+        "p": 3.4020092424321176e-05,
+        "fdr_panel": 0.00011226630500025988,
+        "fdr_genom": 0.0003026709779030673,
+        "log2fc_rep1": -1.3919,
+        "log2fc_rep2": -0.3822,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.2265,
+        "delta_log1p": 0.0352,
+        "pct_sc_dmso": 24.97,
+        "mean_cp10k_sc_dmso": 0.6191,
+        "p": 0.20629144818848577,
+        "fdr_panel": 0.2787167568519231
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 33.61,
+        "mean_cp10k_hc_dmso": 0.5724
+      }
+    },
+    {
+      "gen": "Rarb",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RARB"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "OFORANDRAD",
+      "konverteringsspecifik": true,
+      "p_perm": 0.107784,
+      "tdc_vs_sc": {
+        "log2fc": -0.824,
+        "delta_log1p": -0.084,
+        "pct_tdc": 10.79,
+        "pct_sc": 15.75,
+        "mean_cp10k_tdc": 0.291,
+        "mean_cp10k_sc": 0.5229,
+        "z": -1.6763,
+        "p": 0.09367372409365184,
+        "fdr_panel": 0.14633320762152946,
+        "fdr_genom": 0.33760557230882093,
+        "log2fc_rep1": -0.9475,
+        "log2fc_rep2": -0.8285,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.0882,
+        "delta_log1p": 0.0032,
+        "pct_hc": 11.18,
+        "mean_cp10k_hc": 0.2732,
+        "z": -0.0726,
+        "p": 0.9420935975367701,
+        "fdr_panel": 0.9715340224597941,
+        "fdr_genom": 0.9669539593671747,
+        "log2fc_rep1": 0.3489,
+        "log2fc_rep2": 0.12,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.7059,
+        "delta_log1p": -0.1408,
+        "pct_sc_dmso": 26.45,
+        "mean_cp10k_sc_dmso": 0.8593,
+        "p": 3.382876189869449e-10,
+        "fdr_panel": 1.5947844895098832e-09
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 7.56,
+        "mean_cp10k_hc_dmso": 0.1772
+      }
+    },
+    {
+      "gen": "Sox9",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "SOX9"
+      ],
+      "familjer": [
+        "Mogen SC / Ref"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -1.5189,
+        "delta_log1p": -0.6075,
+        "pct_tdc": 28.78,
+        "pct_sc": 63.48,
+        "mean_cp10k_tdc": 1.0011,
+        "mean_cp10k_sc": 2.8876,
+        "z": -7.7765,
+        "p": 7.456531492755433e-15,
+        "fdr_panel": 6.151638481523232e-14,
+        "fdr_genom": 5.349602200024144e-13,
+        "log2fc_rep1": -1.3842,
+        "log2fc_rep2": -1.6211,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.4589,
+        "delta_log1p": 0.0615,
+        "pct_hc": 29.36,
+        "mean_cp10k_hc": 0.7256,
+        "z": 0.5419,
+        "p": 0.5878906154265915,
+        "fdr_panel": 0.6928710824670543,
+        "fdr_genom": 0.7262808541895794,
+        "log2fc_rep1": 1.7873,
+        "log2fc_rep2": -0.0313,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.1996,
+        "delta_log1p": -0.1347,
+        "pct_sc_dmso": 71.06,
+        "mean_cp10k_sc_dmso": 3.3175,
+        "p": 0.00020213374884902856,
+        "fdr_panel": 0.00047645812228699593
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 18.91,
+        "mean_cp10k_hc_dmso": 0.3134
+      }
+    },
+    {
+      "gen": "Rorb",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RORB"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -1.5837,
+        "delta_log1p": -0.5648,
+        "pct_tdc": 27.34,
+        "pct_sc": 55.09,
+        "mean_cp10k_tdc": 1.1541,
+        "mean_cp10k_sc": 3.4792,
+        "z": -6.457,
+        "p": 1.0682347520071259e-10,
+        "fdr_panel": 5.035963830890736e-10,
+        "fdr_genom": 5.291758819126456e-09,
+        "log2fc_rep1": -1.7029,
+        "log2fc_rep2": -1.4768,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 2.3731,
+        "delta_log1p": 0.3142,
+        "pct_hc": 8.79,
+        "mean_cp10k_hc": 0.2147,
+        "z": 6.4707,
+        "p": 9.757917415745848e-11,
+        "fdr_panel": 6.440225494392259e-10,
+        "fdr_genom": 2.019077925327787e-09,
+        "log2fc_rep1": 2.7438,
+        "log2fc_rep2": 2.2118,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": 0.0751,
+        "delta_log1p": -0.0067,
+        "pct_sc_dmso": 57.78,
+        "mean_cp10k_sc_dmso": 3.3022,
+        "p": 0.749149553483747,
+        "fdr_panel": 0.7974817827407629
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 6.72,
+        "mean_cp10k_hc_dmso": 0.1272
+      }
+    },
+    {
+      "gen": "Ikzf2",
+      "kallor": [
+        "motifs"
+      ],
+      "motivposter": [
+        "IKZF2"
+      ],
+      "familjer": [
+        "Kärna"
+      ],
+      "ar_mogen_kandidat": false,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -1.6995,
+        "delta_log1p": -0.2648,
+        "pct_tdc": 13.67,
+        "pct_sc": 29.72,
+        "mean_cp10k_tdc": 0.3263,
+        "mean_cp10k_sc": 1.0821,
+        "z": -4.3032,
+        "p": 1.6834346097218835e-05,
+        "fdr_panel": 5.555334212082215e-05,
+        "fdr_genom": 0.0003517581299281135,
+        "log2fc_rep1": -1.8576,
+        "log2fc_rep2": -1.5187,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": 0.4315,
+        "delta_log1p": 0.0292,
+        "pct_hc": 12.67,
+        "mean_cp10k_hc": 0.2393,
+        "z": 0.4567,
+        "p": 0.647870724206244,
+        "fdr_panel": 0.7372322034071053,
+        "fdr_genom": 0.7714674457183972,
+        "log2fc_rep1": 0.9829,
+        "log2fc_rep2": 0.1653,
+        "rep_konsistent": true
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.4193,
+        "delta_log1p": -0.1467,
+        "pct_sc_dmso": 40.64,
+        "mean_cp10k_sc_dmso": 1.4504,
+        "p": 3.080352419771568e-07,
+        "fdr_panel": 8.470969154371812e-07
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 8.4,
+        "mean_cp10k_hc_dmso": 0.1649
+      }
+    },
+    {
+      "gen": "Nr4a1",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "NR4A1"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -1.7461,
+        "delta_log1p": -0.4922,
+        "pct_tdc": 20.14,
+        "pct_sc": 49.88,
+        "mean_cp10k_tdc": 0.5969,
+        "mean_cp10k_sc": 2.0258,
+        "z": -6.8986,
+        "p": 5.251427035479075e-12,
+        "fdr_panel": 2.8882848695134913e-11,
+        "fdr_genom": 2.9416070517198944e-10,
+        "log2fc_rep1": -1.4997,
+        "log2fc_rep2": -1.9175,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.0196,
+        "delta_log1p": -0.0351,
+        "pct_hc": 26.38,
+        "mean_cp10k_hc": 0.6051,
+        "z": -1.1267,
+        "p": 0.2598617717088054,
+        "fdr_panel": 0.37284515071263385,
+        "fdr_genom": 0.4251154154696367,
+        "log2fc_rep1": 1.7334,
+        "log2fc_rep2": -0.4549,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.1882,
+        "delta_log1p": -0.1343,
+        "pct_sc_dmso": 61.07,
+        "mean_cp10k_sc_dmso": 2.3094,
+        "p": 0.00011947533118308182,
+        "fdr_panel": 0.00030328353300320765
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 13.87,
+        "mean_cp10k_hc_dmso": 0.2951
+      }
+    },
+    {
+      "gen": "Atf3",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "ATF3"
+      ],
+      "familjer": [
+        "AP-1 / bZIP"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -1.8235,
+        "delta_log1p": -0.1729,
+        "pct_tdc": 6.47,
+        "pct_sc": 18.2,
+        "mean_cp10k_tdc": 0.1651,
+        "mean_cp10k_sc": 0.6096,
+        "z": -3.5683,
+        "p": 0.00035937041340015175,
+        "fdr_panel": 0.0009122479724773082,
+        "fdr_genom": 0.005313574315492193,
+        "log2fc_rep1": -2.3822,
+        "log2fc_rep2": -1.726,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.0575,
+        "delta_log1p": -0.0062,
+        "pct_hc": 8.05,
+        "mean_cp10k_hc": 0.1722,
+        "z": -0.5476,
+        "p": 0.5839420522283183,
+        "fdr_panel": 0.6928710824670543,
+        "fdr_genom": 0.7231811230902055,
+        "log2fc_rep1": 1.2615,
+        "log2fc_rep2": -0.0737,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.237,
+        "delta_log1p": -0.0425,
+        "pct_sc_dmso": 21.45,
+        "mean_cp10k_sc_dmso": 0.7202,
+        "p": 0.06667696264663149,
+        "fdr_panel": 0.11001698836694196
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 2.52,
+        "mean_cp10k_hc_dmso": 0.0429
+      }
+    },
+    {
+      "gen": "Rora",
+      "kallor": [
+        "motifs_mogen"
+      ],
+      "motivposter": [
+        "RORA"
+      ],
+      "familjer": [
+        "Nukleär receptor"
+      ],
+      "ar_mogen_kandidat": true,
+      "klass": "TF_STANG",
+      "konverteringsspecifik": true,
+      "p_perm": 0.001996,
+      "tdc_vs_sc": {
+        "log2fc": -2.2989,
+        "delta_log1p": -1.1745,
+        "pct_tdc": 33.09,
+        "pct_sc": 82.17,
+        "mean_cp10k_tdc": 1.3487,
+        "mean_cp10k_sc": 6.676,
+        "z": -12.4455,
+        "p": 1.480163129783803e-35,
+        "fdr_panel": 2.442269164143275e-34,
+        "fdr_genom": 4.145595350417559e-33,
+        "log2fc_rep1": -2.7436,
+        "log2fc_rep2": -1.9657,
+        "rep_konsistent": true
+      },
+      "tdc_vs_hc": {
+        "log2fc": -0.0816,
+        "delta_log1p": -0.0779,
+        "pct_hc": 43.82,
+        "mean_cp10k_hc": 1.4278,
+        "z": -1.4156,
+        "p": 0.1569034563117257,
+        "fdr_panel": 0.23535518446758855,
+        "fdr_genom": 0.31070708808567,
+        "log2fc_rep1": 0.1489,
+        "log2fc_rep2": -0.1254,
+        "rep_konsistent": false
+      },
+      "sc_compe_vs_dmso": {
+        "log2fc": -0.3245,
+        "delta_log1p": -0.2561,
+        "pct_sc_dmso": 88.99,
+        "mean_cp10k_sc_dmso": 8.3627,
+        "p": 2.215023829370246e-12,
+        "fdr_panel": 1.4619157273843623e-11
+      },
+      "hc_dmso_deskriptiv": {
+        "pct_hc_dmso": 45.8,
+        "mean_cp10k_hc_dmso": 1.1876
+      }
+    }
+  ],
+  "projekt_motivposter": [
+    {
+      "motiv": "ATOH1",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA1467.3",
+      "delgener": [
+        "Atoh1"
+      ],
+      "delgen_klasser": {
+        "Atoh1": "TF_TILL_HC"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Atoh1": 2.7162
+      }
+    },
+    {
+      "motiv": "POU4F3",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA0791.2",
+      "delgener": [
+        "Pou4f3"
+      ],
+      "delgen_klasser": {
+        "Pou4f3": "TF_TILL_HC"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Pou4f3": 3.9605
+      }
+    },
+    {
+      "motiv": "GFI1",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA0038.3",
+      "delgener": [
+        "Gfi1"
+      ],
+      "delgen_klasser": {
+        "Gfi1": "TF_TILL_HC"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Gfi1": 2.1397
+      }
+    },
+    {
+      "motiv": "SOX2",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA0143.5",
+      "delgener": [
+        "Sox2"
+      ],
+      "delgen_klasser": {
+        "Sox2": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Sox2": -0.4801
+      }
+    },
+    {
+      "motiv": "HES1",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA1099.3",
+      "delgener": [
+        "Hes1"
+      ],
+      "delgen_klasser": {
+        "Hes1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Hes1": 0.2987
+      }
+    },
+    {
+      "motiv": "HEY1",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA0823.1",
+      "delgener": [
+        "Hey1"
+      ],
+      "delgen_klasser": {
+        "Hey1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Hey1": -0.6076
+      }
+    },
+    {
+      "motiv": "IKZF2",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA2326.1",
+      "delgener": [
+        "Ikzf2"
+      ],
+      "delgen_klasser": {
+        "Ikzf2": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Ikzf2": -1.6995
+      }
+    },
+    {
+      "motiv": "TBX2",
+      "kalla": "motifs",
+      "familj": "Kärna",
+      "chosen": "MA0688.2",
+      "delgener": [
+        "Tbx2"
+      ],
+      "delgen_klasser": {
+        "Tbx2": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Tbx2": -0.702
+      }
+    },
+    {
+      "motiv": "THRB",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1576.2",
+      "delgener": [
+        "Thrb"
+      ],
+      "delgen_klasser": {
+        "Thrb": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Thrb": -0.208
+      }
+    },
+    {
+      "motiv": "THRA",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1969.2",
+      "delgener": [
+        "Thra"
+      ],
+      "delgen_klasser": {
+        "Thra": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Thra": -0.8075
+      }
+    },
+    {
+      "motiv": "RORA",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA0072.2",
+      "delgener": [
+        "Rora"
+      ],
+      "delgen_klasser": {
+        "Rora": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rora": -2.2989
+      }
+    },
+    {
+      "motiv": "RORB",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1150.2",
+      "delgener": [
+        "Rorb"
+      ],
+      "delgen_klasser": {
+        "Rorb": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rorb": -1.5837
+      }
+    },
+    {
+      "motiv": "ESRRB",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA0141.4",
+      "delgener": [
+        "Esrrb"
+      ],
+      "delgen_klasser": {
+        "Esrrb": "TF_UNIK"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Esrrb": 1.4296
+      }
+    },
+    {
+      "motiv": "ESRRA",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA0592.4",
+      "delgener": [
+        "Esrra"
+      ],
+      "delgen_klasser": {
+        "Esrra": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Esrra": -0.4721
+      }
+    },
+    {
+      "motiv": "NR2F1",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1538.1",
+      "delgener": [
+        "Nr2f1"
+      ],
+      "delgen_klasser": {
+        "Nr2f1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nr2f1": 0.2189
+      }
+    },
+    {
+      "motiv": "NR2F2",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1111.2",
+      "delgener": [
+        "Nr2f2"
+      ],
+      "delgen_klasser": {
+        "Nr2f2": "TF_UNIK"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nr2f2": 0.4367
+      }
+    },
+    {
+      "motiv": "RXRA",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA0512.2",
+      "delgener": [
+        "Rxra"
+      ],
+      "delgen_klasser": {
+        "Rxra": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rxra": 0.3978
+      }
+    },
+    {
+      "motiv": "RARA",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA0730.1",
+      "delgener": [
+        "Rara"
+      ],
+      "delgen_klasser": {
+        "Rara": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rara": 0.2685
+      }
+    },
+    {
+      "motiv": "RARB",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1552.2",
+      "delgener": [
+        "Rarb"
+      ],
+      "delgen_klasser": {
+        "Rarb": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rarb": -0.824
+      }
+    },
+    {
+      "motiv": "NR1D1",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1531.2",
+      "delgener": [
+        "Nr1d1"
+      ],
+      "delgen_klasser": {
+        "Nr1d1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nr1d1": -0.6471
+      }
+    },
+    {
+      "motiv": "NR4A1",
+      "kalla": "motifs_mogen",
+      "familj": "Nukleär receptor",
+      "chosen": "MA1112.3",
+      "delgener": [
+        "Nr4a1"
+      ],
+      "delgen_klasser": {
+        "Nr4a1": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nr4a1": -1.7461
+      }
+    },
+    {
+      "motiv": "FOS::JUN",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1126.2",
+      "delgener": [
+        "Fos",
+        "Jun"
+      ],
+      "delgen_klasser": {
+        "Fos": "OFORANDRAD",
+        "Jun": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Fos": -0.2242,
+        "Jun": -0.4977
+      }
+    },
+    {
+      "motiv": "FOSL2::JUNB",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1139.2",
+      "delgener": [
+        "Fosl2",
+        "Junb"
+      ],
+      "delgen_klasser": {
+        "Fosl2": "OFORANDRAD",
+        "Junb": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Fosl2": -0.2962,
+        "Junb": -0.6792
+      }
+    },
+    {
+      "motiv": "JUNB",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1140.3",
+      "delgener": [
+        "Junb"
+      ],
+      "delgen_klasser": {
+        "Junb": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Junb": -0.6792
+      }
+    },
+    {
+      "motiv": "FOS",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1951.2",
+      "delgener": [
+        "Fos"
+      ],
+      "delgen_klasser": {
+        "Fos": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Fos": -0.2242
+      }
+    },
+    {
+      "motiv": "ATF3",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1988.2",
+      "delgener": [
+        "Atf3"
+      ],
+      "delgen_klasser": {
+        "Atf3": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Atf3": -1.8235
+      }
+    },
+    {
+      "motiv": "BACH2",
+      "kalla": "motifs_mogen",
+      "familj": "AP-1 / bZIP",
+      "chosen": "MA1470.2",
+      "delgener": [
+        "Bach2"
+      ],
+      "delgen_klasser": {
+        "Bach2": "TF_TILL_HC"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Bach2": 1.3543
+      }
+    },
+    {
+      "motiv": "RFX1",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0509.3",
+      "delgener": [
+        "Rfx1"
+      ],
+      "delgen_klasser": {
+        "Rfx1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rfx1": -0.2989
+      }
+    },
+    {
+      "motiv": "RFX3",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0798.3",
+      "delgener": [
+        "Rfx3"
+      ],
+      "delgen_klasser": {
+        "Rfx3": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Rfx3": -0.1304
+      }
+    },
+    {
+      "motiv": "NFIB",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA1643.2",
+      "delgener": [
+        "Nfib"
+      ],
+      "delgen_klasser": {
+        "Nfib": "TF_UNIK"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nfib": 0.5296
+      }
+    },
+    {
+      "motiv": "NFIX",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA1528.2",
+      "delgener": [
+        "Nfix"
+      ],
+      "delgen_klasser": {
+        "Nfix": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Nfix": -0.1709
+      }
+    },
+    {
+      "motiv": "SOX9",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0077.2",
+      "delgener": [
+        "Sox9"
+      ],
+      "delgen_klasser": {
+        "Sox9": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Sox9": -1.5189
+      }
+    },
+    {
+      "motiv": "PROX1",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0794.1",
+      "delgener": [
+        "Prox1"
+      ],
+      "delgen_klasser": {
+        "Prox1": "OFORANDRAD"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Prox1": 0.0323
+      }
+    },
+    {
+      "motiv": "SOX2",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0143.5",
+      "delgener": [
+        "Sox2"
+      ],
+      "delgen_klasser": {
+        "Sox2": "TF_STANG"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Sox2": -0.4801
+      }
+    },
+    {
+      "motiv": "GFI1",
+      "kalla": "motifs_mogen",
+      "familj": "Mogen SC / Ref",
+      "chosen": "MA0038.3",
+      "delgener": [
+        "Gfi1"
+      ],
+      "delgen_klasser": {
+        "Gfi1": "TF_TILL_HC"
+      },
+      "delgen_log2fc_tdc_sc": {
+        "Gfi1": 2.1397
+      }
+    }
+  ],
+  "ovinklad_topp30": {
+    "n_sig_kons_upp": 680,
+    "n_sig_kons_ned": 824,
+    "n_sig_kons_transient_unik": 251,
+    "upp": [
+      {
+        "gen": "Tmem255b",
+        "log2fc": 5.6346,
+        "delta_log1p": 0.9984,
+        "pct_tdc": 55.4,
+        "pct_sc": 2.27,
+        "fdr_genom": 7.362756047266819e-133,
+        "log2fc_rep1": 6.583,
+        "log2fc_rep2": 5.0522,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.7049,
+        "tdc_vs_hc_fdr_genom": 9.770506528534113e-12,
+        "pct_hc": 94.78
+      },
+      {
+        "gen": "Fstl4",
+        "log2fc": 5.5743,
+        "delta_log1p": 0.4559,
+        "pct_tdc": 30.22,
+        "pct_sc": 0.67,
+        "fdr_genom": 4.366448979541893e-83,
+        "log2fc_rep1": 5.7379,
+        "log2fc_rep2": 5.4687,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.9187,
+        "tdc_vs_hc_fdr_genom": 1.269565280830225e-31,
+        "pct_hc": 88.08
+      },
+      {
+        "gen": "Srrm4",
+        "log2fc": 5.3896,
+        "delta_log1p": 1.3217,
+        "pct_tdc": 70.5,
+        "pct_sc": 3.25,
+        "fdr_genom": 6.592958079168632e-165,
+        "log2fc_rep1": 5.9377,
+        "log2fc_rep2": 5.05,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.0248,
+        "tdc_vs_hc_fdr_genom": 0.12509381914481388,
+        "pct_hc": 92.1
+      },
+      {
+        "gen": "Fam78b",
+        "log2fc": 5.1401,
+        "delta_log1p": 0.8832,
+        "pct_tdc": 56.83,
+        "pct_sc": 2.76,
+        "fdr_genom": 3.3383704003663255e-127,
+        "log2fc_rep1": 5.6979,
+        "log2fc_rep2": 4.6221,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.1109,
+        "tdc_vs_hc_fdr_genom": 0.10579015894440354,
+        "pct_hc": 76.01
+      },
+      {
+        "gen": "Dll3",
+        "log2fc": 5.1076,
+        "delta_log1p": 0.3203,
+        "pct_tdc": 21.58,
+        "pct_sc": 0.55,
+        "fdr_genom": 1.29647293792912e-56,
+        "log2fc_rep1": 5.3967,
+        "log2fc_rep2": 4.9434,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.2132,
+        "tdc_vs_hc_fdr_genom": 0.23812599039200294,
+        "pct_hc": 33.08
+      },
+      {
+        "gen": "Gas6",
+        "log2fc": 5.0709,
+        "delta_log1p": 0.6994,
+        "pct_tdc": 44.6,
+        "pct_sc": 1.9,
+        "fdr_genom": 6.503761653992104e-103,
+        "log2fc_rep1": 5.7773,
+        "log2fc_rep2": 4.7246,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.5587,
+        "tdc_vs_hc_fdr_genom": 1.2443327957960855e-07,
+        "pct_hc": 82.56
+      },
+      {
+        "gen": "Gm30094",
+        "log2fc": 5.0467,
+        "delta_log1p": 0.4405,
+        "pct_tdc": 33.09,
+        "pct_sc": 0.92,
+        "fdr_genom": 4.87088315892898e-86,
+        "log2fc_rep1": 5.2093,
+        "log2fc_rep2": 4.9378,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.9298,
+        "tdc_vs_hc_fdr_genom": 4.0593198027204927e-07,
+        "pct_hc": 61.85
+      },
+      {
+        "gen": "Dpp6",
+        "log2fc": 5.0352,
+        "delta_log1p": 0.3157,
+        "pct_tdc": 17.99,
+        "pct_sc": 0.86,
+        "fdr_genom": 1.6041258010417017e-37,
+        "log2fc_rep1": 6.2209,
+        "log2fc_rep2": 4.659,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.3369,
+        "tdc_vs_hc_fdr_genom": 2.926823691149624e-41,
+        "pct_hc": 90.46
+      },
+      {
+        "gen": "Dlk2",
+        "log2fc": 4.9437,
+        "delta_log1p": 1.2661,
+        "pct_tdc": 70.5,
+        "pct_sc": 4.78,
+        "fdr_genom": 2.8513736881912207e-140,
+        "log2fc_rep1": 5.795,
+        "log2fc_rep2": 4.3847,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.8477,
+        "tdc_vs_hc_fdr_genom": 0.00024911652269750997,
+        "pct_hc": 71.98
+      },
+      {
+        "gen": "Ush2a",
+        "log2fc": 4.9217,
+        "delta_log1p": 1.2672,
+        "pct_tdc": 61.87,
+        "pct_sc": 5.21,
+        "fdr_genom": 8.359332950029352e-108,
+        "log2fc_rep1": 5.9315,
+        "log2fc_rep2": 4.4743,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.7183,
+        "tdc_vs_hc_fdr_genom": 1.547504861975529e-63,
+        "pct_hc": 100.0
+      },
+      {
+        "gen": "Srrm4os",
+        "log2fc": 4.8777,
+        "delta_log1p": 0.2997,
+        "pct_tdc": 22.3,
+        "pct_sc": 0.55,
+        "fdr_genom": 7.005913938739647e-59,
+        "log2fc_rep1": 5.9183,
+        "log2fc_rep2": 4.3105,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.0544,
+        "tdc_vs_hc_fdr_genom": 0.21921643099439128,
+        "pct_hc": 33.23
+      },
+      {
+        "gen": "Gad2",
+        "log2fc": 4.8739,
+        "delta_log1p": 0.3264,
+        "pct_tdc": 23.02,
+        "pct_sc": 0.61,
+        "fdr_genom": 1.4643427943040386e-59,
+        "log2fc_rep1": 5.1377,
+        "log2fc_rep2": 4.7461,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.8284,
+        "tdc_vs_hc_fdr_genom": 3.083933500137157e-05,
+        "pct_hc": 48.73
+      },
+      {
+        "gen": "Gm27016",
+        "log2fc": 4.7231,
+        "delta_log1p": 0.1415,
+        "pct_tdc": 10.79,
+        "pct_sc": 0.06,
+        "fdr_genom": 3.5828927188055524e-35,
+        "log2fc_rep1": 4.1931,
+        "log2fc_rep2": 4.9153,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.5907,
+        "tdc_vs_hc_fdr_genom": 0.9042867998787115,
+        "pct_hc": 11.03
+      },
+      {
+        "gen": "Casz1",
+        "log2fc": 4.4517,
+        "delta_log1p": 0.9309,
+        "pct_tdc": 58.27,
+        "pct_sc": 4.66,
+        "fdr_genom": 1.0660176320635966e-102,
+        "log2fc_rep1": 5.3636,
+        "log2fc_rep2": 3.8929,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.0089,
+        "tdc_vs_hc_fdr_genom": 1.7099063123496241e-18,
+        "pct_hc": 95.08
+      },
+      {
+        "gen": "Gm2694",
+        "log2fc": 4.3471,
+        "delta_log1p": 0.4132,
+        "pct_tdc": 30.94,
+        "pct_sc": 1.65,
+        "fdr_genom": 1.2330511906212406e-62,
+        "log2fc_rep1": 5.0843,
+        "log2fc_rep2": 3.9514,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.2947,
+        "tdc_vs_hc_fdr_genom": 0.9326036560670502,
+        "pct_hc": 37.26
+      },
+      {
+        "gen": "P2rx3",
+        "log2fc": 4.2102,
+        "delta_log1p": 0.5556,
+        "pct_tdc": 36.69,
+        "pct_sc": 3.19,
+        "fdr_genom": 9.692085357239404e-58,
+        "log2fc_rep1": 4.454,
+        "log2fc_rep2": 4.0267,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.5961,
+        "tdc_vs_hc_fdr_genom": 0.3993035271797448,
+        "pct_hc": 34.72
+      },
+      {
+        "gen": "Grp",
+        "log2fc": 4.1997,
+        "delta_log1p": 0.9899,
+        "pct_tdc": 64.03,
+        "pct_sc": 5.88,
+        "fdr_genom": 1.8284010004865998e-104,
+        "log2fc_rep1": 4.5455,
+        "log2fc_rep2": 3.9882,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.399,
+        "tdc_vs_hc_fdr_genom": 0.18781733023737895,
+        "pct_hc": 61.55
+      },
+      {
+        "gen": "Rtn4rl2",
+        "log2fc": 4.1176,
+        "delta_log1p": 0.1399,
+        "pct_tdc": 10.07,
+        "pct_sc": 0.49,
+        "fdr_genom": 1.087624604509326e-20,
+        "log2fc_rep1": 3.878,
+        "log2fc_rep2": 4.2005,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.1268,
+        "tdc_vs_hc_fdr_genom": 0.08198411513242124,
+        "pct_hc": 19.82
+      },
+      {
+        "gen": "Heg1",
+        "log2fc": 4.1015,
+        "delta_log1p": 0.7838,
+        "pct_tdc": 45.32,
+        "pct_sc": 7.11,
+        "fdr_genom": 1.4533997602334653e-49,
+        "log2fc_rep1": 4.2755,
+        "log2fc_rep2": 3.9684,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.9354,
+        "tdc_vs_hc_fdr_genom": 0.03379573486359364,
+        "pct_hc": 40.24
+      },
+      {
+        "gen": "Sstr2",
+        "log2fc": 4.0788,
+        "delta_log1p": 0.2151,
+        "pct_tdc": 16.55,
+        "pct_sc": 0.98,
+        "fdr_genom": 4.457382352731127e-31,
+        "log2fc_rep1": 4.5532,
+        "log2fc_rep2": 3.6877,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.3957,
+        "tdc_vs_hc_fdr_genom": 0.9077997569035564,
+        "pct_hc": 18.93
+      },
+      {
+        "gen": "Fgf8",
+        "log2fc": 4.0633,
+        "delta_log1p": 0.3003,
+        "pct_tdc": 18.71,
+        "pct_sc": 1.9,
+        "fdr_genom": 2.110843655608114e-25,
+        "log2fc_rep1": 4.334,
+        "log2fc_rep2": 3.8674,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.4578,
+        "tdc_vs_hc_fdr_genom": 0.6906388440554975,
+        "pct_hc": 20.57
+      },
+      {
+        "gen": "Kcnh7",
+        "log2fc": 4.0474,
+        "delta_log1p": 0.4079,
+        "pct_tdc": 24.46,
+        "pct_sc": 2.94,
+        "fdr_genom": 1.7973204622938656e-29,
+        "log2fc_rep1": 3.5981,
+        "log2fc_rep2": 4.2729,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -3.9428,
+        "tdc_vs_hc_fdr_genom": 6.340941600946378e-68,
+        "pct_hc": 99.55
+      },
+      {
+        "gen": "Ccer2",
+        "log2fc": 4.0347,
+        "delta_log1p": 0.5283,
+        "pct_tdc": 27.34,
+        "pct_sc": 9.31,
+        "fdr_genom": 3.1156743191072394e-11,
+        "log2fc_rep1": 4.7641,
+        "log2fc_rep2": 3.6392,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.5833,
+        "tdc_vs_hc_fdr_genom": 1.1578348666898068e-34,
+        "pct_hc": 91.21
+      },
+      {
+        "gen": "Tmem173",
+        "log2fc": 4.0172,
+        "delta_log1p": 0.3692,
+        "pct_tdc": 28.78,
+        "pct_sc": 1.9,
+        "fdr_genom": 5.18582718118104e-52,
+        "log2fc_rep1": 4.615,
+        "log2fc_rep2": 3.6307,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.2075,
+        "tdc_vs_hc_fdr_genom": 0.6138763906658529,
+        "pct_hc": 36.36
+      },
+      {
+        "gen": "Bdnf",
+        "log2fc": 3.9951,
+        "delta_log1p": 0.6236,
+        "pct_tdc": 41.01,
+        "pct_sc": 4.66,
+        "fdr_genom": 2.7875395661706186e-55,
+        "log2fc_rep1": 3.8931,
+        "log2fc_rep2": 4.0921,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.6707,
+        "tdc_vs_hc_fdr_genom": 9.613300355902662e-09,
+        "pct_hc": 80.77
+      },
+      {
+        "gen": "Pou4f3",
+        "log2fc": 3.9605,
+        "delta_log1p": 0.5003,
+        "pct_tdc": 36.69,
+        "pct_sc": 3.19,
+        "fdr_genom": 1.3491861644561677e-57,
+        "log2fc_rep1": 4.5303,
+        "log2fc_rep2": 3.5316,
+        "ar_projekt_tf": true,
+        "tdc_vs_hc_log2fc": -0.5662,
+        "tdc_vs_hc_fdr_genom": 3.577922193927474e-05,
+        "pct_hc": 65.87
+      },
+      {
+        "gen": "Tph1",
+        "log2fc": 3.8717,
+        "delta_log1p": 0.0913,
+        "pct_tdc": 7.19,
+        "pct_sc": 0.25,
+        "fdr_genom": 5.611153385216715e-17,
+        "log2fc_rep1": 3.1384,
+        "log2fc_rep2": 4.3711,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.5475,
+        "tdc_vs_hc_fdr_genom": 6.878014957044729e-07,
+        "pct_hc": 0.6
+      },
+      {
+        "gen": "Slc8a1",
+        "log2fc": 3.8423,
+        "delta_log1p": 1.6919,
+        "pct_tdc": 84.89,
+        "pct_sc": 16.24,
+        "fdr_genom": 2.94355685260671e-96,
+        "log2fc_rep1": 4.3172,
+        "log2fc_rep2": 3.5254,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.0083,
+        "tdc_vs_hc_fdr_genom": 0.5317493808540575,
+        "pct_hc": 88.52
+      },
+      {
+        "gen": "Mgat5b",
+        "log2fc": 3.8205,
+        "delta_log1p": 0.3166,
+        "pct_tdc": 22.3,
+        "pct_sc": 2.39,
+        "fdr_genom": 2.0998755750376476e-29,
+        "log2fc_rep1": 3.1289,
+        "log2fc_rep2": 4.0588,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.862,
+        "tdc_vs_hc_fdr_genom": 1.3228751107850693e-09,
+        "pct_hc": 61.7
+      },
+      {
+        "gen": "Gm16701",
+        "log2fc": 3.7882,
+        "delta_log1p": 0.0662,
+        "pct_tdc": 5.04,
+        "pct_sc": 0.06,
+        "fdr_genom": 3.780021699978271e-15,
+        "log2fc_rep1": 4.4687,
+        "log2fc_rep2": 2.7299,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.26,
+        "tdc_vs_hc_fdr_genom": 0.4865688360630472,
+        "pct_hc": 3.43
+      }
+    ],
+    "ned": [
+      {
+        "gen": "Inhba",
+        "log2fc": -5.8137,
+        "delta_log1p": -0.2273,
+        "pct_tdc": 0.0,
+        "pct_sc": 16.61,
+        "fdr_genom": 6.554711980719964e-06,
+        "log2fc_rep1": -6.3191,
+        "log2fc_rep2": -5.2171,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.028,
+        "tdc_vs_hc_fdr_genom": 0.248177260486826,
+        "pct_hc": 1.79
+      },
+      {
+        "gen": "Ace",
+        "log2fc": -5.0547,
+        "delta_log1p": -0.1515,
+        "pct_tdc": 0.0,
+        "pct_sc": 12.32,
+        "fdr_genom": 0.0002552837185636774,
+        "log2fc_rep1": -5.371,
+        "log2fc_rep2": -4.7365,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Lgr6",
+        "log2fc": -5.0128,
+        "delta_log1p": -0.1391,
+        "pct_tdc": 0.0,
+        "pct_sc": 10.97,
+        "fdr_genom": 0.000758510538366208,
+        "log2fc_rep1": -5.4328,
+        "log2fc_rep2": -4.5532,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.6422,
+        "tdc_vs_hc_fdr_genom": 0.29691602659764604,
+        "pct_hc": 1.49
+      },
+      {
+        "gen": "Adamts15",
+        "log2fc": -4.94,
+        "delta_log1p": -0.1336,
+        "pct_tdc": 0.0,
+        "pct_sc": 10.42,
+        "fdr_genom": 0.0011804294676799718,
+        "log2fc_rep1": -5.5404,
+        "log2fc_rep2": -4.1624,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.4441,
+        "tdc_vs_hc_fdr_genom": 0.35244132140483864,
+        "pct_hc": 1.19
+      },
+      {
+        "gen": "Ramp3",
+        "log2fc": -4.8112,
+        "delta_log1p": -0.1325,
+        "pct_tdc": 0.0,
+        "pct_sc": 11.15,
+        "fdr_genom": 0.00065918480283735,
+        "log2fc_rep1": -4.7763,
+        "log2fc_rep2": -4.8388,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.836,
+        "tdc_vs_hc_fdr_genom": 0.08058296311817867,
+        "pct_hc": 3.58
+      },
+      {
+        "gen": "Nrip3",
+        "log2fc": -4.8046,
+        "delta_log1p": -0.1164,
+        "pct_tdc": 0.0,
+        "pct_sc": 8.95,
+        "fdr_genom": 0.0036623690608634262,
+        "log2fc_rep1": -4.6683,
+        "log2fc_rep2": -4.9059,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.6732,
+        "tdc_vs_hc_fdr_genom": 0.14296150835648666,
+        "pct_hc": 2.68
+      },
+      {
+        "gen": "Cep41",
+        "log2fc": -4.7959,
+        "delta_log1p": -0.776,
+        "pct_tdc": 3.6,
+        "pct_sc": 43.57,
+        "fdr_genom": 1.6135450110674752e-17,
+        "log2fc_rep1": -4.5089,
+        "log2fc_rep2": -5.0709,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.7905,
+        "tdc_vs_hc_fdr_genom": 0.17660491669052691,
+        "pct_hc": 8.2
+      },
+      {
+        "gen": "Gm16178",
+        "log2fc": -4.6227,
+        "delta_log1p": -0.1083,
+        "pct_tdc": 0.0,
+        "pct_sc": 8.52,
+        "fdr_genom": 0.0051199463978974045,
+        "log2fc_rep1": -4.3394,
+        "log2fc_rep2": -4.8166,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -3.3421,
+        "tdc_vs_hc_fdr_genom": 0.029542761446545846,
+        "pct_hc": 5.07
+      },
+      {
+        "gen": "Lama2",
+        "log2fc": -4.5235,
+        "delta_log1p": -0.6547,
+        "pct_tdc": 5.76,
+        "pct_sc": 34.87,
+        "fdr_genom": 3.8557325833530575e-11,
+        "log2fc_rep1": -4.7121,
+        "log2fc_rep2": -4.2364,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.4713,
+        "tdc_vs_hc_fdr_genom": 0.5870324927849893,
+        "pct_hc": 7.9
+      },
+      {
+        "gen": "P2ry2",
+        "log2fc": -4.4427,
+        "delta_log1p": -0.0988,
+        "pct_tdc": 0.0,
+        "pct_sc": 8.09,
+        "fdr_genom": 0.007058021732482298,
+        "log2fc_rep1": -4.5838,
+        "log2fc_rep2": -4.3177,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Kndc1",
+        "log2fc": -4.4255,
+        "delta_log1p": -0.0889,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.68,
+        "fdr_genom": 0.01985162376113375,
+        "log2fc_rep1": -5.0975,
+        "log2fc_rep2": -3.4851,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -6.0554,
+        "tdc_vs_hc_fdr_genom": 5.558548239683273e-13,
+        "pct_hc": 32.04
+      },
+      {
+        "gen": "Galr1",
+        "log2fc": -4.3127,
+        "delta_log1p": -0.0799,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.7,
+        "fdr_genom": 0.038907268939640305,
+        "log2fc_rep1": -4.6281,
+        "log2fc_rep2": -3.9957,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Emid1",
+        "log2fc": -4.2629,
+        "delta_log1p": -0.4809,
+        "pct_tdc": 2.16,
+        "pct_sc": 36.64,
+        "fdr_genom": 5.627121037299819e-14,
+        "log2fc_rep1": -7.2125,
+        "log2fc_rep2": -3.3348,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.063,
+        "tdc_vs_hc_fdr_genom": 0.6970206137043415,
+        "pct_hc": 3.13
+      },
+      {
+        "gen": "Rph3al",
+        "log2fc": -4.2498,
+        "delta_log1p": -0.0824,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.62,
+        "fdr_genom": 0.0204850509639206,
+        "log2fc_rep1": -3.874,
+        "log2fc_rep2": -4.4949,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -7.2048,
+        "tdc_vs_hc_fdr_genom": 4.2758645867353566e-26,
+        "pct_hc": 53.8
+      },
+      {
+        "gen": "Gad1os",
+        "log2fc": -4.1488,
+        "delta_log1p": -0.0758,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.0,
+        "fdr_genom": 0.03149145481890467,
+        "log2fc_rep1": -4.2626,
+        "log2fc_rep2": -4.0499,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.664,
+        "tdc_vs_hc_fdr_genom": 0.08895779596682116,
+        "pct_hc": 3.43
+      },
+      {
+        "gen": "Gria4",
+        "log2fc": -4.0969,
+        "delta_log1p": -0.4385,
+        "pct_tdc": 2.16,
+        "pct_sc": 26.35,
+        "fdr_genom": 1.3883563625277174e-08,
+        "log2fc_rep1": -5.7328,
+        "log2fc_rep2": -3.0483,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -0.9269,
+        "tdc_vs_hc_fdr_genom": 0.1348415145740753,
+        "pct_hc": 6.56
+      },
+      {
+        "gen": "Rasgef1b",
+        "log2fc": -4.0824,
+        "delta_log1p": -0.2327,
+        "pct_tdc": 1.44,
+        "pct_sc": 17.77,
+        "fdr_genom": 1.6780170230660502e-05,
+        "log2fc_rep1": -6.0613,
+        "log2fc_rep2": -3.3801,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -3.5595,
+        "tdc_vs_hc_fdr_genom": 3.831538318719511e-06,
+        "pct_hc": 19.08
+      },
+      {
+        "gen": "Cpa6",
+        "log2fc": -4.0586,
+        "delta_log1p": -0.703,
+        "pct_tdc": 5.04,
+        "pct_sc": 35.05,
+        "fdr_genom": 2.1868369301526452e-11,
+        "log2fc_rep1": -5.8684,
+        "log2fc_rep2": -3.1975,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.2308,
+        "tdc_vs_hc_fdr_genom": 0.000519692340320878,
+        "pct_hc": 19.52
+      },
+      {
+        "gen": "Aph1c",
+        "log2fc": -4.0382,
+        "delta_log1p": -0.0783,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.92,
+        "fdr_genom": 0.016839132562279712,
+        "log2fc_rep1": -4.2067,
+        "log2fc_rep2": -3.8863,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -3.6809,
+        "tdc_vs_hc_fdr_genom": 0.0061114563071187795,
+        "pct_hc": 7.3
+      },
+      {
+        "gen": "Gm32828",
+        "log2fc": -4.0354,
+        "delta_log1p": -0.069,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.39,
+        "fdr_genom": 0.04781761122621837,
+        "log2fc_rep1": -4.3956,
+        "log2fc_rep2": -3.6603,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Paqr6",
+        "log2fc": -4.0204,
+        "delta_log1p": -0.0698,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.51,
+        "fdr_genom": 0.04366691812152921,
+        "log2fc_rep1": -4.1494,
+        "log2fc_rep2": -3.907,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.3265,
+        "tdc_vs_hc_fdr_genom": 0.386055224296615,
+        "pct_hc": 1.04
+      },
+      {
+        "gen": "Ccdc122",
+        "log2fc": -4.0181,
+        "delta_log1p": -0.0724,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.07,
+        "fdr_genom": 0.030132981049078845,
+        "log2fc_rep1": -4.1726,
+        "log2fc_rep2": -3.88,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.5166,
+        "tdc_vs_hc_fdr_genom": 0.35244132140483864,
+        "pct_hc": 1.19
+      },
+      {
+        "gen": "Gm28153",
+        "log2fc": -4.0115,
+        "delta_log1p": -0.1813,
+        "pct_tdc": 0.72,
+        "pct_sc": 14.77,
+        "fdr_genom": 9.702141092795868e-05,
+        "log2fc_rep1": -5.411,
+        "log2fc_rep2": -3.5067,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -1.8432,
+        "tdc_vs_hc_fdr_genom": 0.11216783951915005,
+        "pct_hc": 4.47
+      },
+      {
+        "gen": "Eva1a",
+        "log2fc": -4.0033,
+        "delta_log1p": -0.2427,
+        "pct_tdc": 1.44,
+        "pct_sc": 20.04,
+        "fdr_genom": 2.20395875039737e-06,
+        "log2fc_rep1": -3.0786,
+        "log2fc_rep2": -5.7727,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.4789,
+        "tdc_vs_hc_fdr_genom": 0.8770006702914626,
+        "pct_hc": 1.19
+      },
+      {
+        "gen": "Bace2",
+        "log2fc": -3.9731,
+        "delta_log1p": -0.1636,
+        "pct_tdc": 0.72,
+        "pct_sc": 13.97,
+        "fdr_genom": 0.00018579152882929514,
+        "log2fc_rep1": -3.3067,
+        "log2fc_rep2": -5.0412,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Smagp",
+        "log2fc": -3.9642,
+        "delta_log1p": -0.0754,
+        "pct_tdc": 0.0,
+        "pct_sc": 6.68,
+        "fdr_genom": 0.01985162376113375,
+        "log2fc_rep1": -4.4206,
+        "log2fc_rep2": -3.4487,
+        "ar_projekt_tf": false
+      },
+      {
+        "gen": "Dync1i1",
+        "log2fc": -3.9619,
+        "delta_log1p": -0.9663,
+        "pct_tdc": 10.07,
+        "pct_sc": 53.86,
+        "fdr_genom": 3.629673327382663e-21,
+        "log2fc_rep1": -3.8826,
+        "log2fc_rep2": -4.0006,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.7745,
+        "tdc_vs_hc_fdr_genom": 0.056888385125497515,
+        "pct_hc": 4.77
+      },
+      {
+        "gen": "Nckipsd",
+        "log2fc": -3.949,
+        "delta_log1p": -0.0686,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.7,
+        "fdr_genom": 0.038907268939640305,
+        "log2fc_rep1": -3.8994,
+        "log2fc_rep2": -3.9878,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -3.2483,
+        "tdc_vs_hc_fdr_genom": 0.029542761446545846,
+        "pct_hc": 5.07
+      },
+      {
+        "gen": "Prdm9",
+        "log2fc": -3.9473,
+        "delta_log1p": -0.0691,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.64,
+        "fdr_genom": 0.04044114740415235,
+        "log2fc_rep1": -4.0487,
+        "log2fc_rep2": -3.86,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": -2.557,
+        "tdc_vs_hc_fdr_genom": 0.14296150835648666,
+        "pct_hc": 2.68
+      },
+      {
+        "gen": "Slc5a10",
+        "log2fc": -3.8911,
+        "delta_log1p": -0.0654,
+        "pct_tdc": 0.0,
+        "pct_sc": 5.33,
+        "fdr_genom": 0.049789098417701474,
+        "log2fc_rep1": -3.6974,
+        "log2fc_rep2": -4.0304,
+        "ar_projekt_tf": false
+      }
+    ],
+    "transient_unik": [
+      {
+        "gen": "Dlk2",
+        "log2fc": 4.9437,
+        "delta_log1p": 1.2661,
+        "pct_tdc": 70.5,
+        "pct_sc": 4.78,
+        "fdr_genom": 2.8513736881912207e-140,
+        "log2fc_rep1": 5.795,
+        "log2fc_rep2": 4.3847,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.8477,
+        "tdc_vs_hc_fdr_genom": 0.00024911652269750997,
+        "pct_hc": 71.98
+      },
+      {
+        "gen": "Heg1",
+        "log2fc": 4.1015,
+        "delta_log1p": 0.7838,
+        "pct_tdc": 45.32,
+        "pct_sc": 7.11,
+        "fdr_genom": 1.4533997602334653e-49,
+        "log2fc_rep1": 4.2755,
+        "log2fc_rep2": 3.9684,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.9354,
+        "tdc_vs_hc_fdr_genom": 0.03379573486359364,
+        "pct_hc": 40.24
+      },
+      {
+        "gen": "Tph1",
+        "log2fc": 3.8717,
+        "delta_log1p": 0.0913,
+        "pct_tdc": 7.19,
+        "pct_sc": 0.25,
+        "fdr_genom": 5.611153385216715e-17,
+        "log2fc_rep1": 3.1384,
+        "log2fc_rep2": 4.3711,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.5475,
+        "tdc_vs_hc_fdr_genom": 6.878014957044729e-07,
+        "pct_hc": 0.6
+      },
+      {
+        "gen": "Thsd7b",
+        "log2fc": 3.7872,
+        "delta_log1p": 3.1173,
+        "pct_tdc": 99.28,
+        "pct_sc": 20.28,
+        "fdr_genom": 1.872441953918164e-120,
+        "log2fc_rep1": 4.5523,
+        "log2fc_rep2": 3.2647,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.2506,
+        "tdc_vs_hc_fdr_genom": 0.0038145373694248113,
+        "pct_hc": 100.0
+      },
+      {
+        "gen": "Miat",
+        "log2fc": 3.6856,
+        "delta_log1p": 1.6647,
+        "pct_tdc": 89.21,
+        "pct_sc": 16.61,
+        "fdr_genom": 1.1109065311189743e-104,
+        "log2fc_rep1": 4.2085,
+        "log2fc_rep2": 3.3958,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.7322,
+        "tdc_vs_hc_fdr_genom": 1.180271364779592e-07,
+        "pct_hc": 92.25
+      },
+      {
+        "gen": "Pdlim1",
+        "log2fc": 3.5493,
+        "delta_log1p": 0.1149,
+        "pct_tdc": 8.63,
+        "pct_sc": 0.55,
+        "fdr_genom": 2.675014289235136e-15,
+        "log2fc_rep1": 3.8784,
+        "log2fc_rep2": 3.255,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.1171,
+        "tdc_vs_hc_fdr_genom": 0.005470947091286024,
+        "pct_hc": 2.83
+      },
+      {
+        "gen": "Nwd2",
+        "log2fc": 3.5033,
+        "delta_log1p": 0.081,
+        "pct_tdc": 5.76,
+        "pct_sc": 0.31,
+        "fdr_genom": 3.0044306239329845e-11,
+        "log2fc_rep1": 3.7181,
+        "log2fc_rep2": 3.3679,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.3357,
+        "tdc_vs_hc_fdr_genom": 0.03651749364956337,
+        "pct_hc": 1.94
+      },
+      {
+        "gen": "Vwa5b2",
+        "log2fc": 3.3491,
+        "delta_log1p": 0.5691,
+        "pct_tdc": 46.04,
+        "pct_sc": 4.9,
+        "fdr_genom": 1.657768709759374e-63,
+        "log2fc_rep1": 3.4199,
+        "log2fc_rep2": 3.2986,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 0.7839,
+        "tdc_vs_hc_fdr_genom": 0.001280782274825276,
+        "pct_hc": 34.87
+      },
+      {
+        "gen": "Zfp503",
+        "log2fc": 3.3466,
+        "delta_log1p": 0.613,
+        "pct_tdc": 44.6,
+        "pct_sc": 5.7,
+        "fdr_genom": 7.00605788338974e-54,
+        "log2fc_rep1": 3.6992,
+        "log2fc_rep2": 3.0871,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.4403,
+        "tdc_vs_hc_fdr_genom": 8.754931058591513e-06,
+        "pct_hc": 29.21
+      },
+      {
+        "gen": "Flrt3",
+        "log2fc": 3.2263,
+        "delta_log1p": 0.5605,
+        "pct_tdc": 39.57,
+        "pct_sc": 8.09,
+        "fdr_genom": 3.241999139751734e-31,
+        "log2fc_rep1": 3.8847,
+        "log2fc_rep2": 2.8256,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.2994,
+        "tdc_vs_hc_fdr_genom": 4.0824983026538455e-21,
+        "pct_hc": 9.54
+      },
+      {
+        "gen": "Eya2",
+        "log2fc": 3.1398,
+        "delta_log1p": 0.7745,
+        "pct_tdc": 55.4,
+        "pct_sc": 10.11,
+        "fdr_genom": 1.1750939735245148e-52,
+        "log2fc_rep1": 3.5943,
+        "log2fc_rep2": 2.829,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.6598,
+        "tdc_vs_hc_fdr_genom": 2.8501735101795878e-24,
+        "pct_hc": 19.08
+      },
+      {
+        "gen": "E2f8",
+        "log2fc": 3.1271,
+        "delta_log1p": 0.044,
+        "pct_tdc": 3.6,
+        "pct_sc": 0.18,
+        "fdr_genom": 3.1988324004926034e-07,
+        "log2fc_rep1": 3.5805,
+        "log2fc_rep2": 2.6419,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.7023,
+        "tdc_vs_hc_fdr_genom": 0.003906473457110552,
+        "pct_hc": 0.45
+      },
+      {
+        "gen": "Dll1",
+        "log2fc": 3.1079,
+        "delta_log1p": 0.4523,
+        "pct_tdc": 35.25,
+        "pct_sc": 4.78,
+        "fdr_genom": 3.6358669043952346e-39,
+        "log2fc_rep1": 3.6335,
+        "log2fc_rep2": 2.5998,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.4386,
+        "tdc_vs_hc_fdr_genom": 0.00013763598710370026,
+        "pct_hc": 21.61
+      },
+      {
+        "gen": "Gm16267",
+        "log2fc": 3.0777,
+        "delta_log1p": 0.2076,
+        "pct_tdc": 17.27,
+        "pct_sc": 2.21,
+        "fdr_genom": 2.412860899553063e-19,
+        "log2fc_rep1": 3.1669,
+        "log2fc_rep2": 3.0082,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.3507,
+        "tdc_vs_hc_fdr_genom": 5.79154890011352e-14,
+        "pct_hc": 1.94
+      },
+      {
+        "gen": "Umodl1",
+        "log2fc": 2.9982,
+        "delta_log1p": 0.2372,
+        "pct_tdc": 19.42,
+        "pct_sc": 2.76,
+        "fdr_genom": 5.663354863861879e-20,
+        "log2fc_rep1": 3.2731,
+        "log2fc_rep2": 2.838,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.1431,
+        "tdc_vs_hc_fdr_genom": 5.103453429167671e-13,
+        "pct_hc": 2.98
+      },
+      {
+        "gen": "Acot11",
+        "log2fc": 2.95,
+        "delta_log1p": 0.046,
+        "pct_tdc": 3.6,
+        "pct_sc": 0.31,
+        "fdr_genom": 1.9348894645838066e-05,
+        "log2fc_rep1": 1.5565,
+        "log2fc_rep2": 3.2546,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.1608,
+        "tdc_vs_hc_fdr_genom": 0.000984124741751339,
+        "pct_hc": 0.3
+      },
+      {
+        "gen": "Elovl2",
+        "log2fc": 2.9125,
+        "delta_log1p": 0.2136,
+        "pct_tdc": 17.27,
+        "pct_sc": 2.57,
+        "fdr_genom": 9.364835031271084e-17,
+        "log2fc_rep1": 3.5941,
+        "log2fc_rep2": 2.5051,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.0381,
+        "tdc_vs_hc_fdr_genom": 3.833355289102964e-09,
+        "pct_hc": 3.58
+      },
+      {
+        "gen": "Tmeff2",
+        "log2fc": 2.8609,
+        "delta_log1p": 0.5198,
+        "pct_tdc": 37.41,
+        "pct_sc": 9.25,
+        "fdr_genom": 1.429825843334325e-23,
+        "log2fc_rep1": 3.4065,
+        "log2fc_rep2": 2.5051,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.0627,
+        "tdc_vs_hc_fdr_genom": 2.2552403677126063e-06,
+        "pct_hc": 21.31
+      },
+      {
+        "gen": "Scn5a",
+        "log2fc": 2.8428,
+        "delta_log1p": 0.2001,
+        "pct_tdc": 15.83,
+        "pct_sc": 3.43,
+        "fdr_genom": 1.8657042187097668e-10,
+        "log2fc_rep1": 2.3848,
+        "log2fc_rep2": 2.9293,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.7676,
+        "tdc_vs_hc_fdr_genom": 0.04536935680044906,
+        "pct_hc": 9.54
+      },
+      {
+        "gen": "Slc7a5",
+        "log2fc": 2.8413,
+        "delta_log1p": 0.2508,
+        "pct_tdc": 21.58,
+        "pct_sc": 3.8,
+        "fdr_genom": 3.2663675925328113e-18,
+        "log2fc_rep1": 3.3482,
+        "log2fc_rep2": 2.5898,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.2955,
+        "tdc_vs_hc_fdr_genom": 0.02148533867529332,
+        "pct_hc": 13.71
+      },
+      {
+        "gen": "Tmem63c",
+        "log2fc": 2.8071,
+        "delta_log1p": 0.0371,
+        "pct_tdc": 2.88,
+        "pct_sc": 0.18,
+        "fdr_genom": 3.2096609664094456e-05,
+        "log2fc_rep1": 2.6373,
+        "log2fc_rep2": 2.8955,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 2.732,
+        "tdc_vs_hc_fdr_genom": 0.007122694363024625,
+        "pct_hc": 0.3
+      },
+      {
+        "gen": "Psph",
+        "log2fc": 2.7939,
+        "delta_log1p": 1.1092,
+        "pct_tdc": 75.54,
+        "pct_sc": 29.72,
+        "fdr_genom": 9.011937625608916e-41,
+        "log2fc_rep1": 3.3308,
+        "log2fc_rep2": 2.3874,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.2765,
+        "tdc_vs_hc_fdr_genom": 6.683377253681285e-09,
+        "pct_hc": 63.04
+      },
+      {
+        "gen": "F730043M19Rik",
+        "log2fc": 2.7932,
+        "delta_log1p": 0.5425,
+        "pct_tdc": 44.6,
+        "pct_sc": 9.25,
+        "fdr_genom": 1.8802982134682037e-34,
+        "log2fc_rep1": 3.1867,
+        "log2fc_rep2": 2.438,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 4.0145,
+        "tdc_vs_hc_fdr_genom": 2.304249010575684e-43,
+        "pct_hc": 4.02
+      },
+      {
+        "gen": "Des",
+        "log2fc": 2.7233,
+        "delta_log1p": 0.0783,
+        "pct_tdc": 5.76,
+        "pct_sc": 1.53,
+        "fdr_genom": 0.004823853135655795,
+        "log2fc_rep1": 1.4699,
+        "log2fc_rep2": 3.2304,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.143,
+        "tdc_vs_hc_fdr_genom": 0.002466456841064247,
+        "pct_hc": 1.19
+      },
+      {
+        "gen": "Zc3h12c",
+        "log2fc": 2.6461,
+        "delta_log1p": 0.6606,
+        "pct_tdc": 47.48,
+        "pct_sc": 16.12,
+        "fdr_genom": 1.9819690543120265e-23,
+        "log2fc_rep1": 3.3161,
+        "log2fc_rep2": 1.9971,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.5359,
+        "tdc_vs_hc_fdr_genom": 9.14770523313487e-06,
+        "pct_hc": 34.87
+      },
+      {
+        "gen": "Arhgap24",
+        "log2fc": 2.5857,
+        "delta_log1p": 1.2797,
+        "pct_tdc": 83.45,
+        "pct_sc": 35.11,
+        "fdr_genom": 1.6559595063484648e-45,
+        "log2fc_rep1": 2.617,
+        "log2fc_rep2": 2.5814,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.1123,
+        "tdc_vs_hc_fdr_genom": 6.180627670548548e-09,
+        "pct_hc": 82.12
+      },
+      {
+        "gen": "Itga4",
+        "log2fc": 2.5582,
+        "delta_log1p": 0.0783,
+        "pct_tdc": 6.47,
+        "pct_sc": 1.35,
+        "fdr_genom": 0.00018785944005991393,
+        "log2fc_rep1": 0.6992,
+        "log2fc_rep2": 3.0331,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 3.1046,
+        "tdc_vs_hc_fdr_genom": 0.0005405816256858306,
+        "pct_hc": 1.19
+      },
+      {
+        "gen": "Adgrl3",
+        "log2fc": 2.5548,
+        "delta_log1p": 2.0476,
+        "pct_tdc": 100.0,
+        "pct_sc": 87.13,
+        "fdr_genom": 1.6943376867305868e-72,
+        "log2fc_rep1": 2.8312,
+        "log2fc_rep2": 2.3251,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.4347,
+        "tdc_vs_hc_fdr_genom": 2.0035516806535478e-48,
+        "pct_hc": 99.85
+      },
+      {
+        "gen": "Stk10",
+        "log2fc": 2.4846,
+        "delta_log1p": 0.3579,
+        "pct_tdc": 31.65,
+        "pct_sc": 7.48,
+        "fdr_genom": 1.275786725903442e-19,
+        "log2fc_rep1": 2.6395,
+        "log2fc_rep2": 2.3701,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.2446,
+        "tdc_vs_hc_fdr_genom": 0.027398268267385763,
+        "pct_hc": 24.44
+      },
+      {
+        "gen": "Prag1",
+        "log2fc": 2.462,
+        "delta_log1p": 0.6898,
+        "pct_tdc": 54.68,
+        "pct_sc": 16.85,
+        "fdr_genom": 2.0889660700572965e-30,
+        "log2fc_rep1": 2.4929,
+        "log2fc_rep2": 2.4427,
+        "ar_projekt_tf": false,
+        "tdc_vs_hc_log2fc": 1.0705,
+        "tdc_vs_hc_fdr_genom": 9.805080479766873e-07,
+        "pct_hc": 34.87
+      }
+    ]
+  }
+}

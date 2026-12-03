@@ -2234,3 +2234,40 @@ tal jag inte hade räknat var det enda som visade sig fel av dagens rapportering
 Lärdomen är smal men konkret: siffror som rör **koden** (testantal, filantal) kontrollerades
 inte med samma disciplin som siffror som rör **resultaten**, därför att de senare går genom
 JSON-rapporter och de förra inte gör det. Räkna dem, eller nämn dem inte.
+
+## 2026-12-03 — Konverterande stödjeceller i GSE310785: kromatin (`K1`–`K3` FAIL) och TF-uttryck (`T1`–`T4` PASS); Våg 2 stoppad
+
+Två förregistrerade analyser slogs ihop till `develop`:
+
+1. **Kromatinöppnande (`docs/konvertering_oppnar_resultat.md`, prereg `d8fc72b`, JSON
+   `results/konvertering_oppnar_20261203-172355.json`, `chr6`/`chr18` uteslutna):**
+   - `K1_OVER_SLUMP` **FAIL** (`4 705` öppnande mot perm `p95 = 3 914,55`, `1,20× < 2,0×`),
+     `K2_REPLIKAT` **FAIL** (`ρ = +0,0942`, men `Fisher OR = 1,8245 < 2,0`),
+     `K3_TRANSIENT_KLASS` **FAIL** (`tDC_UNIK = 3 534` mot perm `p95 = 3 301,80`,
+     `FDR_median = 87,0 %`, `FDR_p95 = 93,4 %`), `K4_RNA_KOPPLING` **PASS** (`p = 9,48e-12`).
+     Identiskt utfall i både `max` och `alla`.
+   - Den reproducerbara öppningen drivs av tidiga ATOH1-bundna `tDC_TILL_HC`-element (`47,48 %`
+     union mot `5,81 %` i matchad kontroll, `OR = 14,66`, `p = 1,22e-126`; replikatsnitt
+     `36,98 %`, `OR = 19,62`). Klass 2 är inte anrikat (`OPPNAR_ALLA`: `OR = 0,99`, `p = 1,0`).
+   - Endast i den extrema svansen (`log2 ≥ +2,0`) ligger signalen tydligt över slump (`313` mot
+     perm `p95 = 132,05`, `2,37×`).
+
+2. **TF-uttryck (`docs/konvertering_tf_resultat.md`, prereg `0a24bec`, JSON
+   `results/konvertering_tf_20261203-172329.json`, `3 566` celler):**
+   - `T1`–`T4` **PASS**. Replikat-`ρ = 0,7483` i panelen och `0,8817` genomvidt (`97,22 %`
+     teckenkonsistens); permutation (`N = 500`) ger `0,064` falskt signifikanta i snitt mot `18`
+     observerade.
+   - `TF_TILL_HC`: `Pou4f3` (`+3,96`), `Atoh1` (`+2,72`), `Gfi1` (`+2,14`, sen HC-uppgång
+     `tDC/HC = −2,20`) och `Bach2` (`+1,35`).
+   - `TF_STANG`: mogna/AP-1-/NR-faktorer stänger av (`Rora −2,30`, `Atf3 −1,82`, `Nr4a1 −1,75`,
+     `Rorb −1,58`, `Sox9 −1,52`, `Thra −0,81`, `Junb −0,68`, `Jun −0,50`, `Ikzf2 −1,70`).
+   - Transienta projekt-TF:er begränsade till `Nfib` (`+0,53` mot SC / `+2,36` mot HC) och
+     `Nr2f2` (`+0,44` mot SC, svagare än läkemedelseffekten `+0,72`).
+
+**Beslut (Regel 1 — stage-gate):** Våg 2 (`konv-grammatik`, motivgrammatisk analys på
+`tDC_UNIK`) körs **inte**. När `K1_OVER_SLUMP`, `K2_REPLIKAT` och `K3_TRANSIENT_KLASS` faller och
+`tDC_UNIK` vid `log2 ≥ +1,0` domineras av samplingsbrus (`FDR_median = 87,0 %`) vore en
+efterföljande motivanalys på den mängden att tolka brus. Designkonsekvensen är att
+självavstängning inte kan hämtas som färdig `tDC_UNIK`-klass från P0-konvertering utan måste
+byggas med aktiv HC-repression (`Gfi1`/`Bach2`) ovanpå SC-aktivatorer. `orakel_300` förblir
+`NO-GO`, `planb` och de 30 kandidaterna är oförändrade, och `chr6`/`chr18` är fortfarande orörda.
