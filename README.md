@@ -10,26 +10,20 @@ themselves off again as soon as the cell begins to become a hair cell.
 >
 > **Translation note:** All repository documentation was translated from the original Swedish to English. Original Swedish pre-registration commits are preserved verbatim in git history for auditability.
 
-## Status: AP1 run, outcome NO-GO for the AG2 track
+## Status (2026-12-03): Computational phase complete — ready for wet-lab testing
 
-The first work package has been completed. Result against the pre-registered criteria:
-
-| arm | ρ | 95% CI |
+| Work package | Question | Outcome |
 |---|---|---|
-| **Primary signal: supporting cell vs hair cell** | **+0.190** | [+0.145, +0.234] |
-| Control: naive mean activity | +0.163 | [+0.119, +0.208] |
-| Control: sequence GC | +0.104 | [+0.057, +0.149] |
-| Control: wrong cell type (liver/brain) | −0.066 | [−0.107, −0.027] |
-| Control: permuted labels | +0.010 | — |
+| **AP1 (AlphaGenome 2)** | Does AG2 predict cochlear SC vs HC chromatin from scRNA-seq? | **NO-GO** (`ρ = +0.239 < 0.30`; beats controls, misses threshold; [`docs/ap1_resultat_v2.md`](docs/ap1_resultat_v2.md)) |
+| **AP1 (Plan B — `planb` 1 kb CNN)** | Does a custom sequence-to-ATAC model transfer across labs? | **GO** — held-out `chr6`/`chr18` **ρ = 0.408** (`n = 37,210`; raw-read re-alignment from `231,259,538` SRA reads: **+0.4442**); external lab GSE157398 **ρ = 0.459** (ensemble **+0.4696**); third lab 10x Multiome scATAC GSE310785 (`chr13`/`chr9`) **ρ = 0.3462** `[+0.3263, +0.3659]` |
+| **AP2 (Human data)** | Human adult cochlear conditioning | **Not started** — no public adult human cochlear SC scATAC/multiome or AG2 human inner-ear condition exists |
+| **AP3 (Generative design)** | ~200–350 bp self-silencing SC enhancer shortlist | **30 dose-response candidates** scored on 1 kb `planb` ([`results/ap3/urval_vatlabb_20261130-194343.csv`](results/ap3/urval_vatlabb_20261130-194343.csv)); **300 bp oracle (`orakel_300`) NO-GO** (`vs_K_slump_300` AUROC `0.7474 < 0.85`), so no 300 bp generation was run |
 
-The threshold was 0.30, set in advance. The naive control — which contains no
-cell-type information at all — reaches 0.163 with overlapping CI. **AlphaGenome 2's
-`imputed_exploratory` predictions for cochlea therefore do not carry cell-type resolution.**
-
-The Atoh1 window alone would have yielded ρ = +0.414 and looked like a breakthrough. The median across all
-twelve windows is +0.016. The full analysis is in [`docs/ap1_resultat.md`](docs/ap1_resultat.md).
-
-The next step is Plan B: a local CREsted model trained solely on measured ATAC. (For subsequent Plan B, external validation, AP3 candidate selection, raw-read audit, and conversion-state results through 2026-12-03, see [`docs/HANDOFF_BRIEF.md`](docs/HANDOFF_BRIEF.md) and [`docs/projektlage_20261202.md`](docs/projektlage_20261202.md).)
+**Key scientific findings & honest limits:**
+- **Binding caveat on every ρ:** Measured on peak-anchored windows; off-peak, ρ drops by `0.1057` and the margin over the naive baseline halves ([`docs/slumpregioner_resultat.md`](docs/slumpregioner_resultat.md)).
+- **Open class 2 is not sufficient for conversion:** In P0 explants (GSE310785), the validated 4,378 class 2 regions are already open in supporting cells (`0.7702` vs pool `0.5028`), yet cells do not convert without Notch inhibition (`0.44%` vs `5.69%`), and class 2 *closes* in converting cells (`−0.5815`, `p = 5.2 × 10⁻⁹¹`).
+- **No native transient conversion class at P0 (`K1`–`K3` FAIL; `T1`–`T4` PASS):** In the `139` converting `tDC_CompE` cells (GSE310785), apparent transient opening (`tDC_UNIK` at `log2 ≥ +1.0`) is `87.0%` permutation noise; reproducible opening is driven by early ATOH1-bound hair-cell activators (`47.48%` vs `5.81%`, `OR = 14.66`), while mature AP-1/NR factors (`Rora`, `Atf3`, `Nr4a1`, `Rorb`, `Sox9`) switch off and HC repressors (`Gfi1`, `Bach2`) switch on. A self-silencing enhancer therefore requires active HC repression layered onto SC activators ([`docs/konvertering_oppnar_resultat.md`](docs/konvertering_oppnar_resultat.md), [`docs/konvertering_tf_resultat.md`](docs/konvertering_tf_resultat.md)).
+- **Measured experimental bottleneck:** Public mature SC accessibility (`P21_SC_CUTAC`, GSE224563) has replicate concordance `ρ = 0.2667` (`296/4,000` windows in both replicates). See [`docs/HANDOFF_BRIEF.md`](docs/HANDOFF_BRIEF.md) for the two proposed wet-lab experiments and the 30-candidate test panel.
 
 ## Methodology
 
@@ -100,7 +94,7 @@ bit-identical results.
 ```
 src/otoswitch/     config, ground-truth loading, AG2 client with cache, metrics
 scripts/           executable steps, each with its own provenance output
-tests/             31 tests against known answers
+tests/             351 tests (336 data-free in CI, 15 data-gated) against known answers
 docs/              analysis plan (pre-registered), results, decision log, handoff brief
 data/              manifests and coordinates; raw data is downloaded, not versioned
 results/           result files with full provenance, QC tables
@@ -116,8 +110,4 @@ provenance and against embedded API keys.
 
 ## License and terms
 
-**Private project.** Non-commercial research, nothing is published or shared. The repo is private.
-
-Code: MIT ([`LICENSE`](LICENSE)). Results from the AlphaGenome API are governed by separate,
-**non-commercial** terms — see [`NOTICE.md`](NOTICE.md). Nothing here is medical
-advice.
+Non-commercial research. Code: MIT ([`LICENSE`](LICENSE)). Results from the AlphaGenome API are governed by separate, **non-commercial** terms — see [`NOTICE.md`](NOTICE.md). Nothing here is medical advice.
