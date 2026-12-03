@@ -2113,3 +2113,52 @@ noll och medelrang krävs. `R1`:s gräns för `P1SC` är `0,4375`; ett fel på `
 en förregistrerad jämförelse tyst. `src/otoswitch/spearman_torch.py` har exakt
 bindningshantering, bitidentisk med `scipy.stats.rankdata` i test vid `0`, `30`, `61,6`,
 `80,1` och `95 %` bindningar.
+
+## 2026-12-03 — Omträning mot det kontinuerliga facitet: `O1` föll, och förklaringen saknas
+
+`docs/omtraning_resultat.md`. Förregistrering `6e162e2`, skript `4de32ff` och `9ecd208`,
+resultat `results/omtraning_eval_20261203-112022.json`, diagnos
+`results/omtraning_diagnos_20261203-112500.json`. Undanhållet `chr3`/`chr16`; `chr6`/`chr18`
+orörda.
+
+**Rättelse av mitt eget påstående.** Jag skrev att `R3` pekade på att omträning mot det nya
+facitet *borde* ge en bättre modell. Fel slutsats: `R3` mätte att facitet är ett bättre
+**utvärderingsmål**, inte ett bättre **träningsmål**. Förregistreringens felscenario namngav
+skillnaden, och den inträffade.
+
+**`O1` FAIL, i motsatt riktning.** På GSE157398 (annat labb, `8 714` toppar på `chr3`/`chr16`)
+ger `A_deras` ensemble `+0,4697` och `B_vart` `+0,4472`. Parad skillnad `−0,0226`
+[−0,0331; −0,0125]. Frönas intervall överlappar inte (`0,4507`–`0,4551` mot `0,4180`–`0,4320`),
+och alla nio parvisa jämförelser går åt A:s håll.
+
+**`O3` PASS.** På de undanhållna kromosomerna slår `B` `A` mot **båda** facit: `+0,0193` mot
+deras, `+0,0451` mot vårt. Vinsten är verklig men lokal till datamängden.
+
+Mönstret — bättre inom datamängden, sämre över labbgränsen — har samma form som
+`generalisering_resultat.md`:s `G1`: finjusteringen höjde den sedda kontrasten (`+0,0728`) och
+förstörde mognadsdiskrimineringen (`−0,1793`). Axeln är en annan, slutsatsen densamma.
+
+**`O2` PASS** för båda armarna mot alla fyra kontroller, så ingen av dem är en
+öppenhetsdetektor. **`O4`:** `B` är `3,2×` mer frövariabel (`sd 0,0070` mot `0,0022`) — det
+kontinuerliga målet ger också mindre stabil träning.
+
+**Två förklaringar prövades i efterhand. Båda motbevisades.**
+
+1. *Generell tillgänglighet* (det förregistrerade felscenariot): nej. Underskottet är störst
+   vid **stark** kontrast (`−0,0316`) och obefintligt vid svag (`+0,0064`); promotorskiktets CI
+   rymmer noll; och `B` korrelerar **mindre** med GC än `A` (`−0,2587` mot `−0,3579`).
+2. *Målbrus dämpar inlärningen*: nej, och åt fel håll. Underskottet är större där **våra egna**
+   replikat är **eniga** (`−0,0240`) och försvinner där de är oeniga (`−0,0041`).
+
+**Fallet är robust och oförklarat.** Ingen förklaring sätts i stället. Tre oprövade kandidater
+namnges som oprövade: den asymmetriska winsoriseringen (`B` winsoriserad, `A` inte — ett
+ingrepp jag själv införde), labbspecifik kontraststruktur, och toppankringen.
+
+**En hypotes blir motiverad av fallet:** bakgrundskorrigerad täckning. Den förkastades före
+förregistreringen därför att den var ett sämre *utvärderingsmål* (`+0,4229` mot `+0,4442`) —
+men `O1` visar att utvärderings- och träningsmål är skilda frågor, så det talet säger inget om
+dess värde som träningsmål. Nästa prov, med egen förregistrering.
+
+**Beslut:** den befintliga `planb`-modellen står kvar som orakel. `radata_matrix.parquet`
+används enbart som utvärderingsfacit. De 30 kandidaterna ompoängsätts inte. `orakel_300` står
+kvar som `NO-GO`. `chr3`/`chr16` är nu förbrukade som undanhållen mängd.
