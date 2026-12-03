@@ -2,9 +2,8 @@
 
 [![CI](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml/badge.svg)](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml)
 
-Computational pipeline for AI-designed, **self-silencing synthetic enhancers** (~200–350 bp)
-intended to switch on the hair-cell program in damaged adult supporting cells in the cochlea — and turn
-themselves off again as soon as the cell begins to become a hair cell.
+Computational pipeline for pre-registered sequence-to-chromatin modeling and **self-silencing synthetic enhancer** design (~200–350 bp)
+for cochlear supporting-cell → hair-cell reprogramming (mouse `mm10`).
 
 > **Start here:** For the current project status (updated 2026-12-03), see the 1-page wet-lab executive summary in [`docs/HANDOFF_BRIEF.md`](docs/HANDOFF_BRIEF.md) and the full source-cited synthesis in [`docs/projektlage_20261202.md`](docs/projektlage_20261202.md).
 >
@@ -17,7 +16,7 @@ themselves off again as soon as the cell begins to become a hair cell.
 | **AP1 (AlphaGenome 2)** | Does AG2 predict cochlear SC vs HC chromatin from scRNA-seq? | **NO-GO** (`ρ = +0.239 < 0.30`; beats controls, misses threshold; [`docs/ap1_resultat_v2.md`](docs/ap1_resultat_v2.md)) |
 | **AP1 (Plan B — `planb` 1 kb CNN)** | Does a custom sequence-to-ATAC model transfer across labs? | **GO** — held-out `chr6`/`chr18` **ρ = 0.408** (`n = 37,210`; raw-read re-alignment from `231,259,538` SRA reads: **+0.4442**); external lab GSE157398 **ρ = 0.459** (ensemble **+0.4696**); third lab 10x Multiome scATAC GSE310785 (`chr13`/`chr9`) **ρ = 0.3462** `[+0.3263, +0.3659]` |
 | **AP2 (Human data)** | Human adult cochlear conditioning | **Not started** — no public adult human cochlear SC scATAC/multiome or AG2 human inner-ear condition exists |
-| **AP3 (Generative design)** | ~200–350 bp self-silencing SC enhancer shortlist | **30 dose-response candidates** scored on 1 kb `planb` ([`results/ap3/urval_vatlabb_20261130-194343.csv`](results/ap3/urval_vatlabb_20261130-194343.csv)); **300 bp oracle (`orakel_300`) NO-GO** (`vs_K_slump_300` AUROC `0.7474 < 0.85`), so no 300 bp generation was run |
+| **AP3 (Generative design)** | ~200–350 bp self-silencing SC enhancer shortlist | **30-sequence SOX dose-response panel** scored on 1 kb `planb` ([`results/ap3/urval_vatlabb_20261130-194343.csv`](results/ap3/urval_vatlabb_20261130-194343.csv); note `n_gfi1 = 0` — tests SOX grammar, not yet a finished self-silencing construct); **300 bp oracle (`orakel_300`) NO-GO** (`vs_K_slump_300` AUROC `0.7474 < 0.85`), so no 300 bp generation was run |
 
 **Key scientific findings & honest limits:**
 - **Binding caveat on every ρ:** Measured on peak-anchored windows; off-peak, ρ drops by `0.1057` and the margin over the naive baseline halves ([`docs/slumpregioner_resultat.md`](docs/slumpregioner_resultat.md)).
@@ -27,8 +26,8 @@ themselves off again as soon as the cell begins to become a hair cell.
 
 ## Methodology
 
-Four rules that determine whether the project is worth anything. The full set is in
-[`CLAUDE.md`](CLAUDE.md).
+Four rules that determine whether the project is worth anything. The full set of 15 pre-registration, control, and verification rules is in
+[`METHODOLOGY.md`](METHODOLOGY.md).
 
 1. **Pre-registration.** Thresholds and control arms are committed before execution. The git timestamp is
    the proof that they were not moved afterward.
@@ -60,34 +59,25 @@ uv run pytest
 
 The tests require no API key, no network, and no downloaded data.
 
-### Re-running the analysis
+### Key reproducible analyses
+
+All unit tests run without downloaded datasets or API keys (`uv run pytest`). Scripts that touch public GEO/SRA data support `--dry-run` and log full provenance JSONs to `results/`:
 
 ```bash
-uv run python scripts/verify_datasets.py      # verify that the GEO accessions exist
+# 1. Verify GEO accessions and download mm10 ground-truth peaks / reference coordinates
+uv run python scripts/verify_datasets.py
+uv run python scripts/fetch_regions.py
+uv run python scripts/download_data.py
+
+# 2. Cross-lab validation on GSE310785 (10x Multiome P0 explants + Notch inhibition)
+uv run python scripts/notch_p1p2.py --dry-run
+
+# 3. Unbiased conversion-state chromatin opening and matched scRNA TF analysis (tDC_CompE)
+uv run python scripts/konvertering_oppnar.py --dry-run
+uv run python scripts/konvertering_tf.py --dry-run
 ```
 
-```bash
-uv run python scripts/fetch_regions.py        # coordinates from UCSC, mm10
-```
-
-```bash
-uv run python scripts/download_data.py        # ATAC ground truth with checksums
-```
-
-```bash
-uv run python scripts/inspect_peaks.py        # QC of ground truth
-```
-
-```bash
-uv run python scripts/run_test1.py --dry-run  # one window, 4 API calls
-```
-
-```bash
-uv run python scripts/run_test1.py            # full run, 48 calls
-```
-
-Predictions are cached in `data/interim/ag2_cache/`, so a re-run costs no quota and yields
-bit-identical results.
+For the full list of pre-registered analyses, raw-read re-alignment (`231,259,538` SRA reads), and negative controls, see [`docs/projektlage_20261202.md`](docs/projektlage_20261202.md).
 
 ## Structure
 
