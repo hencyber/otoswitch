@@ -6,6 +6,8 @@
 
 ---
 
+![Cross-lab oracle transfer, data bottleneck, and 30-sequence SOX dose-response panel](figures/fig1_crosslab_and_bottleneck.png)
+
 ## 1. What Held Up
 
 - **Custom 1 kb chromatin oracle (`planb`) transfers across three labs and methods:**
@@ -16,6 +18,8 @@
 - **Validated class 2 region set (`data/processed/klass2_lika_toppar.bed`, 4,378 peaks, `mm10`, sha256 `d2c845d1…`):** Includes canonical `Eh5`/`Eh7`, excludes `Eh1`/`Eh3`, enriched for SOX2 (`35.3%` vs `26.3%`, `p = 0.001`), SC-enriched in independent H3K4me1 (`+0.669`), and SC-selective in GSE310785 scATAC (`+1.5856` vs pool `+0.0895`, `p ≈ 4 × 10⁻²⁵³`). Validated for cell-type selectivity only — **not** as a maturation predictor.
 - **Mature persistent SC motif signature (`B1_MOTIV_SIGNATUR` PASS):** 9 canonical 6-mers (`FDR < 0.05`) enriched in mature persistent vs neonatal transient SC enhancers, led by nuclear-receptor **`AGGTCA`** (`27.2%` vs `13.6%`, `OR = 2.39`, `FDR = 1.23 × 10⁻⁵`) and AP-1 (`GACTCA`, `AGTCAC`), alongside reduced SOX content.
 - **New negative biological prediction:** In P0 explants (GSE310785), class 2 is already open in SCs (`0.7702` vs pool `0.5028`), yet cells do not convert without Notch inhibition (`rDC`: `0.44%` vehicle vs `5.69%` CompE). **Open class 2 is not sufficient for conversion.** Furthermore, in converting `tDC_CompE` cells (`n = 139`), there is no strong transient `tDC_UNIK` enhancer class (`87.0%` sampling noise at `log2 ≥ +1.0`); reproducible opening is driven by early ATOH1 binding (`47.48%` vs `5.81%`, `OR = 14.66`), while mature AP-1/NR TFs (`Rora`, `Atf3`, `Nr4a1`, `Rorb`, `Sox9`) switch off and HC repressors (`Gfi1`, `Bach2`) switch on. A self-silencing enhancer must therefore pair SC activators with active HC repression rather than harvesting a native transient class.
+
+![GSE310785 tDC_CompE chromatin opening vs class 2 and matched scRNA-seq TF shifts](figures/fig2_tdc_conversion_dynamics.png)
 
 ## 2. What Failed Honestly (Pre-Registered Gates)
 
