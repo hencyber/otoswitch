@@ -2209,3 +2209,28 @@ förbrukade som undanhållna mängder.
 **Avgränsning:** tre körningar i rad har gett mer precisa svar om varför ett träningsmål
 fungerar sämre, utan att göra oraklet bättre. Det som binder projektet är frånvaron av en
 tillgänglighetsmätning i mogna stödjeceller, inte beräkning.
+
+## 2026-12-03 — Granskning av dagens rapportering mot de lagrade resultaten
+
+Inget nytt experiment. En kontroll av att det jag rapporterat stämmer med vad skripten
+faktiskt skrev, eftersom tre körningar på en dag ger många tal som citeras vidare.
+
+**31 tal granskade** mot `results/radata_jamfor_20261203-074024.json`,
+`results/omtraning_eval_20261203-112022.json`,
+`results/malvarianter_eval_20261203-144818.json`,
+`results/radata_diagnos_20261203-074328.json` och
+`results/omtraning_diagnos_20261203-112500.json`: `R1`–`R4`, `Eh5`/`Eh7`, `O1`/`O3`/`O4`,
+`P1`–`P3`, sekundärtalen, `D2`:s TSS-anrikning och båda diagnosskikten.
+
+**Inga avvikelser.** Varje tal i `radata_resultat.md`, `omtraning_resultat.md`,
+`malvarianter_resultat.md` och dagens posterna här återfinns identiskt i JSON-filerna.
+
+**Ett fel hittades, och det låg utanför repot.** Jag uppgav muntligt `318` tester; det korrekta
+antalet är **`333`** över 22 filer, verifierat med två oberoende räkningar. Felet var att jag
+citerade ett tal från före `tests/test_traningsmal.py` (15 tester) lades till. Talet förekommer
+inte i något dokument, så ingenting i repot behövde rättas — men det är värt att notera att ett
+tal jag inte hade räknat var det enda som visade sig fel av dagens rapportering.
+
+Lärdomen är smal men konkret: siffror som rör **koden** (testantal, filantal) kontrollerades
+inte med samma disciplin som siffror som rör **resultaten**, därför att de senare går genom
+JSON-rapporter och de förra inte gör det. Räkna dem, eller nämn dem inte.
