@@ -1,4 +1,4 @@
-"""Centrala konstanter för OtoSwitch. Inget värde här får dupliceras i analyskod."""
+"""Central constants for OtoSwitch. No value here may be duplicated in analysis code."""
 
 from __future__ import annotations
 
@@ -10,33 +10,33 @@ RAW = DATA / "raw"
 CACHE = DATA / "interim" / "ag2_cache"
 RESULTS = ROOT / "results"
 
-GENOME_BUILD = "mm10"  # = GRCm38. Matchar AlphaGenome (dna_model.py) och GSE150010.
+GENOME_BUILD = "mm10"  # = GRCm38. Matches AlphaGenome (dna_model.py) and GSE150010.
 
-# AG2-conditions, hämtade ur results/supported_conditions_mouse.csv.
+# AG2 conditions, taken from results/supported_conditions_mouse.csv.
 CONDITIONS = {
-    # Målcelltyperna. Bägge imputed_exploratory - modellens svagaste tillitsnivå.
+    # Target cell types. Both imputed_exploratory - the model's weakest confidence tier.
     "SC": "UBERON:0002227_CL:0002490",   # organ of Corti supporting cell
     "HC": "UBERON:0002227_CL:0000589",   # cochlear inner hair cell
-    # Kontroller. Bägge imputed_supported, alltså BÄTTRE stödda än koklea.
-    # Det gör kontrollen hård: slår de koklea på kokleär data är modellen körd.
+    # Controls. Both imputed_supported, i.e. BETTER supported than cochlea.
+    # This makes the control strict: if they beat cochlea on cochlear data, the model fails.
     "LIVER": "UBERON:0002107_CL:0000182",  # liver hepatocyte
     "BRAIN": "UBERON:0000955",             # brain
 }
 
-# Uppmätt facit: population -> replikatfiler.
+# Measured ground truth: population -> replicate files.
 #
-# VÄVNADEN ÄR INTE UTBYTBAR MELLAN POPULATIONERNA. Verifierat mot GEO:s
-# `Sample_source_name` 2026-11-30, efter att ha använts hela projektet utan kontroll:
+# TISSUE IS NOT INTERCHANGEABLE ACROSS POPULATIONS. Verified against GEO's
+# `Sample_source_name` on 2026-11-30, after being used throughout the project unchecked:
 #
-#   P1SC    Cochlea   P1  stödjeceller   (Lfng-GFP)
-#   P1HC    Cochlea   P1  hårceller
-#   P21cSC  Cochlea   P21 stödjeceller   (Lfng-GFP)   <- "c" = cochlea
-#   P21uSC  UTRICULUS P21 stödjeceller   (Lfng-GFP)   <- "u" = utricle, INTE "untreated"
+#   P1SC    Cochlea   P1  supporting cells (Lfng-GFP)
+#   P1HC    Cochlea   P1  hair cells
+#   P21cSC  Cochlea   P21 supporting cells (Lfng-GFP)   <- "c" = cochlea
+#   P21uSC  UTRICLE   P21 supporting cells (Lfng-GFP)   <- "u" = utricle, NOT "untreated"
 #
-# P21uSC är alltså ett ANNAT ORGAN, inte ett andra moget kokleärt stadium. Det gör
-# armen P21cSC-mot-P21uSC till en vävnadskontrast, vilket är en starkare ortogonal
-# kontroll än två redundanta åldrar — men den får inte beskrivas som en åldersjämförelse.
-# Se docs/decisions.md 2026-11-30.
+# P21uSC is therefore a DIFFERENT ORGAN, not a second mature cochlear stage. This turns
+# the P21cSC-vs-P21uSC arm into a tissue contrast, which is a stronger orthogonal
+# control than two redundant ages — but it must not be described as an age comparison.
+# See docs/decisions.md 2026-11-30.
 MEASURED = {
     "P1SC": ["GSM4519366_P1SC_ATACseq_1.narrowPeak.gz",
              "GSM4519367_P1SC_ATACseq_2.narrowPeak.gz"],
@@ -47,40 +47,40 @@ MEASURED = {
     "P21uSC": ["GSM4519388_P21uSC_ATACseq_1.narrowPeak.gz",
                "GSM4519389_P21uSC_ATACseq_2.narrowPeak.gz"],
 }
-# Vävnadsursprung per population, för rapporter som behöver ange det explicit.
+# Tissue of origin per population, for reports that need to state it explicitly.
 TISSUE = {"P1SC": "cochlea", "P1HC": "cochlea",
           "P21cSC": "cochlea", "P21uSC": "utricle"}
 SERIES = "GSE150010"
 
-# Analysparametrar. Fastlagda före första körningen - se docs/ap1_analysplan.md.
-BIN_SIZE = 128          # bp per analysbin
+# Analysis parameters. Fixed before the first run - see docs/ap1_analysplan.md.
+BIN_SIZE = 128          # bp per analysis bin
 
-# Fonsterbredd. Analysplanen har hela tiden sagt "+/-500 kb runt Atoh1", men koden korde
-# SEQUENCE_LENGTH_100KB (131 072 bp = +/-65.5 kb). Av nio kartlagda Atoh1-enhancers lag da
-# bara Eh1 inne; bada klass 2-enhancerna (Eh5, Eh7) lag 113 resp 120 kb utanfor.
-# 524 288 bp = +/-262 kb tacker samtliga nio. Detta rattar koden till planen - planen andras
-# inte, och inga trosklar ror sig.
-WINDOW = 524_288        # AG2:s SEQUENCE_LENGTH_500KB
+# Window width. The analysis plan always specified "+/-500 kb around Atoh1", but the code
+# ran SEQUENCE_LENGTH_100KB (131,072 bp = +/-65.5 kb). Of nine mapped Atoh1 enhancers,
+# only Eh1 fell inside; both class 2 enhancers (Eh5, Eh7) lay 113 and 120 kb outside.
+# 524,288 bp = +/-262 kb covers all nine. This aligns the code with the plan - the plan
+# is unchanged, and no thresholds move.
+WINDOW = 524_288        # AG2's SEQUENCE_LENGTH_500KB
 
-# Marginalen for slumpade fonstercentrum halls FAST och oberoende av WINDOW, sa att
-# centrumen inte flyttar nar fonsterbredden andras.
+# Margin for randomized window centers is kept FIXED and independent of WINDOW, so that
+# centers do not shift when the window width changes.
 RANDOM_MARGIN = 262_144
-PSEUDOCOUNT = 1e-3      # för log-kvoter efter normalisering till medelvärde 1
-RANDOM_SEED = 20261122  # fast frö för slumpade fönster och bootstrap
+PSEUDOCOUNT = 1e-3      # for log-ratios after normalizing to mean 1
+RANDOM_SEED = 20261122  # fixed seed for random windows and bootstrap
 N_BOOTSTRAP = 1000
 
-# Förspecificerade gener (regionmängd B). Koordinater ur data/regions.json.
-# Sox2 utesluten: hämtad koordinat (117 kb) är orimlig och ogranskad.
+# Pre-specified genes (region set B). Coordinates from data/regions.json.
+# Sox2 excluded: fetched coordinate (117 kb) is implausible and unverified.
 GENES_B = ["Atoh1", "Pou4f3", "Gfi1", "Lfng"]
 
-# Inklusionsregel, fastlagd i förväg: ett bin analyseras bara om minst en av de två
-# jämförda uppmätta populationerna har signal > 0 där. Annars är log-kvoten ren brus.
+# Pre-specified inclusion rule: a bin is analyzed only if at least one of the two
+# compared measured populations has signal > 0 there. Otherwise the log-ratio is pure noise.
 MIN_MEASURED_SIGNAL = 0.0
 
-# Kanonisk poangsattning (designspec_prereg.md avsnitt 11.1). Modellen ar deterministisk
-# per enhet och batchindelning men INTE oberoende av batchen - cuDNN valjer algoritm efter
-# tensorns form. A1 varierade 1,5e-2 over cuda/cpu x batch 8-512. Lases darfor, verifieras
-# mot reference_lock.json, och en korning med annan konfiguration avbryts.
+# Canonical scoring (designspec_prereg.md section 11.1). The model is deterministic
+# per device and batch split, but NOT batch-independent - cuDNN selects algorithms by
+# tensor shape. A1 varied by 1.5e-2 across cuda/cpu x batch 8-512. Therefore locked,
+# verified against reference_lock.json, and any run with another config aborts.
 CANONICAL_DEVICE = "cuda"
 CANONICAL_BATCH = 512
 DELTA_JSON = DATA / "processed" / "delta.json"

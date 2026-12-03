@@ -1,141 +1,142 @@
-# Förregistrering: vad öppnar faktiskt i konverterande stödjeceller (`tDC_CompE`)?
+# Pre-registration: What Actually Opens in Converting Supporting Cells (`tDC_CompE`)?
 
-Skriven 2026-12-03, **före** all beräkning av öppnande regioner i `GSE310785`. Genombygge **mm10**.
-`chr6` och `chr18` utesluts helt ur samtliga beräkningar (testmängdens budget, T6).
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
----
-
-## 1. Bakgrund och tunga förbehåll
-
-I `GSE310785` (`data/raw/gEAR_notch/annoterad_delmangd.h5ad` + fyra 10x multiome `.h5`-filer i `data/raw/GSE310785/`) stängde projektets klass 2-kärnor i de `139` konverterande Deiters-cellerna (`tDC_CompE`, författarnas `rDC` under Notch-hämning med CompE). Den öppna designfrågan är nu om det i stället finns **andra** kromatinregioner som *öppnar* i `tDC_CompE` — och i synnerhet om det finns en **transient, självavstängande konverteringsklass (`tDC_UNIK`)** som är öppen i `tDC_CompE` men stängd både i vilande stödjeceller (`SC_CompE`) och i färdiga hårceller (`HC_CompE`), kontra rena tidiga hårcellsaktiverare (`tDC_TILL_HC`) som förblir öppna i hårceller.
-
-Fyra tunga förbehåll gäller oavsett utfall och får inte tonas ned i tolkningen:
-
-1. **P0-explantat, inte vuxna stödjeceller.** `GSE310785` är neonatala P0-kokleaexplantat. Ingenting i denna analys bevisar att en region som öppnar här går att öppna i vuxna (P21+) stödjeceller.
-2. **Litet cellantal (`n = 139` `tDC_CompE`).** `CompE_rep1` bidrar med `57` och `CompE_rep2` med `82` konverterande celler. Det ger begränsat scATAC-djup och hög samplingsvarians per enskilt 1 000 bp-fönster. Alla upptäcktsantal måste därför ställas mot celletikettpermutationer med exakt samma cellantal.
-3. **Toppankrade `1 000 bp` konsensusfönster (`peak_matrix.parquet`, `mm10`).** Vi aggregerar `GSE310785`:s toppar till projektets befintliga `505 637` konsensusfönster. Eventuella helt nya *de novo*-toppar som saknar överlapp med konsensusfönstren fångas inte av denna karta.
-4. **Hypotesgenererande kartläggning, inte våtlabbsbevis.** Analysen ger en designkonsekvens och en eventuell framtida kandidatpool; den är inte en validering av syntetiska konstrukt. `orakel_300` står kvar som `NO-GO`, och ingen AP3-generering startas här.
+Written 2026-12-03, **before** any computation of opening regions in `GSE310785`. Genome build **mm10**. `chr6` and `chr18` are excluded entirely from all calculations (test-set budget, T6).
 
 ---
 
-## 2. Indata, kromosombudget och normalisering
+## 1. Background and Major Caveats
 
-### 2.1 Indata (samtliga i `mm10`)
-- Cellannotering: `data/raw/gEAR_notch/annoterad_delmangd.h5ad` (författarnas celltyper mappade som i `scripts/notch_p1p2.py`: `DC`, `PC`, `IPhC/BC` → `SC`; `IHC`, `OHC` → `HC`; `rDC` → `tDC`).
-- 10x multiome (Peaks + Gene Expression): fyra `.h5`-filer i `data/raw/GSE310785/` (`DMSO_rep1`, `DMSO_rep2`, `CompE_rep1`, `CompE_rep2`).
-- Konsensusfönster: `data/processed/peak_matrix.parquet` (`1 000 bp`, `mm10`).
-- Genomsekvens för GC-halt: `data/raw/genome/mm10.fa`.
-- Korskopplingsdata (rörs aldrig i klassificeringen, regel 5):
+In `GSE310785` (`data/raw/gEAR_notch/annoterad_delmangd.h5ad` + four 10x multiome `.h5` files in `data/raw/GSE310785/`), the project's class 2 cores closed in the `139` converting Deiters' cells (`tDC_CompE`, the authors' `rDC` under Notch inhibition with CompE). The open design question is now whether there are instead **other** chromatin regions that *open* in `tDC_CompE` — and in particular whether there exists a **transient, self-shutting conversion class (`tDC_UNIK`)** that is open in `tDC_CompE` yet closed in both quiescent supporting cells (`SC_CompE`) and mature hair cells (`HC_CompE`), versus pure early hair-cell activators (`tDC_TILL_HC`) that remain open in hair cells.
+
+Four major caveats apply regardless of outcome and must not be downplayed in interpretation:
+
+1. **P0 explants, not adult supporting cells.** `GSE310785` consists of neonatal P0 cochlear explants. Nothing in this analysis proves that a region opening here can be opened in adult (P21+) supporting cells.
+2. **Small cell count (`n = 139` `tDC_CompE`).** `CompE_rep1` contributes `57` and `CompE_rep2` contributes `82` converting cells. This yields limited scATAC depth and high sampling variance per individual 1,000 bp window. All discovery counts must therefore be evaluated against cell-label permutations with the exact same cell counts.
+3. **Peak-anchored `1,000 bp` consensus windows (`peak_matrix.parquet`, `mm10`).** We aggregate `GSE310785` peaks onto the project's existing `505,637` consensus windows. Any completely novel *de novo* peaks lacking overlap with the consensus windows are not captured by this map.
+4. **Hypothesis-generating mapping, not wet-lab proof.** The analysis yields a design consequence and a potential future candidate pool; it is not a validation of synthetic constructs. `orakel_300` remains `NO-GO`, and no AP3 generation is started here.
+
+---
+
+## 2. Input Data, Chromosome Budget, and Normalization
+
+### 2.1 Input Data (All in `mm10`)
+- Cell annotation: `data/raw/gEAR_notch/annoterad_delmangd.h5ad` (authors' cell types mapped as in `scripts/notch_p1p2.py`: `DC`, `PC`, `IPhC/BC` → `SC`; `IHC`, `OHC` → `HC`; `rDC` → `tDC`).
+- 10x multiome (Peaks + Gene Expression): four `.h5` files in `data/raw/GSE310785/` (`DMSO_rep1`, `DMSO_rep2`, `CompE_rep1`, `CompE_rep2`).
+- Consensus windows: `data/processed/peak_matrix.parquet` (`1,000 bp`, `mm10`).
+- Genome sequence for GC content: `data/raw/genome/mm10.fa`.
+- Cross-referencing data (never touched during classification, Rule 5):
   - `data/processed/klass2_lika_toppar.bed`
-  - `data/raw/GSE150010_histones/GSM4519392_E17HC_ATOH1_CutnRun_1.narrowPeak.gz` och `GSM4519393_E17HC_ATOH1_CutnRun_2.narrowPeak.gz`
+  - `data/raw/GSE150010_histones/GSM4519392_E17HC_ATOH1_CutnRun_1.narrowPeak.gz` and `GSM4519393_E17HC_ATOH1_CutnRun_2.narrowPeak.gz`
   - `data/processed/peak_matrix_v2.parquet` (`BRAIN_P0_ATAC`, `P21cSC`, `P21uSC`)
-  - `data/processed/radata_matrix.parquet` (`P21cSC`, `P21uSC` kontinuerligt `bedcov`-djup)
-  - `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (RefSeq-transkript för TSS-koppling)
+  - `data/processed/radata_matrix.parquet` (`P21cSC`, `P21uSC` continuous `bedcov` depth)
+  - `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (RefSeq transcripts for TSS linkage)
 
-### 2.2 Strikt kromosombudget (T6) och aggregeringslägen
-- `chr6` och `chr18` utesluts **helt** (`~chrom.isin(["chr6", "chr18"])`) innan normalisering, filtrering, klassificering och permutation.
-- Aggregering av CellRanger-toppar till 1 000 bp-fönster sker via `otoswitch.aggregera.aggregera` i båda lägena:
-  - **Primärt läge:** `max` (varje topp går till det fönster den överlappar mest; totalsumman bevaras).
-  - **Sekundärt läge (känslighetskontroll):** `alla` (varje topp går till alla överlappande fönster).
-- Samtliga kriterier (`K1–K4`) utvärderas primärt på `max`; `alla` rapporteras fullständigt bredvid för att visa om tilldelningsregeln påverkar utfallet.
+### 2.2 Strict Chromosome Budget (T6) and Aggregation Modes
+- `chr6` and `chr18` are **entirely** excluded (`~chrom.isin(["chr6", "chr18"])`) before normalization, filtering, classification, and permutation.
+- Aggregation of CellRanger peaks to 1,000 bp windows is performed via `otoswitch.aggregera.aggregera` in both modes:
+  - **Primary mode:** `max` (each peak goes to the window it overlaps most; total sum is preserved).
+  - **Secondary mode (sensitivity check):** `alla` (each peak goes to all overlapping windows).
+- All criteria (`K1–K4`) are evaluated primarily on `max`; `alla` is reported in full alongside it to show whether the assignment rule affects the outcome.
 
-### 2.3 Normalisering och täckningskrav
-- **Populationer:** `SC_DMSO`, `SC_CompE`, `HC_DMSO`, `HC_CompE`, `tDC_CompE` (poolade över respektive två replikat; `tDC_DMSO` med 5 celler används inte).
-- **CPM-normalisering:** För varje population `P` beräknas `CPM(P) = 1e6 * count(P) / sum(count(P))` över **alla** icke-uteslutna fönster (`~chrom.isin(["chr6", "chr18"])`), så att täckningsfiltret inte ändrar skalan. Samma CPM-normalisering görs separat inom `CompE_rep1` och `CompE_rep2` för replikatkontrollen.
-- **Pseudoräknare:** `p = 1,0` CPM (fast före beräkning). Med `~4,6 × 10^5` giltiga fönster är medel-CPM `≈ 2,2`; `p = 1,0` CPM förhindrar att enskilda 0→1-räkningar i 139 celler skapar extrema log2-kvoter utan att dämpa verkliga ≥2-faldiga förändringar vid täckta fönster.
-- **Täckningskrav (inklusionsregel):** Ett fönster ingår i analysen om och endast om den poolade råa toppräkningen `tDC_CompE + SC_CompE ≥ 20` (samma tröskel som T3 i `notch_p1p2.py`).
+### 2.3 Normalization and Coverage Requirement
+- **Populations:** `SC_DMSO`, `SC_CompE`, `HC_DMSO`, `HC_CompE`, `tDC_CompE` (pooled across their respective two replicates; `tDC_DMSO` with 5 cells is not used).
+- **CPM normalization:** For each population `P`, `CPM(P) = 1e6 * count(P) / sum(count(P))` is computed across **all** non-excluded windows (`~chrom.isin(["chr6", "chr18"])`), so that the coverage filter does not alter the scale. The same CPM normalization is performed separately within `CompE_rep1` and `CompE_rep2` for the replicate check.
+- **Pseudocount:** `p = 1.0` CPM (fixed before computation). With `~4.6 × 10^5` valid windows, mean CPM is `≈ 2.2`; `p = 1.0` CPM prevents single 0→1 counts across 139 cells from creating extreme log2 ratios without dampening genuine ≥2-fold changes at covered windows.
+- **Coverage requirement (inclusion rule):** A window is included in the analysis if and only if the pooled raw peak count `tDC_CompE + SC_CompE ≥ 20` (same threshold as T3 in `notch_p1p2.py`).
 
 ---
 
-## 3. Tre disjunkta regionklasser
+## 3. Three Disjoint Region Classes
 
-Bland alla giltiga fönster (`~chrom.isin(["chr6", "chr18"])` och rå räkning `tDC_CompE + SC_CompE ≥ 20`) definieras tre strikt disjunkta klasser. Låt:
+Among all valid windows (`~chrom.isin(["chr6", "chr18"])` and raw count `tDC_CompE + SC_CompE ≥ 20`), three strictly disjoint classes are defined. Let:
 - `d_SC = log2((CPM(tDC_CompE) + p) / (CPM(SC_CompE) + p))`
 - `d_HC = log2((CPM(tDC_CompE) + p) / (CPM(HC_CompE) + p))`
-- `rep_upp = (CPM(tDC_rep1) > CPM(SC_rep1)) och (CPM(tDC_rep2) > CPM(SC_rep2))`
-- `rep_ner = (CPM(tDC_rep1) < CPM(SC_rep1)) och (CPM(tDC_rep2) < CPM(SC_rep2))`
+- `rep_upp = (CPM(tDC_rep1) > CPM(SC_rep1)) and (CPM(tDC_rep2) > CPM(SC_rep2))`
+- `rep_ner = (CPM(tDC_rep1) < CPM(SC_rep1)) and (CPM(tDC_rep2) < CPM(SC_rep2))`
 
-| Klass | Biologisk tolkning | Exakt regel |
+| Class | Biological interpretation | Exact rule |
 |---|---|---|
-| **`tDC_UNIK`** | Transient, självavstängande konverteringselement | `d_SC ≥ +1,0` OCH `d_HC ≥ +0,5` OCH `rep_upp` |
-| **`tDC_TILL_HC`** | Tidig hårcellsaktiverare (förblir öppen i HC) | `d_SC ≥ +1,0` OCH `d_HC < +0,5` OCH `rep_upp` |
-| **`tDC_STANG`** | Stödjecellsidentitet som stänger vid konvertering | `d_SC ≤ −1,0` OCH `rep_ner` |
+| **`tDC_UNIK`** | Transient, self-shutting conversion element | `d_SC ≥ +1.0` AND `d_HC ≥ +0.5` AND `rep_upp` |
+| **`tDC_TILL_HC`** | Early hair-cell activator (remains open in HC) | `d_SC ≥ +1.0` AND `d_HC < +0.5` AND `rep_upp` |
+| **`tDC_STANG`** | Supporting-cell identity that closes upon conversion | `d_SC ≤ −1.0` AND `rep_ner` |
 
-Övriga giltiga fönster märks `OVRIG` (varav de med `|d_SC| < 0,25` utgör kontrollpoolen `tDC_OFORANDRAD`).
-
----
-
-## 4. Obligatoriska kontrollarmar (Regel 2)
-
-Ingen siffra rapporteras utan dessa tre kontrollarmar:
-
-1. **Celletikettpermutation (`N = 200` inom `CompE_rep1` och `CompE_rep2`, frö `20261122`):**
-   - Inom varje CompE-replikat blandas cellernas etiketter mellan `tDC_CompE` (`57` resp. `82` celler) och `SC_CompE` utan återläggning; `HC_CompE` hålls fast.
-   - För varje permutation `b = 1..200` körs identisk CPM-normalisering, replikatkontroll och klassificering. Vi loggar nollfördelningen (median, 95:e och 99:e percentil, max) för antalet fönster med `d_SC ≥ +1,0` (`rep_upp`), `d_SC ≥ +2,0` (`rep_upp`), `tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`, samt replikatkorrelationen `rho(d_SC_rep1, d_SC_rep2)`.
-   - Empiriskt p-värde: `p_emp = (1 + #{perm ≥ obs}) / (N + 1)`.
-2. **Läkemedelskontroll (`SC_CompE` vs `SC_DMSO`):**
-   - För varje klass och kontrollgrupp beräknas `d_drug = log2((CPM(SC_CompE) + p) / (CPM(SC_DMSO) + p))`.
-   - Syfte: pröva om öppningen i `tDC_UNIK` och `tDC_TILL_HC` är specifik för den konverterande cellen eller bara en generell Notch-hämmareffekt som sker i alla stödjeceller.
-3. **GC- och baslinjematchad oförändrad kontroll (`tDC_OFORANDRAD`):**
-   - Ur poolen av giltiga fönster med `|d_SC| < 0,25` matchas 1:1 utan återläggning (i slumpad ordning, frö `20261122`) närmaste granne på standardiserat euklidiskt avstånd i `(GC-halt, log2(CPM(SC_CompE) + p))` — separat för `tDC_UNIK`, `tDC_TILL_HC` och `tDC_STANG` (samt för den sammanslagna öppnande gruppen `tDC_UNIK ∪ tDC_TILL_HC`).
+All other valid windows are labeled `OVRIG` (of which those with `|d_SC| < 0.25` form the control pool `tDC_OFORANDRAD`).
 
 ---
 
-## 5. Biologisk korskoppling
+## 4. Mandatory Control Arms (Rule 2)
 
-Samtliga klasser (`tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`) jämförs mot sina respektive matchade `tDC_OFORANDRAD`-kontroller över:
+No figure is reported without these three control arms:
 
-1. **Klass 2-kärnor (`klass2_lika_toppar.bed`):** andel överlappande fönster (Fishers exakta test).
-2. **ATOH1-bindning (`E17HC_ATOH1_CutnRun`):** andel överlappande med minst ett replikat (union) samt båda replikaten (snitt) i `GSM4519392` och `GSM4519393` (Fishers exakta test).
-3. **Hjärnbakgrund (`BRAIN_P0_ATAC` i `peak_matrix_v2.parquet`):** andel med signal `> 0` samt median-signal, beräknat både via exakt koordinatmatchning och via maximalt överlappande fönster i `peak_matrix_v2`.
-4. **Moget stödjecellstillstånd (`P21cSC`, `P21uSC`):** både toppanropad signal ur `peak_matrix_v2.parquet` och kontinuerligt `bedcov`-basdjup ur `radata_matrix.parquet` (median och andel `> 0`).
-5. **Närmaste RefSeq-gen (`± 50 kb`) och scRNA-uttryck i exakt samma celler (`GSE310785` Gene Expression):**
-   - Varje fönsters mittpunkt kopplas till närmaste RefSeq-TSS inom `± 50 kb` på samma kromosom (`ncbiRefSeqCurated.txt.gz`).
-   - scRNA UMI-räkningar summeras per population (`tDC_CompE`, `SC_CompE`, `HC_CompE`, `SC_DMSO`) över exakt samma streckkoder, normaliseras till CPM (`1e6 * UMI / sum(UMI)`), och uttrycksförändringen definieras som `rna_log2_tDC_SC = log2((RNA_CPM(tDC_CompE) + 1,0) / (RNA_CPM(SC_CompE) + 1,0))` och `rna_log2_tDC_HC = log2((RNA_CPM(tDC_CompE) + 1,0) / (RNA_CPM(HC_CompE) + 1,0))`.
-
----
-
-## 6. Förregistrerade kriterier (Regel 13)
-
-Samtliga kriterier utvärderas primärt i tilldelningsläget **`max`** efter uteslutning av `chr6` och `chr18`.
-
-### `K1_OVER_SLUMP` — slår kromatinöppningen i `tDC_CompE` samplingsbrus och läkemedelseffekt? *(primärt)*
-
-- **Vad definitionen redan säger:** Med `139` `tDC_CompE`-celler ger ren binomial-/Poissonsampling alltid ett antal fönster med `d_SC ≥ +1,0`. Ett högt råantal är därför meningslöst utan permutationsnollan.
-- **Utgångsnivå:** Mätt i samma `CompE`-prover mot `SC_CompE` (samma kemiska behandling), kompletterat med `SC_CompE` vs `SC_DMSO`.
-- **Krav:** För `n_oppnar = |tDC_UNIK| + |tDC_TILL_HC|` ska alla tre delkrav uppfyllas:
-  1. Empiriskt permutations-p `< 0,01` (`≤ 1` av `N = 200` permutationer når `≥ n_oppnar`).
-  2. `n_oppnar ≥ 2,0 × p95_perm(n_oppnar)` (minst dubbelt så många öppnande fönster som 95:e percentilen av slumpen).
-  3. Bland öppnande fönster ska `median(d_SC) − median(d_drug) ≥ +0,5` (öppningen i `tDC_CompE` överstiger tydligt generell CompE-påverkan i icke-konverterande `SC_CompE`).
-- **Detta kriterium misslyckas om** de 139 `tDC_CompE`-cellerna inte ger en starkare öppningssignal än slumpade delurval av `SC_CompE`, eller om öppningen bara är en ospecifik CompE-effekt i vanliga stödjeceller. Då bär datan ingen tillförlitlig karta över öppnande konverteringselement.
-
-### `K2_REPLIKAT` — är öppningssignalen reproducerbar mellan `CompE_rep1` och `CompE_rep2`? *(primärt)*
-
-- **Vad definitionen redan säger:** Klassreglerna kräver redan `rep_upp` (samma tecken i båda replikaten). Att mäta teckenöverensstämmelse *inom* klasserna vore därför cirkulärt. Replikatkontrollen mäts därför **före** klassfiltreringen, över alla giltiga fönster (`≥ 20` räkningar).
-- **Krav:**
-  1. Spearman-korrelationen `rho_rep` mellan `d_SC_rep1` och `d_SC_rep2` över alla giltiga fönster har 95 %-bootstrap-CI (`1 000` omsamplingar) helt `> 0` OCH överstiger 99:e percentilen av `rho_rep` under celletikettpermutationen (`N = 200`).
-  2. Överlappet mellan fönster som oberoende passerar `d_SC_rep1 ≥ +1,0` och `d_SC_rep2 ≥ +1,0` har Fishers odds-kvot `OR ≥ 2,0` och `p < 0,01`.
-- **Detta kriterium misslyckas om** ett enskilt replikat (t.ex. `CompE_rep2` med `82` celler) driver hela den poolade log2-kvoten medan det andra replikatet visar brus eller motsatt riktning. Då är regionlistan en replikatartefakt, inte en reproducerbar konverteringssignatur.
-
-### `K3_TRANSIENT_KLASS` — finns en äkta transient, självavstängande `tDC_UNIK`-klass? *(primärt)*
-
-- **Vad definitionen redan säger:** `tDC_UNIK` kräver att `tDC_CompE` är högre än *både* `SC_CompE` (`≥ +1,0`) och `HC_CompE` (`≥ +0,5`). Ett fönster som av ren slump får högt djup i de 139 `tDC_CompE`-cellerna blir automatiskt högre än båda jämförelsegrupperna samtidigt (regression mot medelvärdet). Permutationen (där `tDC` och `SC` blandas medan `HC` hålls fast) kvantifierar exakt denna falska `tDC_UNIK`-kvot.
-- **Krav:**
-  1. `|tDC_UNIK| ≥ 50` (minsta meningsfulla storlek för en separat regulatorisk klass).
-  2. Empiriskt permutations-p `< 0,01` mot `N = 200` celletikettpermutationer.
-  3. `|tDC_UNIK| ≥ 2,0 × p95_perm(tDC_UNIK)`.
-- **Detta kriterium misslyckas om** de öppnande elementen i `tDC_CompE` i praktiken bara är tidiga hårcellsaktiverare (`tDC_TILL_HC`) som förblir öppna i `HC_CompE`, medan de fönster som passerar `tDC_UNIK` ligger inom permutationsbruset. Ett negativt utfall här är ett värdefullt designbesked: då saknas naturliga självavstängande konverteringselement i detta system, och självavstängning måste i så fall konstrueras syntetiskt (t.ex. via hårcellsspecifik repression).
-
-### `K4_RNA_KOPPLING` — motsvaras kromatinöppningen av högre genuttryck i exakt samma celler? *(sekundärt)*
-
-- **Vad definitionen redan säger:** Klassificeringen använder enbart scATAC; scRNA-modaliteten är helt skild från urvalet (regel 5). Samtidigt kan distala enhancers verka bortom `± 50 kb` eller vara transkriptionellt tysta (*poised*), vilket gör kriteriet sekundärt men biologiskt avgörande för tolkningen.
-- **Krav:** För samtliga öppnande fönster (`tDC_UNIK ∪ tDC_TILL_HC`) med en kopplad RefSeq-gen inom `± 50 kb` som finns i GEX-matrisen ska `rna_log2_tDC_SC` vara signifikant högre än i den matchade `tDC_OFORANDRAD`-kontrollen (ensidigt Mann–Whitney U-test `p < 0,01` OCH `median(öppnande) > median(kontroll)`). Samma jämförelse rapporteras deskriptivt separat för `tDC_UNIK`, `tDC_TILL_HC` och `tDC_STANG`.
-- **Detta kriterium misslyckas om** de öppnande ATAC-fönstren inte har någon transkriptionell motsvarighet i närliggande gener i samma celler — antingen pga. teknisk ATAC-artefakt i `tDC_CompE` eller för att kromatinöppningen vid P0 inte driver mRNA-nivåerna vid närmaste gen.
+1. **Cell-label permutation (`N = 200` within `CompE_rep1` and `CompE_rep2`, seed `20261122`):**
+   - Within each CompE replicate, cell labels are shuffled between `tDC_CompE` (`57` and `82` cells, respectively) and `SC_CompE` without replacement; `HC_CompE` is held fixed.
+   - For each permutation `b = 1..200`, identical CPM normalization, replicate check, and classification are executed. We log the null distribution (median, 95th and 99th percentiles, max) for the number of windows with `d_SC ≥ +1.0` (`rep_upp`), `d_SC ≥ +2.0` (`rep_upp`), `tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`, and the replicate correlation `rho(d_SC_rep1, d_SC_rep2)`.
+   - Empirical p-value: `p_emp = (1 + #{perm ≥ obs}) / (N + 1)`.
+2. **Drug control (`SC_CompE` vs `SC_DMSO`):**
+   - For each class and control group, `d_drug = log2((CPM(SC_CompE) + p) / (CPM(SC_DMSO) + p))` is computed.
+   - Purpose: test whether opening in `tDC_UNIK` and `tDC_TILL_HC` is specific to the converting cell or merely a general Notch-inhibitor effect occurring in all supporting cells.
+3. **GC- and baseline-matched unchanged control (`tDC_OFORANDRAD`):**
+   - From the pool of valid windows with `|d_SC| < 0.25`, 1:1 matching without replacement (in shuffled order, seed `20261122`) selects the nearest neighbor by standardized Euclidean distance in `(GC content, log2(CPM(SC_CompE) + p))` — separately for `tDC_UNIK`, `tDC_TILL_HC`, and `tDC_STANG` (as well as for the combined opening group `tDC_UNIK ∪ tDC_TILL_HC`).
 
 ---
 
-## 7. Utdata som produceras
+## 5. Biological Cross-Referencing
 
-- `data/processed/konvertering_regioner.parquet` (+ `.meta.json`): tabell över alla giltiga fönster (ej `chr6`/`chr18`, `tDC_CompE + SC_CompE ≥ 20` i primärläge `max`) med koordinater (`mm10`), CPM per population, replikatvärden, log2-kvoter, klasstilldelning (`tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`, `OVRIG`), GC-halt, korskopplingskolumner (`ar_klass2`, `ar_atoh1_union`, `ar_atoh1_snitt`, `brain_p0_atac`, `p21csc_v2`, `p21usc_v2`, `p21csc_radata`, `p21usc_radata`) samt närmaste gen och scRNA-förändring.
-- `results/konvertering_oppnar_<stamp>.json`: fullständig maskinläsbar rapport med `genome_build: "mm10"`, `contains_alphagenome_output: false`, `chr6_chr18_excluded: true`, alla kontrollarmar, korskopplingar och utfall för `K1–K4` i både `max` och `alla`.
-- `docs/konvertering_oppnar_resultat.md`: skriftlig redovisning med samtliga tal synkade mot JSON och `## Beslutslogg`.
+All classes (`tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`) are compared against their respective matched `tDC_OFORANDRAD` controls across:
+
+1. **Class 2 cores (`klass2_lika_toppar.bed`):** fraction of overlapping windows (Fisher's exact test).
+2. **ATOH1 binding (`E17HC_ATOH1_CutnRun`):** fraction overlapping at least one replicate (union) and both replicates (intersection) in `GSM4519392` and `GSM4519393` (Fisher's exact test).
+3. **Brain background (`BRAIN_P0_ATAC` in `peak_matrix_v2.parquet`):** fraction with signal `> 0` and median signal, computed both via exact coordinate match and via maximally overlapping window in `peak_matrix_v2`.
+4. **Mature supporting-cell state (`P21cSC`, `P21uSC`):** both peak-called signal from `peak_matrix_v2.parquet` and continuous `bedcov` base depth from `radata_matrix.parquet` (median and fraction `> 0`).
+5. **Nearest RefSeq gene (`± 50 kb`) and scRNA expression in the exact same cells (`GSE310785` Gene Expression):**
+   - Each window midpoint is linked to the nearest RefSeq TSS within `± 50 kb` on the same chromosome (`ncbiRefSeqCurated.txt.gz`).
+   - scRNA UMI counts are summed per population (`tDC_CompE`, `SC_CompE`, `HC_CompE`, `SC_DMSO`) over the exact same barcodes, normalized to CPM (`1e6 * UMI / sum(UMI)`), and expression changes are defined as `rna_log2_tDC_SC = log2((RNA_CPM(tDC_CompE) + 1.0) / (RNA_CPM(SC_CompE) + 1.0))` and `rna_log2_tDC_HC = log2((RNA_CPM(tDC_CompE) + 1.0) / (RNA_CPM(HC_CompE) + 1.0))`.
+
+---
+
+## 6. Pre-registered Criteria (Rule 13)
+
+All criteria are evaluated primarily in assignment mode **`max`** after excluding `chr6` and `chr18`.
+
+### `K1_OVER_SLUMP` — Does chromatin opening in `tDC_CompE` beat sampling noise and drug effect? *(primary)*
+
+- **What the definition already says:** With `139` `tDC_CompE` cells, pure binomial/Poisson sampling always produces some number of windows with `d_SC ≥ +1.0`. A high raw count is therefore meaningless without the permutation null.
+- **Baseline:** Measured in the same `CompE` samples against `SC_CompE` (same chemical treatment), complemented by `SC_CompE` vs `SC_DMSO`.
+- **Requirement:** For `n_oppnar = |tDC_UNIK| + |tDC_TILL_HC|`, all three sub-requirements must hold:
+  1. Empirical permutation p `< 0.01` (`≤ 1` of `N = 200` permutations reaches `≥ n_oppnar`).
+  2. `n_oppnar ≥ 2.0 × p95_perm(n_oppnar)` (at least twice as many opening windows as the 95th percentile of chance).
+  3. Among opening windows, `median(d_SC) − median(d_drug) ≥ +0.5` (opening in `tDC_CompE` clearly exceeds general CompE impact in non-converting `SC_CompE`).
+- **This criterion fails if** the 139 `tDC_CompE` cells do not yield a stronger opening signal than random subsamples of `SC_CompE`, or if opening is merely a nonspecific CompE effect in ordinary supporting cells. Then the data carry no reliable map of opening conversion elements.
+
+### `K2_REPLIKAT` — Is the opening signal reproducible between `CompE_rep1` and `CompE_rep2`? *(primary)*
+
+- **What the definition already says:** The class rules already require `rep_upp` (same sign in both replicates). Measuring sign concordance *within* the classes would therefore be circular. The replicate check is therefore measured **before** class filtering, across all valid windows (`≥ 20` counts).
+- **Requirement:**
+  1. The Spearman correlation `rho_rep` between `d_SC_rep1` and `d_SC_rep2` across all valid windows has a 95% bootstrap CI (`1,000` resamples) strictly `> 0` AND exceeds the 99th percentile of `rho_rep` under cell-label permutation (`N = 200`).
+  2. The overlap between windows independently passing `d_SC_rep1 ≥ +1.0` and `d_SC_rep2 ≥ +1.0` has Fisher odds ratio `OR ≥ 2.0` and `p < 0.01`.
+- **This criterion fails if** a single replicate (e.g., `CompE_rep2` with `82` cells) drives the entire pooled log2 ratio while the other replicate shows noise or the opposite direction. Then the region list is a replicate artifact, not a reproducible conversion signature.
+
+### `K3_TRANSIENT_KLASS` — Does a genuine transient, self-shutting `tDC_UNIK` class exist? *(primary)*
+
+- **What the definition already says:** `tDC_UNIK` requires `tDC_CompE` to be higher than *both* `SC_CompE` (`≥ +1.0`) and `HC_CompE` (`≥ +0.5`). A window that by pure chance gets high depth in the 139 `tDC_CompE` cells automatically becomes higher than both comparison groups simultaneously (regression to the mean). The permutation (shuffling `tDC` and `SC` while holding `HC` fixed) quantifies this exact false `tDC_UNIK` rate.
+- **Requirement:**
+  1. `|tDC_UNIK| ≥ 50` (minimum meaningful size for a distinct regulatory class).
+  2. Empirical permutation p `< 0.01` against `N = 200` cell-label permutations.
+  3. `|tDC_UNIK| ≥ 2.0 × p95_perm(tDC_UNIK)`.
+- **This criterion fails if** the opening elements in `tDC_CompE` are in practice just early hair-cell activators (`tDC_TILL_HC`) that stay open in `HC_CompE`, while windows passing `tDC_UNIK` sit inside permutation noise. A negative outcome here is a valuable design finding: it means natural self-shutting conversion elements are absent in this system, and self-shutoff must instead be engineered synthetically (e.g., via hair-cell-specific repression).
+
+### `K4_RNA_KOPPLING` — Is chromatin opening matched by higher gene expression in the exact same cells? *(secondary)*
+
+- **What the definition already says:** Classification uses scATAC alone; the scRNA modality is completely separate from selection (Rule 5). At the same time, distal enhancers can act beyond `± 50 kb` or be transcriptionally silent (*poised*), making this criterion secondary yet biologically decisive for interpretation.
+- **Requirement:** For all opening windows (`tDC_UNIK ∪ tDC_TILL_HC`) with a linked RefSeq gene within `± 50 kb` present in the GEX matrix, `rna_log2_tDC_SC` must be significantly higher than in the matched `tDC_OFORANDRAD` control (one-sided Mann–Whitney U test `p < 0.01` AND `median(opening) > median(control)`). The same comparison is reported descriptively separately for `tDC_UNIK`, `tDC_TILL_HC`, and `tDC_STANG`.
+- **This criterion fails if** the opening ATAC windows have no transcriptional counterpart in nearby genes in the same cells — either due to a technical ATAC artifact in `tDC_CompE` or because chromatin opening at P0 does not drive mRNA levels at the nearest gene.
+
+---
+
+## 7. Outputs Produced
+
+- `data/processed/konvertering_regioner.parquet` (+ `.meta.json`): table of all valid windows (excluding `chr6`/`chr18`, `tDC_CompE + SC_CompE ≥ 20` in primary mode `max`) with coordinates (`mm10`), CPM per population, replicate values, log2 ratios, class assignment (`tDC_UNIK`, `tDC_TILL_HC`, `tDC_STANG`, `OVRIG`), GC content, cross-reference columns (`ar_klass2`, `ar_atoh1_union`, `ar_atoh1_snitt`, `brain_p0_atac`, `p21csc_v2`, `p21usc_v2`, `p21csc_radata`, `p21usc_radata`), and nearest gene with scRNA change.
+- `results/konvertering_oppnar_<stamp>.json`: full machine-readable report with `genome_build: "mm10"`, `contains_alphagenome_output: false`, `chr6_chr18_excluded: true`, all control arms, cross-references, and outcomes for `K1–K4` in both `max` and `alla`.
+- `docs/konvertering_oppnar_resultat.md`: written report with all numbers synchronized against the JSON and a `## Decision Log`.

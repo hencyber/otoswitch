@@ -1,119 +1,119 @@
-# Resultat: urvalet till våtlabb under D11′ (2δ)
+# Results: Wet-Lab Selection Under D11′ (2δ)
 
-**Förregistreringar:** `docs/designspec_prereg.md` avsnitt 12 (`5e4a67e`), implementerat i
-`b82447d`. Urvalsregeln `docs/urval_prereg.md` (`8f71663`) med U3′ i avsnitt 6.
-**Körd:** 2026-11-30. **Utfall: LEVERERBAR.** U1, U2 och U3′ passerar.
+**Pre-registrations:** `docs/designspec_prereg.md` section 12 (`5e4a67e`), implemented in
+`b82447d`. Selection rule `docs/urval_prereg.md` (`8f71663`) with U3′ in section 6.
+**Run:** 2026-11-30. **Outcome: DELIVERABLE.** U1, U2, and U3′ pass.
 
-**Detta ersätter listan från körning 3.** Skälet står i avsnitt 4 och är inte kosmetiskt.
+**This supersedes the list from run 3.** The reason is in section 4 and is not cosmetic.
 
 ---
 
-## 1. Utfallet
+## 1. The Outcome
 
-| | körning 3 (1 δ, δ över 400) | **körning 4 (2 δ, δ över 4 378)** |
+| | run 3 (1 δ, δ over 400) | **run 4 (2 δ, δ over 4,378)** |
 |---|---|---|
-| godkända | 311 | **285** |
-| obestämda | 21 | **29** |
-| flaggade | 65 | 87 |
-| A1 median | +5,0424 | **+5,0136** |
-| **marginal till A1-tröskeln** | 1,35 × δ(400) | **2,22 × δ, som minst 2,00 ×** |
-| andel inom 2 δ från tröskeln | 86,2 % | **0,0 %** |
-| kontrollarmar godkända | 0 / 800 | 1 / 800 |
-| godkända per stratum (1/2/3) | 3 / 59 / 249 | **8 / 46 / 231** |
+| qualified | 311 | **285** |
+| indeterminate | 21 | **29** |
+| flagged | 65 | 87 |
+| A1 median | +5.0424 | **+5.0136** |
+| **margin to A1 threshold** | 1.35 × δ(400) | **2.22 × δ, minimum 2.00 ×** |
+| fraction within 2 δ of threshold | 86.2% | **0.0%** |
+| control arms qualified | 0 / 800 | 1 / 800 |
+| qualified per stratum (1/2/3) | 3 / 59 / 249 | **8 / 46 / 231** |
 
-Det strängare kravet kostade **26 kandidater** av 311 — inte hälften, och inte det No-Go jag
-flaggade som möjligt. Och det gav något oväntat tillbaka: **stratum 1 växte från 3 till 8
-godkända.** Lägre A1-tak gör det lättare att nå kriterierna med ett enda SOX-säte, så
-dos-responsseriens svaga ände blev dess starkaste förbättring.
+The stricter requirement cost **26 candidates** out of 311 — not half, and not the No-Go I
+flagged as possible. And it gave something unexpected back: **stratum 1 grew from 3 to 8
+qualified.** A lower A1 ceiling makes it easier to reach the criteria with a single SOX site, so
+the dose-response series' weak end became its strongest improvement.
 
-## 2. Urvalet
+## 2. The Selection
 
-| stratum | antal | marginal median | A1 median |
+| stratum | count | margin median | A1 median |
 |---|---|---|---|
-| 1 säte | **8** | +0,0531 | +5,0115 |
-| 2 säten | **10** | +0,0723 | +5,0133 |
-| 3 säten | **12** (10 + 2 utfyllnad) | +0,0826 | +5,0160 |
+| 1 site | **8** | +0.0531 | +5.0115 |
+| 2 sites | **10** | +0.0723 | +5.0133 |
+| 3 sites | **12** (10 + 2 backfill) | +0.0826 | +5.0160 |
 
-| kriterium | krav | uppmätt | utfall |
+| criterion | requirement | measured | outcome |
 |---|---|---|---|
-| **U1** alla strata ≥ 3 | 3 | **8** / 10 / 12 | **PASS**, inte längre på golvet |
-| **U2** kvalitet bevarad | ≥ 80 % av topp-30 | **97,0 %** | **PASS** |
-| **U3′** omräkning inom δ | per arm | största 0,58 × δ | **PASS** |
+| **U1** all strata ≥ 3 | 3 | **8** / 10 / 12 | **PASS**, no longer on the floor |
+| **U2** quality preserved | ≥ 80% of top-30 | **97.0%** | **PASS** |
+| **U3′** recomputation within δ | per arm | max 0.58 × δ | **PASS** |
 
-U2 blev 97,0 % i stället för 100,0 % — stratifieringen kostar nu något mätbart, eftersom
-stratum 1 bidrar med åtta kandidater vars marginal är lägre. Det är priset för en verklig
-dos-responsserie, och det är litet.
+U2 became 97.0% instead of 100.0% — stratification now costs something measurable, because
+stratum 1 contributes eight candidates whose margin is lower. That is the price of a genuine
+dose-response series, and it is small.
 
-**U3′, varje rad omräknad ur sin sekvens:**
+**U3′, every row recomputed from its sequence:**
 
-| arm | avvikelse | tolerans (δ) | kvot |
+| arm | deviation | tolerance (δ) | ratio |
 |---|---|---|---|
-| A1 | 9,84 · 10⁻³ | 2,19 · 10⁻² | 0,45× |
-| A3 | 1,50 · 10⁻⁴ | 5,53 · 10⁻⁴ | 0,27× |
-| A5 | 1,01 · 10⁻³ | 1,63 · 10⁻² | 0,06× |
-| ΔSOX | 6,71 · 10⁻³ | 1,16 · 10⁻² | 0,58× |
-| GC, kopietal, täckning, upprepning | **0** | exakt | — |
+| A1 | 9.84 · 10⁻³ | 2.19 · 10⁻² | 0.45× |
+| A3 | 1.50 · 10⁻⁴ | 5.53 · 10⁻⁴ | 0.27× |
+| A5 | 1.01 · 10⁻³ | 1.63 · 10⁻² | 0.06× |
+| ΔSOX | 6.71 · 10⁻³ | 1.16 · 10⁻² | 0.58× |
+| GC, copy number, coverage, repeat | **0** | exact | — |
 
-## 3. Invändningen som drev omgången är åtgärdad
+## 3. The Objection That Drove This Round Is Addressed
 
-| | körning 3 | körning 4 |
+| | run 3 | run 4 |
 |---|---|---|
-| marginal till A1-tröskeln, median | 1,35 × δ(400) | **2,22 × δ** |
-| samma, minimum | 1,00 × δ(400) | **2,00 × δ** |
-| andel inom 1 δ | 0 % | **0 %** |
-| andel inom 2 δ | 86,2 % | **0,0 %** |
+| margin to A1 threshold, median | 1.35 × δ(400) | **2.22 × δ** |
+| same, minimum | 1.00 × δ(400) | **2.00 × δ** |
+| fraction within 1 δ | 0% | **0%** |
+| fraction within 2 δ | 86.2% | **0.0%** |
 
-Ingen kandidat ligger längre inom 2 δ från tröskeln, och minimimarginalen är exakt 2 δ.
+No candidate lies within 2 δ of the threshold anymore, and the minimum margin is exactly 2 δ.
 
-**Men mönstret upprepas, och det ska sägas:** 94,4 % ligger inom 3 δ. Sökningen går alltid till
-gränsen, var den än sätts — det är vad en optimerare gör. Att höja till 3 δ eller 4 δ flyttar bara
-väggen igen och kostar A1 varje gång, utan att göra marginalen mer motiverad.
+**However, the pattern repeats, and that must be stated:** 94.4% lie within 3 δ. Search always goes to
+the boundary, wherever it is placed — that is what an optimizer does. Raising to 3 δ or 4 δ merely moves
+the wall again and costs A1 each time, without making the margin better justified.
 
-Den principiella stopppunkten är inte "så långt bort som möjligt" utan **en marginal som är
-motiverad av en mätning**, och det är 2δ nu: δ är maxet över hela den naturliga kärnmängden, och
-faktorn 2 motsvarar maxstatistikens egen urvalsspridning. Ytterligare iterationer vore siffror
-utan nya skäl.
+The principled stopping point is not "as far away as possible" but **a margin that is
+justified by a measurement**, and 2δ now is: δ is the max across the entire natural core set, and
+the factor of 2 corresponds to the sampling variance of a max statistic. Further iterations would be numbers
+without new reasons.
 
-## 4. Varför listan från körning 3 ersätts
+## 4. Why the List from Run 3 Is Superseded
 
-Körning 3 passerade sina kriterier och rapporterades som LEVERERBAR. Mätt mot det **korrekta**
-δ (2,190 · 10⁻², över 4 378 kärnor) ser dess marginaler ut så här:
+Run 3 passed its criteria and was reported as DELIVERABLE. Measured against the **correct**
+δ (2.190 · 10⁻², over 4,378 cores), its margins look as follows:
 
-| | mot δ(400), som gällde då | **mot δ(4 378), som är rätt** |
+| | vs δ(400), which applied then | **vs δ(4,378), which is right** |
 |---|---|---|
-| median | 1,35× | **0,91×** |
-| minimum | 1,00× | **0,67×** |
+| median | 1.35× | **0.91×** |
+| minimum | 1.00× | **0.67×** |
 
-**Körning 3:s kandidater låg alltså i brusbandet trots att de passerade D8.** De passerade mot
-ett δ som underskattade spridningen med 1,49×. Utfallet var inte fel beräknat — det var rätt
-beräknat mot ett fel tal.
+**Run 3's candidates thus lay inside the noise band despite passing D8.** They passed against
+a δ that underestimated the spread by 1.49×. The outcome was not miscalculated — it was calculated
+correctly against a wrong number.
 
-Det är sjunde gången i dag ett resultat visat sig vila på en storhet jag inte kontrollerat
-tillräckligt, och det enda som fångade det var att jag mätte δ:s urvalsberoende **innan** jag
-höjde marginalen i stället för efter. Hade jag bara satt 2 × δ(400) hade ΔSOX-marginalen blivit
-7,56 · 10⁻³ mot en faktisk spridning på 1,16 · 10⁻² — alltså fortfarande inne i bruset, i den arm
-där underskattningen var störst.
+This is the seventh time today a result turned out to rest on a quantity I had not checked
+thoroughly enough, and the only thing that caught it was measuring δ's sample-size dependence **before**
+raising the margin rather than after. Had I simply set 2 × δ(400), the ΔSOX margin would have been
+7.56 · 10⁻³ against an actual spread of 1.16 · 10⁻² — still inside the noise, in the arm
+where underestimation was largest.
 
-## 5. Förbehåll som följer med listan
+## 5. Caveats That Accompany the List
 
-1. **Kandidaterna ligger på det nya hårda villkoret** (minimimarginal exakt 2 δ, 94,4 % inom
-   3 δ). Väggen är flyttad och motiverad, inte avskaffad.
-2. **GFI1-armen visar fortfarande ingenting** (kostnad +0,001 i A1; positionen väljs som den
-   mest neutrala av 29 prövade). Frågan om hårcellsspecifik avstängning är obesvarad och kan
-   inte besvaras med denna modell.
-3. **En av 400 blandade kontrollsekvenser kvalificerade sig** (0,25 %), mot kandidaternas
-   71,3 %. D6 passerar med två storleksordningar, men det är inte noll.
-4. **Avsnitt 1.2 i `designspec_prereg.md` gäller oförändrat:** ingen kanal för skadad vuxen
-   stödjecell, ingen *stria vascularis*, ingen funktionell transkription, ingen vektorkontext,
-   mm10 enbart, orakel tränat på neonatala sorterade kokleaceller.
+1. **Candidates sit on the new hard constraint** (minimum margin exactly 2 δ, 94.4% within
+   3 δ). The wall has been moved and justified, not abolished.
+2. **The GFI1 arm still shows nothing** (cost +0.001 in A1; position is chosen as the
+   most neutral of 29 tested). The question of hair-cell-specific silencing is unanswered and cannot
+   be answered with this model.
+3. **One of 400 shuffled control sequences qualified** (0.25%), versus candidates'
+   71.3%. D6 passes by two orders of magnitude, but it is not zero.
+4. **Section 1.2 of `designspec_prereg.md` applies unchanged:** no channel for damaged adult
+   supporting cell, no *stria vascularis*, no functional transcription, no vector context,
+   mm10 only, oracle trained on neonatal sorted cochlear cells.
 
-**Trettio in-silico-hypoteser över tre motivkopietal, varje rad omräknad ur sin sekvens inom en
-uppmätt precision, med minst dubbel mätmarginal till varje modellbaserad tröskel. Inte trettio
-validerade konstrukt.**
+**Thirty in silico hypotheses across three motif copy numbers, every row recomputed from its sequence within a
+measured precision, with at least double measurement margin to every model-based threshold. Not thirty
+validated constructs.**
 
-## Filer
+## Files
 
-- `results/urval_20261130-194343.json` (LEVERERBAR)
-- `results/ap3/urval_vatlabb_20261130-194343.csv` — **listan**
+- `results/urval_20261130-194343.json` (DELIVERABLE)
+- `results/ap3/urval_vatlabb_20261130-194343.csv` — **the list**
 - `results/ap3_generering_20261130-194323.json`, `results/ap3/godkanda_20261130-194323.csv`
-- `results/matprecision_20261130-192942.json` (δ över 4 378 kärnor)
+- `results/matprecision_20261130-192942.json` (δ over 4,378 cores)

@@ -1,90 +1,92 @@
-# Revidering av omtolkningen — jag korrigerade åt fel håll
+# Revision of the Reinterpretation — I Corrected in the Wrong Direction
 
-**Datum:** 2026-11-22, efter att ha läst supplementet och författarnas kod.
-**Slutsats: min omtolkning var delvis fel. Den dras tillbaka.**
+**Date:** 2026-11-22, after reading the supplement and the authors' code.
+**Conclusion: my reinterpretation was partly wrong. It is retracted.**
 
-## Vad jag påstod tidigare idag
+## What I Claimed Earlier Today
 
-Att den externa valideringen mätte *stödjecell mot övriga celler*, inte mot hårceller.
-Grunden var att HC-gruppen inte var anrikad på **Myo6 och Myo7a** (1,14× mot SC-gruppen).
+That the external validation measured *supporting cell vs other cells*, not vs hair cells. The
+basis was that the HC group was not enriched for **Myo6 and Myo7a** (1.14× vs the SC group).
 
-## Vad som framkom i de nya filerna
+## What Emerged from the New Files
 
-**1. Cellerna var FACS-sorterade för exakt de två celltyperna.** Ur supplementets metoddel:
+**1. The cells were FACS-sorted for precisely those two cell types.** From the supplement's
+methods section:
 
 > *"The FACS gating strategy was designed to isolate and pool together cells expressing
 > tdTomato+, tdTomato+/GFP+, and GFP+"*
 
-tdTomato märker stödjeceller (Fgfr3-iCre), GFP märker hårceller (Atoh1-GFP). Datasetet är
-alltså **konstruerat** för att innehålla hårceller och stödjeceller, inte en godtycklig
-vävnadsblandning. De övriga klustren är sorteringsförorening.
+tdTomato marks supporting cells (Fgfr3-iCre), GFP marks hair cells (Atoh1-GFP). The dataset is
+thus **designed** to contain hair cells and supporting cells, not an arbitrary tissue mixture. The
+other clusters are sorting contamination.
 
-**2. Författarna hade en egen markörpanel i koden** (`Seurat_pipeline.R`): Otof och Slc26a5
-för inre respektive yttre hårceller, Insm1 och Ikzf2 för subtyp. Den fanns tillgänglig hela
-tiden; jag valde egna markörer utan att kontrollera deras lämplighet.
+**2. The authors had their own marker panel in the code** (`Seurat_pipeline.R`): Otof and Slc26a5
+for inner and outer hair cells respectively, Insm1 and Ikzf2 for subtype. It was available all
+along; I chose my own markers without checking their suitability.
 
-## Omtest med rätt markörer
+## Retest with the Right Markers
 
-Djupnormaliserad medelsignal ×10⁻⁴, kvot HC-grupp / SC-grupp:
+Depth-normalized mean signal ×10⁻⁴, ratio HC group / SC group:
 
-| hårcellsmarkör | SC-grupp | HC-grupp | kvot |
+| hair-cell marker | SC group | HC group | ratio |
 |---|---|---|---|
-| **Ocm** | 0,029 | 0,100 | **3,45×** |
-| **Slc26a5** (yttre HC) | 0,149 | 0,306 | **2,06×** |
-| **Otof** (inre HC) | 0,211 | 0,426 | **2,02×** |
-| **Myo15** | 0,073 | 0,146 | **2,01×** |
-| Insm1 | 0,471 | 0,623 | 1,32× |
-| *Myo6 + Myo7a (mitt tidigare test)* | 1,253 | 1,426 | *1,14×* |
-| Ikzf2 | 0,444 | 0,325 | **0,73× — emot** |
+| **Ocm** | 0.029 | 0.100 | **3.45×** |
+| **Slc26a5** (outer HC) | 0.149 | 0.306 | **2.06×** |
+| **Otof** (inner HC) | 0.211 | 0.426 | **2.02×** |
+| **Myo15** | 0.073 | 0.146 | **2.01×** |
+| Insm1 | 0.471 | 0.623 | 1.32× |
+| *Myo6 + Myo7a (my earlier test)* | 1.253 | 1.426 | *1.14×* |
+| Ikzf2 | 0.444 | 0.325 | **0.73× — opposite** |
 
-| stödjecellsmarkör | kvot |
+| supporting-cell marker | ratio |
 |---|---|
-| Prox1 | 0,50× |
-| Lfng + Hes5 | 0,61× |
-| Sox10 | 0,63× |
+| Prox1 | 0.50× |
+| Lfng + Hes5 | 0.61× |
+| Sox10 | 0.63× |
 
-**Fyra oberoende hårcellsmarkörer visar 2–3,5× anrikning i HC-gruppen.** Tre
-stödjecellsmarkörer pekar konsekvent åt motsatt håll. En markör (Ikzf2) går emot.
+**Four independent hair-cell markers show 2–3.5× enrichment in the HC group.** Three
+supporting-cell markers consistently point in the opposite direction. One marker (Ikzf2) goes
+against.
 
-Myo6/Myo7a — de markörer hela min omtolkning vilade på — visar sig vara de **minst**
-diskriminerande i panelen.
+Myo6/Myo7a — the markers on which my entire reinterpretation rested — turn out to be the **least**
+discriminating in the panel.
 
-## Vad som nu gäller
+## What Now Holds
 
-Den externa valideringen mäter **stödjecell mot hårcell**, som ursprungligen avsett.
-Omtolkningen dras tillbaka. ρ = 0,459 står som en äkta celltypsjämförelse.
+The external validation measures **supporting cell vs hair cell**, as originally intended. The
+reinterpretation is retracted. ρ = 0.459 stands as a genuine cell-type comparison.
 
-Kvarstående förbehåll, oförändrade:
-- Grupperna är anrikade, inte rena. Sorteringsförorening finns.
-- Den skarpa nollhypotesens högsta av 200 låg 0,011 under det observerade.
-- Ikzf2 pekar åt fel håll och är inte bortförklarad.
+Remaining caveats, unchanged:
+- The groups are enriched, not pure. Sorting contamination is present.
+- The sharp null hypothesis's maximum of 200 lay 0.011 below the observed value.
+- Ikzf2 points in the wrong direction and is not explained away.
 
-## Vad jag gjorde fel, två gånger
+## What I Did Wrong, Twice
 
-**Första gången:** jag valde valideringsmarkörer (Myo6, Myo7a) utan att kontrollera om de
-diskriminerar hårceller i ATAC-data vid P2. De gör det knappt.
+**The first time:** I chose validation markers (Myo6, Myo7a) without checking whether they
+discriminate hair cells in ATAC data at P2. They barely do.
 
-**Andra gången:** när det testet gav ett svagt utslag drog jag en stark slutsats — att hela
-kontrasten var något annat — i stället för att först ifrågasätta markörerna. Jag tillämpade
-skepsis på resultatet men inte på mitt eget mätinstrument.
+**The second time:** when that test gave a weak readout, I drew a strong conclusion — that the
+entire contrast was something else — instead of first questioning the markers. I applied
+skepticism to the result but not to my own measuring instrument.
 
-Att korrigera sig är rätt. Att korrigera sig på lika tunt underlag som det man korrigerar är
-inte bättre, bara snabbare. Båda riktningarna kräver samma bevisbörda.
+Correcting oneself is right. Correcting oneself on grounds just as thin as what one is correcting
+is not better, just faster. Both directions require the same burden of proof.
 
-**Lärdom:** ett mätinstrument ska valideras innan det används för att ifrågasätta ett
-resultat. Och när upphovsmännen till ett dataset har publicerat sin egen markörpanel är det
-den man ska använda — inte en man själv kommit på.
+**Lesson:** a measuring instrument must be validated before it is used to question a result. And
+when the authors of a dataset have published their own marker panel, that is the one to use — not
+one you invented yourself.
 
+## Follow-Up Check 2026-11-23: Hair-Cell Identity Independently Confirmed
 
-## Efterkontroll 2026-11-23: hårcellsidentiteten oberoende bekräftad
+Independent clustering of the scATAC data (see `klustring_resultat_v2.md`) yields a hair-cell
+cluster where **Ocm separates 47-fold** from the supporting-cell cluster (0.175 vs 0.004) and
+Slc26a5 3.67-fold.
 
-Egen klustring av scATAC-datan (se `klustring_resultat_v2.md`) ger ett hårcellskluster där
-**Ocm skiljer 47 gånger** mot stödjecellsklustret (0,175 mot 0,004) och Slc26a5 3,67 gånger.
+This independently confirms that the dataset contains a pure hair-cell population, and that the
+revision above was right: the HC group is hair cells.
 
-Det bekräftar oberoende att datasetet innehåller en ren hårcellspopulation, och att
-revideringen ovan var rätt: HC-gruppen är hårceller.
-
-Samma analys visade också varför stödjecellssidan är svårmätt: **tillgänglighet vid
-stödjecellsgener skiljer inte celltyperna vid P2.** Hårceller har öppet kromatin vid Hes5
-(1,114 mot stödjecellernas 1,667) och Prox1 (0,648 mot 0,858). Den diskriminerande axeln i
-denna vävnad är hårcell mot icke-hårcell.
+The same analysis also showed why the supporting-cell side is hard to measure: **accessibility at
+supporting-cell genes does not separate the cell types at P2.** Hair cells have open chromatin at
+Hes5 (1.114 vs supporting cells' 1.667) and Prox1 (0.648 vs 0.858). The discriminating axis in
+this tissue is hair cell vs non-hair cell.

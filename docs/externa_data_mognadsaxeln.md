@@ -1,32 +1,32 @@
-# Extern data för mognadsaxeln: vad som finns publicerat
+# External Data for the Maturation Axis: What Is Published
 
-**Sökt:** 2026-11-23, efter att både del 1 och den genomtäckande klass 2-analysen gett NO-GO och
-syntesen konstaterat att det avgörande måttet saknas i GSE150010.
+**Searched:** 2026-11-23, after both part 1 and the genome-wide class 2 analysis gave NO-GO and
+the synthesis concluded that the decisive measurement is missing in GSE150010.
 
-Varje accession och varje filstorlek nedan är kontrollerad mot GEO:s egna poster, inte mot minnet
-eller mot en sammanfattning.
-
----
-
-## Kort
-
-**Accessibility-axeln är löst.** GSE224563 (Nguyen et al., *PNAS* 2023) har sorterade
-stödjeceller vid **P1, P8 och P21** med både en tillgänglighetsmätning (CUTAC) och H3K4me1 —
-som **bigWig**, alltså kontinuerlig täckning, inte toppanrop. Samma genombygge som vårt (mm10).
-
-**H3K27ac-axeln är det inte.** Uttömmande sökning i GEO: H3K27ac från sorterade kokleära
-stödjeceller finns **enbart vid P1**. Ingenstans vid P6 eller senare.
-
-Dessutom: bigWig löser det andra hindret från klass 2-analysen — med kontinuerlig täckning
-behövs ingen pseudocount, och kvoter blir ändliga.
+Every accession and every file size below has been verified against GEO's own records, not from memory
+or from a summary.
 
 ---
 
-## 1. Hur sökningen gjordes
+## Summary
 
-GEO E-utilities mot `db=gds`, antal träffar:
+**The accessibility axis is solved.** GSE224563 (Nguyen et al., *PNAS* 2023) has sorted
+supporting cells at **P1, P8, and P21** with both an accessibility measurement (CUTAC) and H3K4me1 —
+as **bigWig**, i.e., continuous coverage, not peak calls. Same genome build as ours (mm10).
 
-| sökning | träffar |
+**The H3K27ac axis is not.** Exhaustive search in GEO: H3K27ac from sorted cochlear
+supporting cells exists **only at P1**. Nowhere at P6 or later.
+
+Furthermore: bigWig solves the second obstacle from the class 2 analysis — with continuous coverage,
+no pseudocount is needed, and ratios are finite.
+
+---
+
+## 1. How the search was conducted
+
+GEO E-utilities against `db=gds`, hit counts:
+
+| query | hits |
 |---|---|
 | `cochlea AND ATAC AND mouse[orgn]` | 66 |
 | `"organ of Corti" AND ATAC` | 12 |
@@ -34,153 +34,153 @@ GEO E-utilities mot `db=gds`, antal träffar:
 | `"inner ear" AND H3K27ac` | 14 |
 | `"supporting cell" AND H3K27ac` | 0 |
 
-Alla mus-serier i H3K27ac-träffarna gicks igenom på provnivå. Plus litteratursökning.
+All mouse series in the H3K27ac hits were inspected at sample level. Plus literature search.
 
 ---
 
-## 2. Huvudfyndet: GSE224563
+## 2. Main finding: GSE224563
 
 **Nguyen et al., "DNA methylation in the mouse cochlea promotes maturation of supporting cells
 and contributes to the failure of hair cell regeneration", *PNAS* 2023.**
-DOI `10.1073/pnas.2300839120`, PMID `37549271`. 52 prover, **mm10 / GRCm38**.
+DOI `10.1073/pnas.2300839120`, PMID `37549271`. 52 samples, **mm10 / GRCm38**.
 
-### Mognadsaxeln i sorterade stödjeceller
+### The maturation axis in sorted supporting cells
 
-| märke | P1 SC | P8 SC | P21 SC |
+| mark | P1 SC | P8 SC | P21 SC |
 |---|---|---|---|
-| **CUTAC H3K4me2** (tillgänglighet) | ✓✓ | ✓✓ | ✓✓ |
+| **CUTAC H3K4me2** (accessibility) | ✓✓ | ✓✓ | ✓✓ |
 | **H3K4me1** | ✓✓ | ✓✓ | ✓✓ |
 | **H3K27me3** | ✓✓ | ✓✓ | ✓✓ |
-| **WGBS** (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |
+| **WGBS** (methylation) | ✓✓ | – (P6 ✓✓) | ✓✓ |
 
-Två replikat per ruta. Dessutom P1 HC (CUTAC, H3K4me1, H3K4me3, H3K27me3, WGBS), E13.5
-prosensoriskt, och P0/P6 SC efter DAPT.
+Two replicates per cell. Also P1 HC (CUTAC, H3K4me1, H3K4me3, H3K27me3, WGBS), E13.5
+prosensory, and P0/P6 SC after DAPT.
 
-### Verifierade filer — alla 14 vi behöver, alla bigWig
+### Verified files — all 14 we need, all bigWig
 
-| prov | GSM | storlek |
+| sample | GSM | size |
 |---|---|---|
-| P1_SC_H3K4me1 rep1 / rep2 | GSM7026018 / 19 | 15,4 / 30,2 Mb |
-| P8_SC_H3K4me1 rep1 / rep2 | GSM7026028 / 29 | 35,1 / 34,5 Mb |
-| P21_SC_H3K4me1 rep1 / rep2 | GSM7026030 / 31 | 15,6 / 13,2 Mb |
-| P1_HC_CUTAC rep1 / rep2 | GSM7026032 / 33 | 44,2 / 63,3 Mb |
-| P1_SC_CUTAC rep1 / rep2 | GSM7026034 / 35 | 30,3 / 9,0 Mb |
-| P8_SC_CUTAC rep1 / rep2 | GSM7026036 / 37 | 21,7 / 37,6 Mb |
-| P21_SC_CUTAC rep1 / rep2 | GSM7026038 / 39 | 2,3 / 6,7 Mb |
+| P1_SC_H3K4me1 rep1 / rep2 | GSM7026018 / 19 | 15.4 / 30.2 Mb |
+| P8_SC_H3K4me1 rep1 / rep2 | GSM7026028 / 29 | 35.1 / 34.5 Mb |
+| P21_SC_H3K4me1 rep1 / rep2 | GSM7026030 / 31 | 15.6 / 13.2 Mb |
+| P1_HC_CUTAC rep1 / rep2 | GSM7026032 / 33 | 44.2 / 63.3 Mb |
+| P1_SC_CUTAC rep1 / rep2 | GSM7026034 / 35 | 30.3 / 9.0 Mb |
+| P8_SC_CUTAC rep1 / rep2 | GSM7026036 / 37 | 21.7 / 37.6 Mb |
+| P21_SC_CUTAC rep1 / rep2 | GSM7026038 / 39 | 2.3 / 6.7 Mb |
 
-**Totalt 359 MB.** `pyBigWig 0.3.30` finns redan i `.venv` — inga nya verktyg behövs.
+**Total 359 MB.** `pyBigWig 0.3.30` is already in `.venv` — no new tools needed.
 
-En anmärkning om verifieringen: NCBI:s FTP-spegel svarade `403` på slumpmässigt olika filer vid
-varje försök. Det såg först ut som saknade filer. Vid omkörning flyttade felen sig, vilket
-avslöjade ren hastighetsbegränsning — och GEO:s egen nedladdningssida
-(`/geo/download/?acc=GSM...`) bekräftade samtliga 14. **Ett `403` är inte ett besked om att en
-fil saknas.** Samma sorts falska negativ som regel 12 finns för.
+A note on verification: NCBI's FTP mirror returned `403` on randomly different files on
+each attempt. That initially looked like missing files. Upon re-running, the errors shifted, which
+revealed pure rate limiting — and GEO's own download page
+(`/geo/download/?acc=GSM...`) confirmed all 14. **A `403` is not a verdict that a
+file is missing.** The same kind of false negative that rule 12 exists for.
 
-### Enkelcellsdata i samma serie
+### Single-cell data in the same series
 
-| prov | fil |
+| sample | file |
 |---|---|
-| P1 cochlea scMultiome ATAC + RNA | `atac_fragments.tsv.gz`, 1 052 MB |
-| P8 cochlea scMultiome ATAC + RNA | fragmentfil |
-| **P70 wildtype** scMultiome ATAC + RNA | fragmentfil |
-| **P70 deafened** scMultiome ATAC + RNA | fragmentfil |
+| P1 cochlea scMultiome ATAC + RNA | `atac_fragments.tsv.gz`, 1,052 MB |
+| P8 cochlea scMultiome ATAC + RNA | fragment file |
+| **P70 wildtype** scMultiome ATAC + RNA | fragment file |
+| **P70 deafened** scMultiome ATAC + RNA | fragment file |
 
-Fragmentfiler, inte toppmatriser — alltså aggregerbart per celltyp med egen klustring.
-
----
-
-## 3. Varför detta är precis vad som fattades
-
-Tre saker låser upp samtidigt.
-
-**1. Tillgänglighet vid P8 och P21 i sorterade stödjeceller.** Det var det som inte fanns.
-GSE150010 har ATAC vid P1 och P21 men **inte vid P6**, och H3K27ac bara vid P1. CUTAC vid P1, P8,
-P21 ger den axel vi försökte mäta. P8 ligger nära det P6-fönster litteraturen pekar på.
-
-**2. Oberoende replikering av vårt negativa resultat.** H3K4me1 vid P1, P8 och P21 SC — samma
-märke vi mätte, **annat labb, annat protokoll** (CUT&Tag mot CUT&RUN), egen sortering. Om vårt
-fynd (klass 2-lika toppar tappar *mindre* H3K4me1 än matchad bakgrund) håller där också, är det
-inte en artefakt av Tao et al:s toppanrop. Det är den starkaste kontroll som finns att få.
-
-**3. bigWig i stället för toppanrop.** Hela DiffBind-problemet i klass 2-analysen kom av att en
-topp utan anrop i P1HC fick värdet 0 i stället för sin faktiska täckning. Med kontinuerlig
-täckning försvinner det. Det är också den metod artikeln själv använde (`bigwigCompare`).
-
-**4. Vuxen och *dövad* vuxen stödjecell.** P70 wildtype mot P70 deafened scMultiome ATAC. Enligt
-artikelns sammanfattning återställer hårcellsförlust i en kroniskt dövad modell tillgängligheten
-**delvis**. Det är OtoSwitch:s faktiska målcell — den skadade vuxna stödjecellen — och den finns
-mätt.
-
-### Och artikelns egen formulering är värd att notera
-
-Sammanfattningen säger att förlusten av transdifferentieringsförmåga tidigare kopplats
-*"in part"* till H3K4me1-dekommissionering, och lägger fram DNA-metylering som det som ersätter
-H3K27me3-repression i mogna stödjeceller.
-
-Fältet har alltså självt flyttat sig bort från H3K4me1 som hela förklaringen. **Vårt negativa
-resultat ligger i linje med den rörelsen, inte emot den.** Det är ingen validering av vår
-mätning — men det gör utfallet mindre överraskande än det såg ut igår.
+Fragment files, not peak matrices — thus aggregatable per cell type with custom clustering.
 
 ---
 
-## 4. H3K27ac efter P1 finns inte
+## 3. Why this is exactly what was missing
 
-Uttömmande genomgång av samtliga mus-serier i GEO med H3K27ac och koklea/inneröra:
+Three things unlock simultaneously.
 
-| serie | H3K27ac finns vid | sorterat? |
+**1. Accessibility at P8 and P21 in sorted supporting cells.** That was what did not exist.
+GSE150010 has ATAC at P1 and P21 but **not at P6**, and H3K27ac only at P1. CUTAC at P1, P8,
+P21 provides the axis we tried to measure. P8 is close to the P6 window the literature points to.
+
+**2. Independent replication of our negative result.** H3K4me1 at P1, P8, and P21 SC — the same
+mark we measured, **different lab, different protocol** (CUT&Tag vs CUT&RUN), independent sorting. If our
+finding (class 2-like peaks lose *less* H3K4me1 than matched background) holds there too, it is
+not an artifact of Tao et al.'s peak calls. That is the strongest control available.
+
+**3. bigWig instead of peak calls.** The entire DiffBind problem in the class 2 analysis came from a
+peak without a call in P1HC receiving the value 0 instead of its actual coverage. With continuous
+coverage, that disappears. It is also the method the paper itself used (`bigwigCompare`).
+
+**4. Adult and *deafened* adult supporting cell.** P70 wildtype vs P70 deafened scMultiome ATAC. According to
+the paper's abstract, hair-cell loss in a chronically deafened model **partially** restores
+accessibility. That is OtoSwitch's actual target cell — the damaged adult supporting cell — and it is
+measured.
+
+### And the paper's own wording is worth noting
+
+The abstract says that loss of transdifferentiation capacity was previously linked
+*"in part"* to H3K4me1 decommissioning, and puts forward DNA methylation as what replaces
+H3K27me3 repression in mature supporting cells.
+
+The field has thus itself moved away from H3K4me1 as the whole explanation. **Our negative
+result aligns with that movement, not against it.** That is not a validation of our
+measurement — but it makes the outcome less surprising than it looked yesterday.
+
+---
+
+## 4. H3K27ac after P1 does not exist
+
+Exhaustive review of all mouse series in GEO with H3K27ac and cochlea/inner ear:
+
+| series | H3K27ac exists at | sorted? |
 |---|---|---|
-| GSE150010 (Tao) | P1 SC, P1 HC, P1 SC +48 h | ja |
-| GSE149254 (Yap/Tead) | E12,0 PG, E13,5 PG | ja |
-| GSE150386 / GSE150391 (POU4F3) | P1 HC | ja |
-| **GSE305205** (kromatinarkitektur) | **P0** hel koklea | nej |
-| **GSE303887** (SIX1 adult) | **vuxen** hel koklea, 1 replikat + IgG | **nej** |
-| GSE108130 (Six1) | embryo / koklea, ålder oklar | nej |
+| GSE150010 (Tao) | P1 SC, P1 HC, P1 SC +48 h | yes |
+| GSE149254 (Yap/Tead) | E12.0 PG, E13.5 PG | yes |
+| GSE150386 / GSE150391 (POU4F3) | P1 HC | yes |
+| **GSE305205** (chromatin architecture) | **P0** whole cochlea | no |
+| **GSE303887** (SIX1 adult) | **adult** whole cochlea, 1 replicate + IgG | **no** |
+| GSE108130 (Six1) | embryo / cochlea, age unclear | no |
 
-**Sorterad stödjecell med H3K27ac finns bara vid P1.** Det enda vuxna H3K27ac är hel koklea i ett
-replikat (GSE303887) — där blandas hårceller, stödjeceller, *stria vascularis* och neuron, så det
-kan inte bära en stödjecellsspecifik fråga.
+**Sorted supporting cell with H3K27ac exists only at P1.** The only adult H3K27ac is whole cochlea in one
+replicate (GSE303887) — where hair cells, supporting cells, *stria vascularis*, and neurons are mixed, so it
+cannot support a supporting-cell-specific question.
 
-Slutsatsen från syntesen står därmed: **den tvåstegshypotesen — priming kvar, acetylering borta —
-går inte att pröva med publicerad data.** Men CUTAC mäter tillgänglighet, vilket är det andra
-ledet i samma hypotes och närmare artikelns eget mått.
-
----
-
-## 5. Vad detta inte löser
-
-1. **CUTAC är inte ATAC.** H3K4me2-riktad klyvning vid tillgängligt kromatin. Korrelerar med ATAC
-   men är ett eget mått, och måste behandlas så — inte tystas in som "ATAC".
-2. **Fortfarande ingen P6.** P8 i stället. Litteraturen placerar klass 2-stängningen mellan P1 och
-   P6; P8 ligger efter fönstret, inte i det.
-3. **Replikatobalansen är stor.** P21_SC_CUTAC rep1 är 2,3 Mb mot rep2:s 6,7 Mb; P1_SC_CUTAC rep1
-   30,3 Mb mot rep2:s 9,0 Mb. Filstorlek är inte djup, men en 3-faldig skillnad är en varningsflagga
-   som måste kvantifieras som replikatkonkordans innan något mäts — exakt som vi gjorde för
-   GSE150010 (0,56–0,63).
-4. **Annan sortering, annat labb.** Fördelen för replikering är nackdelen för jämförbarhet.
-   Batcheffekt mot GSE150010 kan inte uteslutas, så de två serierna får inte blandas i en och
-   samma mätning.
-5. **Ingen H3K27ac efter P1.** Se ovan.
+The conclusion from the synthesis therefore stands: **the two-step hypothesis — priming retained, acetylation gone —
+cannot be tested with published data.** But CUTAC measures accessibility, which is the other
+link in the same hypothesis and closer to the paper's own metric.
 
 ---
 
-## 6. Nästa steg, om det ska göras
+## 5. What this does not solve
 
-Egen förregistrering krävs, och den har två delar som ska hållas isär:
+1. **CUTAC is not ATAC.** H3K4me2-directed cleavage at accessible chromatin. Correlates with ATAC
+   but is its own measure, and must be treated as such — not silently folded in as "ATAC."
+2. **Still no P6.** P8 instead. The literature places class 2 closing between P1 and
+   P6; P8 lies after the window, not in it.
+3. **Replicate imbalance is large.** P21_SC_CUTAC rep1 is 2.3 Mb vs rep2's 6.7 Mb; P1_SC_CUTAC rep1
+   30.3 Mb vs rep2's 9.0 Mb. File size is not depth, but a 3-fold difference is a warning flag
+   that must be quantified as replicate concordance before anything is measured — exactly as we did for
+   GSE150010 (0.56–0.63).
+4. **Different sorting, different lab.** The advantage for replication is the disadvantage for comparability.
+   Batch effect against GSE150010 cannot be ruled out, so the two series may not be mixed in one and
+   the same measurement.
+5. **No H3K27ac after P1.** See above.
 
-**A. Replikering.** Håller vårt H3K4me1-resultat i GSE224563? Samma fråga, samma märke, annat
-labb. Här finns en förregistrerad förväntan att mäta mot — vilket är ovanligt och värdefullt:
-klass 2-lika toppar ska tappa *mindre* H3K4me1 än matchad bakgrund. En replikering med en
-riktning förutsagd i förväg är ett starkare test än någonting vi hittills kört.
+---
 
-**B. Den nya frågan.** Stänger klass 2-lika toppar sin *tillgänglighet* (CUTAC) P1 → P8 → P21,
-mer än matchad bakgrund? Det är den fråga del 1 och klass 2-analysen inte kunde ställa.
+## 6. Next step, if it is to be done
 
-Ordningen spelar roll. A först: faller replikeringen vet vi inte vad vi mäter i B.
+A separate pre-registration is required, and it has two parts that must be kept separate:
 
-Före bådadera: replikatkonkordans per prov och ålder, som i `maturity_part1`. Reproducerbarhetstaket
-sätter trösklarna, inte en gissning.
+**A. Replication.** Does our H3K4me1 result hold in GSE224563? Same question, same mark, different
+lab. Here there is a pre-registered expectation to test against — which is rare and valuable:
+class 2-like peaks should lose *less* H3K4me1 than matched background. A replication with a
+direction predicted in advance is a stronger test than anything we have run so far.
 
-## Källor
+**B. The new question.** Do class 2-like peaks close their *accessibility* (CUTAC) P1 → P8 → P21
+more than matched background? That is the question part 1 and the class 2 analysis could not ask.
+
+The order matters. A first: if replication fails, we do not know what we are measuring in B.
+
+Before both: replicate concordance per sample and age, as in `maturity_part1`. The reproducibility ceiling
+sets the thresholds, not a guess.
+
+## Sources
 
 - [Nguyen et al., PNAS 2023 (DOI 10.1073/pnas.2300839120)](https://www.pnas.org/doi/10.1073/pnas.2300839120)
   · [PubMed 37549271](https://pubmed.ncbi.nlm.nih.gov/37549271/)
@@ -192,145 +192,145 @@ sätter trösklarna, inte en gissning.
 
 ---
 
-## 7. Nedladdat och QC:at 2026-11-24
+## 7. Downloaded and QC'd 2026-11-24
 
-Samtliga 14 bigWig hämtade (359,2 MB), `scripts/download_gse224563.py`, manifest med sha256 per
-fil. **14/14 sha256 OK**, och **14/14 har mm10-kromosomlängder** (chr1 = 195 471 971; mm39 skulle
-ge 195 154 279). Genombygget är alltså verifierat mot kromosomlängd, inte bara mot GEO:s etikett.
+All 14 bigWigs fetched (359.2 MB), `scripts/download_gse224563.py`, manifest with sha256 per
+file. **14/14 sha256 OK**, and **14/14 have mm10 chromosome lengths** (chr1 = 195,471,971; mm39 would
+give 195,154,279). Genome build is thus verified against chromosome length, not only against GEO's label.
 
-NCBI gav `403` på fyra av fjorton filer under nedladdningen. Backoffen löste samtliga — ett `403`
-är hastighetsbegränsning, inte en saknad fil.
+NCBI returned `403` on four of fourteen files during download. Backoff resolved all of them — a `403`
+is rate limiting, not a missing file.
 
-### QC-utfallet ändrar planen
+### The QC outcome changes the plan
 
-`scripts/qc_gse224563.py`, replikatkonkordans på chr6+chr18, 1 kb-bins, bins > 0 i båda:
+`scripts/qc_gse224563.py`, replicate concordance on chr6+chr18, 1 kb bins, bins > 0 in both:
 
-| stadium | märke | n bins | alla | topp 25 % | topp 10 % |
+| stage | mark | n bins | all | top 25% | top 10% |
 |---|---|---|---|---|---|
-| P1SC | **H3K4me1** | 80 175 | **0,633** | +0,480 | +0,328 |
-| P8SC | **H3K4me1** | 132 193 | **0,673** | +0,745 | +0,681 |
-| P21SC | **H3K4me1** | 48 367 | **0,684** | +0,513 | +0,423 |
-| P1HC | CUTAC | 206 812 | 0,125 | **−0,358** | **−0,357** |
-| P1SC | CUTAC | 48 178 | 0,169 | −0,138 | +0,046 |
-| P8SC | CUTAC | 116 789 | 0,163 | **−0,261** | **−0,202** |
-| P21SC | CUTAC | 5 597 | 0,128 | **−0,295** | **−0,338** |
+| P1SC | **H3K4me1** | 80,175 | **0.633** | +0.480 | +0.328 |
+| P8SC | **H3K4me1** | 132,193 | **0.673** | +0.745 | +0.681 |
+| P21SC | **H3K4me1** | 48,367 | **0.684** | +0.513 | +0.423 |
+| P1HC | CUTAC | 206,812 | 0.125 | **−0.358** | **−0.357** |
+| P1SC | CUTAC | 48,178 | 0.169 | −0.138 | +0.046 |
+| P8SC | CUTAC | 116,789 | 0.163 | **−0.261** | **−0.202** |
+| P21SC | CUTAC | 5,597 | 0.128 | **−0.295** | **−0.338** |
 
-**H3K4me1 håller. CUTAC gör det inte.**
+**H3K4me1 holds. CUTAC does not.**
 
-H3K4me1 ger 0,633–0,684 — i princip identiskt med vår egen mätning på GSE150010 (0,629 / 0,560 /
-0,563), fast annat labb och annat protokoll. Två oberoende dataset, samma reproducerbarhetstak.
-Det är en stark ömsesidig validering av båda.
+H3K4me1 gives 0.633–0.684 — essentially identical to our own measurement on GSE150010 (0.629 / 0.560 /
+0.563), despite different lab and different protocol. Two independent datasets, same reproducibility ceiling.
+That is a strong mutual validation of both.
 
-CUTAC ger 0,125–0,169 totalt, och **negativ korrelation i de starkaste binsen** (−0,20 till
-−0,36). Det är inte låg styrka — det är signaturen av ingen delad signal: replikatens toppar
-ligger på olika ställen. P21SC CUTAC har dessutom bara 5 597 användbara bins mot P1HC:s 206 812,
-en 37-faldig skillnad, vilket stämmer med att P21-filerna är 2,3 och 6,7 MB mot upp till 63 MB.
+CUTAC gives 0.125–0.169 overall, and **negative correlation in the strongest bins** (−0.20 to
+−0.36). That is not low strength — it is the signature of no shared signal: the replicates' peaks
+sit in different places. P21SC CUTAC moreover has only 5,597 usable bins vs P1HC's 206,812,
+a 37-fold difference, which matches that the P21 files are 2.3 and 6.7 MB vs up to 63 MB.
 
-Kontrollen gjordes vid både 200 bp och 1 kb, och vid båda upplösningarna håller mönstret.
-**Det är alltså inte en artefakt av binningen** — det var den misstanke som motiverade kontrollen,
-eftersom CUTAC är punktat och H3K4me1 brett.
+The check was run at both 200 bp and 1 kb, and at both resolutions the pattern holds.
+**It is therefore not a binning artifact** — which was the suspicion motivating the check,
+since CUTAC is punctate and H3K4me1 is broad.
 
-### En rättelse av mitt eget användbarhetskriterium
+### A correction of my own usability criterion
 
-Första versionen krävde att konkordansen skulle **stiga** mot de starkaste binsen. Den regeln
-förkastade P1SC- och P21SC-H3K4me1 trots konkordans på 0,63 och 0,68, och den var fel: urvalet
-"hög i något av replikaten" ger områdesbegränsning, så korrelationen sjunker mot toppen även för
-äkta signal. Bara P8SC råkade stiga.
+The first version required concordance to **rise** toward the strongest bins. That rule
+rejected P1SC and P21SC H3K4me1 despite concordance of 0.63 and 0.68, and it was wrong: selecting
+"high in either replicate" induces range restriction, so correlation drops toward the top even for
+genuine signal. Only P8SC happened to rise.
 
-Det diagnostiska är **negativ** korrelation. Kriteriet ändrades till "≥ 0,40 totalt och fortsatt
-positiv i topp 10 %", och ändringen är gjord efter att siffrorna setts. Det är tillåtet här —
-detta är en QC-regel om datans användbarhet, inte ett förregistrerat hypoteskriterium — men det
-ska stå, inte passera tyst.
+What is diagnostic is **negative** correlation. The criterion was changed to "≥ 0.40 overall and remaining
+positive in the top 10%," and the change was made after seeing the numbers. That is permissible here —
+this is a QC rule about data usability, not a pre-registered hypothesis criterion — but it
+must be stated, not passed over silently.
 
-### Konsekvens
+### Consequence
 
 | arm | status |
 |---|---|
-| **Replikering av vårt H3K4me1-resultat** (P1 → P8 → P21) | **Användbar.** Går att förregistrera. |
-| **Accessibility-axeln via CUTAC** | **Inte användbar** ur dessa bigWig. |
+| **Replication of our H3K4me1 result** (P1 → P8 → P21) | **Usable.** Can be pre-registered. |
+| **Accessibility axis via CUTAC** | **Not usable** from these bigWigs. |
 
-Det var accessibility-armen som var hela skälet att leta efter datan. Den faller på
-reproducerbarhet, inte på biologi.
+The accessibility arm was the entire reason for looking for the data. It fails on
+reproducibility, not on biology.
 
-**Kvarstående väg till tillgänglighet:** scMultiome ATAC-fragmentfilerna i samma serie — P1, P8,
-P70 wildtype och **P70 dövad**. Det är verkliga ATAC-fragment, aggregerbara per celltyp med egen
-klustring, och inte beroende av de CUTAC-bigWig som nu visat sig oanvändbara. Pris: ~1 GB per
-prov och en egen celltypningspipeline, med klustringens lärdom att hårcellssidan måste bära
-separationen (Ocm 47,3×).
+**Remaining path to accessibility:** the scMultiome ATAC fragment files in the same series — P1, P8,
+P70 wildtype, and **P70 deafened**. Those are actual ATAC fragments, aggregatable per cell type with custom
+clustering, and not dependent on the CUTAC bigWigs that have now proved unusable. Cost: ~1 GB per
+sample and a custom cell-typing pipeline, with the clustering lesson that the hair-cell side must carry
+the separation (Ocm 47.3×).
 
-Att detta upptäcktes **före** förregistreringen och inte efter är hela poängen med att mäta
-replikatkonkordans först.
+That this was discovered **before** pre-registration and not after is the whole point of measuring
+replicate concordance first.
 
 ---
 
-## 8. Multiome-grinden 2026-11-24: fragmentfilerna hämtas inte
+## 8. The multiome gate 2026-11-24: fragment files are not fetched
 
-De fyra multiome-`.h5` hämtades först (199 MB), eftersom ett 10x multiome-h5 bär **båda**
-modaliteterna för samma celler — genuttryck för celltypning och en toppmatris för tillgänglighet.
-Fragmentfilerna är 5 GB och behövs bara om man vill anropa toppar vid egna regioner. Ordningen
-var en avsiktlig grind: går stödjeceller inte att identifiera finns ingen mognadsaxel att mäta,
-och 5 GB vore bortkastade.
+The four multiome `.h5` files were fetched first (199 MB), because a 10x multiome h5 carries **both**
+modalities for the same cells — gene expression for cell typing and a peak matrix for accessibility.
+The fragment files are 5 GB and are only needed if one wants to call peaks at custom regions. The order
+was a deliberate gate: if supporting cells cannot be identified, there is no maturation axis to measure,
+and 5 GB would be wasted.
 
-4/4 sha256 OK, båda modaliteterna närvarande (`Gene Expression`, `Peaks`), mm10.
+4/4 sha256 OK, both modalities present (`Gene Expression`, `Peaks`), mm10.
 
-### Grinden faller
+### The gate fails
 
-`scripts/gate_multiome_celltypes.py`, driven av genuttryck (klustringens lärdom), Leiden på
-PCA, markörpanel per celltyp:
+`scripts/gate_multiome_celltypes.py`, driven by gene expression (the clustering lesson), Leiden on
+PCA, marker panel per cell type:
 
-| stadium | celler | stödjecell | hårcell |
+| stage | cells | supporting cell | hair cell |
 |---|---|---|---|
-| P1 | 10 043 | **OK** | **OK** |
-| P8 | 9 673 | EJ | EJ (22 celler) |
-| P70 wildtype | **396** | EJ | EJ |
-| P70 deafened | **754** | EJ | EJ |
+| P1 | 10,043 | **OK** | **OK** |
+| P8 | 9,673 | NO | NO (22 cells) |
+| P70 wildtype | **396** | NO | NO |
+| P70 deafened | **754** | NO | NO |
 
-### Varför — och det är inte mitt kriterium som faller
+### Why — and it is not my criterion that fails
 
-Mitt första kriterium var "≥ 3× anrikning mot övriga celler". Vid P70wt annoterades **alla sex
-kluster** som stödjecell, vilket gör en kvot mot övriga meningslös per konstruktion. Det var
-alltså värt att kontrollera om nejet var en artefakt. Absoluta markörnivåer:
+My first criterion was "≥ 3× enrichment over other cells." At P70wt, **all six
+clusters** were annotated as supporting cell, making a ratio against others meaningless by construction. It was
+therefore worth checking whether the "no" was an artifact. Absolute marker levels:
 
-| stadium | celler | Sox2+ | Hes5+ | Pou4f3+ | Atoh1+ | Mpz+ | Epcam/Krt8 > 0,5 |
+| stage | cells | Sox2+ | Hes5+ | Pou4f3+ | Atoh1+ | Mpz+ | Epcam/Krt8 > 0.5 |
 |---|---|---|---|---|---|---|---|
-| P8 | 9 673 | 7,5 % | 2,3 % | 1,2 % | 0,6 % | **51,9 %** | 24 % |
-| P70wt | 396 | 15,7 % | 0,3 % | 0,3 % | **0,0 %** | 3,3 % | **41 %** |
-| P70deaf | 754 | 30,6 % | 0,1 % | 0,0 % | **0,0 %** | 2,9 % | **48 %** |
+| P8 | 9,673 | 7.5% | 2.3% | 1.2% | 0.6% | **51.9%** | 24% |
+| P70wt | 396 | 15.7% | 0.3% | 0.3% | **0.0%** | 3.3% | **41%** |
+| P70deaf | 754 | 30.6% | 0.1% | 0.0% | **0.0%** | 2.9% | **48%** |
 
-Nejet är verkligt, men av en annan orsak än kriteriet antydde:
+The "no" is real, though for a different reason than the criterion implied:
 
-1. **Multiome-proven är hel koklea, inte sorterad sensorisk epitel.** Vid P8 är **51,9 % av
-   cellerna Mpz+** — Schwannceller. Mesenkym och Schwann dominerar. Den sensoriska epitelen är
-   en liten minoritet.
-2. **Vid P70 finns inga hårceller alls** (Pou4f3 och Atoh1 i 0,0 % av cellerna). Det finns ingen
-   celltypsaxel att mäta där.
-3. **Cellantalet är för litet.** 396 och 754 celler totalt, varav Sox2+ 15,7 % och 30,6 % — alltså
-   ungefär 60 respektive 230 kandidater. Att jämföra med GSE157398:s 1 367 FACS-sorterade celler,
-   där vår egen klustring ändå förkastades två gånger.
+1. **The multiome samples are whole cochlea, not sorted sensory epithelium.** At P8, **51.9% of
+   cells are Mpz+** — Schwann cells. Mesenchyme and Schwann dominate. The sensory epithelium is
+   a small minority.
+2. **At P70 there are no hair cells at all** (Pou4f3 and Atoh1 in 0.0% of cells). There is no
+   cell-type axis to measure there.
+3. **The cell count is too small.** 396 and 754 cells total, of which Sox2+ is 15.7% and 30.6% — i.e.,
+   roughly 60 and 230 candidates respectively. Compare with GSE157398's 1,367 FACS-sorted cells,
+   where our own clustering was still rejected twice.
 
-**Att Hes5 är frånvarande vid P70 är sannolikt väntad biologi, inte ett argument.** Hes5 är ett
-Notch-mål i neonatala stödjeceller och sjunker med mognaden. Det får inte användas som bevis för
-att Sox2+-cellerna inte är stödjeceller.
+**That Hes5 is absent at P70 is likely expected biology, not an argument.** Hes5 is a
+Notch target in neonatal supporting cells and declines with maturation. It must not be used as evidence that
+the Sox2+ cells are not supporting cells.
 
-**Och en ärlig avgränsning:** författarna identifierade uppenbarligen stödjeceller i dessa prover
-— det är grunden för deras slutsats om dövade möss. Att vi inte kan isolera en användbar
-population säger i första hand något om vår markörpanel och vårt cellantal, inte nödvändigtvis
-om deras analys. Påståendet här är begränsat: **med vår panel och vid dessa cellantal går det
-inte att få ut en stödjecellspopulation av användbar storlek.**
+**And an honest boundary:** the authors obviously identified supporting cells in these samples
+— that is the basis for their conclusion about deafened mice. That we cannot isolate a usable
+population says primarily something about our marker panel and our cell count, not necessarily
+about their analysis. The claim here is limited: **with our panel and at these cell counts, it is not
+possible to extract a supporting-cell population of usable size.**
 
-### Beslut
+### Decision
 
-**Fragmentfilerna (~5 GB) hämtas inte.** Begränsningen sitter i cellpreparationen, inte i
-filformatet — fragment av samma celler löser varken frånvaron av hårceller vid P70 eller de 396
-cellerna.
+**The fragment files (~5 GB) are not fetched.** The limitation sits in the cell preparation, not in the
+file format — fragments of the same cells solve neither the absence of hair cells at P70 nor the 396
+cells.
 
-### Rättelse av avsnitt 3 och 6 i detta dokument
+### Correction of sections 3 and 6 in this document
 
-Där skrev jag att scMultiome-fragmenten var "den enda kvarvarande vägen till tillgänglighet vid
-mogna åldrar" och att "P70-dövad är OtoSwitch:s faktiska målcell — den skadade vuxna
-stödjecellen — och den finns mätt".
+There I wrote that the scMultiome fragments were "the only remaining path to accessibility at
+mature ages" and that "P70-deafened is OtoSwitch's actual target cell — the damaged adult
+supporting cell — and it is measured."
 
-**Det var för optimistiskt.** Datan finns, men den bär inte den frågan: 754 celler hel koklea,
-48 % icke-sensorisk epitel, noll hårceller. Jag skrev det efter att ha läst provlistan och
-artikelns sammanfattning, innan jag hade mätt något i filerna. Det är precis den sortens
-andrahandsoptimism som regel 12 finns för.
+**That was too optimistic.** The data exists, but it does not carry that question: 754 cells whole cochlea,
+48% non-sensory epithelium, zero hair cells. I wrote that after reading the sample list and the
+paper's abstract, before having measured anything in the files. That is exactly the kind of
+secondhand optimism that rule 12 exists for.

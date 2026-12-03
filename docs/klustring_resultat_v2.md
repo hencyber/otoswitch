@@ -1,70 +1,54 @@
-# Klustringens kriterier v2 — resultat
+# Clustering Criteria v2 — Results
 
-**Förregistrering:** commit `93c812c`.
-**Utfall: FÖRKASTAD.** Andra misslyckade försöket. Ingen tredje omgång, som utlovat.
+**Pre-registration:** commit `93c812c`.
+**Outcome: REJECTED.** Second failed attempt. No third round, as promised.
 
-## Resultat
+## Results
 
-Hårcellskluster 3 (385 celler), stödjecellskluster 0 (439 celler).
+Hair-cell cluster 3 (385 cells), supporting-cell cluster 0 (439 cells).
 
-| kriterium | markör | HC | SC | kvot | krav | utfall |
+| criterion | marker | HC | SC | ratio | requirement | outcome |
 |---|---|---|---|---|---|---|
-| 1 | **Ocm** | 0,175 | 0,004 | **47,3×** | ≥ 3 | PASS |
-| 2 | **Slc26a5** | 0,423 | 0,115 | **3,67×** | ≥ 3 | PASS |
-| 3 | Hes5 | 1,114 | 1,667 | 1,50× | ≥ 2 | **FAIL** |
-| 4 | Prox1 | 0,648 | 0,858 | 1,32× | ≥ 1,5 | **FAIL** |
-| 5 | ingen icke-sensorisk dominans | — | — | — | — | PASS |
-| 6 | ≥ 150 celler i vartdera | 385 / 439 | — | — | — | PASS |
+| 1 | **Ocm** | 0.175 | 0.004 | **47.3×** | ≥ 3 | PASS |
+| 2 | **Slc26a5** | 0.423 | 0.115 | **3.67×** | ≥ 3 | PASS |
+| 3 | Hes5 | 1.114 | 1.667 | 1.50× | ≥ 2 | **FAIL** |
+| 4 | Prox1 | 0.648 | 0.858 | 1.32× | ≥ 1.5 | **FAIL** |
+| 5 | no non-sensory dominance | — | — | — | — | PASS |
+| 6 | ≥ 150 cells in each | 385 / 439 | — | — | — | PASS |
 
-## Hårcellssidan är inte längre en öppen fråga
+## The Hair-Cell Side Is No Longer an Open Question
 
-**Ocm skiljer 47 gånger.** Oncomodulin är praktiskt taget frånvarande i stödjecellsklustret
-(0,004 mot 0,175). Slc26a5 ger 3,67×. Två oberoende terminala hårcellsmarkörer.
+**Ocm separates 47-fold.** Oncomodulin is practically absent in the supporting-cell cluster (0.004 vs. 0.175). Slc26a5 gives 3.67×. Two independent terminal hair-cell markers.
 
-Kluster 3 **är** hårceller. Det är den starkaste celltypsidentifieringen i hela projektet,
-och den avslutar definitivt frågan som min felaktiga omtolkning väckte i går.
+Cluster 3 **is** hair cells. That is the strongest cell-type identification in the entire project, and it definitively closes the question raised by my erroneous reinterpretation yesterday.
 
-## Men stödjecellssidan faller igen — och det är biologi, inte metod
+## Yet the Supporting-Cell Side Fails Again — and That Is Biology, Not Method
 
-Hes5 ger 1,50× och Prox1 1,32×. Jag sänkte trösklarna från version 1 just för att ta hänsyn
-till asymmetrin, och de faller ändå — på nästan exakt samma nivå som den kombinerade panelen
-gav förra gången (1,48×).
+Hes5 gives 1.50× and Prox1 1.32×. I lowered the thresholds from version 1 specifically to account for the asymmetry, and they still fail — at almost the exact same level the combined panel gave last time (1.48×).
 
-Det tredje försöket skulle inte ge något annat, och slutsatsen står redan i siffrorna:
+A third attempt would not yield anything different, and the conclusion is already in the numbers:
 
-> **Kromatintillgänglighet vid stödjecellsgener skiljer inte hårceller från stödjeceller vid
-> P2.** Hårceller har gott om öppet kromatin vid Hes5 (1,114) och Prox1 (0,648).
+> **Chromatin accessibility at supporting-cell genes does not separate hair cells from supporting cells at P2.** Hair cells have plenty of open chromatin at Hes5 (1.114) and Prox1 (0.648).
 
-Det är väntat när man tänker efter: hårceller vid P2 härstammar nyligen från
-stödjecellsliknande föregångare, och tillgänglighet stängs långsammare än uttryck upphör.
-Samma fenomen som hela OtoSwitch-projektet handlar om — enhancers som står öppna innan de
-avvecklas — fast betraktat från andra hållet.
+This is expected on reflection: hair cells at P2 recently derive from supporting-cell-like progenitors, and accessibility closes more slowly than expression ceases. The same phenomenon the entire OtoSwitch project is about — enhancers remaining open before being decommissioned — viewed from the other direction.
 
-Terminala hårcellsgener (Ocm, Slc26a5) är däremot dramatiskt diskriminerande, eftersom de
-aldrig varit öppna i stödjeceller.
+Terminal hair-cell genes (Ocm, Slc26a5), by contrast, are dramatically discriminating because they have never been open in supporting cells.
 
-## Konsekvensen gäller
+## The Consequence Stands
 
-Förregistreringen sa: *"Faller klustringen står tredjedelsdelningen kvar... Ingen tredje
-omgång."*
+The pre-registration said: *"If the clustering fails, the tertile split remains... No third round."*
 
-**Det gäller.** Den externa valideringen står på tredjedelsdelningen med sitt befintliga
-förbehåll. Jag skriver inte ett tredje kriterium.
+**That stands.** The external validation remains on the tertile split with its existing caveat. I am not writing a third criterion.
 
-## Vad vi ändå vunnit
+## What We Still Gained
 
-1. **Hårcellsidentiteten är fastslagen** med 47× separation på en terminal markör.
-2. **En biologisk insikt:** vid P2 är stödjecellsgeners tillgänglighet inte celltypsskiljande.
-   All markörbaserad celltypning i denna vävnad måste därför drivas av hårcellssidan.
-3. Det förklarar i efterhand varför tredjedelsdelningen fungerade: den delade på
-   *Atoh1/Pou4f3* mot *Sox2/Fgfr3*, och det var hårcellssidan som bar separationen.
-4. **Det rättfärdigar den externa valideringens tolkning.** Den diskriminerande axeln är
-   hårcell mot icke-hårcell, och hårcellsidentiteten är nu oberoende bekräftad.
+1. **Hair-cell identity is established** with 47× separation on a terminal marker.
+2. **A biological insight:** at P2, supporting-cell gene accessibility is not cell-type-discriminating. Any marker-based cell typing in this tissue must therefore be driven from the hair-cell side.
+3. This explains in hindsight why the tertile split worked: it split on *Atoh1/Pou4f3* vs. *Sox2/Fgfr3*, and it was the hair-cell side carrying the separation.
+4. **It justifies the interpretation of the external validation.** The discriminating axis is hair cell vs. non-hair cell, and hair-cell identity is now independently confirmed.
 
-## Vad som skulle krävas för att gå vidare på stödjecellssidan
+## What Would Be Required to Advance on the Supporting-Cell Side
 
-Inte ett nytt kriterium, utan ett annat mätsätt: genuttryck i stället för tillgänglighet.
-scRNA-datan i GSE157398 (GSM4764088/89) finns och är inte nedladdad. Uttryck skiljer
-celltyperna där tillgänglighet inte gör det.
+Not a new criterion, but a different modality: gene expression instead of accessibility. The scRNA data in GSE157398 (GSM4764088/89) exist and have not been downloaded. Expression separates the cell types where accessibility does not.
 
-Det är en ny analys som kräver sin egen förregistrering — inte en tredje omgång av denna.
+That is a new analysis requiring its own pre-registration — not a third round of this one.

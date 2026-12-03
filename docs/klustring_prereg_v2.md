@@ -1,74 +1,55 @@
-# Klustringens godkännandekriterier, version 2 — förregistrering
+# Clustering Acceptance Criteria, Version 2 — Pre-registration
 
-**Låses av commiten som inför denna fil.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Vad som ändras, och vad som inte gör det
+**Locked by the commit introducing this file.**
 
-**Klustringen själv ändras inte.** Samma kod, samma upplösning (0,2), samma frö (10), samma
-filtrering. Endast godkännandekriterierna skrivs om.
+## What Changes, and What Does Not
 
-Version 1 (`61397a9`) krävde 2× separation åt båda håll och föll på stödjecellssidan (1,48×).
-Det kravet var biologiskt naivt: vid P2 härstammar hårceller nyligen från stödjecellsliknande
-föregångare, och *Sox2* uttrycks i hårcellsprekursorer. Att kräva att hårceller ska sakna
-stödjecellstillgänglighet är att kräva symmetri av en asymmetrisk biologi.
+**The clustering itself is not changed.** Same code, same resolution (0.2), same seed (10), same filtering. Only the acceptance criteria are rewritten.
 
-## Ärlighet om blindhet
+Version 1 (`61397a9`) required 2× separation in both directions and failed on the supporting-cell side (1.48×). That requirement was biologically naive: at P2, hair cells recently derive from supporting-cell-like progenitors, and *Sox2* is expressed in hair-cell precursors. Requiring hair cells to lack supporting-cell accessibility is demanding symmetry from an asymmetric biology.
 
-**Jag har sett panelmedelvärdena per kluster från version 1.** Jag vet att hårcellspanelen
-gav 5,07× och stödjecellspanelen 1,48×.
+## Honesty About Blinding
 
-**Jag har inte sett enskilda markörers värden per kluster.** Kriterierna nedan bygger
-uteslutande på enskilda markörer, vars per-klustervärden är oberäknade när detta skrivs.
-Testet är därmed blint i den del som avgör.
+**I have seen the panel means per cluster from version 1.** I know that the hair-cell panel gave 5.07× and the supporting-cell panel 1.48×.
 
-Kriterierna är valda efter vad markörerna betyder biologiskt — inte efter vilka siffror som
-skulle passera.
+**I have not seen individual marker values per cluster.** The criteria below rely exclusively on individual markers whose per-cluster values are uncomputed at the time of writing. The test is therefore blind in the part that decides.
 
-## Kriterier, var och en med sitt misslyckandescenario
+The criteria are chosen based on what the markers mean biologically — not based on which numbers would pass.
 
-Enligt regel 13 i CLAUDE.md följs varje kriterium av ett konkret scenario där det faller.
+## Criteria, Each with Its Failure Scenario
 
-**1. *Ocm* i hårcellsklustret ≥ 3× stödjecellsklustret.**
-Oncomodulin är ett terminalt yttre-hårcellsprotein som inte uttrycks i stödjeceller.
-*Detta kriterium misslyckas om* hårcellsklustret i själva verket är en blandning av
-stödjeceller och enstaka hårceller, eller består av omogna prekursorer som ännu inte öppnat
-terminala hårcellsgener — då når Ocm inte 3×.
+Per Rule 13 in CLAUDE.md, each criterion is followed by a concrete scenario in which it fails.
 
-**2. *Slc26a5* i hårcellsklustret ≥ 3× stödjecellsklustret.**
-Prestin, terminal markör för yttre hårceller. Oberoende av Ocm.
-*Detta kriterium misslyckas om* hårcellsklustret domineras av inre hårceller eller av
-odifferentierade celler — då uteblir prestinsignalen trots att Ocm kan finnas.
+**1. *Ocm* in the hair-cell cluster ≥ 3× the supporting-cell cluster.**
+Oncomodulin is a terminal outer hair cell protein not expressed in supporting cells.
+*This criterion fails if* the hair-cell cluster is in fact a mixture of supporting cells and occasional hair cells, or consists of immature precursors that have not yet opened terminal hair-cell genes — then Ocm does not reach 3×.
 
-**3. *Hes5* i stödjecellsklustret ≥ 2× hårcellsklustret.**
-Notch-målgen, aktiv i stödjeceller och aktivt nedtryckt i hårceller. Delas **inte** med
-hårcellsprekursorer, till skillnad från Sox2.
-*Detta kriterium misslyckas om* stödjecellsklustret i själva verket är progenitorer eller
-omogna hårceller — då är Notch-signaleringen inte påslagen.
+**2. *Slc26a5* in the hair-cell cluster ≥ 3× the supporting-cell cluster.**
+Prestin, terminal marker for outer hair cells. Independent of Ocm.
+*This criterion fails if* the hair-cell cluster is dominated by inner hair cells or undifferentiated cells — then the prestin signal is absent even if Ocm may be present.
 
-**4. *Prox1* i stödjecellsklustret ≥ 1,5× hårcellsklustret.**
-Pelar- och Deiterceller, alltså de stödjeceller OtoSwitch riktar sig mot. Lägre tröskel än
-Hes5 eftersom Prox1 uttrycks i en delmängd av stödjecellerna.
-*Detta kriterium misslyckas om* stödjecellsklustret domineras av laterala eller mediala
-stödjeceller utanför Cortis organ.
+**3. *Hes5* in the supporting-cell cluster ≥ 2× the hair-cell cluster.**
+Notch target gene, active in supporting cells and actively repressed in hair cells. **Not** shared with hair-cell precursors, unlike Sox2.
+*This criterion fails if* the supporting-cell cluster is in fact progenitors or immature hair cells — then Notch signaling is not switched on.
 
-**5. Varken klustret har mesenkym eller Schwann som högsta panelpoäng.**
-*Detta kriterium misslyckas om* FACS-sorteringen släppt igenom så mycket förorening att ett
-kluster domineras av icke-sensoriska celler. (Känt utfall från version 1: båda klustren har
-sensorisk panel högst. Redovisas som redan uppfyllt, inte som belägg.)
+**4. *Prox1* in the supporting-cell cluster ≥ 1.5× the hair-cell cluster.**
+Pillar and Deiters' cells, i.e., the supporting cells OtoSwitch targets. Lower threshold than Hes5 because Prox1 is expressed in a subset of supporting cells.
+*This criterion fails if* the supporting-cell cluster is dominated by lateral or medial supporting cells outside the organ of Corti.
 
-**6. Minst 150 celler i vartdera klustret.**
-*Detta kriterium misslyckas om* klustringen splittrat celltyperna i många små kluster, vilket
-skulle göra pseudobulk-signalen för brusig.
+**5. Neither cluster has mesenchyme or Schwann as its highest panel score.**
+*This criterion fails if* FACS sorting let through enough contamination that a cluster is dominated by non-sensory cells. (Known outcome from version 1: both clusters have a sensory panel highest. Reported as already satisfied, not as evidence.)
 
-## Sox2 utesluts ur kriterierna
+**6. At least 150 cells in each cluster.**
+*This criterion fails if* clustering fractured the cell types into many small clusters, which would make the pseudobulk signal too noisy.
 
-*Sox2* uttrycks både i stödjeceller och i hårcellsprekursorer och kan därför inte skilja dem
-åt vid P2. Den ingår fortfarande i annoteringspanelen men inte i något godkännandekriterium.
+## Sox2 Is Excluded from the Criteria
 
-## Därefter
+*Sox2* is expressed in both supporting cells and hair-cell precursors and therefore cannot separate them at P2. It remains in the annotation panel but not in any acceptance criterion.
 
-Passerar klustringen görs den externa valideringen om på de två klustren, med **exakt samma
-mått, kontrollarmar och tröskel** som tidigare (ρ ≥ 0,25, slår alla fyra kontrollarmar).
+## Afterward
 
-Faller klustringen står tredjedelsdelningen kvar, och detta blir ett andra dokumenterat
-misslyckat försök. Ingen tredje omgång.
+If the clustering passes, the external validation is re-run on the two clusters using the **exact same metrics, control arms, and threshold** as before (ρ ≥ 0.25, beats all four control arms).
+
+If the clustering fails, the tertile split remains, and this becomes a second documented failed attempt. No third round.

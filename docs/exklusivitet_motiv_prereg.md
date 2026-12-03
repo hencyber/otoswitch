@@ -1,121 +1,124 @@
-# Förregistrering: vad skiljer exklusiva från promiskuösa enhancers?
+# Pre-Registration: What Distinguishes Exclusive from Promiscuous Enhancers?
 
-**Skriven:** 2026-11-30, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
----
-
-## 1. Luckan
-
-Exklusivitetsklassificeraren når AUROC 0,8614, och **0,7723 när GC hålls konstant**
-(`docs/gc_kontroll_resultat.md`). Vi vet alltså att något utöver bassammansättning skiljer
-hjärnstängda från hjärnöppna starka kokleära enhancers.
-
-**Vi vet inte vad.**
-
-Det är samma lucka som SOX-testet (`fa292ec`) stängde för celltypsselektiviteten. Där gick vi
-från "modellen är träffsäker" till "modellen följer en regel vi kan namnge" — och det var det som
-gjorde design försvarbar. Exklusivitetspoängen står nu där selektiviteten stod före SOX-testet:
-användbar men oförklarlig.
-
-För projektets mål spelar det roll. En säkerhetsskärning man inte kan förklara kan man inte
-felsöka, och en kandidat som får hög exklusivitetspoäng av okänt skäl är inte en kandidat man
-kan försvara inför ett våtlabb.
+**Written:** 2026-11-30, prior to measurement. **Committed before the first run.**
 
 ---
 
-## 2. Hypoteserna
+## 1. The Gap
 
-Promiskuösa element är öppna i både koklea och hjärna. Den vanligaste orsaken till att en region
-är öppen i nästan alla vävnader är att den är **promotornära och CpG-ö-liknande**. Exklusiva
-element bör i stället se ut som **vävnadsspecifika distala enhancers**.
+The exclusivity classifier reaches AUROC 0.8614, and **0.7723 when GC is held constant**
+(`docs/gc_kontroll_resultat.md`). We thus know that something beyond base composition separates
+brain-closed from brain-open strong cochlear enhancers.
 
-Tre förutsägelser följer, var och en mätbar med data vi har:
+**We do not know what.**
 
-| förutsägelse | riktning | motivering |
+This is the same gap that the SOX test (`fa292ec`) closed for cell-type selectivity. There we went
+from "the model is accurate" to "the model follows a rule we can name" — and that is what made
+design defensible. The exclusivity score now stands where selectivity stood before the SOX test:
+useful, but unexplained.
+
+For the project's goal, this matters. A safety screen you cannot explain cannot be debugged, and a
+candidate receiving a high exclusivity score for an unknown reason is not a candidate you can
+defend before a wet lab.
+
+---
+
+## 2. The Hypotheses
+
+Promiscuous elements are open in both cochlea and brain. The most common reason a region is open
+in nearly all tissues is that it is **promoter-proximal and CpG-island-like**. Exclusive elements
+should instead look like **tissue-specific distal enhancers**.
+
+Three predictions follow, each measurable with data we have:
+
+| prediction | direction | rationale |
 |---|---|---|
-| SOX2-motiv | **mer** i exklusiva | SOX dominerar klass 2 (PNAS 2024: Sox3 p = 1e-631), och modellens SC-selektivitet är SOX-beroende (+0,2572) |
-| CpG observerat/förväntat | **mindre** i exklusiva | CpG-öar driver ubikvitär öppenhet; kvoten obs/förv är oberoende av GC per konstruktion |
-| avstånd till närmaste TSS | **större** i exklusiva | promotornära regioner är öppna i fler vävnader än distala enhancers |
+| SOX2 motif | **more** in exclusive | SOX dominates Class 2 (PNAS 2024: Sox3 p = 1e-631), and the model's SC selectivity is SOX-dependent (+0.2572) |
+| CpG observed/expected | **less** in exclusive | CpG islands drive ubiquitous accessibility; the obs/exp ratio is independent of GC by construction |
+| distance to nearest TSS | **greater** in exclusive | promoter-proximal regions are open in more tissues than distal enhancers |
 
-**Allt mäts på de GC-matchade paren** ur `47199c7` (680 par, GC:s egen AUROC 0,4993). GC kan
-därmed inte driva något av utfallen — det är hela skälet att återanvända den mängden i stället
-för hela testmängden.
-
----
-
-## 3. Metod
-
-**Mängd:** de 680 GC-matchade paren, exklusiv mot promiskuös, rekonstruerade deterministiskt med
-samma frö (`RANDOM_SEED = 20261122`) och samma tolerans (±0,005).
-
-**Parad analys.** Varje par bidrar med en skillnad, och varje par har per konstruktion samma
-GC-halt och samma P1SC-styrkeklass. Testet är ett permutationstest på medianskillnaden med
-1 000 omdragningar av vilken i paret som räknas som exklusiv.
-
-**Mått per region:**
-
-- **SOX2:** antal träffar för `MA0143.5`, log-odds ≥ 80 % av max, båda strängar — samma
-  inställning som i SOX-testet
-- **CpG obs/förv:** `(antal CpG × längd) / (antal C × antal G)`
-- **TSS-avstånd:** till närmaste TSS i `ncbiRefSeqCurated` (mm10), strandmedvetet, log10
+**Everything is measured on the GC-matched pairs** from `47199c7` (680 pairs, GC's own AUROC
+0.4993). GC can therefore not drive any of the outcomes — that is the entire reason to reuse that
+set instead of the full test set.
 
 ---
 
-## 4. Kriterier
+## 3. Method
 
-### M1 — SOX2 är anrikat i exklusiva
+**Set:** the 680 GC-matched pairs, exclusive vs promiscuous, reconstructed deterministically with
+the same seed (`RANDOM_SEED = 20261122`) and the same tolerance (±0.005).
 
-Medianskillnaden i SOX2-träffar (exklusiv minus promiskuös) ska vara **> 0**, permutationstest
-**p < 0,01**.
+**Paired analysis.** Each pair contributes one difference, and each pair has by construction the
+same GC content and the same P1SC strength class. The test is a permutation test on the median
+difference with 1,000 resamples of which member of the pair is labeled exclusive.
 
-*Detta kriterium misslyckas om* SOX2 är lika vanligt i båda klasserna. Då är exklusivitet inte
-kopplad till den trans-kod som gör klass 2 till klass 2, och de två egenskaperna — att vara
-stödjecellsselektiv och att vara hjärnstängd — är oberoende. Designen måste då optimera dem som
-två separata mål i stället för ett.
+**Metrics per region:**
 
-### M2 — CpG-innehållet är lägre i exklusiva
-
-Medianskillnaden i CpG obs/förv ska vara **< 0**, permutationstest **p < 0,01**.
-
-*Detta kriterium misslyckas om* CpG-innehållet är lika. Då är promiskuiteten inte
-promotorliknande, och hypotesen i avsnitt 2 är fel. Det vore informativt: det skulle betyda att
-de hjärnöppna starka enhancerna är genuina enhancers i båda vävnaderna snarare än promotorer, och
-att exklusivitet är något svårare än "undvik CpG-öar".
-
-### M3 — exklusiva ligger längre från TSS
-
-Medianskillnaden i log10(TSS-avstånd) ska vara **> 0**, permutationstest **p < 0,01**.
-
-*Detta kriterium misslyckas om* avståndet är lika. Samma tolkning som M2: promiskuiteten är då
-inte promotornärhet.
-
-### Utfall
-
-- **Signalen är förklarlig:** minst två av M1–M3 passerar. Exklusivitetspoängen kan beskrivas i
-  biologiska termer, och designen får en regel att optimera mot.
-- **Delvis:** ett kriterium passerar. Rapporteras som en partiell förklaring.
-- **Oförklarad:** inget passerar. Då bär klassificeraren en signal vi inte kan namnge, och den
-  ska användas som svart låda med det uttryckligen angivet — inte som en regel.
-
-Inga trösklar justeras efter körning. **Riktningarna är låsta här**, så ett utfall i motsatt
-riktning räknas som ett misslyckande och inte som ett fynd.
+- **SOX2:** number of hits for `MA0143.5`, log-odds ≥ 80% of max, both strands — same setting as
+  in the SOX test
+- **CpG obs/exp:** `(count CpG × length) / (count C × count G)`
+- **TSS distance:** to nearest TSS in `ncbiRefSeqCurated` (mm10), strand-aware, log10
 
 ---
 
-## 5. Vad jag redan vet
+## 4. Criteria
 
-Att klassificeraren behåller AUROC 0,7723 vid GC-matchning, och att modellens SC-selektivitet är
-SOX-beroende. Jag har **inte** mätt SOX2, CpG eller TSS-avstånd i någon av de två klasserna.
+### M1 — SOX2 Is Enriched in Exclusive Enhancers
 
-Hypoteserna i avsnitt 2 är litteraturdrivna, inte datadrivna: CpG-öars ubikvitära öppenhet är
-etablerad kunskap, inte något jag läst ur den här datan.
+The median difference in SOX2 hits (exclusive minus promiscuous) must be **> 0**, permutation test
+**p < 0.01**.
 
-## 6. Vad testet inte avgör
+*This criterion fails if* SOX2 is equally common in both classes. Then exclusivity is not linked
+to the trans-code that makes Class 2 Class 2, and the two properties — being
+supporting-cell-selective and being brain-closed — are independent. Design must then optimize them
+as two separate objectives instead of one.
 
-1. **Tre förutsägelser, inte en genomsökning.** Detta är hypotesdrivet. Ett negativt utfall
-   betyder att *dessa tre* inte förklarar signalen, inte att den är oförklarlig — en bred
-   motivgenomsökning vore nästa steg.
-2. **Ett motiv för SOX.** `MA0143.5`. Artikelns topprankade är Sox3, som vi inte har lokalt.
-3. **Korrelation, inte kausalitet.** Att exklusiva har mer SOX2 betyder inte att SOX2 orsakar
-   exklusiviteten.
-4. **En negativ vävnad.** Hel framhjärna, som genomgående.
+### M2 — CpG Content Is Lower in Exclusive Enhancers
+
+The median difference in CpG obs/exp must be **< 0**, permutation test **p < 0.01**.
+
+*This criterion fails if* CpG content is equal. Then promiscuity is not promoter-like, and the
+hypothesis in Section 2 is wrong. That would be informative: it would mean the brain-open strong
+enhancers are genuine enhancers in both tissues rather than promoters, and that exclusivity is
+something harder than "avoid CpG islands."
+
+### M3 — Exclusive Enhancers Lie Farther from TSS
+
+The median difference in log10(TSS distance) must be **> 0**, permutation test **p < 0.01**.
+
+*This criterion fails if* the distance is equal. Same interpretation as M2: promiscuity is then
+not promoter proximity.
+
+### Outcomes
+
+- **The signal is explainable:** at least two of M1–M3 pass. The exclusivity score can be
+  described in biological terms, and design gets a rule to optimize against.
+- **Partial:** one criterion passes. Reported as a partial explanation.
+- **Unexplained:** none passes. Then the classifier carries a signal we cannot name, and it must
+  be used as a black box with that explicitly stated — not as a rule.
+
+No thresholds are adjusted after the run. **The directions are locked here**, so an outcome in the
+opposite direction counts as a failure and not as a finding.
+
+---
+
+## 5. What I Already Know
+
+That the classifier retains AUROC 0.7723 under GC matching, and that the model's SC selectivity is
+SOX-dependent. I have **not** measured SOX2, CpG, or TSS distance in either of the two classes.
+
+The hypotheses in Section 2 are literature-driven, not data-driven: ubiquitous accessibility of
+CpG islands is established knowledge, not something I read from these data.
+
+## 6. What the Test Does Not Decide
+
+1. **Three predictions, not a genome-wide scan.** This is hypothesis-driven. A negative outcome
+   means *these three* do not explain the signal, not that it is unexplainable — a broad motif
+   scan would be the next step.
+2. **One motif for SOX.** `MA0143.5`. The paper's top-ranked is Sox3, which we do not have
+   locally.
+3. **Correlation, not causality.** That exclusive enhancers have more SOX2 does not mean SOX2
+   causes exclusivity.
+4. **One negative tissue.** Whole forebrain, as throughout.

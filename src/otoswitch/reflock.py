@@ -1,23 +1,23 @@
-"""Las referensfordelningen, sa att en troskel inte kan andras tyst.
+"""Lock the reference distribution so a threshold cannot change silently.
 
-Problemet detta loser: samtliga trosklar i D1-D9 lases ur
-`data/processed/designref.json`. Den filen ar **gitignorerad** (`data/processed/*`), och
-varje korning av `designref.py` skriver over den. En andring i hur ett arm-matt beraknas,
-en annan peakmangd eller ett annat fro ger darmed nya trosklar - och `generera.py` laser
-dem utan att nagot stoppar den. Resultatet blir en korning som rapporterar sig som
-forregistrerad mot tal som inte langre ar de forregistrerade.
+Problem this solves: all thresholds in D1-D9 are read from `data/processed/designref.json`.
+That file is **gitignored** (`data/processed/*`), and every run of `designref.py`
+overwrites it. A change in how an arm metric is computed, a different peak set, or a
+different seed therefore produces new thresholds — and `generera.py` reads them with
+nothing stopping it. The result would be a run claiming to be pre-registered against
+numbers that are no longer the pre-registered ones.
 
-Losningen ar ett **committat las**: `reference_lock.json` i repo-roten innehaller en
-innehallshash over referensens `reference`-trad plus de tal som faktiskt anvands som
-trosklar. `verify()` jamfor och **avbryter** vid avvikelse, med namnet pa den troskel som
-flyttat sig.
+The solution is a **committed lock**: `reference_lock.json` in the repo root stores a
+content hash of the reference's `reference` tree plus the exact numbers used as
+thresholds. `verify()` compares and **aborts** on mismatch, naming the threshold that
+moved.
 
-Varfor innehallshash och inte filhash: `designref.json` bar sin egen tidsstampel och
-git-commit, sa filhashen andras vid varje korning aven nar varje troskelvarde ar
-oforandrat. En harkomstkontroll som alltid utloser lases inte av nagon.
+Why a content hash rather than a file hash: `designref.json` carries its own timestamp
+and git commit, so the file hash changes on every run even when every threshold value is
+unchanged. A provenance check that always triggers is read by nobody.
 
-Att uppdatera laset ar ett medvetet steg: `python scripts/designref.py --update-lock`.
-Det ska synas i en diff, eftersom det ar precis det som andrar vad kriterierna betyder.
+Updating the lock is a deliberate step: `python scripts/designref.py --update-lock`.
+It must appear in a diff, because that is precisely what changes what the criteria mean.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = ROOT / "reference_lock.json"
 
-# De tal som faktiskt grindar kandidater. (arm, statistik) -> kriterium.
+# The numbers that actually gate candidates: (arm, statistic, criterion label).
 LOCKED = [
     ("A1_selektivitet", "median", "D1 golv"),
     ("A1_selektivitet", "p95", "D8 tak"),
@@ -45,17 +45,17 @@ SCOPES = ("undanhallen", "genomtackande")
 
 
 class ReferenceMismatch(RuntimeError):
-    """Referensen stammer inte med det committade laset."""
+    """The reference does not match the committed lock."""
 
 
 def content_hash(ref: dict) -> str:
-    """sha256 over referensens `reference`-trad, kanoniskt serialiserat."""
+    """sha256 of the reference's `reference` tree, canonically serialized."""
     return hashlib.sha256(
         json.dumps(ref["reference"], sort_keys=True).encode()).hexdigest()
 
 
 def thresholds(ref: dict) -> dict[str, float]:
-    """De grindande talen, platt, med lasbara nycklar."""
+    """The gating numbers, flattened, with human-readable keys."""
     out = {}
     for scope in SCOPES:
         for arm, stat, _why in LOCKED:
@@ -94,11 +94,11 @@ def load() -> dict:
 
 
 def verify(ref: dict, *, tol: float = 0.0) -> dict:
-    """Jamfor referensen mot laset. Avbryter med namnet pa det som flyttat sig.
+    """Compare the reference against the lock. Aborts naming whatever drifted.
 
-    `tol` ar noll som standard och ska vara det: trosklarna ar beraknade med samma
-    fro och samma kod, sa de ska vara bitidentiska. En tolerans hade dolt precis den
-    sortens tysta drift laset finns for att fanga.
+    `tol` defaults to zero and should stay zero: the thresholds are computed with the
+    same seed and the same code, so they must be bit-identical. A tolerance would hide
+    the exact kind of silent drift the lock exists to catch.
     """
     lock = load()
     problems: list[str] = []

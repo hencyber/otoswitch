@@ -1,56 +1,58 @@
-# Robusthetsanalys av celltypningen — förregistrering
+# Robustness Analysis of Cell Typing — Pre-registration
 
-**Låses av commiten som inför denna fil, före all beräkning.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Frågan
+**Locked by the commit introducing this file, before all computation.**
 
-Den externa valideringen gav ρ = 0,459, men HC-riktningen i celltypningens valideringssteg
-hade bara 8 % marginal. Är resultatet en artefakt av **hur vi delade cellerna**?
+## The Question
 
-## Den saknade kontrollen
+The external validation gave ρ = 0.459, but the HC direction in the cell-typing validation step
+had only an 8% margin. Is the result an artifact of **how we split the cells**?
 
-Vi har aldrig kört det mest grundläggande testet: **vad händer om cellerna delas
-slumpmässigt?**
+## The Missing Control
 
-Om en slumpmässig uppdelning av samma celler också ger ρ ≈ 0,45 mäter vi inte celltyp alls
-— då mäter vi något som finns i datan oavsett hur den delas, och hela den externa
-valideringen faller. Detta är det enda test som kan ogiltigförklara resultatet helt, och det
-borde ha körts först.
+We have never run the most basic test: **what happens if the cells are split
+randomly?**
 
-## Analyser
+If a random split of the same cells also yields ρ ≈ 0.45, we are not measuring cell type at all
+— then we are measuring something present in the data regardless of how it is split, and the entire external
+validation fails. This is the only test that can completely invalidate the result, and it
+should have been run first.
 
-**A. Slumpdelning (negativ kontroll).** Dela de 1 367 cellerna slumpmässigt i två lika stora
-grupper, 20 oberoende upprepningar med fasta frön. Beräkna ρ som i huvudanalysen.
+## Analyses
 
-**B. Känslighet mot markörval.** Upprepa celltypningen med:
-1. enbart *Atoh1* mot *Sox2*
-2. enbart *Pou4f3* mot *Fgfr3*
-3. utökad panel: *Atoh1, Pou4f3, Myo6, Myo7a* mot *Sox2, Fgfr3, Lfng, Hes5*
+**A. Random split (negative control).** Split the 1,367 cells randomly into two equal-sized
+groups, 20 independent replicates with fixed seeds. Compute ρ as in the main analysis.
 
-Variant 3 använder valideringsmarkörerna för delning. Det gör valideringssteget ogiltigt för
-just den varianten och den redovisas enbart som känslighetsmått, aldrig som bekräftelse.
+**B. Sensitivity to marker choice.** Repeat cell typing with:
+1. *Atoh1* vs *Sox2* only
+2. *Pou4f3* vs *Fgfr3* only
+3. expanded panel: *Atoh1, Pou4f3, Myo6, Myo7a* vs *Sox2, Fgfr3, Lfng, Hes5*
 
-**C. Känslighet mot delningsandel.** Översta/understa 20 %, 33 % (originalet) och 50 %.
+Variant 3 uses the validation markers for splitting. This invalidates the validation step for
+that particular variant and it is reported solely as a sensitivity metric, never as confirmation.
 
-**D. Känslighet mot TSS-fönster.** ±2 kb, ±5 kb (originalet), ±10 kb.
+**C. Sensitivity to split fraction.** Top/bottom 20%, 33% (original), and 50%.
 
-## Kriterier — fastlagda före beräkning
+**D. Sensitivity to TSS window.** ±2 kb, ±5 kb (original), ±10 kb.
 
-**Resultatet är robust** kräver samtliga:
+## Criteria — Locked Before Computation
 
-1. **Slumpdelning ger |ρ| < 0,10** i alla 20 upprepningar.
-2. ρ ≥ **0,25** i alla varianter under B, C och D.
-3. Ingen variant ger ρ som överstiger originalets 0,459 med mer än 0,10 — ett kraftigt
-   högre värde vid någon godtycklig inställning skulle tyda på att måttet är instabilt,
-   inte att vi hittat en bättre inställning.
+**Result is robust** requires all of:
 
-**Ej robust** → den externa valideringen ska omklassas från "godkänd" till "ej avgjord", och
-rapporterna ändras i enlighet med det. Ingen efterhandsmotivering av vilken variant som är
-den "rätta".
+1. **Random split yields |ρ| < 0.10** in all 20 replicates.
+2. ρ ≥ **0.25** across all variants under B, C, and D.
+3. No variant yields ρ exceeding the original's 0.459 by more than 0.10 — a sharply
+   higher value at some arbitrary setting would indicate that the metric is unstable,
+   not that we found a better setting.
 
-## Vad som inte får göras
+**Not robust** → the external validation must be reclassified from "approved" to "undecided", and
+reports updated accordingly. No post-hoc rationalization of which variant is
+the "right" one.
 
-- Ingen inställning väljs ut i efterhand som den riktiga.
-- Originalets inställning (±5 kb, tredjedelar, fyra markörer) står kvar som huvudanalys
-  oavsett om någon variant ger högre ρ.
-- Analysen körs en gång.
+## What Must Not Be Done
+
+- No setting is selected post hoc as the correct one.
+- The original setting (±5 kb, thirds, four markers) remains the main analysis
+  regardless of whether any variant yields a higher ρ.
+- The analysis is run once.

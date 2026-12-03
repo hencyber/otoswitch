@@ -1,110 +1,109 @@
-# Resultat: DMR-anrikning mot författarnas egna anrop
+# Results: DMR Enrichment Against the Authors' Own Calls
 
-**Förregistrering:** `docs/dmr_anrikning_prereg.md`, commit `f53153c`.
-**Körd:** 2026-11-24. **Utfall: NO-GO.** E1 faller.
+**Pre-registration:** `docs/dmr_anrikning_prereg.md`, commit `f53153c`.
+**Run:** 2026-11-24. **Outcome: NO-GO.** E1 fails.
 
 ---
 
-## Kort
+## Summary
 
-Klass 2-lika toppar är **inte** anrikade i de novo SC-specifika DMR:er. De är **utarmade** —
-0,48× mot matchad bakgrund.
+Class 2-like peaks are **not** enriched in de novo SC-specific DMRs. They are **depleted** — 0.48×
+against matched background.
 
-| DMR-mängd | klass 2 | bakgrund | anrikning | p |
+| DMR set | Class 2 | background | enrichment | p |
 |---|---|---|---|---|
-| **de novo SC-specific** | 0,55 % | 1,14 % | **0,48×** | 0,999 |
-| de novo HC-specific | 0,82 % | 1,76 % | 0,47× | 1,000 |
-| de novo common | 4,77 % | 5,59 % | 0,85× | 0,958 |
-| pre-established | 1,60 % | 1,17 % | **1,37×** | 0,057 |
+| **de novo SC-specific** | 0.55% | 1.14% | **0.48×** | 0.999 |
+| de novo HC-specific | 0.82% | 1.76% | 0.47× | 1.000 |
+| de novo common | 4.77% | 5.59% | 0.85× | 0.958 |
+| pre-established | 1.60% | 1.17% | **1.37×** | 0.057 |
 
-Premissens mekanismhypotes — att klass 2-enhancers låses av de novo-metylering under
-stödjecellsmognad — får inget stöd. Den motsägs.
+The premise's mechanistic hypothesis — that Class 2 enhancers are locked by de novo methylation
+during supporting-cell maturation — receives no support. It is contradicted.
 
 ---
 
-## Utfall mot förregistrering
+## Outcome Against Pre-Registration
 
-| kriterium | krav | uppmätt | utfall |
+| criterion | requirement | measured | outcome |
 |---|---|---|---|
-| **E1** anrikning i de novo SC | ≥ 2× och p < 0,01 | **0,48×**, p = 0,999 | **FAIL** |
-| **E2** SC-specifikt > HC-specifikt | > | 0,48 mot 0,47 | PASS |
-| **E3** de novo > förbefintligt | > | 0,48 mot 1,37 | **FAIL** |
+| **E1** enrichment in de novo SC | ≥ 2× and p < 0.01 | **0.48×**, p = 0.999 | **FAIL** |
+| **E2** SC-specific > HC-specific | > | 0.48 vs 0.47 | PASS |
+| **E3** de novo > pre-established | > | 0.48 vs 1.37 | **FAIL** |
 
-**E2 passerar men betyder ingenting här.** Jag skrev in det som en polaritetskontroll för att
-fånga fallet att klass 2 råkade ligga i HC-specifika DMR:er. Båda värdena är utarmningar
-(0,48 och 0,47), så "SC mer än HC" är sant på tredje decimalen av två nästan identiska
-negativa tal. Kriteriet fyllde inte sin funktion, och att räkna det som ett godkänt kriterium
-vore missvisande. Det är samma sorts fel som projektet redan samlat fyra exempel på: ett
-kriterium kan passera av fel skäl.
-
----
-
-## Varför detta test väger mer än de tidigare
-
-Alla tidigare mognadstester har varit kontinuerliga signaljämförelser med vår egen
-kalibermatchning. Detta är det första som använder en **externt definierad regionmängd**:
-författarnas egna DMR-anrop, beräknade av dem, med deras metoder, på deras data.
-
-Det spelar roll just nu, eftersom granskningen av Flotoswitch v0.5.0 visade att deras
-motsvarande fas 5-analys är byggd på **vår** kod — och därför inte kan vara oberoende
-bekräftelse av något vi gjort (`docs/granskning_flotoswitch_v050.md`). Det här testet har inte
-det problemet.
-
-Matchningen höll: klass 2 ATAC-median 1,2550, bakgrund 1,2128 — 3 % ifrån. Och eftersom
-bakgrunden också är ATAC-öppna konsensustoppar, matchade på ATAC-nivå, är den generella
-hypometyleringen av öppet kromatin kontrollerad.
+**E2 passes but means nothing here.** I wrote it as a polarity control to catch the case where
+Class 2 happened to lie in HC-specific DMRs. Both values are depletions (0.48 and 0.47), so "SC
+more than HC" is true in the second decimal place of two nearly identical negative results. The
+criterion did not serve its function, and counting it as a passed criterion would be misleading.
+This is the same kind of error the project has already collected four examples of: a criterion can
+pass for the wrong reason.
 
 ---
 
-## Den rad som pekar åt andra hållet
+## Why This Test Carries More Weight Than Previous Ones
 
-`pre-established` är den **enda** mängden där klass 2-topparna är anrikade: **1,37×**,
-p = 0,057.
+All previous maturation tests were continuous signal comparisons using our own caliper matching.
+This is the first to use an **externally defined region set**: the authors' own DMR calls,
+computed by them, with their methods, on their data.
 
-Om det vore verkligt skulle det betyda att klass 2-regionerna redan var differentiellt
-metylerade **före** mognaden — alltså en annan historia än låsning under den.
+That matters right now because the review of Flotoswitch v0.5.0 showed that their corresponding
+phase 5 analysis is built on **our** code — and therefore cannot serve as independent confirmation
+of anything we did (`docs/granskning_flotoswitch_v050.md`). This test does not have that problem.
 
-**Men p = 0,057 och jag förregistrerade 0,01.** Det är inget resultat. Det står här som det
-enda som inte pekar i samma riktning som allt annat, och som något att pröva om frågan tas upp
-igen — inte som ett fynd.
+Matching held: Class 2 ATAC median 1.2550, background 1.2128 — 3% apart. And because the
+background is also ATAC-open consensus peaks, matched on ATAC level, the general hypomethylation
+of open chromatin is controlled for.
 
 ---
 
-## Vad som nu är prövat, och av vilken sort
+## The Row Pointing the Other Way
 
-| mått | märke | regiondefinition | utfall |
+`pre-established` is the **only** set in which Class 2 peaks are enriched: **1.37×**, p = 0.057.
+
+If real, that would mean Class 2 regions were already differentially methylated **before**
+maturation — i.e., a different story from locking during it.
+
+**However, p = 0.057 and I pre-registered 0.01.** That is not a result. It stands here as the only
+thing not pointing in the same direction as everything else, and as something to test if the
+question is revisited — not as a finding.
+
+---
+
+## What Has Now Been Tested, and of What Kind
+
+| metric | mark | region definition | outcome |
 |---|---|---|---|
-| Del 1 (n = 2) | H3K4me1 | vår | K2 faller |
-| Genomtäckande (n = 4 378) | H3K4me1 | vår | M1, M2 faller |
-| Replikering (annat labb) | H3K4me1 | vår | riktning håller, storlek inte |
-| **DMR-anrikning** | **DNA-metylering** | **extern (författarnas)** | **E1 faller** |
+| Part 1 (n = 2) | H3K4me1 | ours | K2 fails |
+| Genome-wide (n = 4,378) | H3K4me1 | ours | M1, M2 fail |
+| Replication (another lab) | H3K4me1 | ours | direction holds, magnitude does not |
+| **DMR enrichment** | **DNA methylation** | **external (authors')** | **E1 fails** |
 
-Fyra tester, tre märken, två dataset, och nu en extern regionmängd. **Premissens prediktion —
-att klass 2-enhancers stängs ned eller låses mer än jämförbar stödjecellskromatin — har inte
-fått stöd i något av dem.**
+Four tests, three marks, two datasets, and now an external region set. **The premise's prediction
+— that Class 2 enhancers close or lock more than comparable supporting-cell chromatin — has
+received no support in any of them.**
 
-Det är inte samma sak som att premissen är fel. Men det är fyra oberoende försök att finna stödet
-där det borde finnas, och fyra utfall utan det.
+That is not the same as saying the premise is false. But it is four independent attempts to find
+support where it ought to exist, and four outcomes without it.
 
 ---
 
-## Begränsningar
+## Limitations
 
-1. **Vi har inte artikeln.** "De novo SC-specific" tolkas som *regioner som får metylering under
-   stödjecellsmognad, specifikt i stödjeceller*. Betyder etiketten något annat ändras testets
-   innebörd. Det stod i förregistreringen och gäller fortfarande.
-2. **Små absoluta tal.** De novo SC-specifika DMR:er täcker 0,046 % av genomet. Klass 2 ger
-   ~24 träffar, bakgrunden ~50. Riktningen är konsekvent över alla tre de novo-mängderna, men
-   enskilda procenttal ska inte övertolkas.
-3. **Överlappning, inte metyleringsnivå.** Vi testar om författarna kallade regionen
-   differentiellt metylerad, inte hur mycket eller åt vilket håll.
-4. **DAPT-kontrasterna användes inte**, av dokumenterade skäl: GSM7026040/42 har titel och
-   filnamn omkastade på `TDT` mot `TDT_GFP`, och GSM7026044 har titeln `P6_SC_DAPT` men
-   `developmental stage: P0`, explant-kultur och annan muslinje än P6_SC in vivo. Ingen av dem
-   är en säker kontrast från det publika materialet.
+1. **We do not have the paper.** "De novo SC-specific" is interpreted as *regions that gain
+   methylation during supporting-cell maturation, specifically in supporting cells*. If the label
+   means something else, the meaning of the test changes. That was stated in the pre-registration
+   and still applies.
+2. **Small absolute numbers.** De novo SC-specific DMRs cover 0.046% of the genome. Class 2 gives
+   ~24 hits, background ~50. The direction is consistent across all three de novo sets, but
+   individual percentages should not be overinterpreted.
+3. **Overlap, not methylation level.** We test whether the authors called the region
+   differentially methylated, not by how much or in which direction.
+4. **The DAPT contrasts were not used**, for documented reasons: GSM7026040/42 have title and
+   filename swapped on `TDT` vs `TDT_GFP`, and GSM7026044 has the title `P6_SC_DAPT` but
+   `developmental stage: P0`, explant culture, and a different mouse strain than P6_SC in vivo.
+   None of them is a safe contrast from the public material.
 
-## Filer
+## Files
 
 - `results/dmr_anrikning_20261124-200904.json`
 - `scripts/dmr_anrikning.py`
-- `data/raw/GSE224563_dmr/` med `MANIFEST.json` (sha256 per fil)
+- `data/raw/GSE224563_dmr/` with `MANIFEST.json` (sha256 per file)

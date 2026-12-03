@@ -1,98 +1,69 @@
-# Resultat: målet var inte flaskhalsen — finjusteringen var det
+# Results: The Objective Was Not the Bottleneck — Fine-Tuning Was
 
-Förregistrering `d9a6a82` (`docs/mal_vs_komposition_prereg.md`), skript committat `bd49288`
-och `9beb961` före körning, resultat `results/mal_vs_komposition_20261202-163022.json`.
-Genombygge mm10. `chr6`/`chr18` **orörda**.
+Pre-registration `d9a6a82` (`docs/mal_vs_komposition_prereg.md`), script committed `bd49288` and `9beb961` before the run, result `results/mal_vs_komposition_20261202-163022.json`. Genome build mm10. `chr6`/`chr18` **untouched**.
 
-## 1. Utfall
+## 1. Outcome
 
-Allt out-of-fold över `530` positiva och `2 646` GC-matchade negativa på `train`,
-`4` kromosomhållna folds.
+All out-of-fold across `530` positives and `2,646` GC-matched negatives on `train`, `4` chromosome-held folds.
 
-| arm | förträning | uppgiftsfönster | mål | AUROC | 95 %-CI |
+| arm | pretraining | task windows | objective | AUROC | 95% CI |
 |---|---:|---:|---|---:|---|
-| `A` fryst ensemble | 199 956 | 0 | regression | 0,7819 | [0,7610; 0,8016] |
-| **`A′` finjusterad** | 199 956 | ≈2 400 | **regression** | **0,8548** | [0,8367; 0,8716] |
-| **`B` finjusterad** | 199 956 | ≈2 400 | **binärt** | **0,8548** | [0,8363; 0,8716] |
-| `C` k-mer | 0 | ≈2 400 | binärt | 0,7448 | [0,7220; 0,7671] |
-| `D` från grunden | 0 | ≈2 400 | binärt | 0,6947 | — |
+| `A` frozen ensemble | 199,956 | 0 | regression | 0.7819 | [0.7610, 0.8016] |
+| **`A′` fine-tuned** | 199,956 | ≈2,400 | **regression** | **0.8548** | [0.8367, 0.8716] |
+| **`B` fine-tuned** | 199,956 | ≈2,400 | **binary** | **0.8548** | [0.8363, 0.8716] |
+| `C` k-mer | 0 | ≈2,400 | binary | 0.7448 | [0.7220, 0.7671] |
+| `D` from scratch | 0 | ≈2,400 | binary | 0.6947 | — |
 
-| kriterium | krav | utfall | status |
+| criterion | requirement | outcome | status |
 |---|---|---|---|
-| `T1` var målet flaskhalsen | `B − A′ ≥ +0,05`, CI utesluter noll | **`−0,0000`** [−0,0083; +0,0086] | **FAIL** |
-| `T2` slår djupt k-mer | `≥ +0,05`, CI utesluter noll | **`+0,1100`** [+0,0864; +0,1326] | **PASS** |
+| `T1` was objective the bottleneck | `B − A′ ≥ +0.05`, CI excludes zero | **`−0.0000`** [−0.0083, +0.0086] | **FAIL** |
+| `T2` deep beats k-mer | `≥ +0.05`, CI excludes zero | **`+0.1100`** [+0.0864, +0.1326] | **PASS** |
 
-Kontroller: GC `0,5008`, permuterade etiketter `0,5225`, k-mer på dinukleotidblandad
-sekvens `0,5491`.
+Controls: GC `0.5008`, permuted labels `0.5225`, k-mer on dinucleotide-shuffled sequence `0.5491`.
 
-## 2. `T1`: målet spelar exakt ingen roll — och det är verifierat, inte antaget
+## 2. `T1`: The Objective Makes Literally Zero Difference — and That Is Verified, Not Assumed
 
-En skillnad på `−0,0000` är precis den sorts tal som brukar betyda att två armar råkat bli
-samma modell. Det kontrollerades (regel 12) genom att köra om fold 0 med ett frö och jämföra
-poängvektorerna:
+A difference of `−0.0000` is precisely the kind of number that usually means two arms accidentally became the same model. That was checked (Rule 12) by rerunning fold 0 with a single seed and comparing the score vectors:
 
 | | A′ | B |
 |---|---|---|
-| poängintervall | `−0,4507` … `3,9949` | `−10,5683` … `14,5814` |
-| identiska värden | nej | |
-| Spearman mellan armarna | **0,8577** | |
-| AUROC på folden | 0,8136 | 0,8122 |
+| score range | `−0.4507` … `3.9949` | `−10.5683` … `14.5814` |
+| identical values | no | |
+| Spearman between arms | **0.8577** | |
+| AUROC on fold | 0.8136 | 0.8122 |
 
-Modellerna är alltså genuint olika — olika skalor, olika inbördes rangordning (`ρ = 0,86`) —
-men de **rangordnar lika bra**. Med samma förträning, samma fönster, samma steg och samma
-förstärkning tillför bytet från sexkanalig regression till binärt mål ingenting.
+The models are thus genuinely different — different scales, different internal rankings (`ρ = 0.86`) — yet they **rank equally well**. With the same pretraining, same windows, same steps, and same augmentation, switching from six-channel regression to a binary objective adds nothing.
 
-Hypotesen att `P21cSC`-kanalens gleshet (öppen i `21,9 %` av fönstren) var det som höll nere
-separationen får alltså **inget stöd**.
+The hypothesis that `P21cSC` channel sparsity (open in `21.9%` of windows) was holding down separation therefore receives **no support**.
 
-## 3. Det som ingen av kriterierna var riktad mot, och som betyder mest
+## 3. What Neither Criterion Targeted, and What Matters Most
 
-**Finjusteringen lyfte `0,7819` → `0,8548`.** Det är `+0,0729`, med båda målen, och det
-ligger över `O3`:s krav `0,85`.
+**Fine-tuning lifted `0.7819` → `0.8548`.** That is `+0.0729`, with both objectives, and it sits above `O3`'s `0.85` requirement.
 
-Min tidigare diagnos (`docs/diagnos_kslump_resultat.md`) kallade `0,78` ett **tak** och
-uteslöt en rad åtgärder på den grunden. Den slutsatsen var för vid, och formuleringen
-*"modellen når inte 0,85 ens på de sekvenser den tränats på"* var missvisande: modellen hade
-sett de fönstren **med regressionsmål**, men aldrig tränats på *denna diskriminering*. Taket
-var en egenskap hos den **frysta** förtränade modellen, inte hos arkitekturen och inte hos
-sekvensen. Rättelsen är införd i det dokumentet.
+My earlier diagnosis (`docs/diagnos_kslump_resultat.md`) called `0.78` a **ceiling** and ruled out a series of actions on that basis. That conclusion was too broad, and the phrasing *"the model does not reach 0.85 even on the sequences it was trained on"* was misleading: the model had seen those windows **with a regression objective**, but had never been trained on *this discrimination*. The ceiling was a property of the **frozen** pretrained model, not of the architecture and not of the sequence. The correction has been added to that document.
 
-Det som står kvar från den diagnosen är det den faktiskt mätte: skillnaden mellan sett och
-osett var liten (`train` `0,7819`, `val` `0,7519`, `test` `0,7474`), alltså ingen
-överanpassning.
+What remains standing from that diagnosis is what it actually measured: the gap between seen and unseen was small (`train` `0.7819`, `val` `0.7519`, `test` `0.7474`), i.e., no overfitting.
 
-## 4. Vad `0,8548` **inte** betyder
+## 4. What `0.8548` Does **Not** Mean
 
-> **Detta är inte ett godkänt `O3`.** `orakel_300` står kvar som `NO-GO`.
+> **This is not a passed `O3`.** `orakel_300` remains `NO-GO`.
 
-`0,8548` är out-of-fold på **träningskromosomerna**. Den finjusterade modellen har aldrig
-utvärderats på `chr6`/`chr18`. Ingenting här ger stöd för att siffran håller där.
+`0.8548` is out-of-fold on the **training chromosomes**. The fine-tuned model has never been evaluated on `chr6`/`chr18`. Nothing here supports that the number holds there.
 
-Projektets egen mätning visar att den inte kan antas göra det: den frysta modellen gick från
-`0,7819` på train till `0,7474` på test, ett fall på `0,0345`. Ett lika stort fall från
-`0,8548` landar på `≈ 0,82` — under kravet. Det är en **illustration av osäkerheten, inte en
-förutsägelse**: fallet kan bli större eller mindre, och det enda sättet att veta är att mäta.
+The project's own measurement shows it cannot be assumed to do so: the frozen model dropped from `0.7819` on train to `0.7474` on test, a drop of `0.0345`. An equally large drop from `0.8548` lands at `≈ 0.82` — below the requirement. That is an **illustration of uncertainty, not a prediction**: the drop could be larger or smaller, and the only way to know is to measure.
 
-## 5. Testmängdens budget
+## 5. Test-Set Budget
 
-`chr6`/`chr18` har nu burit `AP1`-utvärderingen och `orakel_300`-grinden. Varje ny prövning
-där urholkar mängdens status som oberoende. En framtida prövning av en finjusterad modell är
-möjlig men måste redovisa att det är tredje gången samma undanhållna kromosomer används, och
-förregistrera hur det vägs in. Det är inte en formalitet: en undanhållen mängd som prövas om
-tillräckligt många gånger är inte längre undanhållen.
+`chr6`/`chr18` have now carried the `AP1` evaluation and the `orakel_300` gate. Every new test there erodes the set's status as independent. A future evaluation of a fine-tuned model is possible, but must disclose that it is the third time the same held-out chromosomes are used, and pre-register how that is weighed. This is not a formality: a held-out set tested enough times is no longer held out.
 
-## 6. Vad som nu är känt, och vad som inte är det
+## 6. What Is Now Known, and What Is Not
 
-**Känt:**
-- Målvariabeln är inte flaskhalsen (`T1`, verifierat att armarna skiljer sig).
-- Sekvensen bär mer än k-mer-sammansättning: `+0,1100` [+0,0864; +0,1326] (`T2`).
-  Av k-mer-armens `0,7448` ligger `0,5491` i ren dinukleotidsammansättning.
-- Uppgiftsspecifik finjustering lyfter separationen `+0,0729` på träningskromosomerna,
-  oberoende av mål.
-- Förträning spelar stor roll: `D` (från grunden, `0,6947`) mot `B` (förtränad + finjusterad,
-  `0,8548`) är `+0,16` på samma fönster och samma uppgiftsdata.
+**Known:**
+- The objective is not the bottleneck (`T1`, verified that the arms differ).
+- The sequence carries more than k-mer composition: `+0.1100` [+0.0864, +0.1326] (`T2`). Out of the k-mer arm's `0.7448`, `0.5491` lies in pure dinucleotide composition.
+- Task-specific fine-tuning lifts separation by `+0.0729` on the training chromosomes, independent of objective.
+- Pretraining matters greatly: `D` (from scratch, `0.6947`) vs. `B` (pretrained + fine-tuned, `0.8548`) is `+0.16` on the same windows and same task data.
 
-**Inte känt:**
-- Om finjusteringen generaliserar till `chr6`/`chr18`.
-- Om arkitekturen eller sekvenslängden begränsar något, eftersom taket visade sig vara
-  frysningen snarare än någon av dem.
+**Not known:**
+- Whether fine-tuning generalizes to `chr6`/`chr18`.
+- Whether architecture or sequence length limits anything, since the ceiling turned out to be freezing rather than either of them.

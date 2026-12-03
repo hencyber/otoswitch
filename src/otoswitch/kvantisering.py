@@ -1,9 +1,9 @@
-"""Taket for Spearman mot en kvantiserad variabel.
+"""Ceiling for Spearman correlation against a quantized variable.
 
-En variabel med manga bindningar kan inte korrelera perfekt med en kontinuerlig
-variabel, hur ratt den senare an ar. Taket maste raknas ut INNAN en troskel pa
-overensstammelse lases, annars kan kriteriet falla av ren struktur
-(projektregel 13; docs/radata_prereg.md avsnitt 4).
+A variable with many ties cannot correlate perfectly with a continuous variable, no
+matter how accurate the latter is. The ceiling must be computed BEFORE locking an
+agreement threshold, otherwise the criterion can fail purely due to structure
+(project rule 13; docs/radata_prereg.md section 4).
 """
 
 from __future__ import annotations
@@ -13,11 +13,11 @@ from scipy import stats
 
 
 def tak(v: np.ndarray) -> float:
-    """Hogsta mojliga Spearman mellan v och nagon kontinuerlig variabel.
+    """Highest possible Spearman correlation between v and any continuous variable.
 
-    Taket uppnas av en variabel som ar strikt forenlig med v:s ordning och delar
-    upp varje bindningsgrupp internt. Vilken uppdelning inom gruppen som valjs
-    pverkar inte korrelationen mot v:s medelrangar, sa en godtycklig duger.
+    The ceiling is attained by a variable strictly consistent with the ordering of v
+    that breaks every tie group internally. Which ordering is chosen within a tie group
+    does not affect the correlation with the average ranks of v, so any choice suffices.
     """
     v = np.asarray(v, dtype=float)
     if len(v) < 2:
@@ -30,7 +30,7 @@ def tak(v: np.ndarray) -> float:
 
 
 def bindningsprofil(v: np.ndarray) -> dict:
-    """Nivaer, storsta bindningens andel och nollandel - for rapporten."""
+    """Distinct levels, largest tie fraction, and zero fraction — for reporting."""
     v = np.asarray(v, dtype=float)
     _, c = np.unique(v, return_counts=True)
     return {"n": int(len(v)), "nivaer": int(len(c)),

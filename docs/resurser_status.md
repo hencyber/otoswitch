@@ -1,57 +1,57 @@
-# Resurser: vad vi har, vad som saknas
+# Resources: What We Have, What Is Missing
 
-Status 2026-11-22. Projektet ar privat och icke-kommersiellt; allt nedan ar hamtat for
-eget bruk.
+Status 2026-11-22. The project is private and non-commercial; everything below is fetched for
+internal use.
 
-## Hamtat och klart
+## Fetched and ready
 
-| resurs | var | anvands till |
+| resource | where | used for |
 |---|---|---|
-| ATAC-facit, 4 populationer x 2 replikat | `data/raw/GSE150010/` + sha256 | AP1, Plan B |
-| Genkoordinater mm10/hg38 | `data/regions.json` | regionmangd B |
-| AG2 conditions, 2799 human + 720 mus | `results/supported_conditions_*.csv` | conditionval |
-| AG2-prediktioner, 12 fonster | `data/interim/ag2_cache/` | AP1, omkorbar utan kvot |
-| **TF-motiv (JASPAR CORE)** | `data/motifs/` | **Plan B och AP3** |
+| ATAC ground truth, 4 populations × 2 replicates | `data/raw/GSE150010/` + sha256 | AP1, Plan B |
+| Gene coordinates mm10/hg38 | `data/regions.json` | region set B |
+| AG2 conditions, 2,799 human + 720 mouse | `results/supported_conditions_*.csv` | condition selection |
+| AG2 predictions, 12 windows | `data/interim/ag2_cache/` | AP1, re-runnable without quota |
+| **TF motifs (JASPAR CORE)** | `data/motifs/` | **Plan B and AP3** |
 
-Motiven tackers projektets hela designlogik:
+The motifs cover the project's entire design logic:
 
-| faktor | matris | bredd | roll |
+| factor | matrix | width | role |
 |---|---|---|---|
-| SOX2 | MA0143.5 | 7 bp | PA i skadad vuxen stodjecell |
-| ATOH1 | MA1467.3 | 7 bp | huvudstrombrytaren |
-| POU4F3 | MA0791.2 | 12 bp | pionjarfaktor |
-| **GFI1** | **MA0038.3** | **11 bp** | **repressor - AUTO-AV-avstangningen** |
-| HES1 / HEY1 | MA1099.3 / MA0823.1 | 8 / 10 bp | Notch-bromsen |
-| TBX2 / IKZF2 | MA0688.2 / MA2326.1 | 9 / 6 bp | subtypsfaktorer |
+| SOX2 | MA0143.5 | 7 bp | ON in damaged adult supporting cell |
+| ATOH1 | MA1467.3 | 7 bp | master switch |
+| POU4F3 | MA0791.2 | 12 bp | pioneer factor |
+| **GFI1** | **MA0038.3** | **11 bp** | **repressor — AUTO-OFF silencing** |
+| HES1 / HEY1 | MA1099.3 / MA0823.1 | 8 / 10 bp | Notch brake |
+| TBX2 / IKZF2 | MA0688.2 / MA2326.1 | 9 / 6 bp | subtype factors |
 
-## Saknas - kraver manuellt steg
+## Missing — requires manual step
 
-### PNAS Dataset S4: 6 208 "Class 2-like" mus-toppar
-Det enskilt mest varda som fattas. Ett regionset definierat i primarlitteraturen, oberoende
-av vara data, direkt kopplat till hypotesen - vida battre an vara fonster runt fyra gener.
+### PNAS Dataset S4: 6,208 "Class 2-like" mouse peaks
+The single most valuable thing missing. A region set defined in the primary literature, independent
+of our data, directly tied to the hypothesis — far better than our windows around four genes.
 
-PMC:s botskydd stoppar bade skript och webblasarautomation, och EuropePMC:s
-supplementary-API svarar inte. Det maste hamtas for hand:
+PMC's bot protection stops both scripts and browser automation, and EuropePMC's
+supplementary API does not respond. It must be fetched manually:
 
-1. Oppna <https://pmc.ncbi.nlm.nih.gov/articles/PMC11665905/>
-2. Ga till "Supplementary Materials"
-3. Ladda ned `pnas.2418098121.sd04.xlsx` (och garna sd01, som har enhancerkoordinaterna)
-4. Lagg dem i `data/raw/pnas2024/`
+1. Open <https://pmc.ncbi.nlm.nih.gov/articles/PMC11665905/>
+2. Go to "Supplementary Materials"
+3. Download `pnas.2418098121.sd04.xlsx` (and ideally sd01, which has the enhancer coordinates)
+4. Place them in `data/raw/pnas2024/`
 
-Darefter kan de las in och fa checksumma som ovrig radata.
+Afterward they can be loaded and checksummed like other raw data.
 
-### AlphaGenome-artikeln i Nature
-<https://www.nature.com/articles/s41586-025-10014-0> ligger bakom inloggning. Det mesta vi
-behovde fanns dock i dokumentationen (se decisions.md) - artikeln ar nu en bonus, inte en
-blockerare.
+### The AlphaGenome paper in Nature
+<https://www.nature.com/articles/s41586-025-10014-0> sits behind a login. Most of what we
+needed was however in the documentation (see `decisions.md`) — the paper is now a bonus, not a
+blocker.
 
-## Medvetet valt bort
+## Deliberately opted out of
 
-- **Google Antigravity gratis-niva**: varden ar kvot och databasatkomst, men vart arbete
-  ligger i ett repo med tester och CI och ska inte flyttas for att en plattform ar gratis.
-  Kan sokas nar ett konkret behov finns.
-- **Co-Scientist Hypothesis Generation**: genererar och rankar hypoteser. Vi har fler
-  hypoteser an vi kan validera; AP1 visade att valideringen ar det svara.
-- **AlphaGenome Atlas**: endast manniska, variantcentrerat. Hjalper inte musvalideringen.
-- **AlphaFold / AlphaProteo / AlphaMissense**: protein respektive kodande varianter. Var
-  flaskhals ar icke-kodande reglerande DNA.
+- **Google Antigravity free tier**: value is quota and database access, but our work
+  lives in a repo with tests and CI and should not be moved because a platform is free.
+  Can be applied for when a concrete need arises.
+- **Co-Scientist Hypothesis Generation**: generates and ranks hypotheses. We have more
+  hypotheses than we can validate; AP1 showed that validation is the hard part.
+- **AlphaGenome Atlas**: human only, variant-centered. Does not help mouse validation.
+- **AlphaFold / AlphaProteo / AlphaMissense**: protein and coding variants respectively. Our
+  bottleneck is non-coding regulatory DNA.

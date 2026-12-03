@@ -1,124 +1,82 @@
-# Förregistrering: är `K_slump`-taket målvariabeln eller sekvensen?
+# Pre-registration: Is the `K_slump` Ceiling the Objective or the Sequence?
 
-Skriven 2026-12-02, **före** varje träningskörning. Git-tidsstämpeln är beviset för att
-trösklarna nedan inte flyttades efteråt (projektregel 4).
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-Genombygge: **mm10**. `chr6` och `chr18` rörs inte i något led. `chr9` och `chr13` (`val`)
-används endast som icke-avgörande bekräftelse, av skäl som räknas fram i avsnitt 3.
+Written 2026-12-02, **before** any training run. The git timestamp is proof that the thresholds below were not moved afterward (Project Rule 4).
+
+Genome build: **mm10**. `chr6` and `chr18` are not touched at any stage. `chr9` and `chr13` (`val`) are used only as non-decisive confirmation, for reasons calculated in Section 3.
 
 ---
 
-## 1. Frågan
+## 1. The Question
 
-`docs/diagnos_kslump_resultat.md` visade att sextaskansemblen `SmallCNN300` når
-`AUROC = 0,7819` [0,758; 0,806] på `M_PERSIST` mot GC-matchad stängd sekvens **på fönster den
-tränats på**. Kravet i `O3` är `0,85`. Taket gäller alltså redan på träningsdatan — det är
-inte överanpassning.
+`docs/diagnos_kslump_resultat.md` showed that the six-seed ensemble `SmallCNN300` reaches `AUROC = 0.7819` [0.758, 0.806] on `M_PERSIST` vs. GC-matched closed sequence **on windows it was trained on**. The requirement in `O3` is `0.85`. The ceiling therefore already holds on the training data — it is not overfitting.
 
-Tre förklaringar stod kvar: arkitekturen, målvariabeln, eller att `300 bp` sekvens inte bär
-distinktionen.
+Three explanations remained: the architecture, the objective (target variable), or that `300 bp` of sequence does not carry the distinction.
 
-**Detta experiment skiljer målvariabeln från de två andra, inte alla tre från varandra.**
-Arkitekturen hålls **identisk** (`SmallCNN300`), och endast utgången och förlusten byts: från
-sexkanalig regression på `log1p`-signal till en enkanalig binär klassificerare med
-`BCEWithLogitsLoss` på exakt den diskriminering `O3` mäter. Det är den enda skillnaden.
+**This experiment separates the objective from the other two, not all three from each other.** The architecture is held **identical** (`SmallCNN300`), and only the output head and loss are changed: from six-channel regression on `log1p` signal to a single-channel binary classifier with `BCEWithLogitsLoss` on the exact discrimination `O3` measures. That is the only difference.
 
-- Lyfter det taket → hindret var **målvariabeln**. `P21cSC` är öppen i bara `21,9 %` av
-  giltiga träningsfönster men har median `3,163` bland de öppna mot `1,178` för `P1SC`
-  (uppmätt 2026-12-02). En regressionsförlust över sex kanaler domineras då av nollor.
-- Lyfter det inte taket → hindret ligger i **arkitekturen eller sekvensen**, och de två
-  förblir hopslagna efter detta experiment. Det sägs här i förväg i stället för att upptäckas
-  som en lucka efteråt.
+- If it lifts the ceiling → the obstacle was the **objective**. `P21cSC` is open in only `21.9%` of valid training windows yet has median `3.163` among open windows vs. `1.178` for `P1SC` (measured 2026-12-02). A six-channel regression loss is then dominated by zeros.
+- If it does not lift the ceiling → the obstacle lies in the **architecture or the sequence**, and those two remain confounded after this experiment. That is stated here in advance rather than discovered as a gap afterward.
 
-## 2. Uppställning
+## 2. Setup
 
-**Mängder.** Exakt `O3`:s konstruktion (`select_m_persist_test` + `match_by_gc`, `5:1`,
-GC-kaliper `±0,02`, distalt `> 2 kb` från TSS), speglad på `train`. Uppmätt 2026-12-02:
-**530 positiva** och **2 646 GC-matchade negativa**, med positiva fördelade över `16`
-kromosomer (min `5` på `chrX`, median `30`, max `82` på `chr2`).
+**Sets.** Exact `O3` construction (`select_m_persist_test` + `match_by_gc`, `5:1`, GC caliper `±0.02`, distal `> 2 kb` from TSS), mirrored on `train`. Measured 2026-12-02: **530 positives** and **2,646 GC-matched negatives**, with positives distributed across `16` chromosomes (min `5` on `chrX`, median `30`, max `82` on `chr2`).
 
-**Kromosomhållna folds.** `4` folds. Kromosomerna sorteras fallande efter antal positiva och
-tilldelas girigt den fold som för tillfället har minst positiva — deterministiskt, inget frö.
-En sekvens poängsätts endast av den modell vars fold den **inte** ingick i. De
-out-of-fold-prediktionerna täcker alla `530` positiva och `2 646` negativa.
+**Chromosome-held folds.** `4` folds. Chromosomes are sorted descending by number of positives and greedily assigned to the fold currently having the fewest positives — deterministic, no seed. A sequence is scored only by the model whose fold it was **not** part of. The out-of-fold predictions cover all `530` positives and `2,646` negatives.
 
-**Jämförelsearm.** `SmallCNN300`-ensemblens `pred_P21cSC` på **samma** fönster. Den
-jämförelsen är parad; marginal-CI för två AUROC på samma fönster är fel testredskap
-(`R1`:s lärdom, tillämpad i förväg).
+**Comparison arm.** `SmallCNN300` ensemble's `pred_P21cSC` on the **same** windows. That comparison is paired; marginal CIs for two AUROCs on the same windows are the wrong test tool (`R1`'s lesson, applied in advance).
 
-**Kontrollarmar**, alla på samma out-of-fold-mängd:
-- **GC ensamt.** Mängderna är GC-matchade, så detta ska ligga vid `0,50`. Gör det inte det,
-  är matchningen trasig och ingenting annat i körningen gäller.
-- **Permuterade etiketter.** Ska ligga vid `0,50`.
-- **Dinukleotidblandade sekvenser** med bevarad etikett. Faller AUROC inte dit, läser
-  klassificeraren baskomposition snarare än ordning.
+**Control arms**, all on the same out-of-fold set:
+- **GC alone.** The sets are GC-matched, so this must lie at `0.50`. If it does not, matching is broken and nothing else in the run holds.
+- **Permuted labels.** Must lie at `0.50`.
+- **Dinucleotide-shuffled sequences** with preserved labels. If AUROC does not drop toward `0.50`, the classifier is reading base composition rather than sequence order.
 
-**Enhet.** `cuda`, samma som ensemblen tränades och utvärderades på (regel 14.4).
+**Device.** `cuda`, the same device the ensemble was trained and evaluated on (Rule 14.4).
 
-**En körning.** Inga trösklar ändras efter utfall. Arkitektur, inlärningstakt, antal epoker
-och tidigt stopp låses i koden före körning och committas.
+**Single run.** No thresholds are changed after seeing the outcome. Architecture, learning rate, number of epochs, and early stopping are locked in code before the run and committed.
 
-## 3. Upplösning — uträknad före trösklarna
+## 3. Resolution — Computed Before the Thresholds
 
-Hanley-McNeils standardfel, validerat mot simulering i `tests/test_avgorbarhet.py`:
+Hanley-McNeil standard error, validated against simulation in `tests/test_avgorbarhet.py`:
 
-| mängd | n pos/neg | SE vid AUROC 0,78 | minsta upptäckbara skillnad (80 % styrka) |
+| set | n pos/neg | SE at AUROC 0.78 | minimum detectable difference (80% power) |
 |---|---:|---:|---:|
-| **`train`, out-of-fold** | 530/2 646 | 0,0124 | **+0,0347** |
-| `val` (chr9, chr13) | 64/320 | 0,0357 | **+0,1000** |
+| **`train`, out-of-fold** | 530/2,646 | 0.0124 | **+0.0347** |
+| `val` (chr9, chr13) | 64/320 | 0.0357 | **+0.1000** |
 
-För den **parade** skillnaden mot ensemblen på samma fönster, konservativt räknat som om
-prediktionerna vore *oberoende* (`r = 0`), blir `SE = 0,0175` och gränsen för 80 % styrka
-**`+0,0491`**. Två modeller på samma sekvenser är i praktiken positivt korrelerade, så den
-verkliga upplösningen är bättre: vid `r = 0,5` är gränsen `+0,0347`.
+For the **paired** difference against the ensemble on the same windows, conservatively calculated as if the predictions were *independent* (`r = 0`), `SE = 0.0175` and the 80% power threshold is **`+0.0491`**. Two models on the same sequences are in practice positively correlated, so the actual resolution is better: at `r = 0.5` the threshold is `+0.0347`.
 
-**Följd, beslutad här:** `val` kan **inte** bära ett kriterium. Minsta upptäckbara skillnad
-där är `+0,100` — större än hela den effekt experimentet letar efter. `val` rapporteras som
-bekräftelse, utan pass/fail. Att i efterhand åberopa `val` för att rädda eller fälla ett
-utfall vore att använda ett mått som inte kan avgöra frågan.
+**Consequence, decided here:** `val` can **not** carry a criterion. The minimum detectable difference there is `+0.100` — larger than the entire effect the experiment is looking for. `val` is reported as confirmation, without pass/fail. Invoking `val` afterward to rescue or fail an outcome would be using a metric that cannot decide the question.
 
-## 4. Kriterier
+## 4. Criteria
 
-### `K1` — parad förbättring mot ensemblen *(primärt)*
+### `K1` — paired improvement over the ensemble *(primary)*
 
-**Krav:** på out-of-fold-mängden ska `AUROC(klassificerare) − AUROC(ensemble)` ha ett
-parat 95 %-konfidensintervall som utesluter noll **och** en punktskattning `≥ +0,05`.
+**Requirement:** on the out-of-fold set, `AUROC(klassificerare) − AUROC(ensemble)` must have a paired 95% confidence interval excluding zero **and** a point estimate `≥ +0.05`.
 
-> *Detta kriterium misslyckas om* en modell vars förlustfunktion **är** uppgiften, med samma
-> arkitektur, samma sekvenser och samma mängder, inte presterar bättre än den sexkanaliga
-> regressorn. Då var målvariabeln inte flaskhalsen.
+> *This criterion fails if* a model whose loss function **is** the task, with the same architecture, same sequences, and same sets, does not outperform the six-channel regressor. Then the objective was not the bottleneck.
 
-Marginalen `+0,05` ligger strax över den konservativa 80 %-gränsen `+0,0491` (oberoende
-prediktioner) och klart över `+0,0347` vid måttlig korrelation. Kriteriet är alltså prövbart
-vid det `n` som faktiskt står till buds — vilket `O1 Arm B` och `O3 vs_BRAIN_open` inte var.
+The `+0.05` margin sits just above the conservative 80% power threshold `+0.0491` (independent predictions) and clearly above `+0.0347` at moderate correlation. The criterion is therefore testable at the `n` actually available — unlike `O1 Arm B` and `O3 vs_BRAIN_open`.
 
-Varför `+0,05` och inte mindre: en förbättring under `0,05` lämnar AUROC under `0,83` och
-därmed fortfarande under `O3`:s krav `0,85`. En skillnad som inte kan flytta grinden är inte
-en väg framåt, hur signifikant den än är.
+Why `+0.05` and not less: an improvement below `0.05` leaves AUROC below `0.83` and thus still below `O3`'s `0.85` requirement. A difference that cannot move the gate is not a path forward, however statistically significant it may be.
 
-### `K2` — absolut nivå *(sekundärt)*
+### `K2` — absolute level *(secondary)*
 
-**Krav:** out-of-fold `AUROC ≥ 0,85` med undre 95 %-gräns `> 0,82`.
+**Requirement:** out-of-fold `AUROC ≥ 0.85` with lower 95% bound `> 0.82`.
 
-> *Detta kriterium misslyckas om* klassificeraren förbättrar mätbart men ändå stannar under
-> `O3`:s krav. Då är målvariabeln **en** flaskhals men inte den enda, och en framtida
-> orakelversion behöver mer än ett byte av förlustfunktion.
+> *This criterion fails if* the classifier improves measurably yet still falls short of `O3`'s requirement. Then the objective is **one** bottleneck but not the only one, and a future oracle version needs more than a change of loss function.
 
-Vid `AUROC = 0,85` och `n = 530/2 646` är `SE = 0,0108`, så undre gränsen landar på `0,829`.
-Kravet `> 0,82` är därmed uppfyllbart precis vid `0,85` och inte en omöjlighet av det slag
-`U3` visade sig vara.
+At `AUROC = 0.85` and `n = 530/2,646`, `SE = 0.0108`, so the lower bound lands at `0.829`. The `> 0.82` requirement is therefore achievable right at `0.85` and not an impossibility of the sort `U3` turned out to be.
 
-## 5. Tolkning, bestämd i förväg
+## 5. Interpretation, Fixed in Advance
 
-| utfall | slutsats |
+| outcome | conclusion |
 |---|---|
-| `K1` och `K2` | Målvariabeln var hindret. En ny orakelversion med separat klassificeringshuvud för `P21cSC` är motiverad, och `O3` kan prövas om i en **ny** förregistrering. |
-| `K1` men inte `K2` | Målvariabeln är en flaskhals men inte den enda. Arkitektur och sekvenslängd kvarstår som hopslagna förklaringar och kräver ett eget experiment. |
-| varken `K1` eller `K2` | Med ett mål som **är** uppgiften, samma data och samma arkitektur, nås ingen förbättring. Då talar det för att `300 bp` sekvens inte bär distinktionen — men arkitekturen är inte utesluten (avsnitt 1). Nästa steg är då inte en ny modell utan nya data (`docs/experiment_som_saknas.md`). |
+| `K1` and `K2` | The objective was the obstacle. A new oracle version with a separate classification head for `P21cSC` is justified, and `O3` may be retested in a **new** pre-registration. |
+| `K1` but not `K2` | The objective is a bottleneck but not the only one. Architecture and sequence length remain confounded explanations and require a separate experiment. |
+| neither `K1` nor `K2` | With an objective that **is** the task, the same data, and the same architecture, no improvement is achieved. This argues that `300 bp` of sequence does not carry the distinction — though architecture is not ruled out (Section 1). The next step is then not a new model but new data (`docs/experiment_som_saknas.md`). |
 
-**Detta är inte en omprövning av `O3`.** `orakel_300` står kvar som `NO-GO` oavsett utfall
-här. Ingen kandidatgenerering startas på något av utfallen (projektregel 1). Ett positivt
-`K1` är ett besked om *var* felet sitter, inte ett godkänt orakel.
+**This is not a retest of `O3`.** `orakel_300` remains `NO-GO` regardless of the outcome here. No candidate generation is started on any outcome (Project Rule 1). A positive `K1` is information about *where* the failure sits, not an approved oracle.
 
-Negativt utfall är ett giltigt utfall (projektregel 1), och ett negativt `K1` är det mest
-informativa av de tre — det skulle peka bort från modellering och mot våtlabbsdata.
+A negative outcome is a valid outcome (Project Rule 1), and a negative `K1` is the most informative of the three — it would point away from modeling and toward wet-lab data.

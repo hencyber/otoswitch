@@ -1,107 +1,106 @@
-# Resultat: kan modellen skilja öppet kromatin från stängt?
+# Results: Can the Model Distinguish Open Chromatin from Closed?
 
-**Förregistrering:** `docs/bakgrundstest_prereg.md`, commit `330b4d6`.
-**Körd:** 2026-11-25. **Utfall: VERKTYGET HÅLLER.** Alla tre kriterier passerar.
+**Pre-registration:** `docs/bakgrundstest_prereg.md`, commit `330b4d6`.
+**Run:** 2026-11-25. **Outcome: TOOL HOLDS.** All three criteria pass.
 
 ---
 
-## Kort
+## Summary
 
-| arm | AUROC | 95 %-CI |
+| arm | AUROC | 95% CI |
 |---|---|---|
-| **modellen** (predikterad P1SC) | **0,9594** | [0,9562; 0,9627] |
-| GC-halt | 0,7910 | [0,7837; 0,7984] |
-| permuterade etiketter | 0,4957 | — |
+| **the model** (predicted P1SC) | **0.9594** | [0.9562; 0.9627] |
+| GC content | 0.7910 | [0.7837; 0.7984] |
+| permuted labels | 0.4957 | — |
 
-6 391 öppna mot 6 391 stängda 1 kb-fönster på chr6 och chr18, projektets strikt undanhållna
-testkromosomer.
+6,391 open vs 6,391 closed 1 kb windows on chr6 and chr18, the project's strictly held-out test
+chromosomes.
 
-**Modellen skiljer öppet från stängt vid AUROC 0,96 — trots att den aldrig tränats på en enda
-stängd region.** Den slår GC-halt med stor marginal och icke-överlappande intervall.
+**The model distinguishes open from closed at AUROC 0.96 — despite never having been trained on a
+single closed region.** It beats GC content by a wide margin with non-overlapping intervals.
 
 ---
 
-## Utfall mot förregistrering
+## Outcome Against Pre-Registration
 
-| kriterium | krav | uppmätt | utfall |
+| criterion | requirement | measured | outcome |
 |---|---|---|---|
-| **B1** slår GC-halt | icke-överlappande CI | 0,9562 > 0,7984 | **PASS** |
-| **B2** AUROC ≥ 0,70 | ≥ 0,70 | **0,9594** | **PASS** |
-| **B3** befintligt ρ står | 0,25–0,65 | **+0,5736** | **PASS** |
+| **B1** beats GC content | non-overlapping CI | 0.9562 > 0.7984 | **PASS** |
+| **B2** AUROC ≥ 0.70 | ≥ 0.70 | **0.9594** | **PASS** |
+| **B3** existing ρ stands | 0.25–0.65 | **+0.5736** | **PASS** |
 
 ---
 
-## Vad det betyder för projektets mål
+## What It Means for the Project's Goal
 
-Målet är att få hårceller att växa tillbaka. Vägen dit går via en syntetisk enhancer, och den
-förutsätter ett orakel som kan bedöma en **konstruerad** sekvens — en sekvens som inte finns i
-någon toppmängd.
+The goal is to regenerate hair cells. The path there runs through a synthetic enhancer, which
+requires an oracle capable of evaluating an **engineered** sequence — a sequence not present in any
+peak set.
 
-Innan detta test visste vi inte om modellen kunde det. Den var tränad enbart på toppar, och
-påståendet ρ = 0,4255 handlade om relativ signal *bland* kända element. En rangordnare av redan
-kända toppar duger inte till design.
+Before this test, we did not know whether the model could do that. It was trained solely on peaks,
+and the claim ρ = 0.4255 concerned relative signal *among* known elements. A ranker of already-known
+peaks is unfit for design.
 
-**Nu vet vi att den gör mer än så.** Den har lärt sig sekvensgrammatik som generaliserar till
-regioner den aldrig sett, av en klass den aldrig tränats på. Det är den första förutsättningen
-för AP3, och den håller.
+**Now we know it does more than that.** It has learned sequence grammar that generalizes to regions
+it has never seen, from a class it was never trained on. That is the first prerequisite for AP3,
+and it holds.
 
-Det är också projektets första klart positiva förregistrerade utfall sedan mognadsaxeln började
-prövas — och det gäller verktyget, inte premissen.
-
----
-
-## Två saker som inte ska övertolkas
-
-### Slumpmässigt genom är ett lätt negativ
-
-De stängda fönstren är slumpdragna mm10-regioner utan överlapp mot någon av **trettio**
-mätningsfiler (all ATAC, alla histonmärken, ATOH1 CUT&RUN; 164 466 sammanslagna intervall).
-Det är en sträng definition av stängt — men slumpmässigt genom är mestadels repetitivt och
-intergeniskt, med annan bassammansättning. Att GC-halt ensam når 0,79 visar precis det.
-
-Den svåra uppgiften för design är en annan: att skilja en sekvens som **ser ut** som en enhancer
-från en som fungerar. Det testas inte här, och det kräver MPRA-data.
-
-**AUROC 0,96 på öppet mot stängt är nödvändigt, inte tillräckligt.**
-
-### B3 blev högre än referensen, och det är inte en förbättring
-
-ρ = +0,5736 mot tidigare rapporterade 0,4255. Skillnaden ligger i regionmängden: här
-konsensus-P1SC-toppar på chr6/chr18 centrerade till 1 kb, i referenskörningen en annan mängd.
-Det är en delvis lättare mängd, inte en bättre modell.
-
-Kriteriet var satt som ett *intervall* (0,25–0,65) just för att fånga både sänkning och
-orimlig höjning. +0,57 ligger inom det, vilket var poängen: mängderna är jämförbara.
-Att citera +0,57 som projektets resultat vore fel — det tal som gäller är fortfarande 0,4255
-på referensmängden.
+It is also the project's first clearly positive pre-registered outcome since testing of the
+maturation axis began — and it applies to the tool, not the premise.
 
 ---
 
-## Vad detta stänger
+## Two Things Not to Overinterpret
 
-`docs/sjalvgranskning.md` har haft en öppen lucka som aldrig numrerades: modellen hade aldrig
-mötts av en negativ klass. Den är stängd.
+### Random Genome Is an Easy Negative
 
-Kvar öppet i samma dokument: punkt 1 (vi har aldrig sett rådata), punkt 2
-(replikatöverensstämmelse — delvis åtgärdad genom mognadsaxelns konkordansmätningar),
-punkt 6 (utvärderingsregioner valda med hjälp av facit) och punkt 7 (marginalen mot naiv arm).
+The closed windows are randomly drawn mm10 regions with no overlap against any of **thirty**
+measurement files (all ATAC, all histone marks, ATOH1 CUT&RUN; 164,466 merged intervals). That is a
+strict definition of closed — but random genome is mostly repetitive and intergenic, with different
+base composition. That GC content alone reaches 0.79 shows precisely that.
+
+The hard task for design is a different one: distinguishing a sequence that **looks** like an
+enhancer from one that functions. That is not tested here, and requires MPRA data.
+
+**AUROC 0.96 on open vs closed is necessary, not sufficient.**
+
+### B3 Came Out Higher Than the Reference, and That Is Not an Improvement
+
+ρ = +0.5736 vs previously reported 0.4255. The difference lies in the region set: here consensus
+P1SC peaks on chr6/chr18 centered to 1 kb, in the reference run a different set. That is a
+partially easier set, not a better model.
+
+The criterion was set as an *interval* (0.25–0.65) precisely to catch both drops and implausible
+increases. +0.57 lies within it, which was the point: the sets are comparable. Citing +0.57 as the
+project's result would be wrong — the standing number is still 0.4255 on the reference set.
 
 ---
 
-## Begränsningar
+## What This Closes
 
-1. **Ingen jämförelse med AlphaGenome 2.** AG2-anrop på 12 782 fönster kostar kvot och kräver
-   egen förregistrering. Frågan här var om *vår* modell duger till design, inte vem som är bäst.
-   Flotoswitch rapporterar 0,7614 för sin `v1` mot AG2:s 0,8581 på oselegerade rutor vid två
-   gener — andra regioner, annan modellversion, och inte en referens vi använder.
-2. **Öppet/stängt är inte aktivitet.** Se ovan.
-3. **Modellen tränades inte för klassificering.** Den optimerades på regression bland toppar.
-   Att den ändå når 0,96 är ett generaliseringsfynd, men AUROC är inte det mått den optimerades
-   mot.
-4. **En modell, ett frö.** Referenskörningarna använde tre frön; detta test använder
-   `model_best.pt`. Spridningen mellan frön på detta mått är omätt.
+`docs/sjalvgranskning.md` had an open gap that was never numbered: the model had never encountered
+a negative class. That gap is closed.
 
-## Filer
+Still open in the same document: item 1 (we have never seen raw data), item 2 (replicate
+concordance — partially addressed through the maturation axis concordance measurements), item 6
+(evaluation regions chosen using ground truth), and item 7 (margin over the naive arm).
+
+---
+
+## Limitations
+
+1. **No comparison with AlphaGenome 2.** AG2 calls on 12,782 windows cost quota and require their
+   own pre-registration. The question here was whether *our* model is fit for design, not who is
+   best. Flotoswitch reports 0.7614 for their `v1` vs AG2's 0.8581 on unselected tiles at two
+   genes — different regions, different model version, and not a reference we use.
+2. **Open/closed is not activity.** See above.
+3. **The model was not trained for classification.** It was optimized on regression among peaks.
+   That it nevertheless reaches 0.96 is a generalization finding, but AUROC is not the metric it
+   was optimized against.
+4. **One model, one seed.** The reference runs used three seeds; this test uses `model_best.pt`.
+   Seed-to-seed variance on this metric is unmeasured.
+
+## Files
 
 - `results/bakgrundstest_20261125-011834.json`
 - `scripts/bakgrundstest.py`

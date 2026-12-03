@@ -1,93 +1,95 @@
-# Extern validering — förregistrering
+# External Validation — Pre-Registration
 
-**Låses av commiten som inför denna fil, före all analys av GSE157398.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Varför detta är den viktigaste kvarvarande frågan
+**Locked by the commit that introduces this file, prior to any analysis of GSE157398.**
 
-Allt vi visat bygger på GSE150010: ett labb, ett protokoll, en peak-caller. Kromosomhållen
-uppdelning hindrar sekvensläckage men inte batch- eller protokolleffekter. Om modellen lärt
-sig GSE150010:s egenheter snarare än innerörats biologi syns det bara här.
+## Why This Is the Most Important Remaining Question
 
-## Datamängden är genuint extern
+Everything we have shown rests on GSE150010: one lab, one protocol, one peak caller.
+Chromosome-held splitting prevents sequence leakage but not batch or protocol effects. If the
+model learned GSE150010's quirks rather than inner-ear biology, it will only show up here.
 
-| | GSE150010 (träning) | GSE157398 (extern test) |
+## The Dataset Is Genuinely External
+
+| | GSE150010 (training) | GSE157398 (external test) |
 |---|---|---|
-| labb | Neil Segil, USC | Waldhaus / Wang; kontakt Rivera, Mass General Brigham |
-| metod | sorterade populationer, bulk-ATAC | scATAC-seq, 1 367 celler, 106 254 toppar |
-| ålder | P1 / P21 | P2 |
-| bygge | mm10 | mm10 |
+| lab | Neil Segil, USC | Waldhaus / Wang; contact Rivera, Mass General Brigham |
+| method | sorted populations, bulk ATAC | scATAC-seq, 1,367 cells, 106,254 peaks |
+| age | P1 / P21 | P2 |
+| build | mm10 | mm10 |
 
-Olika labb, olika institutioner, olika metod. Det är den starkaste externa validering som
-finns tillgänglig för denna vävnad.
+Different lab, different institution, different method. This is the strongest external validation
+available for this tissue.
 
-## Problemet: celltyperna måste härledas
+## The Problem: Cell Types Must Be Inferred
 
-GEO levererar toppar, streckkoder och matris — **ingen celltypsannotering**. Musen bär
-`Fgfr3-iCre; Ai14; Atoh1-GFP`, alltså genetisk märkning av stödje- respektive hårceller, men
-den informationen följer inte med i filerna.
+GEO provides peaks, barcodes, and matrix — **no cell-type annotation**. The mouse carries
+`Fgfr3-iCre; Ai14; Atoh1-GFP`, i.e., genetic labeling of supporting and hair cells respectively,
+but that information is not included in the files.
 
-Vi måste därför dela cellerna själva. Det är analysens svagaste led och måste valideras,
-inte antas.
+We must therefore split the cells ourselves. That is the weakest link of the analysis and must be
+validated, not assumed.
 
-### Uppdelningsregel, fastlagd i förväg
+### Splitting Rule, Fixed in Advance
 
-Per cell beräknas en poäng som summan av läsningar i toppar inom ±5 kb från TSS för:
+Per cell, a score is computed as the sum of reads in peaks within ±5 kb of the TSS for:
 
-- **Hårcellsmarkörer (delning):** *Atoh1*, *Pou4f3*
-- **Stödjecellsmarkörer (delning):** *Sox2*, *Fgfr3*
+- **Hair-cell markers (split):** *Atoh1*, *Pou4f3*
+- **Supporting-cell markers (split):** *Sox2*, *Fgfr3*
 
-Celler sorteras på differensen (HC-poäng − SC-poäng). Översta tredjedelen blir HC-gruppen,
-understa tredjedelen SC-gruppen, mittersta tredjedelen kastas. Fast tredjedelsindelning,
-ingen tröskeljustering.
+Cells are sorted on the difference (HC score − SC score). The top third becomes the HC group, the
+bottom third the SC group, and the middle third is discarded. Fixed tertile split, no threshold
+tuning.
 
-### Valideringssteg — måste passera innan huvudanalysen körs
+### Validation Step — Must Pass Before the Main Analysis Runs
 
-Celltypningen valideras på **oberoende markörer som inte användes för delningen**:
+Cell typing is validated on **independent markers not used for splitting**:
 
-- HC-gruppen ska ha högre tillgänglighet vid *Myo6*, *Myo7a*
-- SC-gruppen ska ha högre tillgänglighet vid *Lfng*, *Hes5*
+- The HC group must have higher accessibility at *Myo6*, *Myo7a*
+- The SC group must have higher accessibility at *Lfng*, *Hes5*
 
-Båda riktningarna måste stämma. Gör de inte det är celltypningen fel, och **huvudanalysen
-körs inte** — då rapporteras att extern validering inte kunde genomföras med denna metod,
-inte ett negativt resultat om modellen.
+Both directions must hold. If they do not, the cell typing is wrong, and **the main analysis is
+not run** — instead it is reported that external validation could not be performed with this
+method, not a negative result about the model.
 
-### Uteslutning för att undvika cirkularitet
+### Exclusion to Avoid Circularity
 
-Alla toppar inom ±50 kb från *Atoh1*, *Pou4f3*, *Sox2*, *Fgfr3* utesluts ur huvudanalysen.
-Cellerna delades på dessa loci; att sedan mäta modellens träffsäkerhet där vore cirkulärt.
+All peaks within ±50 kb of *Atoh1*, *Pou4f3*, *Sox2*, *Fgfr3* are excluded from the main analysis.
+Cells were split on these loci; measuring model accuracy there afterward would be circular.
 
-## Huvudanalysen
+## The Main Analysis
 
-Pseudobulk per grupp (summa läsningar per topp, normaliserat till medelvärde 1). Modellen
-förutsäger per topp, och måttet är detsamma som tidigare: Spearman ρ mellan predikterad
-log2(SC/HC) och uppmätt log2(SC/HC).
+Pseudobulk per group (sum of reads per peak, normalized to mean 1). The model predicts per peak,
+and the metric is the same as before: Spearman ρ between predicted log2(SC/HC) and measured
+log2(SC/HC).
 
-Samma fyra kontrollarmar som alltid: naiv medelaktivitet, fel kontrast (P21c mot P21u),
-sekvens-GC, permuterade etiketter.
+Same four control arms as always: naive mean activity, wrong contrast (P21c vs P21u), sequence GC,
+permuted labels.
 
-Modellen är den redan tränade — **ingen omträning, ingen finjustering** på denna data.
-Alla tre frön utvärderas, och medelvärde med spridning rapporteras.
+The model is the already-trained one — **no retraining, no fine-tuning** on these data. All three
+seeds are evaluated, and mean with spread is reported.
 
-## Kriterier — fastlagda före analys
+## Criteria — Fixed Before Analysis
 
-**Extern validering godkänd** kräver samtliga:
+**External validation approved** requires all of:
 
-1. Valideringssteget ovan passerar i båda riktningarna.
-2. ρ ≥ **0,25** på den externa datamängden, medelvärde över tre frön.
-3. Slår alla fyra kontrollarmar med icke-överlappande 95 %-CI.
-4. Alla tre frön ger ρ > 0.
+1. The validation step above passes in both directions.
+2. ρ ≥ **0.25** on the external dataset, mean across three seeds.
+3. Beats all four control arms with non-overlapping 95% CIs.
+4. All three seeds yield ρ > 0.
 
-Tröskeln 0,25 är satt **lägre** än 0,35 på den interna testmängden, av tre uttalade skäl:
-scATAC-pseudobulk är brusigare än sorterad bulk-ATAC, celltypningen är härledd i stället för
-genetiskt sorterad, och P2 skiljer sig något från P1. Ett tapp är väntat. Att kräva samma
-nivå vore att sätta upp testet för att misslyckas.
+The 0.25 threshold is set **lower** than 0.35 on the internal test set, for three stated reasons:
+scATAC pseudobulk is noisier than sorted bulk ATAC, cell typing is inferred rather than
+genetically sorted, and P2 differs slightly from P1. A drop is expected. Requiring the same level
+would be setting the test up to fail.
 
-**Ej godkänd** → modellen generaliserar inte över experiment, och huvudresultatet ska därefter
-alltid rapporteras med den begränsningen. Ingen omträning för att rädda siffran.
+**Not approved** → the model does not generalize across experiments, and the primary result must
+thereafter always be reported with that limitation. No retraining to rescue the number.
 
-## Vad som inte får göras
+## What Must Not Be Done
 
-- Ingen justering av uppdelningsregeln efter att ha sett ρ.
-- Ingen omträning eller finjustering på GSE157398.
-- Ingen uteslutning av celler eller toppar utöver vad som står ovan.
-- Analysen körs **en gång**.
+- No adjustment of the splitting rule after viewing ρ.
+- No retraining or fine-tuning on GSE157398.
+- No exclusion of cells or peaks beyond what is stated above.
+- The analysis is run **once**.

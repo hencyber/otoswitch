@@ -1,76 +1,58 @@
-# Egen klustring av scATAC-datan — resultat
+# In-House Clustering of the scATAC Data — Results
 
-**Förregistrering:** commit `61397a9`.
-**Utfall: FÖRKASTAD** mot kriterierna. Tredjedelsdelningen står kvar som huvudanalys.
+**Pre-registration:** commit `61397a9`.
+**Outcome: REJECTED** against criteria. The tertile split remains the main analysis.
 
-## Resultat
+## Results
 
-1 024 celler och 100 726 toppar efter filtrering. LSI-komponent 1 korrelerade med
-sekvensdjup (r = 0,69) och uteslöts, som förregistrerat. Leiden med författarnas egen
-upplösning (0,2) och frö (10) gav fyra kluster.
+1,024 cells and 100,726 peaks after filtering. LSI component 1 correlated with sequencing depth (r = 0.69) and was excluded, as pre-registered. Leiden with the authors' own resolution (0.2) and seed (10) yielded four clusters.
 
-Markörpoäng per kluster, djupnormaliserat ×10⁻⁴:
+Marker scores per cluster, depth-normalized ×10⁻⁴:
 
-| kluster | n | hårcell | stödjecell | mesenkym | Schwann | annotering |
+| cluster | n | hair cell | supporting cell | mesenchyme | Schwann | annotation |
 |---|---|---|---|---|---|---|
-| 0 | 439 | 0,879 | **6,000** | 0,215 | 0,267 | stödjecell |
-| 1 | 57 | 0,788 | 3,629 | 1,204 | 0,521 | stödjecell |
-| 2 | 143 | 0,240 | 5,042 | 0,279 | 0,187 | stödjecell |
-| **3** | **385** | **4,456** | 4,043 | 0,243 | 0,203 | **hårcell** |
+| 0 | 439 | 0.879 | **6.000** | 0.215 | 0.267 | supporting cell |
+| 1 | 57 | 0.788 | 3.629 | 1.204 | 0.521 | supporting cell |
+| 2 | 143 | 0.240 | 5.042 | 0.279 | 0.187 | supporting cell |
+| **3** | **385** | **4.456** | 4.043 | 0.243 | 0.203 | **hair cell** |
 
-| riktning | separation | krav | utfall |
+| direction | separation | requirement | outcome |
 |---|---|---|---|
-| hårcellsmarkörer, HC-kluster mot SC-kluster | **5,07×** | ≥ 2× | PASS |
-| stödjecellsmarkörer, SC-kluster mot HC-kluster | **1,48×** | ≥ 2× | **FAIL** |
+| hair-cell markers, HC cluster vs. SC cluster | **5.07×** | ≥ 2× | PASS |
+| supporting-cell markers, SC cluster vs. HC cluster | **1.48×** | ≥ 2× | **FAIL** |
 
-## Vad som faktiskt hände
+## What Actually Happened
 
-**Klustringen fungerade bra.** Hårcellsseparationen är 5,07× — klart bättre än
-tredjedelsdelningens 2–3,5×, och klustret innehåller 385 celler. Mesenkym och Schwannceller
-avskiljs tydligt (kluster 1 har förhöjd mesenkympoäng).
+**The clustering worked well.** Hair-cell separation is 5.07× — clearly better than the tertile split's 2–3.5×, and the cluster contains 385 cells. Mesenchyme and Schwann cells are cleanly separated (cluster 1 has an elevated mesenchyme score).
 
-**Kriteriet var fel sorts krav.** Jag krävde 2× separation i *båda* riktningarna. Men
-stödjecellsmarkörerna är inte hårcellsexklusiva åt andra hållet: vid P2 härstammar hårceller
-nyligen från stödjecellsliknande föregångare, Sox2 uttrycks i hårcellsprekursorer, och
-kromatintillgänglighet släpar efter uttryck. Att kräva att hårceller ska ha låg
-*stödjecells*-tillgänglighet är biologiskt naivt.
+**The criterion was the wrong kind of requirement.** I required 2× separation in *both* directions. However, supporting-cell markers are not hair-cell-exclusive in the reverse direction: at P2, hair cells recently derive from supporting-cell-like progenitors, Sox2 is expressed in hair-cell precursors, and chromatin accessibility lags behind expression. Requiring hair cells to have low *supporting-cell* accessibility is biologically naive.
 
-Symmetriskt krav på en asymmetrisk biologi.
+A symmetric requirement on an asymmetric biology.
 
-## Konsekvensen gäller ändå
+## The Consequence Still Stands
 
-Förregistreringen säger: *"Ej uppfyllt → klustringen förkastas, tredjedelsdelningen står kvar
-som huvudanalys."*
+The pre-registration states: *"Not met → the clustering is rejected, the tertile split remains the main analysis."*
 
-**Det gäller.** Jag kör inte om med ändrat kriterium idag. Den externa valideringen står på
-tredjedelsdelningen med sitt befintliga förbehåll, och klustringen är ett dokumenterat
-misslyckat försök att förbättra den.
+**That stands.** I am not re-running with a changed criterion today. The external validation remains on the tertile split with its existing caveat, and the clustering is a documented failed attempt to improve it.
 
-## Mönstret, som är värt mer än resultatet
+## The Pattern, Worth More Than the Result
 
-Detta är **tredje gången idag** ett kriterium jag skrivit visar sig mäta fel sak:
+This is the **third time today** that a criterion I wrote turned out to measure the wrong thing:
 
-| nr | kriterium | felet |
+| no. | criterion | flaw |
 |---|---|---|
-| 1 | slumpdelning ska ge \|ρ\| < 0,10 | absolut tak på nollfördelningen i stället för jämförelse mot den |
-| 2 | HC-gruppen ska vara anrikad på Myo6/Myo7a | markörer valda utan att kontrolleras |
-| 3 | kluster ska separera 2× i båda riktningar | symmetriskt krav på asymmetrisk biologi |
+| 1 | random split must give \|ρ\| < 0.10 | absolute ceiling on the null distribution instead of comparison against it |
+| 2 | HC group must be enriched for Myo6/Myo7a | markers chosen without checking them |
+| 3 | clusters must separate 2× in both directions | symmetric requirement on asymmetric biology |
 
-Alla tre skrevs i god tro, före beräkning, och alla tre var **fel sorts krav** — inte för
-hårda eller för milda, utan riktade mot fel storhet.
+All three were written in good faith, before computation, and all three were the **wrong kind of requirement** — not too harsh or too lenient, but aimed at the wrong quantity.
 
-Förregistrering skyddar mot att flytta målstolpen efteråt. Den skyddar inte mot att rita den
-på fel ställe från början. Det senare kräver något annat: att kriteriet motiveras biologiskt
-innan det skrivs, inte bara matematiskt.
+Pre-registration protects against moving the goalpost afterward. It does not protect against drawing it in the wrong place to begin with. The latter requires something else: justifying the criterion biologically before writing it, not merely mathematically.
 
-**Konkret åtgärd framåt:** varje förregistrerat kriterium ska ha en mening som börjar
-*"Detta kriterium misslyckas om..."* och beskriver ett konkret, verkligt scenario. Går den
-meningen inte att skriva är kriteriet inte genomtänkt.
+**Concrete measure going forward:** every pre-registered criterion must carry a sentence beginning *"This criterion fails if..."* describing a concrete, real-world scenario. If that sentence cannot be written, the criterion is not thought through.
 
-## Om klustringen ska användas
+## If the Clustering Is to Be Used
 
-Den behöver en **ny förregistrering** med ett biologiskt motiverat kriterium — rimligen
-asymmetriskt: stark separation på hårcellsmarkörer, och för stödjecellssidan ett krav som tar
-hänsyn till att markörerna delas med hårcellsprekursorer.
+It requires a **new pre-registration** with a biologically motivated criterion — reasonably asymmetric: strong separation on hair-cell markers, and for the supporting-cell side a requirement that accounts for markers shared with hair-cell precursors.
 
-Klustertillhörigheten sparades inte, eftersom utfallet blev förkastat.
+Cluster assignments were not saved, as the outcome was rejected.

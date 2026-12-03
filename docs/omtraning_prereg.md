@@ -1,188 +1,190 @@
-# Förregistrering: omträning mot det kontinuerliga facitet
+# Pre-registration: Retraining Against the Continuous Ground Truth
 
-Skriven 2026-12-03, **före** en enda träningskörning. Genombygge **mm10**.
-`chr6`/`chr18` berörs av **inget** kriterium och ingår inte i någon träning.
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+Written 2026-12-03, **before** a single training run. Genome build **mm10**.
+`chr6`/`chr18` are touched by **no** criterion and are not included in any training.
 
 ---
 
-## 1. Frågan
+## 1. The Question
 
-`docs/radata_resultat.md` visade att den befintliga modellen förutsäger vårt eget,
-läsningsbaserade facit **bättre** än det `narrowPeak`-baserade den tränades på: `ρ = +0,4442`
-mot `+0,3973`, parat fall `−0,0470` [−0,0541; −0,0400].
+`docs/radata_resultat.md` showed that the existing model predicts our own,
+read-based ground truth **better** than the `narrowPeak`-based one it was trained on: `ρ = +0.4442`
+versus `+0.3973`, paired drop `−0.0470` [−0.0541; −0.0400].
 
-> Ger en modell tränad på det kontinuerliga facitet en bättre prediktor än en identisk modell
-> tränad på `signalValue`-facitet?
+> Does a model trained on the continuous ground truth yield a better predictor than an identical model
+> trained on the `signalValue` ground truth?
 
-## 2. Premissen är redan mätt — och den höll av rätt skäl
+## 2. The Premise Is Already Measured — and Held for the Right Reason
 
 `scripts/radata_malkvalitet.py`, `results/radata_malkvalitet_20261203-092623.json`.
-Ingen tröskel, inget utfall; en premisskontroll före denna förregistrering.
+No threshold, no verdict; a premise check prior to this pre-registration.
 
-Invändningen var att `R3`:s vinst kunde ligga i den **lätta** delen av signalen: råt täckning
-domineras av promotorer och bakgrund, och en modell kunde bli bättre på att säga "promotorer är
-öppna" och sämre på det celltypsspecifika. Det är projektregel 2 och regel 3 i samma fråga.
+The objection was that `R3`'s gain could lie in the **easy** part of the signal: raw coverage
+is dominated by promoters and background, and a model could become better at saying "promoters are
+open" and worse at what is cell-type-specific. That is project rule 2 and rule 3 in the same question.
 
-Vinsten (`ρ` mot vårt facit minus `ρ` mot deras), per skikt på `chr13`/`chr9`:
+The gain (`ρ` against our ground truth minus `ρ` against theirs), by stratum on `chr13`/`chr9`:
 
-| skikt | n | deras | vårt | vinst [95 %-CI] |
+| stratum | n | theirs | ours | gain [95% CI] |
 |---|---:|---:|---:|---|
-| alla | 38 234 | +0,3973 | +0,4442 | +0,0469 [+0,0411; +0,0534] |
-| **promotornära (≤ 2 kb)** | 3 779 | +0,3265 | +0,3454 | **+0,0185 [−0,0073; +0,0439]** |
-| distala (> 10 kb) | 28 441 | +0,3970 | +0,4564 | +0,0593 [+0,0504; +0,0671] |
-| celltypsspecifika (\|deras\| ≥ 1) | 31 991 | +0,3718 | +0,4331 | +0,0610 [+0,0538; +0,0691] |
-| **distala OCH specifika** | 24 982 | +0,3780 | +0,4472 | **+0,0692 [+0,0607; +0,0778]** |
-| svag kontrast (\|deras\| < 0,5) | 3 827 | +0,0805 | +0,2520 | +0,1723 [+0,1301; +0,2088] |
+| all | 38,234 | +0.3973 | +0.4442 | +0.0469 [+0.0411; +0.0534] |
+| **promoter-proximal (≤ 2 kb)** | 3,779 | +0.3265 | +0.3454 | **+0.0185 [−0.0073; +0.0439]** |
+| distal (> 10 kb) | 28,441 | +0.3970 | +0.4564 | +0.0593 [+0.0504; +0.0671] |
+| cell-type-specific (\|theirs\| ≥ 1) | 31,991 | +0.3718 | +0.4331 | +0.0610 [+0.0538; +0.0691] |
+| **distal AND specific** | 24,982 | +0.3780 | +0.4472 | **+0.0692 [+0.0607; +0.0778]** |
+| weak contrast (\|theirs\| < 0.5) | 3,827 | +0.0805 | +0.2520 | +0.1723 [+0.1301; +0.2088] |
 
-Vinsten är **inte** signifikant vid promotorerna och är **störst** distalt och
-celltypsspecifikt. Den befarade förklaringen är därmed motbevisad med mätning.
+The gain is **not** significant at promoters and is **largest** distally and in
+cell-type-specific regions. The feared explanation is thus disproved by measurement.
 
-Störst av allt är vinsten där deras kvantisering förstörde mest information: vid svag
-kontrast lyfts `ρ` från `0,0805` till `0,2520`.
+Largest of all is the gain where their quantization destroyed the most information: at weak
+contrast, `ρ` rises from `0.0805` to `0.2520`.
 
-**En variant prövades och förkastades före förregistrering:** lokalt bakgrundskorrigerad
-täckning (`signalValue`:s dygd utan dess kvantisering) gav `ρ = +0,4229`, alltså **sämre** än
-råt täckning (`+0,4442`). Den spåras inte vidare. Inbördes överensstämmelse mellan
-facitvarianterna: råt mot bakgrundskorrigerad `+0,8937`, råt mot deras `+0,7444`,
-bakgrundskorrigerad mot deras `+0,6691`.
+**One variant was tested and rejected before pre-registration:** locally background-corrected
+coverage (`signalValue`'s virtue without its quantization) gave `ρ = +0.4229`, i.e., **worse** than
+raw coverage (`+0.4442`). It is not pursued further. Pairwise agreement between
+ground-truth variants: raw vs background-corrected `+0.8937`, raw vs theirs `+0.7444`,
+background-corrected vs theirs `+0.6691`.
 
-## 3. Uppställningen — två armar som skiljer sig i exakt en sak
+## 3. The Setup — Two Arms Differing in Exactly One Thing
 
 | | `A_deras` | `B_vart` |
 |---|---|---|
-| mål | `data/processed/peak_matrix.parquet` | `data/processed/radata_matrix.parquet` |
-| arkitektur | `SmallCNN` (974 724 parametrar) | samma |
-| hyperparametrar | 12 epoker, batch 128, `AdamW` `lr 1e-3`, `wd 1e-2`, cosine | samma |
-| träningsfönster | `train` **minus `chr3`/`chr16`** | samma fönstermängd |
-| checkpointval | lägsta `val`-förlust på `chr13`/`chr9` | samma |
-| frön | 3 | 3 |
+| target | `data/processed/peak_matrix.parquet` | `data/processed/radata_matrix.parquet` |
+| architecture | `SmallCNN` (974,724 parameters) | same |
+| hyperparameters | 12 epochs, batch 128, `AdamW` `lr 1e-3`, `wd 1e-2`, cosine | same |
+| training windows | `train` **minus `chr3`/`chr16`** | same window set |
+| checkpoint selection | lowest `val` loss on `chr13`/`chr9` | same |
+| seeds | 3 | 3 |
 
-**`A_deras` är inte den frysta `planb`-modellen.** Den tränas om här under exakt samma villkor
-som `B_vart`, därför att en jämförelse mot en modell tränad på en annan fönstermängd vore just
-den konfundering som ogiltigförklarade klassificerarexperimentet (`docs/klassificerare_resultat.md`:
-armarna skilde sig `84×` i träningsbudget). Den frysta modellen rapporteras som bakgrund, aldrig
-som arm.
+**`A_deras` is not the frozen `planb` model.** It is retrained here under the exact same conditions
+as `B_vart`, because comparing against a model trained on a different window set would be the exact
+confounding that invalidated the classifier experiment (`docs/klassificerare_resultat.md`:
+the arms differed `84×` in training budget). The frozen model is reported as background, never
+as an arm.
 
-### 3.1 Den undanhållna mängden: `chr3` + `chr16`
+### 3.1 The Held-Out Set: `chr3` + `chr16`
 
-Vald med en **förhandsbestämd regel som inte kan bero på utfallet**: av alla par av
-träningsautosomer, det par vars sammanlagda fönsterantal ligger närmast den befintliga
-testmängdens storlek. Det ger `chr3` + `chr16` = `46 570` fönster mot testmängdens `46 382`,
-avvikelse `188`. Näst närmast var `chr4`+`chr19` (`46 633`).
+Chosen by a **predetermined rule that cannot depend on the outcome**: among all pairs of
+training autosomes, the pair whose combined window count is closest to the existing
+test set's size. This yields `chr3` + `chr16` = `46,570` windows versus the test set's `46,382`,
+difference `188`. Next closest was `chr4`+`chr19` (`46,633`).
 
-Kromosomerna har aldrig använts som undanhållen mängd i projektet. **`chr6`/`chr18` rörs
-inte**, och testmängdens budget står kvar på två användningar efter den här körningen.
+These chromosomes have never been used as a held-out set in the project. **`chr6`/`chr18` are not
+touched**, and the test-set budget remains at two uses after this run.
 
-### 3.2 Skalkontroll — och vad som trots den skiljer
+### 3.2 Scale Control — and What Still Differs Despite It
 
-Målet är `log1p(värden)` med `MSE`-förlust. Våra täckningstal ligger på en annan skala än
-deras `signalValue`, så utan åtgärd hade jämförelsen mätt normalisering i stället för mål.
+The target is `log1p(values)` with `MSE` loss. Our coverage values are on a different scale than
+their `signalValue`, so without intervention the comparison would have measured normalization rather than target.
 
-**Åtgärd 1, skalfaktor.** Våra värden multipliceras med
-`k = median(deras > 0) / median(vårt > 0) = 1,0566 / 16,8442 = 0,062725`, beräknad på
-`train`-fönster. Måttet som utvärderas (`log_ratio`) normaliserar varje profil till medelvärde
-`1` först, så `k` påverkar **träningen** men inte utvärderingen.
+**Measure 1, scale factor.** Our values are multiplied by
+`k = median(theirs > 0) / median(ours > 0) = 1.0566 / 16.8442 = 0.062725`, computed on
+`train` windows. The evaluated metric (`log_ratio`) normalizes each profile to mean
+`1` first, so `k` affects **training** but not evaluation.
 
-**Åtgärd 2, winsorisering vid `p99.9` per population**, beräknad på `train`. Skälet är mätt:
-`410` fönster per population (`0,100 %`) ligger `100`–`9 400×` över medianen — `P1SC` har max
-`198 436` mot median `21` — och sådana fönster bidrar med en oproportionerlig andel av en
-`MSE`-förlust, medan `signalValue` är implicit begränsad av MACS2:s lokala `lambda`.
-Ingreppet är litet: `log1p`-fördelningens sd går från `0,471` till `0,468`.
+**Measure 2, winsorization at `p99.9` per population**, computed on `train`. The reason is measured:
+`410` windows per population (`0.100%`) lie `100`–`9,400×` above the median — `P1SC` has a max of
+`198,436` versus median `21` — and such windows contribute a disproportionate share of an
+`MSE` loss, whereas `signalValue` is implicitly capped by MACS2's local `lambda`.
+The intervention is small: the `log1p` distribution's sd goes from `0.471` to `0.468`.
 
-**Vad som trots detta skiljer, och som inte normaliseras bort** (regel 13: allt som skiljer
-armarna ska stå skrivet):
+**What still differs despite this, and is not normalized away** (rule 13: everything that differs between
+arms must be written down):
 
-1. `log1p`-medel `0,837` (vårt) mot `0,409` (deras), sd `0,468` mot `0,630`. Deras större
-   spridning kommer av att `61,6 %` av fönstren ligger på exakt noll. **Det är den egenskap
-   som prövas** och får därför inte normaliseras bort.
-2. Vårt mål är kontinuerligt; deras har `804`–`4 828` nivåer per population.
-3. Vårt mål bär inriktningens bakgrundssignal; deras är bakgrundskorrigerat av MACS2.
+1. `log1p` mean `0.837` (ours) vs `0.409` (theirs), sd `0.468` vs `0.630`. Their larger
+   spread comes from `61.6%` of windows sitting at exact zero. **That is the property
+   being tested** and therefore must not be normalized away.
+2. Our target is continuous; theirs has `804`–`4,828` levels per population.
+3. Our target carries alignment background signal; theirs is background-corrected by MACS2.
 
-## 4. Kriterier
+## 4. Criteria
 
-### `O1` — slår `B_vart` `A_deras` på en **oberoende** datamängd? *(primärt)*
+### `O1` — Does `B_vart` Beat `A_deras` on an **Independent** Dataset? *(primary)*
 
-Cirkulariteten måste undvikas: utvärderas armarna mot vårt facit har `B` en fördel av
-konstruktion, och mot deras facit har `A` det. Primärkriteriet mäts därför på **GSE157398**
-(Waldhaus/Wang, annat labb, scATAC), som **ingen** av armarnas mål är härledd ur, begränsat
-till toppar på `chr3`/`chr16`.
+Circularity must be avoided: if the arms are evaluated against our ground truth, `B` has an advantage by
+construction, and against their ground truth, `A` does. The primary criterion is therefore measured on **GSE157398**
+(Waldhaus/Wang, different lab, scATAC), from which **neither** arm's target is derived, restricted
+to peaks on `chr3`/`chr16`.
 
-**Krav:** parad bootstrap av `ρ(B, GSE157398) − ρ(A, GSE157398)` över gemensamma toppar ska ha
-95 %-CI som **utesluter noll positivt**, **och** alla tre `B`-frön ska överstiga alla tre
-`A`-frön (9 av 9 parvisa jämförelser).
+**Requirement:** paired bootstrap of `ρ(B, GSE157398) − ρ(A, GSE157398)` across shared peaks must have a
+95% CI that **positively excludes zero**, **and** all three `B` seeds must exceed all three
+`A` seeds (9 of 9 pairwise comparisons).
 
-**Upplösningen är räknad före tröskeln** (lärdomen från `docs/avgorbarhet_resultat.md`):
-`8 809` toppar på `chr3`/`chr16`, vilket vid `ρ ≈ 0,45` ger `SE ≈ 0,0085` och en marginell
-CI-bredd omkring `0,033`. Den parade CI:n blir smalare, eftersom armarna delar toppar.
-Kriteriet är alltså avgörbart för effekter ned mot ett par hundradelar.
+**Resolution is calculated before the threshold** (lesson from `docs/avgorbarhet_resultat.md`):
+`8,809` peaks on `chr3`/`chr16`, which at `ρ ≈ 0.45` gives `SE ≈ 0.0085` and a marginal
+CI width around `0.033`. The paired CI will be narrower, since the arms share peaks.
+The criterion is therefore decidable for effects down to a couple of hundredths.
 
-**Ingen absolut tröskel på effektens storlek sätts.** Premissen mätte *facitets* kvalitet
-(`+0,0469` till `+0,0692`), inte vad ett byte av *träningsmål* ger. Att överföra det talet till
-ett annat experiment vore en gissning med auktoritet.
+**No absolute threshold on effect size is set.** The premise measured the quality of the *ground truth*
+(`+0.0469` to `+0.0692`), not what changing the *training target* yields. Transferring that number to
+a different experiment would be a guess with authority.
 
-> *Detta kriterium misslyckas om* det kontinuerliga facitet är ett bättre **utvärderingsmål**
-> men inte ett bättre **träningsmål** — till exempel om dess bakgrundssignal lär modellen
-> generell tillgänglighet som inte överför till ett annat labbs celltypning. Då står den
-> befintliga modellen kvar, och `radata_matrix.parquet` används enbart som
-> utvärderingsfacit vid sidan av det gamla.
+> *This criterion fails if* the continuous ground truth is a better **evaluation target**
+> but not a better **training target** — for example, if its background signal teaches the model
+> general accessibility that does not transfer to another lab's cell typing. Then the
+> existing model remains, and `radata_matrix.parquet` is used solely as an
+> evaluation ground truth alongside the old one.
 
-### `O2` — kontrollarmarna *(obligatoriskt, projektregel 2)*
+### `O2` — The Control Arms *(mandatory, project rule 2)*
 
-För **varje** arm, på GSE157398 och på `chr3`/`chr16`: huvudsignalen `log2(P1SC/P1HC)` ska slå
-naiv medelaktivitet, GC-halt, permuterade etiketter och fel kontrast (`P21cSC/P21uSC`) med
-parad bootstrap.
+For **each** arm, on GSE157398 and on `chr3`/`chr16`: the main signal `log2(P1SC/P1HC)` must beat
+naive mean activity, GC content, permuted labels, and wrong contrast (`P21cSC/P21uSC`) by
+paired bootstrap.
 
-> *Detta kriterium misslyckas om* en arm slår den andra utan att slå sina egna kontroller. Då
-> jämför vi två öppenhetsdetektorer, och `O1`:s utfall säger inget om celltypsspecificitet.
+> *This criterion fails if* one arm beats the other without beating its own controls. Then
+> we are comparing two openness detectors, and `O1`'s outcome says nothing about cell-type specificity.
 
-### `O3` — håller vinsten mot båda facit? *(sekundärt)*
+### `O3` — Does the Gain Hold Against Both Ground Truths? *(secondary)*
 
-På `chr3`/`chr16`, alla fyra kombinationer: `ρ(A, deras)`, `ρ(A, vårt)`, `ρ(B, deras)`,
-`ρ(B, vårt)`. En genuint bättre modell ska slå den andra **mot båda facit**, inte bara mot sitt
-eget.
+On `chr3`/`chr16`, all four combinations: `ρ(A, theirs)`, `ρ(A, ours)`, `ρ(B, theirs)`,
+`ρ(B, ours)`. A genuinely better model should beat the other **against both ground truths**, not just against its
+own.
 
-> *Detta kriterium misslyckas om* varje arm bara vinner mot sitt eget facit. Då mäter `O1`
-> hemmaplansfördel och ingenting om kromatin.
+> *This criterion fails if* each arm only wins against its own ground truth. Then `O1` measures
+> home-field advantage and nothing about chromatin.
 
-### `O4` — fröspridning *(diagnostik, ingen tröskel)*
+### `O4` — Seed Spread *(diagnostic, no threshold)*
 
-Spridningen mellan de tre frönen per arm rapporteras. Projektets självgranskning punkt 3 slog
-fast att ett frö inte räcker; tre är minimum och spridningen ska stå vid sidan av medelvärdet.
+The spread among the three seeds per arm is reported. Item 3 of the project self-audit established
+that one seed is not enough; three is the minimum and the spread must stand alongside the mean.
 
-## 5. Vad som inte ändras av den här körningen
+## 5. What Is Not Changed by This Run
 
-- **`orakel_300` står kvar som `NO-GO`.** Den frågan rör 300 bp-ensemblen och berörs inte här.
-- **`chr6`/`chr18` är orörda.** Budgeten står på två användningar.
-- **Ingen kandidatgenerering startas** (projektregel 1), oavsett utfall.
-- **De 30 kandidaterna ompoängsätts inte** i den här körningen. Byter oraklet måste
-  `designref`, `D1`–`D11` och urvalet räknas om, och det är ett eget arbete med egen
-  förregistrering.
-- Ingenting sägs om vuxna celler.
+- **`orakel_300` remains `NO-GO`.** That question concerns the 300 bp ensemble and is not touched here.
+- **`chr6`/`chr18` are untouched.** The budget remains at two uses.
+- **No candidate generation is started** (project rule 1), regardless of outcome.
+- **The 30 candidates are not re-scored** in this run. If the oracle changes,
+  `designref`, `D1`–`D11`, and selection must be recomputed, which is a separate effort with its own
+  pre-registration.
+- Nothing is claimed about adult cells.
 
-Ett negativt utfall är ett giltigt utfall. Faller `O1` är beskedet att det kontinuerliga
-facitet duger att **mäta** med men inte att **träna** på, och det är värt att veta.
+A negative outcome is a valid outcome. If `O1` fails, the message is that the continuous
+ground truth is good enough to **measure** with but not to **train** on, and that is worth knowing.
 
 ---
 
-## Rättelse 2026-12-03, före första träningskörningen
+## Correction 2026-12-03, Before First Training Run
 
-Avsnitt 3.2 anger `k = 0,062725` och `410` winsoriserade fönster per population. Båda talen
-beräknades innan den undanhållna mängden var vald, alltså på hela `train`-splitten.
+Section 3.2 specifies `k = 0.062725` and `410` winsorized windows per population. Both numbers
+were computed before the held-out set was chosen, i.e., on the entire `train` split.
 
-Det som binder är **regeln** — "beräknad på `train`" — och `train` för det här experimentet är
-`train` **minus** `chr3`/`chr16`, `363 110` fönster. Att räkna gränserna på de undanhållna
-fönstren vore projektregel 5:s läcka i maltransformen, och ett test i
-`tests/test_traningsmal.py` låser fast att det inte sker.
+What binds is the **rule** — "computed on `train`" — and `train` for this experiment is
+`train` **minus** `chr3`/`chr16`, `363,110` windows. Computing the cutoffs on the held-out
+windows would be project rule 5's leakage in the target transform, and a test in
+`tests/test_traningsmal.py` locks in that this does not occur.
 
-Talen som faktiskt används, beräknade på de `363 110` träningsfönstren:
+The numbers actually used, computed on the `363,110` training windows:
 
-| | värde |
+| | value |
 |---|---|
-| `k` | **0,062549** |
-| winsorgräns `P1SC` | 773,9 (`552` fönster över) |
-| winsorgräns `P1HC` | 365,1 (`489`) |
-| winsorgräns `P21cSC` | 234,9 (`480`) |
-| winsorgräns `P21uSC` | 373,1 (`501`) |
+| `k` | **0.062549** |
+| winsor cutoff `P1SC` | 773.9 (`552` windows above) |
+| winsor cutoff `P1HC` | 365.1 (`489`) |
+| winsor cutoff `P21cSC` | 234.9 (`480`) |
+| winsor cutoff `P21uSC` | 373.1 (`501`) |
 
-Ingen tröskel och inget kriterium ändras. Fönstermängder: `train 363 110`,
-`val 49 575` (`chr13`/`chr9`), undanhållet `46 570` (`chr3`/`chr16`).
+No threshold and no criterion are changed. Window sets: `train 363,110`,
+`val 49,575` (`chr13`/`chr9`), held-out `46,570` (`chr3`/`chr16`).

@@ -1,176 +1,176 @@
-# Prestanda: var tiden går, och vilken enhet som faktiskt är snabbast
+# Performance: Where the Time Goes, and Which Device Is Actually Fastest
 
-Regel 14 kräver att enhetsvalet är uppmätt och att talen skrivs in. Detta är talen.
+Rule 14 requires that device choice be measured and that the numbers be recorded. These are the numbers.
 
-**Mätt:** 2026-11-30, RTX 4070 Laptop (8 GB), 400 sekvenser per anrop.
-
----
-
-## Profilen som startade detta
-
-Den andra AP3-körningen var CPU-bunden: `nvidia-smi` visade **0 %** GPU-utnyttjande medan
-processen låg på 100 % av en kärna. Modellen låg hela tiden på `cuda` (1 078 MiB allokerat) —
-problemet var att CPU:n inte hann mata den.
-
-Per 400 sekvenser, alltså en åttondel av ett sökningssteg:
-
-| steg | tid | andel |
-|---|---|---|
-| **motivskanning, 8 motiv, Python-loop** | **2 745,5 ms** | **81,2 %** |
-| ablation (`replace` + `find_hits`) | 223,0 ms | 6,6 % |
-| `dinuc_fill` (300 bp) | 130,9 ms | 3,9 % |
-| motivskanning, 8 motiv, numpy | 118,8 ms | 3,5 % |
-| `longest_repeat` | 68,2 ms | 2,0 % |
-| `one_hot` (1 000 bp) | 62,0 ms | 1,8 % |
-| **modell framåt (400 × 1 000, GPU)** | **31,8 ms** | **0,9 %** |
-| `gc` | 1,9 ms | 0,1 % |
-
-**Det arbete som redan låg på GPU var 0,9 % av tiden.** GPU:n stod inte oanvänd för att arbete
-låg på fel enhet, utan för att 99 % av tiden gick i Python-loopar som aldrig lämnade CPU:n.
+**Measured:** 2026-11-30, RTX 4070 Laptop (8 GB), 400 sequences per call.
 
 ---
 
-## Enhetsvalet: GPU vann inte alltid
+## The profile that started this
 
-### Motivskanning (`otoswitch.motifscan`)
+The second AP3 run was CPU-bound: `nvidia-smi` showed **0%** GPU utilization while
+the process sat at 100% of one core. The model resided on `cuda` the whole time (1,078 MiB allocated) —
+the problem was that the CPU could not feed it fast enough.
 
-400 sekvenser × 8 motiv, båda strängarna:
+Per 400 sequences, i.e., one eighth of a search step:
 
-| | tid | mot Python |
+| step | time | share |
 |---|---|---|
-| Python-trippelloop (`find_hits`) | 2 228 ms | — |
-| **numpy** | **137 ms** | **16,3×** |
-| cuda | 173 ms | 12,9× |
+| **motif scanning, 8 motifs, Python loop** | **2,745.5 ms** | **81.2%** |
+| ablation (`replace` + `find_hits`) | 223.0 ms | 6.6% |
+| `dinuc_fill` (300 bp) | 130.9 ms | 3.9% |
+| motif scanning, 8 motifs, numpy | 118.8 ms | 3.5% |
+| `longest_repeat` | 68.2 ms | 2.0% |
+| `one_hot` (1,000 bp) | 62.0 ms | 1.8% |
+| **model forward (400 × 1,000, GPU)** | **31.8 ms** | **0.9%** |
+| `gc` | 1.9 ms | 0.1% |
 
-**`cuda` är långsammare än numpy här.** Konvolutionen är för liten — 8 kärnor på 300 positioner —
-så överföringen till enheten och den återstående Python-loopen över träffarna dominerar. Jag hade
-påstått att en PWM-skanning är "precis vad GPU:n finns för"; mätningen sa något annat.
-
-Vinsten låg i att **ta bort loopen**, inte i att byta hårdvara. Vid större batchar eller fler
-motiv kan bilden ändras, och då ska den mätas om vid den batchstorlek som används.
-
-### One-hot-kodning (`otoswitch.encoding`)
-
-400 sekvenser × 1 000 bp med 4 % N:
-
-| | tid | |
-|---|---|---|
-| `train_planb.one_hot` (loop över tecken) | 42,3 ms | — |
-| **`one_hot_batch`** (tabellslagning) | **3,6 ms** | **11,8×** |
-
-Över en full körning: 2,8 min → 0,2 min. Kodningen är en tabellslagning, inte en beräkning, så
-den hör på CPU — tensorn ska till enheten ändå, en gång, i batch. Att flytta slagningen till
-GPU skulle lägga till en överföring utan att ta bort arbete.
+**The work already on GPU was 0.9% of the time.** The GPU was not idle because work
+sat on the wrong device, but because 99% of the time was spent in Python loops that never left the CPU.
 
 ---
 
-## Vad som inte går att flytta
+## Device choice: GPU did not always win
 
-| | varför |
+### Motif scanning (`otoswitch.motifscan`)
+
+400 sequences × 8 motifs, both strands:
+
+| | time | vs Python |
+|---|---|---|
+| Python triple loop (`find_hits`) | 2,228 ms | — |
+| **numpy** | **137 ms** | **16.3×** |
+| cuda | 173 ms | 12.9× |
+
+**`cuda` is slower than numpy here.** The convolution is too small — 8 kernels on 300 positions —
+so transfer to the device and the remaining Python loop over hits dominate. I had
+claimed that a PWM scan is "exactly what the GPU is for"; the measurement said otherwise.
+
+The gain lay in **removing the loop**, not in switching hardware. At larger batches or more
+motifs the picture may change, and then it must be re-measured at the batch size actually used.
+
+### One-hot encoding (`otoswitch.encoding`)
+
+400 sequences × 1,000 bp with 4% N:
+
+| | time | |
+|---|---|---|
+| `train_planb.one_hot` (loop over characters) | 42.3 ms | — |
+| **`one_hot_batch`** (table lookup) | **3.6 ms** | **11.8×** |
+
+Over a full run: 2.8 min → 0.2 min. Encoding is a table lookup, not a computation, so
+it belongs on CPU — the tensor has to go to the device anyway, once, in batch. Moving the lookup to
+GPU would add a transfer without removing work.
+
+---
+
+## What cannot be moved
+
+| | why |
 |---|---|
-| `dinuc_fill` (131 ms) | en Markovkedja: varje bas beror på den föregående. Går inte att vektorisera utan att ändra slumpströmmen, och då ändras varje tidigare rapporterat ΔSOX. |
-| `longest_repeat` (68 ms) | binärsökning över k-mer-mängder. Vektoriserbar med hashning, men 2 % av tiden — inte värt risken ännu. |
-| modellanropen (32 ms) | ligger redan på GPU. |
+| `dinuc_fill` (131 ms) | a Markov chain: each base depends on the previous one. Cannot be vectorized without changing the random stream, which would change every previously reported ΔSOX. |
+| `longest_repeat` (68 ms) | binary search over k-mer sets. Vectorizable with hashing, but 2% of time — not worth the risk yet. |
+| model calls (32 ms) | already on GPU. |
 
 ---
 
-## Säkerheten: exakt likhet, bevisad med test
+## Safety: exact equality, proven by test
 
-Båda de snabbare implementationerna har sin referens som facit i testsviten, och kravet är
-**bitidentiskt** — inte "inom rimliga gränser". Mellanresultaten styr förregistrerade kriterier:
-en motivträff mer eller mindre flyttar D9:s kopietal och ΔSOX-ablationen utan att någon ser det.
+Both faster implementations keep their reference as ground truth in the test suite, and the requirement is
+**bit-identical** — not "within reasonable bounds." Intermediate results drive pre-registered criteria:
+one motif hit more or less shifts D9's copy number and ΔSOX ablation without anyone noticing.
 
-| modul | referens | test | täcker |
+| module | reference | test | covers |
 |---|---|---|---|
-| `otoswitch.motifscan` | `motivberoende.find_hits` | `tests/test_motifscan.py`, 8 test | 300 och 1 000 bp, sekvenser med N, låg tröskel (avduplicering mellan strängar), konsensusträff, täckningsmåttet, kortare än motivet, tom lista |
-| `otoswitch.encoding` | `train_planb.one_hot` | `tests/test_encoding.py`, 11 test | 300/999/1 000/1 500 bp, N blir all-noll, gemener, oväntade tecken, klippning, nollfyllnad, batch mot en-och-en, tom batch |
+| `otoswitch.motifscan` | `motivberoende.find_hits` | `tests/test_motifscan.py`, 8 tests | 300 and 1,000 bp, sequences with N, low threshold (deduplication across strands), consensus hit, coverage metric, shorter than motif, empty list |
+| `otoswitch.encoding` | `train_planb.one_hot` | `tests/test_encoding.py`, 11 tests | 300/999/1,000/1,500 bp, N becomes all-zero, lowercase, unexpected characters, clipping, zero-padding, batch vs one-by-one, empty batch |
 
-Ingen av dem används av en körning som redan startat. Regel 14 punkt 4: byt aldrig
-mätimplementation mitt i en körning — kör klart, byt, kör nästa.
+Neither is used by a run that has already started. Rule 14 item 4: never swap
+measurement implementation mid-run — finish the run, swap, run the next.
 
-## Inkopplat 2026-11-30, med likheten bevisad på två nivåer
+## Wired in 2026-11-30, with equality proven at two levels
 
-`designref.py` och `generera.py` använder nu `otoswitch.encoding` och `otoswitch.motifscan`.
-Enhetsvalet är `SCAN_DEVICE = "cpu"`, med mätningen skriven i källkoden — regel 14 punkt 2.
+`designref.py` and `generera.py` now use `otoswitch.encoding` and `otoswitch.motifscan`.
+The device choice is `SCAN_DEVICE = "cpu"`, with the measurement written in the source code — rule 14 item 2.
 
-**Nivå 1, komponenterna:** 19 test kräver bitidentisk utdata mot `motivberoende.find_hits`
-respektive `train_planb.one_hot`.
+**Level 1, components:** 19 tests require bit-identical output against `motivberoende.find_hits`
+and `train_planb.one_hot` respectively.
 
-**Nivå 2, hela pipelinen.** Jag körde den gamla och den nya koden mot varandra och jämförde
-utdatan fält för fält:
+**Level 2, full pipeline.** I ran the old and new code side by side and compared
+output field by field:
 
-| | gammal | ny | utdata |
+| | old | new | output |
 |---|---|---|---|
-| `designref.py`, 4 378 kärnor | — | **14,2 s** | **bitidentisk** mot den committade referensen från före bytet |
-| `generera.py --dry-run` | 16,3 s | **7,3 s** | **JSON och topplista identiska** |
+| `designref.py`, 4,378 cores | — | **14.2 s** | **bit-identical** against the committed reference from before the switch |
+| `generera.py --dry-run` | 16.3 s | **7.3 s** | **JSON and shortlist identical** |
 
-Jämförelsen gjordes genom att hämta den gamla `generera.py` ur git, köra båda med samma frö och
-diffa resultat-JSON (alla fält utom tidsstämpel och commit) samt topplistans CSV. Ingen skillnad.
+The comparison was done by fetching the old `generera.py` from git, running both with the same seed, and
+diffing result JSON (all fields except timestamp and commit) as well as the shortlist CSV. Zero difference.
 
-Torrkörningens 2,2× underskattar vinsten: den domineras av uppstart — modellinläsning och
-flankhämtningen som läser alla tolv narrowPeak-filer — medan motivskanningen är 81 % av tiden
-först i en full körning.
+The dry run's 2.2× underestimates the gain: it is dominated by startup — model loading and
+flank fetching that reads all twelve narrowPeak files — whereas motif scanning is 81% of time
+only in a full run.
 
-## Uppmätt effekt på generatorkörningen
+## Measured effect on the generator run
 
-Projektionen ovan sa "~12 min". Den uppmätta körtiden blev **11 min 6 s** (17:27:39–17:38:45),
-mot den första D9-körningens **~1,5 h** — alltså ungefär **8×**. Samma budget, samma frö.
+The projection above said "~12 min." The measured runtime was **11 min 6 s** (17:27:39–17:38:45),
+vs the first D9 run's **~1.5 h** — i.e., roughly **8×**. Same budget, same seed.
 
-**Men siffran hamnade rätt av delvis fel skäl.** Projektionen räknade bara med motivskanningen
-och `one_hot`. När skanningen försvann steg nästa post upp till ytan:
+**But the number landed right partly for the wrong reason.** The projection accounted only for motif scanning
+and `one_hot`. Once scanning disappeared, the next item rose to the surface:
 
-| per 400 sekvenser | andel av `shape()` efter bytet |
+| per 400 sequences | share of `shape()` after switch |
 |---|---|
-| motivskanning (numpy) | 118,8 ms | 64 % |
-| **`longest_repeat`** | **68,2 ms** | **36 %** |
+| motif scanning (numpy) | 118.8 ms | 64% |
+| **`longest_repeat`** | **68.2 ms** | **36%** |
 
-`longest_repeat` var **2,0 %** av den gamla profilen, och jag lät den stå med motiveringen
-"inte värt risken ännu". Den motiveringen gäller inte längre: `shape()` kostar nu
-187 ms × 8 varianter × 250 steg ≈ **6,2 min** av de 11, varav drygt två i `longest_repeat`.
+`longest_repeat` was **2.0%** of the old profile, and I left it alone with the justification
+"not worth the risk yet." That justification no longer holds: `shape()` now costs
+187 ms × 8 variants × 250 steps ≈ **6.2 min** out of the 11, of which just over two are in `longest_repeat`.
 
-### Och vektorisering var fel svar två gånger om
+### And vectorization was the wrong answer twice over
 
-Mätt på 400 sekvenser × 300 bp, sju upprepningar, samma data:
+Measured on 400 sequences × 300 bp, seven repetitions, same data:
 
-| | tid | |
+| | time | |
 |---|---|---|
-| `designref.longest_repeat` (Python, facit) | 59,0 ms | — |
-| per sekvens, numpy | **84,2 ms** | **0,70× — långsammare** |
-| **batch över sekvenser** | **22,9 ms** | **2,58×** |
+| `designref.longest_repeat` (Python, ground truth) | 59.0 ms | — |
+| per sequence, numpy | **84.2 ms** | **0.70× — slower** |
+| **batch over sequences** | **22.9 ms** | **2.58×** |
 
-Den första versionen jag skrev vektoriserade *inom* en sekvens: glidande fönster, matmul,
-`np.unique`, per anrop. Den blev **långsammare** än Python-loopen. Skälet är att binärsökningen
-bara gör ~5 varv och att mängdloopen avbryter vid första dubletten — numpys uppstartskostnad per
-anrop hinner aldrig betala sig på 300 element.
+The first version I wrote vectorized *within* a sequence: sliding window, matmul,
+`np.unique`, per call. It became **slower** than the Python loop. The reason is that binary search
+only takes ~5 iterations and the set loop exits at the first duplicate — numpy's per-call
+startup overhead never pays for itself on 300 elements.
 
-Vinsten låg i att batcha **över** sekvenser: 400 × 300 koder i bas 5 på en gång, sortera varje
-rad, jämföra grannar. Den förkastade versionen finns inte i koden, bara i den här tabellen och i
-modulens docstring — men mätningen är värd att behålla, för den är det tredje exemplet samma dag
-på att "vektorisera" och "snabbare" inte är samma sak.
+The gain lay in batching **across** sequences: 400 × 300 codes in base 5 at once, sorting each
+row, comparing neighbors. The rejected version is not in the code, only in this table and in the
+module's docstring — but the measurement is worth keeping, because it is the third example the same day
+that "vectorize" and "faster" are not the same thing.
 
-`longest_repeat` för en enstaka sekvens delegerar nu till referensimplementationen, eftersom den
-vinner i det fallet.
+`longest_repeat` for a single sequence now delegates to the reference implementation, because that
+wins in that case.
 
-Lärdomen är generell nog att vara värd att skriva ner: **en profil är bara giltig för den
-implementation den mättes på.** Att fixa flaskhalsen gör nästa post till flaskhals, och en andel
-som var försumbar kan bli dominerande utan att koden ändrats.
+The lesson is general enough to be worth writing down: **a profile is only valid for the
+implementation it was measured on.** Fixing the bottleneck turns the next item into the bottleneck, and a share
+that was negligible can become dominant without the code changing.
 
-## Reproducerbarhet, som föll ut gratis
+## Reproducibility, which fell out for free
 
-Körningen med den nya koden gav **exakt** samma resultat som körning 2 med den gamla:
+The run with the new code yielded the **exact** same result as run 2 with the old code:
 
 | | |
 |---|---|
-| resultat-JSON | identisk i alla fält utom ett (se nedan) |
-| topplistans 50 rader | **identiska** |
-| `alla_*.parquet`, 1 200 rader | **identiska** |
+| result JSON | identical in all fields except one (see below) |
+| shortlist's 50 rows | **identical** |
+| `alla_*.parquet`, 1,200 rows | **identical** |
 
-Det enda fältet som skilde var `reference_json_sha256` — och det var ett fel i mätaren, inte i
-mätningen. `designref.json` bär sin egen tidsstämpel och git-commit, så **filhashen ändras vid
-varje referenskörning även när varje tröskelvärde är oförändrat**. Kontrollerat: de två
-referenskörningarna skiljer sig i precis `git_commit` och `timestamp_utc`, och en sha256 över
-`reference`-trädet är identisk (`ce8de55dcdcfb593…`).
+The only field that differed was `reference_json_sha256` — and that was a bug in the meter, not in
+the measurement. `designref.json` carries its own timestamp and git commit, so **the file hash changes on
+every reference run even when every threshold value is unchanged**. Checked: the two
+reference runs differ in precisely `git_commit` and `timestamp_utc`, and a sha256 over the
+`reference` tree is identical (`ce8de55dcdcfb593…`).
 
-En härkomstkontroll som alltid utlöser läses inte av någon. `generera.py` loggar därför nu
-`reference_content_sha256` över `reference`-trädet, som ändras bara när ett tröskelvärde faktiskt
-ändras. Filhashen behålls, men är inte längre det man jämför.
+A provenance check that always triggers is read by no one. `generera.py` therefore now logs
+`reference_content_sha256` over the `reference` tree, which changes only when a threshold value actually
+changes. The file hash is kept, but is no longer what one compares.

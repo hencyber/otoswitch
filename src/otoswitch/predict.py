@@ -1,7 +1,8 @@
-"""AlphaGenome 2-prediktioner med disk-cache.
+"""AlphaGenome 2 predictions with disk cache.
 
-Cachen finns av två skäl: API-kvoten är ändlig, och ett resultat ska gå att räkna om
-utan nytt nätanrop. Cachenyckeln innehåller allt som påverkar svaret.
+The cache exists for two reasons: API quota is finite, and any result must be
+recomputable without another network call. The cache key includes everything that
+affects the response.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ def _key(condition: str, chrom: str, start: int, end: int) -> str:
 
 
 class Predictor:
-    """Hämtar AG2:s predikterade ATAC och binnar till samma raster som facit."""
+    """Fetches AG2's predicted ATAC and bins it to the same grid as the ground truth."""
 
     def __init__(self) -> None:
         from alphagenome.models.v2 import dna_client
@@ -36,7 +37,7 @@ class Predictor:
         self.imputation_modes: set[str] = set()
 
     def atac(self, condition: str, chrom: str, start: int, end: int) -> np.ndarray:
-        """Medelvärde över AG2:s ATAC-spår, binnat till BIN_SIZE."""
+        """Mean across AG2's ATAC tracks, binned to BIN_SIZE."""
         path = CACHE / f"{_key(condition, chrom, start, end)}.npy"
         if path.exists():
             return np.load(path)
@@ -52,10 +53,10 @@ class Predictor:
         self.n_api_calls += 1
 
         track = out.atac
-        # Tillitsnivån följer med varje prediktion och får aldrig tappas bort.
+        # The confidence tier travels with every prediction and must never be dropped.
         self.imputation_modes.update(track.metadata.imputation_mode.unique().tolist())
 
-        # Medelvärde över spåren (ENCODE paired-ended och single-ended), sedan binning.
+        # Mean across tracks (ENCODE paired-ended and single-ended), then binning.
         values = np.asarray(track.values, dtype=float).mean(axis=1)
         n_bins = (end - start) // BIN_SIZE
         binned = values[: n_bins * BIN_SIZE].reshape(n_bins, BIN_SIZE).mean(axis=1)
