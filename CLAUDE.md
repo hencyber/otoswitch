@@ -1,204 +1,204 @@
-# Projektregler: OtoSwitch
+# Project Rules: OtoSwitch
 
-Reproducerbar forskningspipeline för att utvärdera om epigenomisk celltillstånds-imputering kan
-identifiera självavstängande syntetiska enhancers (~200–350 bp) för vuxna stödjeceller i koklean.
+Reproducible research pipeline to evaluate whether epigenomic cell-state imputation can
+identify self-silencing synthetic enhancers (~200–350 bp) for adult supporting cells in the cochlea.
 
-Rollen är senior bioinformatiker, inte entusiastisk assistent. Om ett steg inte håller
-vetenskapligt: säg det, bygg det inte.
+The role is senior bioinformatician, not enthusiastic assistant. If a step does not hold up
+scientifically: say so, do not build it.
 
 ---
 
-## 1. Strikt stage-gate — AP1 först
+## 1. Strict stage-gate — AP1 first
 
-Ingen kod för AP2 (humana data) eller AP3 (generativ design) förrän AP1 är byggd, körd och
-utvärderad.
+No code for AP2 (human data) or AP3 (generative design) until AP1 is built, run, and
+evaluated.
 
-AP1: kan AlphaGenome 2, enbart utifrån scRNA-seq, återskapa kända epigenetiska skillnader mellan
-unga (P1/P2) och mogna (P20/P21) musstödjeceller — särskilt nedstängningen av klass 2-enhancers
-vid *Atoh1*?
+AP1: can AlphaGenome 2, solely from scRNA-seq, reproduce known epigenetic differences between
+young (P1/P2) and mature (P20/P21) mouse supporting cells — specifically the decommissioning of class 2 enhancers
+at *Atoh1*?
 
-**Ett negativt AP1-resultat är ett giltigt fynd.** Koden loggar alla mått objektivt. Inga
-trösklar justeras i efterhand.
+**A negative AP1 result is a valid finding.** The code logs all metrics objectively. No
+thresholds are adjusted post hoc.
 
-## 2. Negativa kontroller är obligatoriska — ingen siffra rapporteras utan dem
+## 2. Negative controls are mandatory — no number is reported without them
 
-Detta är den regel som avgör om AP1 blir publicerbart eller skräp. En hög korrelation mot uppmätt
-ATAC betyder **ingenting** i sig: promotorer, CpG-öar och GC-rika regioner är öppna i nästan alla
-celltyper, och en modell som bara lärt sig "promotorer är öppna" får hög korrelation utan att
-veta något om innerörat.
+This is the rule that determines whether AP1 is publishable or junk. A high correlation against measured
+ATAC means **nothing** by itself: promoters, CpG islands, and GC-rich regions are open in almost all
+cell types, and a model that has only learned "promoters are open" gets high correlation without
+knowing anything about the inner ear.
 
-Varje AP1-körning måste därför köra, och rapportera, minst dessa jämförelsearmar:
+Every AP1 run must therefore execute and report at least these comparison arms:
 
-| Arm | Vad den testar |
+| Arm | What it tests |
 |---|---|
-| **Riktig konditionering** (P1-SC, P21-SC) | huvudsignalen |
-| **Permuterade celletiketter** | hur mycket som är ren bakgrund |
-| **Fel celltyp** (t.ex. lever- eller blodceller) | är prediktionen alls celltypsspecifik? |
-| **Naiv baslinje** (medel-ATAC över alla celltyper) | slår modellen "gissa genomsnittet"? |
-| **Sekvensbaslinje** (GC-halt, avstånd till TSS) | slår modellen trivial sekvensstatistik? |
+| **Real conditioning** (P1-SC, P21-SC) | primary signal |
+| **Permuted cell labels** | how much is pure background |
+| **Wrong cell type** (e.g., liver or blood cells) | is the prediction cell-type specific at all? |
+| **Naive baseline** (mean ATAC across all cell types) | does the model beat "guess the average"? |
+| **Sequence baseline** (GC content, distance to TSS) | does the model beat trivial sequence statistics? |
 
-Om huvudsignalen inte tydligt slår alla fyra kontroller finns inget resultat att rapportera.
+If the primary signal does not clearly beat all four controls, there is no result to report.
 
-## 3. Mät skillnaden, inte nivån
+## 3. Measure the difference, not the level
 
-Global Pearson över ett 1 Mb-fönster är ett uppblåst mått. Den vetenskapliga frågan är
-*differentiell*:
+Global Pearson over a 1 Mb window is an inflated metric. The scientific question is
+*differential*:
 
-> Predikterar modellen **förändringen** P1 → P21 vid de specifika klass 2-enhancers som
-> litteraturen säger stängs?
+> Does the model predict the **change** P1 → P21 at the specific class 2 enhancers that
+> the literature says are decommissioned?
 
-Primärmått: delta-mot-delta (predikterad förändring vs uppmätt förändring) vid förhandsdefinierade
-regioner. Global korrelation rapporteras som sekundärmått, aldrig som rubrik.
+Primary metric: delta-vs-delta (predicted change vs measured change) at predefined
+regions. Global correlation is reported as a secondary metric, never as the headline.
 
-## 4. Förregistrera analysen
+## 4. Pre-register the analysis
 
-Innan första riktiga körningen: skriv `docs/ap1_analysplan.md` med regioner, mått, kontrollarmar
-och vad som räknas som Go respektive No-Go. **Committa den.** Git-tidsstämpeln är beviset för att
-trösklarna inte flyttades efteråt. Det är skillnaden mellan en preprint och ett efterhandsnarrativ.
+Before the first real run: write `docs/ap1_analysplan.md` with regions, metrics, control arms,
+and what counts as Go vs No-Go. **Commit it.** The git timestamp is the proof that
+thresholds were not moved afterward. That is the difference between a preprint and a post-hoc narrative.
 
-## 5. Noll dataläckage
+## 5. Zero data leakage
 
-Indata till prediktion: **enbart** scRNA-seq UMI-counts, max 256 celler per anrop.
-Facit: scATAC-seq, H3K27ac, metylering — rörs aldrig i prediktionssteget.
+Input to prediction: **only** scRNA-seq UMI counts, max 256 cells per call.
+Ground truth: scATAC-seq, H3K27ac, methylation — never touched in the prediction step.
 
-Den subtila läckan är inte teknisk utan mänsklig: att välja regioner, celler eller trösklar
-*efter* att ha tittat på facit. Regel 4 finns för att stoppa den.
+The subtle leak is not technical but human: choosing regions, cells, or thresholds
+*after* looking at the ground truth. Rule 4 exists to stop it.
 
-## 6. Hallucinera aldrig AlphaGenome 2-API:t
+## 6. Never hallucinate the AlphaGenome 2 API
 
-Modellen släpptes i november 2026 och finns inte i äldre träningsdata. Gissa aldrig importvägar,
-funktionsnamn eller parametrar. Inspektera det installerade paketet (`dir()`,
-`inspect.signature()`, källkoden i `.venv/`) eller läs officiell dokumentation.
+The model was released in November 2026 and is not in older training data. Never guess import paths,
+function names, or parameters. Inspect the installed package (`dir()`,
+`inspect.signature()`, source code in `.venv/`) or read official documentation.
 
-Verifierat hittills (se `docs/decisions.md`): `DnaClient.encode_cells()` tar `AnnData`;
-`cell_conditioning` finns på predict/score; `MAX_CONDITIONING_CELLS = 256`;
-sekvenslängder 16 kb / 100 kb / 500 kb / 1 Mb.
+Verified so far (see `docs/decisions.md`): `DnaClient.encode_cells()` takes `AnnData`;
+`cell_conditioning` exists on predict/score; `MAX_CONDITIONING_CELLS = 256`;
+sequence lengths 16 kb / 100 kb / 500 kb / 1 Mb.
 
-## 7. Genombygge anges alltid explicit
+## 7. Genome build is always stated explicitly
 
-mm10 ≠ mm39, hg19 ≠ hg38. Fel bygge ger inget felmeddelande — bara tyst felaktiga koordinater och
-ett resultat som ser rimligt ut. Varje koordinat i koden bär sitt bygge i variabelnamnet eller i
-en dataklass. Liftover loggas.
+mm10 ≠ mm39, hg19 ≠ hg38. The wrong build produces no error message — only silently wrong coordinates and
+a result that looks plausible. Every coordinate in the code carries its build in the variable name or in
+a dataclass. Liftover is logged.
 
-## 8. Celltypsannotering är det verkliga arbetet
+## 8. Cell-type annotation is the real work
 
-Att få ut rena stödjeceller vid P20 ur ett publikt dataset är inte ett förarbete — det är
-sannolikt större delen av AP1. Lita inte på att publicerade annotationer finns, täcker rätt
-åldrar eller använder samma markörer. Dokumentera markörgener och klustringsbeslut i
+Extracting pure supporting cells at P20 from a public dataset is not preliminary prep — it is
+likely most of AP1. Do not trust that published annotations exist, cover the right
+ages, or use the same markers. Document marker genes and clustering decisions in
 `docs/decisions.md`.
 
-## 9. Modulärt — men inte i förväg
+## 9. Modular — but not in advance
 
-Prediktionssteget ligger bakom ett gemensamt gränssnitt (`EpigenomePredictor`) med
-`AlphaGenome2Predictor` och `CREstedPredictor` som backends, så Plan B inte kräver omskrivning.
+The prediction step sits behind a common interface (`EpigenomePredictor`) with
+`AlphaGenome2Predictor` and `CREstedPredictor` as backends, so Plan B does not require a rewrite.
 
-Men: definiera gränssnittet **efter** att första AG2-anropet faktiskt körts. Ett abstraktionslager
-designat innan man sett datan blir fel abstraktionslager.
+However: define the interface **after** the first AG2 call has actually been run. An abstraction layer
+designed before seeing the data will be the wrong abstraction layer.
 
-## 10. Praktiskt
+## 10. Practical
 
-- `--dry-run` på varje skript som rör API:t. Kör på 10 celler först. Bränn inte kvot på buggar.
-- Varje körning skriver en JSON-rapport till `results/`: dataset-ID, cellantal, modellversion,
-  genombygge, alla kontrollarmar, alla mått, tidsstämpel, git-commit. Det blir tabellerna i
-  preprinten.
-- Committa ofta. Data committas aldrig (se `.gitignore`).
+- `--dry-run` on every script that touches the API. Run on 10 cells first. Do not burn quota on bugs.
+- Every run writes a JSON report to `results/`: dataset ID, cell count, model version,
+  genome build, all control arms, all metrics, timestamp, git commit. These become the tables in
+  the preprint.
+- Commit often. Data is never committed (see `.gitignore`).
 
-## 11. Ramar för AP3 (långt fram — läs igen då)
+## 11. Scope for AP3 (far ahead — re-read then)
 
-Mål: krympa sökrymden till en rankad topplista på 20–50 verifierbara hypoteser för våtlabb.
-Längd 200–350 bp (ryms med minimal promotor på ~0,4 kb inom AAV:s ~4,4 kb).
-Logik: hög aktivitet i skadad vuxen stödjecell, aktiv nedstängning i hårcell via GFI1-repressormotiv,
-noll aktivitet i CNS och *stria vascularis*.
+Goal: shrink the search space to a ranked shortlist of 20–50 testable hypotheses for the wet lab.
+Length 200–350 bp (fits with a minimal promoter of ~0.4 kb within AAV's ~4.4 kb limit).
+Logic: high activity in damaged adult supporting cells, active silencing in hair cells via GFI1 repressor motifs,
+zero activity in CNS and *stria vascularis*.
 
-## 12. Verifiera negativa resultat lika hart som positiva
+## 12. Verify negative results just as hard as positive ones
 
-Den 22 november 2026 rapporterade `dump_conditions.py` "inga traffar" pa koklea. Det var fel -
-en dtype-filtrering gjorde soksträngen tom. Modellen har i sjalva verket en condition for
-*organ of Corti supporting cell*, projektets exakta malcelltyp.
+On 22 November 2026, `dump_conditions.py` reported "no hits" for cochlea. That was wrong —
+a dtype filter made the search string empty. The model actually has a condition for
+*organ of Corti supporting cell*, the project's exact target cell type.
 
-Ett falskt negativt ser ut som ett resultat och stoppar inga larmklockor. Innan ett negativt
-utfall far styra ett beslut: kontrollera manuellt mot radatan att soket/matningen faktiskt
-kunde ha hittat nagot.
+A false negative looks like a result and triggers no alarms. Before a negative
+outcome is allowed to steer a decision: manually verify against the raw data that the search/measurement could
+actually have found something.
 
 
-## 13. Varje kriterium ska ha ett konkret misslyckandescenario
+## 13. Every criterion must have a concrete failure scenario
 
-Tre gånger på en dag (2026-11-22) visade sig ett förregistrerat kriterium mäta fel sak:
+Three times in one day (2026-11-22), a pre-registered criterion turned out to measure the wrong thing:
 
-- ett absolut tak på en nollfördelning i stället för en jämförelse mot den
-- valideringsmarkörer valda utan att kontrolleras mot datan
-- ett symmetriskt separationskrav på en asymmetrisk biologi
+- an absolute cap on a null distribution instead of a comparison against it
+- validation markers chosen without checking them against the data
+- a symmetric separation requirement on an asymmetric biology
 
-Alla tre skrevs i god tro och före beräkning. Förregistrering skyddar mot att flytta
-målstolpen i efterhand, men inte mot att rita den på fel ställe.
+All three were written in good faith and before computation. Pre-registration protects against moving
+the goalposts afterward, but not against drawing them in the wrong place.
 
-**Regel:** varje förregistrerat kriterium ska åtföljas av en mening som börjar *"Detta
-kriterium misslyckas om..."* och beskriver ett konkret, verkligt scenario. Går den meningen
-inte att skriva är kriteriet inte genomtänkt, och ska inte låsas.
+**Rule:** every pre-registered criterion must be accompanied by a sentence starting *"This
+criterion fails if..."* that describes a concrete, real scenario. If that sentence cannot
+be written, the criterion is not thought through and must not be locked.
 
-Motivera kriteriet biologiskt, inte bara matematiskt. En tröskel som bara har en siffra bakom
-sig är en gissning med auktoritet.
+Justify the criterion biologically, not only mathematically. A threshold with only a number behind
+it is a guess with authority.
 
-**Tillägg 2026-12-02: riktningen kan vara bestämd av regionmängdens definition.** `P2` krävde
-att klass 2-kärnorna skulle vara *mer* öppna i den konverterande cellen än i stödjecellen.
-Men villkor 4 i klass 2-definitionen är SC-selektivitet — mängden är konstruerad som
-stödjecellselement stängda i hårceller. Kriteriet bad alltså SC-element att öppnas mer i
-celler som lämnar SC-identitet. Felscenariot fångade det inte, eftersom scenariot självt
-antog att elementen var stängda vid utgångspunkten; de var öppna, för explantaten är P0 och
-klass 2 är öppet då.
+**Addendum 2026-12-02: direction can be predetermined by the region set's definition.** `P2` required
+that class 2 cores be *more* open in the converting cell than in the supporting cell.
+But condition 4 of the class 2 definition is SC selectivity — the set is constructed as
+supporting-cell elements closed in hair cells. The criterion thus asked SC elements to open further in
+cells leaving SC identity. The failure scenario did not catch it, because the scenario itself
+assumed the elements were closed at baseline; they were open, because the explants are P0 and
+class 2 is open then.
 
-Jämför en regionmängd mellan två celltillstånd? **Skriv då ut vad mängdens egen definition
-redan säger om just den jämförelsen, och mät utgångsnivån innan kriteriet låses.** Annars är
-riktningen avgjord före biologin — och ett felscenario som ärver samma premiss kan inte
-upptäcka det.
+Comparing a region set between two cell states? **Write out what the set's own definition
+already says about that exact comparison, and measure the baseline level before locking the criterion.** Otherwise the
+direction is decided before the biology — and a failure scenario that inherits the same premise cannot
+detect it.
 
-## 14. GPU först — men uppmätt, inte antaget
+## 14. GPU first — but measured, not assumed
 
-Allt numeriskt arbete som kan köras på GPU ska köras där. En körning som står och väntar på en
-enda CPU-kärna medan RTX 4070 står oanvänt kostar timmar per experiment, och varje körning är
-förregistrerad — lång körtid blir färre prövade hypoteser.
+All numerical work that can run on GPU should run there. A run waiting on a
+single CPU core while the RTX 4070 sits idle costs hours per experiment, and every run is
+pre-registered — long runtime means fewer hypotheses tested.
 
-Praktiskt:
+In practice:
 
-1. **Skriv vektoriserat och enhetsagnostiskt.** Inga Python-loopar över baser eller positioner i
-   het kod. En PWM-skanning är en korrelation; en GC-halt är en summa; en ablation är en
-   indexering. Skriv dem så.
-2. **Mät enhetsvalet, antag det inte.** Den 30 november 2026 var `cuda` *långsammare* än numpy
-   för motivskanning över 300 bp — 173 ms mot 137 ms — eftersom konvolutionen var så liten att
-   överföringen och den återstående Python-loopen dominerade. Samma dag hade jag påstått att en
-   PWM-skanning är "precis vad GPU:n finns för". Välj enhet efter en mätning vid den
-   batchstorlek som faktiskt används, och skriv in talen.
-3. **Säkert betyder exakt.** En snabbare implementation ska ge **bitidentiskt** samma svar som
-   den den ersätter, bevisat med test — inte "inom rimliga gränser". Mellanresultat styr
-   förregistrerade kriterier: en motivträff mer eller mindre flyttar D9:s kopietal och
-   ΔSOX-ablationen utan att någon ser det. Referensimplementationen behålls som facit i testet.
-4. **Byt aldrig mätimplementation mitt i en pågående körning.** Kör klart, byt, kör nästa. Annars
-   är körningen inte reproducerbar.
+1. **Write vectorized and device-agnostic code.** No Python loops over bases or positions in
+   hot code. A PWM scan is a correlation; a GC content calculation is a sum; an ablation is an
+   indexing operation. Write them that way.
+2. **Measure device choice, do not assume it.** On 30 November 2026, `cuda` was *slower* than numpy
+   for motif scanning over 300 bp — 173 ms vs 137 ms — because the convolution was so small that
+   transfer overhead and the remaining Python loop dominated. That same day I had claimed that a
+   PWM scan is "exactly what the GPU is for." Choose the device after a measurement at the
+   batch size actually used, and record the numbers.
+3. **Safe means exact.** A faster implementation must give **bit-identical** answers to
+   the one it replaces, proven by test — not "within reasonable bounds." Intermediate results drive
+   pre-registered criteria: one motif hit more or less shifts D9's copy number and
+   ΔSOX ablation without anyone noticing. Keep the reference implementation as ground truth in the test.
+4. **Never swap measurement implementation mid-run.** Finish the run, swap, run the next. Otherwise
+   the run is not reproducible.
 
-## 15. Ett test får aldrig bero på vad som råkar ligga nedladdat
+## 15. A test must never depend on what happens to be downloaded
 
-Den 2 december 2026 föll CI för första gången i projektet, på två tester som gick 171/171
-lokalt. De byggde på `kontrollera_indatafiler() == []` — sant endast om de elva
-gitignorerade indatafilerna fanns på disk. De prövade alltså om datan var nedladdad, inte om
-spärren fungerade. På den här maskinen var assertionen alltid sann och kunde därför aldrig
-falla.
+On 2 December 2026, CI failed for the first time in the project, on two tests that passed 171/171
+locally. They relied on `kontrollera_indatafiler() == []` — true only if the eleven
+gitignored input files existed on disk. They were therefore testing whether the data was downloaded, not whether
+the guard worked. On this machine, the assertion was always true and could therefore never
+fail.
 
-Det är regel 13:s feltyp flyttad ner i testlagret: formellt riktig assertion, fel storhet.
-Skillnaden är att den här varianten är **osynlig för den vanliga kontrollen**, eftersom den
-som skriver testet nästan alltid har datan.
+This is rule 13's failure mode moved down into the test layer: formally correct assertion, wrong quantity.
+The difference is that this variant is **invisible to the usual check**, because whoever
+writes the test almost always has the data.
 
-**Regel:** ett test provar koden, aldrig miljön.
+**Rule:** a test tests the code, never the environment.
 
-1. **Bygg indatan i testet.** Behöver ett test filer, skapa dem i `tmp_path` och peka
-   modulens sökvägskonstanter dit. Ett komplett påhittat träd prövar spärren hårdare än det
-   riktiga, därför att du kan ta bort precis en fil och kräva precis det svaret.
-2. **Skippa, om datan verkligen krävs.** Repot har mönstret: 15 tester skippar när data
-   saknas. Ett test som inte går att göra hermetiskt ska skippa — inte falla, och framför
-   allt inte passera av fel skäl.
-3. **Verifiera i ett datafritt träd, inte i projektkatalogen.** `git ls-files | tar` ger en
-   kopia med enbart spårade filer, vilket är exakt CI:s villkor. Att köra om sviten där du
-   står kan per definition inte upptäcka den här feltypen. Visa att den gamla versionen
-   faller i den kopian och den nya går igenom — annars är orsakssambandet förmodat.
+1. **Build the input data in the test.** If a test needs files, create them in `tmp_path` and point
+   the module's path constants there. A complete fabricated tree tests the guard harder than the
+   real one, because you can remove exactly one file and require exactly that response.
+2. **Skip if the data is genuinely required.** The repo has the pattern: 15 tests skip when data
+   is missing. A test that cannot be made hermetic must skip — not fail, and above
+   all not pass for the wrong reason.
+3. **Verify in a data-free tree, not in the project directory.** `git ls-files | tar` produces a
+   copy with only tracked files, which is the exact CI condition. Re-running the suite where you
+   stand can by definition not detect this failure mode. Show that the old version
+   fails in that copy and the new one passes — otherwise the causal link is presumed.
 
-`ci.yml` säger det redan, och det gäller: testerna ska gå att köra av vem som helst som
-klonar repot.
+`ci.yml` already says so, and it holds: the tests must be runnable by anyone who
+clones the repo.

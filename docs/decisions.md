@@ -1,80 +1,80 @@
-# Beslutslogg och öppna frågor
+# Decision Log and Open Questions
 
-Regeln: inget antagande flyttas hit som "faktum" utan en primärkälla. Underlagsrapporterna är
-AI-genererade och får räknas som uppslag, inte som belägg.
+Rule: no assumption is moved here as a "fact" without a primary source. The background reports are
+AI-generated and count as leads, not as evidence.
 
-## Kontrollerat 2026-11-22
+## Verified 2026-11-22
 
-- `alphagenome` 2.0.0 och `crested` 1.6.0 finns publicerade på PyPI.
-- GSE157398, GSE150010, GSE251854, GSE213796, GSE214099 existerar i NCBI GEO och titlarna matchar
-  den roll de tilldelats i planen. Se `data/datasets.yaml`.
-- Hårdvara: RTX 4070 Laptop (8 GB VRAM), 22 kärnor, 15 GB RAM, ~72 GB ledigt. Räcker för AP1–AP2
-  och för CREsted-träning på enstaka vävnader. Räcker inte för Evo 2 40B.
+- `alphagenome` 2.0.0 and `crested` 1.6.0 are published on PyPI.
+- GSE157398, GSE150010, GSE251854, GSE213796, and GSE214099 exist in NCBI GEO and their titles match
+  the roles assigned to them in the plan. See `data/datasets.yaml`.
+- Hardware: RTX 4070 Laptop (8 GB VRAM), 22 cores, 15 GB RAM, ~72 GB free. Sufficient for AP1–AP2
+  and for CREsted training on individual tissues. Insufficient for Evo 2 40B.
 
-- **Celltillstånds-konditionering finns på riktigt.** `alphagenome.models.v2.dna_client.DnaClient`
-  har `encode_cells()` som tar en `anndata.AnnData`, och `cell_conditioning` är en parameter på
-  `predict_sequence`, `predict_interval`, `predict_variant`, `score_interval` och `score_variant`.
-  Gränser i koden: `MAX_CONDITIONING_CELLS = 256`, `MAX_ENCODE_CELLS_PER_REQUEST = 1000`.
-  Stödda sekvenslängder: 16 kb, 100 kb, 500 kb, 1 Mb. Rapportens beskrivning stämmer här.
+- **Cell-state conditioning genuinely exists.** `alphagenome.models.v2.dna_client.DnaClient`
+  has `encode_cells()`, which takes an `anndata.AnnData`, and `cell_conditioning` is a parameter on
+  `predict_sequence`, `predict_interval`, `predict_variant`, `score_interval`, and `score_variant`.
+  Limits in code: `MAX_CONDITIONING_CELLS = 256`, `MAX_ENCODE_CELLS_PER_REQUEST = 1000`.
+  Supported sequence lengths: 16 kb, 100 kb, 500 kb, 1 Mb. The report's description is accurate here.
 
-## Kritiskt fynd 2026-11-22: AP1 kan inte köras på mus som planerat
+## Critical Finding 2026-11-22: AP1 Cannot Be Run in Mouse as Planned
 
-`cell_conditioning` är hårdkodat till Homo sapiens i `dna_client.py`:
+`cell_conditioning` is hardcoded to Homo sapiens in `dna_client.py`:
 
     if cell_conditioning is not None and organism != Organism.HOMO_SAPIENS:
         raise ValueError('Cell conditioning is only supported for Homo sapiens')
 
-`encode_cells()` kräver dessutom human AnnData med Ensembl ENSG-id. Underlagsrapportens AP1
-("mata in mus-scRNA P1 vs P21 via cell_conditioning") är alltsa inte genomforbar.
+`encode_cells()` also requires a human AnnData with Ensembl ENSG IDs. The background report's AP1
+("feed in mouse scRNA P1 vs P21 via cell_conditioning") is therefore not feasible.
 
-Dessutom: docstringen sager att cell_conditioning laser upp SC_GENE_EXPRESSION_DENOISED, alltsa
-genuttryck. Att konditioneringen aven styr ATAC/SC_ATAC ar odokumenterat och maste testas.
+Furthermore: the docstring states that `cell_conditioning` unlocks `SC_GENE_EXPRESSION_DENOISED`, i.e.,
+gene expression. Whether conditioning also steers ATAC/SC_ATAC is undocumented and must be tested.
 
-Foljd: AP1 delas i AP1a (mus, ontologibaserad condition, utan konditionering) och AP1b
-(human vavnad med facit, testar om konditionering alls paverkar epigenomiska spar).
-Se docs/ap1_analysplan.md.
+Consequence: AP1 is split into AP1a (mouse, ontology-based condition, without conditioning) and AP1b
+(human tissue with ground truth, testing whether conditioning affects epigenomic tracks at all).
+See `docs/ap1_analysplan.md`.
 
-## Öppna frågor — måste avgöras innan AP2
+## Open Questions — Must Be Resolved Before AP2
 
-1. **Är vuxen koklea inom modellens domän?** Rapporten uppger att vuxen koklea inte ingår bland
-   träningsvävnaderna. Om så är fallet är AP1 inte en formalitet utan projektets verkliga risk.
-2. **Licensen.** Gratis-API uppges vara begränsat till icke-kommersiell forskning. Läs de
-   faktiska villkoren innan något publiceras eller patentsöks.
-3. **Genomkoordinater.** Alla regioner i `datasets.yaml` är `null`. Hämta från Ensembl/UCSC och
-   notera genombygge (mm39 vs mm10, hg38) — fel bygge ger tyst felaktiga resultat.
-4. **P20-stödjeceller.** AP1 kräver mogna musstödjeceller med både RNA och ATAC. Kontrollera att
-   någon av de verifierade seten faktiskt täcker den åldern, annars behövs ett till dataset.
+1. **Is adult cochlea within the model's domain?** The report states that adult cochlea is not included among
+   the training tissues. If so, AP1 is not a formality but the project's real risk.
+2. **The license.** The free API is stated to be restricted to non-commercial research. Read the
+   actual terms before anything is published or patented.
+3. **Genomic coordinates.** All regions in `datasets.yaml` are `null`. Fetch from Ensembl/UCSC and
+   record the genome build (mm39 vs mm10, hg38) — the wrong build gives silently wrong results.
+4. **P20 supporting cells.** AP1 requires mature mouse supporting cells with both RNA and ATAC. Verify that
+   one of the verified datasets actually covers that age; otherwise another dataset is needed.
 
-## Avgjorda vägval
+## Settled Design Choices
 
-- **Python 3.12**, inte systemets 3.14: `alphagenome` kräver 3.11+, `crested[motif]` fungerar upp
-  till 3.12.
-- **Plan B inbyggd från start.** Om zero-shot-korrelationen i AP1 blir svag tränas en lokal
-  CREsted-modell på mus-scATAC i stället. Projektet ska ge ett publicerbart resultat i båda fallen.
+- **Python 3.12**, not the system's 3.14: `alphagenome` requires 3.11+, `crested[motif]` works up
+  to 3.12.
+- **Plan B built in from the start.** If the zero-shot correlation in AP1 is weak, a local
+  CREsted model is trained on mouse scATAC instead. The project should yield a publishable result in either case.
 
-## Licensvillkor för AlphaGenome (lasta 2026-11-22, vid registrering)
+## AlphaGenome License Terms (Read 2026-11-22, Upon Registration)
 
-Tre villkor som direkt styr projektets design:
+Three terms that directly govern the project's design:
 
-1. **Endast icke-kommersiellt.** Tjansten far anvandas av privatpersoner och icke-kommersiella
-   organisationer (universitet, forskningsinstitut), aldrig i kommersiell verksamhet eller
-   forskning at ett foretag. Ett framtida bolag far inte vila pa AG2-output.
-2. **Far inte anvandas for att trana ML-modeller** som forutsager varianteffekter pa liknande
-   satt som AlphaGenome. Detta trutar direkt mot Plan B: **CREsted far tranas enbart pa riktig
-   uppmatt ATAC-seq, aldrig pa AG2:s prediktioner.** Det ar dessutom vetenskapligt ratt - att
-   trana pa modellens egen output vore cirkulart och vardelost som validering.
-3. **Inte for kliniska syften.** Resultaten ar hypoteser for vatlabb, inte medicinska beslut.
+1. **Non-commercial only.** The service may be used by individuals and non-commercial
+   organizations (universities, research institutes), never in commercial activity or
+   research for a company. A future company may not rely on AG2 output.
+2. **May not be used to train ML models** that predict variant effects in a similar
+   way to AlphaGenome. This bears directly on Plan B: **CREsted may be trained solely on real
+   measured ATAC-seq, never on AG2 predictions.** That is also scientifically right — training
+   on the model's own output would be circular and worthless as validation.
+3. **Not for clinical purposes.** The results are hypotheses for wet-lab testing, not medical decisions.
 
-Ovrigt: API-nyckeln ar personlig och far aldrig publiceras eller delas (darav .env + gitignore).
-Output far publiceras och delas om AlphaGenome Output Terms of Use anges tydligt - sa en
-framtida preprint maste ha en sadan notis.
+Other: the API key is personal and must never be published or shared (hence `.env` + `.gitignore`).
+Output may be published and shared if the AlphaGenome Output Terms of Use are clearly stated — so any
+future preprint must include such a notice.
 
-## API-nyckel verifierad + koklea-conditions hittade (2026-11-22)
+## API Key Verified + Cochlea Conditions Found (2026-11-22)
 
-Nyckeln fungerar. `supported_conditions()` ger 2799 humana och 720 mus-conditions, sparade i
-results/supported_conditions_{human,mouse}.csv.
+The key works. `supported_conditions()` returns 2,799 human and 720 mouse conditions, saved in
+`results/supported_conditions_{human,mouse}.csv`.
 
-**Mus har tre inneroreconditions:**
+**Mouse has three inner-ear conditions:**
 
 | condition | biosample_name | atac / sc_atac | cage |
 |---|---|---|---|
@@ -82,117 +82,117 @@ results/supported_conditions_{human,mouse}.csv.
 | `UBERON:0002227_CL:0000589` | spiral organ of cochlea cochlear inner hair cell | imputed_exploratory | observed |
 | `UBERON:0000395` | cochlear ganglion (tissue) | imputed_exploratory | observed |
 
-Projektets exakta malcelltyp finns alltsa som condition i mus. Men samtliga epigenomiska spar
-ar `imputed_exploratory` - modellens svagaste tillitsniva, inte validerad av DeepMind. Endast
-CAGE ar `observed`.
+The project's exact target cell type thus exists as a condition in mouse. However, all epigenomic tracks
+are `imputed_exploratory` — the model's weakest confidence tier, not validated by DeepMind. Only
+CAGE is `observed`.
 
-**Manniska: noll inneroreconditions** bland 2799. Den humana epigenom-blinda flacken ar
-bekraftad direkt i modellens egen tabell, inte bara i litteraturen. Det ar precis den lucka
-AP2 ska fylla - och skalet till att AP1 maste valideras i mus.
+**Human: zero inner-ear conditions** among 2,799. The human epigenome blind spot is
+confirmed directly in the model's own table, not just in the literature. That is precisely the gap
+AP2 is meant to fill — and the reason AP1 must be validated in mouse.
 
-Foljd for AP1a: KORBAR, och mot ratt celltyp. Fragan ar inte langre "finns koklea?" utan
-"ar exploratory-imputering i koklea tillforlitlig nog?". Det ar ett battre och mer publicerbart
-test an planerat.
+Consequence for AP1a: RUNNABLE, and against the right cell type. The question is no longer "does cochlea exist?" but
+"is exploratory imputation in cochlea reliable enough?". That is a better and more publishable
+test than originally planned.
 
-### Bugg som nastan dolde detta
+### Bug That Nearly Hid This
 
-Forsta korningen rapporterade "INGEN traff". Orsaken var i mitt eget skript:
-`text_cols = [c for c in df.columns if df[c].dtype == object]` gav tom lista, varpa sokstrangen
-blev tom och allt matchade negativt. Falskt negativt, inte falskt positivt - den farligaste
-sorten, for den ser ut som ett resultat.
+The first run reported "NO match". The cause was in my own script:
+`text_cols = [c for c in df.columns if df[c].dtype == object]` returned an empty list, so the search string
+became empty and everything matched negatively. A false negative, not a false positive — the most dangerous
+kind, because it looks like a result.
 
-Larrdom inskriven i CLAUDE.md: **ett negativt resultat fran egen kod maste verifieras lika hart
-som ett positivt.** Hade vi litat pa utskriften hade projektet bytt till Plan B helt i onodan.
+Lesson recorded in `CLAUDE.md`: **a negative result from one's own code must be verified just as hard
+as a positive one.** Had we trusted the printout, the project would have switched to Plan B unnecessarily.
 
-## Datainventering och koordinater (2026-11-22)
+## Data Inventory and Coordinates (2026-11-22)
 
-### Genombygge stammer - ingen liftover behovs
-AlphaGenome mus = **GRCm38/mm10** (`dna_model.py` rad 42). GSE150010 och GSE157398 anger bada
-`Genome_build: mm10` i GEO-metadatan. Samma bygge hela vagen. (Ensembl REST ger GRCm39 som
-standard - den vagen hade gett tyst fel pa ~23 kb vid Atoh1. Anvand UCSC mm10 i stallet.)
+### Genome Build Matches — No Liftover Needed
+AlphaGenome mouse = **GRCm38/mm10** (`dna_model.py` line 42). GSE150010 and GSE157398 both state
+`Genome_build: mm10` in the GEO metadata. Same build all the way through. (Ensembl REST returns GRCm39 by
+default — that route would have introduced a silent ~23 kb error at Atoh1. Use UCSC mm10 instead.)
 
-Koordinater hamtade via `scripts/fetch_regions.py` -> `data/regions.json`, med spar och
-tidsstampel. Atoh1 mm10: chr6:64,729,125-64,731,245 (ncbiRefSeqCurated, bekraftad av GENCODE VM25).
+Coordinates fetched via `scripts/fetch_regions.py` -> `data/regions.json`, with track and
+timestamp. Atoh1 mm10: `chr6:64,729,125-64,731,245` (ncbiRefSeqCurated, confirmed by GENCODE VM25).
 
-Tva koordinater ser misstankta ut och maste granskas innan bruk: Sox2 mm10 (117 kb) och
-POU4F3 hg38 (138 kb). Bada generna ar sma; sannolikt en lang isoform eller readthrough-transkript.
-Inte anvandbara forran kontrollerade.
+Two coordinates look suspicious and must be inspected before use: Sox2 mm10 (117 kb) and
+POU4F3 hg38 (138 kb). Both genes are small; likely a long isoform or readthrough transcript.
+Not usable until verified.
 
-### GSE150010 ar battre an vi trodde
-Sorterade populationer med assay:
+### GSE150010 Is Better Than We Thought
+Sorted populations by assay:
 
 | population | ATAC | H3K4me1 | H3K27ac | H3K4me3 | H3K27me3 | RNA |
 |---|---|---|---|---|---|---|
-| P1SC (koklea stodjecell) | ja | ja | ja | ja | ja | ja |
-| **P21cSC (koklea stodjecell, mogen)** | **ja** | **ja** | - | - | - | - |
-| **P21uSC (utrikel stodjecell, mogen)** | **ja** | **ja** | - | - | - | - |
-| P6SC | - | ja | - | ja | - | - |
-| E17SC | - | ja | - | ja | - | - |
-| P1HC (harcell) | ja | ja | ja | ja | ja | ja |
+| P1SC (cochlea supporting cell) | yes | yes | yes | yes | yes | yes |
+| **P21cSC (cochlea supporting cell, mature)** | **yes** | **yes** | - | - | - | - |
+| **P21uSC (utricle supporting cell, mature)** | **yes** | **yes** | - | - | - | - |
+| P6SC | - | yes | - | yes | - | - |
+| E17SC | - | yes | - | yes | - | - |
+| P1HC (hair cell) | yes | yes | yes | yes | yes | yes |
 
-Detta besvarar oppen fraga 5: **mogna stodjeceller finns**, P21cSC med ATAC i tva replikat.
+This answers open question 5: **mature supporting cells exist**, P21cSC with ATAC in two replicates.
 
-Dessutom en gratis kontrollarm som ingen planerat: **P21cSC vs P21uSC** - samma alder, samma
-assay, men koklea (regenererar inte) mot utrikel (behaller viss formaga). Den kontrasten ar
-precis vad en modell maste fanga om den forstar inneroreepigenetik.
+Plus a free control arm nobody had planned: **P21cSC vs P21uSC** — same age, same
+assay, but cochlea (does not regenerate) versus utricle (retains some regenerative capacity). That contrast is
+precisely what a model must capture if it understands inner-ear epigenetics.
 
-### Kritisk designbegransning: AG2:s kokleaconditions ar alderslosa
-Det finns EN condition for koklear stodjecell (`UBERON:0002227_CL:0002490`). Den har ingen
-alderparameter. **AG2 kan darfor inte, via conditions, prediktera skillnaden mellan P1 och P21.**
-Och cell_conditioning - som kunde ha gett alder via RNA - ar sparrat for mus.
+### Critical Design Limitation: AG2's Cochlea Conditions Are Ageless
+There is ONE condition for cochlear supporting cell (`UBERON:0002227_CL:0002490`). It has no
+age parameter. **AG2 can therefore not, via conditions, predict the difference between P1 and P21.**
+And `cell_conditioning` — which could have provided age via RNA — is blocked for mouse.
 
-AP1a maste darfor byggas om igen: huvudaxeln blir **celltyp** (stodjecell vs harcell), dar bada
-conditions finns och bada matningarna finns (P1SC vs P1HC). Alder blir en beskrivande
-sekundarfraga: liknar modellens enda kokleaprediktion mer P1SC eller P21cSC?
+AP1a must therefore be redesigned again: the primary axis becomes **cell type** (supporting cell vs hair cell), where both
+conditions exist and both measurements exist (P1SC vs P1HC). Age becomes a descriptive
+secondary question: does the model's single cochlea prediction resemble P1SC or P21cSC more closely?
 
-## Forsta skarpa API-anropet lyckades (2026-11-22)
+## First Live API Call Succeeded (2026-11-22)
 
 `predict_interval(organism=MUS_MUSCULUS, condition="UBERON:0002227_CL:0002490",
-requested_outputs=[ATAC])` over 131 072 bp vid Atoh1 returnerar ATAC i **1 bp-upplosning**,
-tva spar (ENCODE paired/single-ended). Metadatan innehaller `imputation_mode:
-imputed_exploratory` - tillitsnivan foljer med varje prediktion och ska loggas i varje
-resultatfil, aldrig tappas bort pa vagen.
+requested_outputs=[ATAC])` over 131,072 bp at Atoh1 returns ATAC at **1 bp resolution**,
+two tracks (ENCODE paired/single-ended). The metadata contains `imputation_mode:
+imputed_exploratory` — the confidence tier accompanies every prediction and must be logged in every
+result file, never dropped along the way.
 
-Sista tekniska osakerheten ar darmed borta: AP1 ar korbar som planerad.
+The last technical uncertainty is thus cleared: AP1 is runnable as planned.
 
-## Facit nedladdat och QC-godkant (2026-11-22)
+## Ground Truth Downloaded and QC-Approved (2026-11-22)
 
-Atta narrowPeak-filer fran GSE150010, mm10, med sha256 i data/raw/GSE150010/MANIFEST.json.
-QC via scripts/inspect_peaks.py -> results/tables/qc_peaks.csv.
+Eight narrowPeak files from GSE150010, mm10, with sha256 in `data/raw/GSE150010/MANIFEST.json`.
+QC via `scripts/inspect_peaks.py` -> `results/tables/qc_peaks.csv`.
 
-Format och bygge korrekt: >99.9 % kanoniska kromosomer, chr-prefix, mm10-koordinater.
+Format and build correct: >99.9% canonical chromosomes, `chr` prefix, mm10 coordinates.
 
-**Kand biologi syns i radatan.** Djupnormaliserat antal toppar inom 1 Mb kring Atoh1:
+**Known biology is visible in the raw data.** Depth-normalized peak count within 1 Mb around Atoh1:
 
-| population | toppar/100k | tolkning |
+| population | peaks/100k | interpretation |
 |---|---|---|
-| P1SC | 48.1 | ung stodjecell, kromatinet oppet |
-| P1HC | 29.2 | harcell |
-| P21cSC | 22.9 | mogen koklear stodjecell - **halverat mot P1SC** |
-| P21uSC | 21.8 | mogen utrikular stodjecell |
+| P1SC | 48.1 | young supporting cell, chromatin open |
+| P1HC | 29.2 | hair cell |
+| P21cSC | 22.9 | mature cochlear supporting cell — **halved vs P1SC** |
+| P21uSC | 21.8 | mature utricular supporting cell |
 
-P1SC -> P21cSC ger 2.1x farre toppar. Enhancer decommissioning ar alltsa matbar i facit,
-vilket ar en forutsattning for att AP1 ska kunna mata om modellen fangar den.
-P21cSC-replikaten ar nastan identiska (22.86 / 22.89); P1SC-replikaten spretar (35.4 / 60.8)
-och maste hanteras som replikat, inte slas ihop oreflekterat.
+P1SC -> P21cSC gives 2.1x fewer peaks. Enhancer decommissioning is thus measurable in the ground truth,
+which is a prerequisite for AP1 to measure whether the model captures it.
+The P21cSC replicates are nearly identical (22.86 / 22.89); the P1SC replicates diverge (35.4 / 60.8)
+and must be handled as replicates, not pooled unthinkingly.
 
-### Metodbeslut tvingat av datan: kvantitativ signal, inte peak-calls
+### Methodological Decision Forced by the Data: Quantitative Signal, Not Peak Calls
 
-Raa antal toppar var missvisande. Obearbetat sag P21uSC ut att ha dubbelt sa mycket oppet
-kromatin som P21cSC (36 mot 18.5 toppar) - vilket snyggt hade bekraftat att utrikeln behaller
-regenerationsformaga. **Efter djupnormalisering forsvinner hela skillnaden** (kvot 0.95).
-Den "upptackten" var ett artefakt av att P21uSC-biblioteken har 2.1x fler toppar totalt.
+Raw peak counts were misleading. Unprocessed, P21uSC appeared to have twice as much open
+chromatin as P21cSC (36 vs 18.5 peaks) — which would have neatly confirmed that the utricle retains
+regenerative capacity. **After depth normalization the entire difference disappears** (ratio 0.95).
+That "discovery" was an artifact of the P21uSC libraries having 2.1x more peaks overall.
 
-Foljd for AP1: jamforelser ska goras pa **kvantitativ signalstyrka over fasta regioner**,
-aldrig pa narvaro/franvaro av peak-calls, eftersom peak-calls beror pa sekvensdjup och
-caller-installningar. Detta andrar inte nagon trosjkel i analysplanen - Test 1 och 2 var redan
-definierade som korrelationer over regioner, inte som peak-overlapp.
+Consequence for AP1: comparisons must be made on **quantitative signal strength over fixed regions**,
+never on presence/absence of peak calls, since peak calls depend on sequencing depth and
+caller settings. This does not change any threshold in the analysis plan — Tests 1 and 2 were already
+defined as correlations over regions, not as peak overlaps.
 
-## Primarkallor lasta 2026-11-22 (kvall) - tre rattelser
+## Primary Sources Read 2026-11-22 (Evening) — Three Corrections
 
-### 1. imputation_mode ar nu officiellt definierat
+### 1. `imputation_mode` Is Now Officially Defined
 
-Kalla: <https://www.alphagenomedocs.com/user_guides/imputation.html>, last i webblasare.
+Source: <https://www.alphagenomedocs.com/user_guides/imputation.html>, read in browser.
 
 - `observed`: "This exact channel was experimentally measured in this condition and used for
   training."
@@ -202,99 +202,99 @@ Kalla: <https://www.alphagenomedocs.com/user_guides/imputation.html>, last i web
   reliably constrain this readout. **Performance in this regime is not benchmarked and can be
   poor or systematically misleading.**"
 
-Dokumentationens egna exempelfilter ar
-`tidy.query('imputation_mode in ["observed", "imputed_supported"]')` - alltsa **DeepMinds
-rekommenderade praxis utesluter exploratory-spar**. Det finns ocksa `output.filter_to_observed()`.
+The documentation's own example filter is
+`tidy.query('imputation_mode in ["observed", "imputed_supported"]')` — i.e., **DeepMind's
+recommended practice excludes exploratory tracks**. There is also `output.filter_to_observed()`.
 
-**Varfor koklea-ATAC ar exploratory.** Regeltabellen sager att ATAC/DNASE/SC_ATAC blir
-`imputed_supported` nar conditionen har uppmatt *accessibility och/eller genuttryck*. Vara tre
-kokleaconditions har varken - det enda `observed`-sparet ar CAGE, som star i listan "always
-exploratory when unmeasured" och inte stodjer accessibility-imputering.
+**Why cochlea ATAC is exploratory.** The rule table states that ATAC/DNASE/SC_ATAC becomes
+`imputed_supported` when the condition has measured *accessibility and/or gene expression*. Our three
+cochlea conditions have neither — the only `observed` track is CAGE, which is on the list "always
+exploratory when unmeasured" and does not support accessibility imputation.
 
-**Foljd for AP1-resultatet.** Vart NO-GO ar inte en overraskning - det ar precis vad
-dokumentationen forutsager. Det andrar bidragets karaktar: fran "modellen presterade daligt"
-till "vi har kvantifierat vad 'can be poor or systematically misleading' betyder i en konkret
-vavnad". ro = 0.19, oskiljbart fran en naiv baslinje. Det ar ett battre och arligare bidrag.
+**Consequence for the AP1 result.** Our NO-GO is not a surprise — it is exactly what the
+documentation predicts. It changes the character of the contribution: from "the model performed poorly"
+to "we have quantified what 'can be poor or systematically misleading' means in a concrete
+tissue". rho = 0.19, indistinguishable from a naive baseline. That is a better and more honest contribution.
 
-### 2. RATTELSE: klass 1/2-enhancers ar definierade i ZEBRAFISK, inte mus
+### 2. CORRECTION: Class 1/2 Enhancers Are Defined in ZEBRAFISH, Not Mouse
 
-Kalla: PNAS 2024, "Long-range Atoh1 enhancers maintain competency for hair cell regeneration in
-the inner ear", hamtad via NCBI E-utilities (PMC11665905).
+Source: PNAS 2024, "Long-range Atoh1 enhancers maintain competency for hair cell regeneration in
+the inner ear", fetched via NCBI E-utilities (PMC11665905).
 
-Var analysplan och underlagsrapporten beskrev "klass 2-enhancers vid Atoh1" som en
-mus-foreteelse som stangs mellan P1 och P14/P21. Bada delarna ar fel:
+Our analysis plan and the background report described "Class 2 enhancers at Atoh1" as a
+mouse phenomenon that closes between P1 and P14/P21. Both parts are wrong:
 
-- Klasserna ar definierade vid **zebrafiskens atoh1a**: Class 1 = eh1-4 (harcellsspecifika,
-  innehaller ATOH1-motiv, autoregulatoriska); Class 2 = eh5, eh7-9 (stodjecellsspecifika,
-  **saknar** ATOH1-motiv).
-- I mus sager artikeln att Atoh1 Class 2-enhancers ar "still open" i **P1 SCs** och "closed" i
-  **P6 SCs**. Stangningen sker alltsa mellan P1 och P6 - inte P1 till P21.
+- The classes are defined at **zebrafish `atoh1a`**: Class 1 = eh1–4 (hair-cell-specific,
+  contain ATOH1 motifs, autoregulatory); Class 2 = eh5, eh7–9 (supporting-cell-specific,
+  **lack** ATOH1 motifs).
+- In mouse, the paper states that Atoh1 Class 2 enhancers are "still open" in **P1 SCs** and "closed" in
+  **P6 SCs**. Closure thus occurs between P1 and P6 — not P1 to P21.
 
-Artikelns huvudtext innehaller **inga genomkoordinater**. De ligger i Dataset S1-S6 (xlsx).
+The paper's main text contains **no genomic coordinates**. They are in Dataset S1–S6 (xlsx).
 
-### 3. Ett battre regionset finns - Dataset S4
+### 3. A Better Region Set Exists — Dataset S4
 
-Artikeln identifierade **6 208 "Class 2-like" ATAC-toppar i mus**, kopplade till 1 143 tidiga
-harcellsgener, inom +/-200 kb fran TSS, i P1-stodjeceller. Motsvarande 5 834 i zebrafisk.
+The paper identified **6,208 "Class 2-like" ATAC peaks in mouse**, linked to 1,143 early
+hair-cell genes, within +/-200 kb of the TSS, in P1 supporting cells. Correspondingly 5,834 in zebrafish.
 
-Det ar ett vida battre regionset B an vara +/-500 kb-fonster runt fyra gener: definierat i
-primarlitteraturen, oberoende av vara data, och direkt kopplat till hypotesen.
+That is a far better region set B than our +/-500 kb windows around four genes: defined in the
+primary literature, independent of our data, and directly tied to the hypothesis.
 
-**Blockerare:** PMC:s botskydd stoppar nedladdning av xlsx-filerna via skript. De maste hamtas
-manuellt i webblasare fran artikelsidan (pnas.2418098121.sd04.xlsx med flera) och laggas i
-data/raw/pnas2024/ med checksumma.
+**Blocker:** PMC's bot protection blocks downloading the xlsx files via script. They must be fetched
+manually in a browser from the article page (`pnas.2418098121.sd04.xlsx` and others) and placed in
+`data/raw/pnas2024/` with checksums.
 
-### Vad detta INTE andrar
+### What This Does NOT Change
 
-Test 1 jamforde stodjecell mot harcell vid P1 - den axeln beror inte av klassnomenklaturen
-eller av nar stangningen sker. Resultatet star. Det som andras ar hur regionmangd B ska
-definieras i nasta version, och att formuleringar om "klass 2" i vara dokument maste beskriva
-zebrafisk korrekt.
+Test 1 compared supporting cell versus hair cell at P1 — that axis does not depend on class nomenclature
+or on when closure occurs. The result stands. What changes is how region set B should be
+defined in the next version, and that wording about "Class 2" in our documents must describe
+zebrafish accurately.
 
-## PNAS-bilagorna inlasta - exakta enhancerkoordinater (2026-11-22)
+## PNAS Supplements Ingested — Exact Enhancer Coordinates (2026-11-22)
 
-Bilagorna hamtades manuellt och ligger i data/raw/pnas2024/ (gitignorerat; forlagsfiler
-ska inte versioneras). Inlasning: scripts/ingest_pnas.py -> data/enhancers.json.
+The supplements were fetched manually and reside in `data/raw/pnas2024/` (gitignored; publisher files
+should not be versioned). Ingestion: `scripts/ingest_pnas.py` -> `data/enhancers.json`.
 
-**Genombygge belagt, inte antaget.** SI Appendix: "Mouse data obtained from GEO: GSE150010".
-GEO-metadatan for GSE150010 anger `Genome_build: mm10`. Det ar samma dataset som redan ligger
-i data/raw/GSE150010/ och samma bygge som AlphaGenome anvander. Kedjan ar sluten.
+**Genome build verified, not assumed.** SI Appendix: "Mouse data obtained from GEO: GSE150010".
+The GEO metadata for GSE150010 specifies `Genome_build: mm10`. It is the same dataset already in
+`data/raw/GSE150010/` and the same build AlphaGenome uses. The chain is closed.
 
-### Mus-enhancers vid Atoh1 (mm10), avstand fran genens 3-prim-ande
+### Mouse Enhancers at Atoh1 (mm10), Distance from the Gene's 3' End
 
-| enhancer | koordinat | langd | avstand | klass |
+| enhancer | coordinate | length | distance | class |
 |---|---|---|---|---|
 | Eh1 | chr6:64,733,919-64,735,537 | 1618 | 2.7 kb | 1 |
 | Eh2 | chr6:64,798,886-64,800,138 | 1252 | 67.6 kb | 1 |
 | Eh3 | chr6:64,822,805-64,823,797 | 992 | 91.6 kb | 1 |
-| Eh4 (3 delar) | chr6:64,863,183-64,865,864 | 2681 | 131.9-134.0 kb | 1 |
+| Eh4 (3 parts) | chr6:64,863,183-64,865,864 | 2681 | 131.9-134.0 kb | 1 |
 | **Eh5** | **chr6:64,910,151-64,911,247** | 1096 | **178.9 kb** | **2** |
 | Eh6 | chr6:64,914,597-64,915,007 | 410 | 183.4 kb | - |
 | **Eh7** | **chr6:64,917,064-64,917,690** | 626 | **185.8 kb** | **2** |
 
-### FYND: Test 1:s Atoh1-fonster missade atta av nio enhancers
+### FINDING: Test 1's Atoh1 Window Missed Eight of Nine Enhancers
 
-Analysplanen sager att regionmangd B ar "+/-500 kb runt Atoh1". Koden anvander
-`WINDOW = 131_072` (AG2:s SEQUENCE_LENGTH_100KB), alltsa **+/-65.5 kb**. Fonstret blev
-chr6:64,664,649-64,795,721.
+The analysis plan states that region set B is "+/-500 kb around Atoh1". The code uses
+`WINDOW = 131_072` (AG2's `SEQUENCE_LENGTH_100KB`), i.e., **+/-65.5 kb**. The window became
+`chr6:64,664,649-64,795,721`.
 
-Av nio mus-enhancers lag **endast Eh1** inne. Bada klass 2-enhancerna - de som hela
-projektets hypotes handlar om - lag 113 respektive 120 kb utanfor.
+Of nine mouse enhancers, **only Eh1** lay inside. Both Class 2 enhancers — the ones the entire
+project's hypothesis is about — lay 113 and 120 kb outside, respectively.
 
-Detta ar en avvikelse mellan plan och implementation, inte ett matfel: planen skrev 500 kb,
-koden korde 65.5 kb, och ingen jamforde. Test 1:s slutsats star kvar (celltypsaxeln, poolad
-over tolv fonster, dar huvudsignalen inte slog den naiva baslinjen), men pastaendet att
-regionmangd B tackte de relevanta enhancerna var fel.
+This is a discrepancy between plan and implementation, not a measurement error: the plan wrote 500 kb,
+the code ran 65.5 kb, and nobody compared. Test 1's conclusion still stands (cell-type axis, pooled
+over twelve windows, where the main signal did not beat the naive baseline), but the claim that
+region set B covered the relevant enhancers was false.
 
-**Atgard:** `SEQUENCE_LENGTH_500KB` (524 288 bp, +/-262 kb) tacker samtliga nio. En omkorning
-med det fonstret ar nasta konkreta steg, och da pa verkliga enhancerkoordinater i stallet for
-generiska genfonster.
+**Action:** `SEQUENCE_LENGTH_500KB` (524,288 bp, +/-262 kb) covers all nine. A rerun
+with that window is the next concrete step, and then on actual enhancer coordinates instead of
+generic gene windows.
 
-### Dataset S5: Class 2-toppar i mus ar SOX-drivna
+### Dataset S5: Mouse Class 2 Peaks Are SOX-Driven
 
-HOMER-anrikning av kanda motiv i mus Class 2-toppar, topp 5:
+HOMER enrichment of known motifs in mouse Class 2 peaks, top 5:
 
-| motiv | konsensus | p |
+| motif | consensus | p |
 |---|---|---|
 | Sox3 (HMG) | CCWTTGTY | 1e-631 |
 | Sox10 (HMG) | CCWTTGTYYB | 1e-581 |
@@ -302,1972 +302,1968 @@ HOMER-anrikning av kanda motiv i mus Class 2-toppar, topp 5:
 | Sox21 (HMG) | BCCWTTGTBYKV | 1e-499 |
 | Sox15 (HMG) | RAACAATGGN | 1e-492 |
 
-Hela topplistan ar SOX-familjen. Det ar oberoende stod for OtoSwitch-designens PA-sida:
-enhancern ska kannas igen av stodjecellens egna SOX-faktorer. Vi har redan SOX2-matrisen
-(JASPAR MA0143.5) i data/motifs/.
+The entire top list is the SOX family. That is independent support for the ON side of the OtoSwitch design:
+the enhancer should be recognized by the supporting cell's own SOX factors. We already have the SOX2 matrix
+(JASPAR MA0143.5) in `data/motifs/`.
 
-## ALLVARLIGT FEL I KOORDINATERNA, upptackt 2026-11-22 kvall
+## SERIOUS ERROR IN COORDINATES, Discovered 2026-11-22 Evening
 
-Vid forberedelsen av den externa valideringen kravdes strand (TSS beror pa den). Den
-kontrollen avslojade att `scripts/fetch_regions.py` litade pa UCSC:s **luddiga soktraff**
-i stallet for att bekrafta genidentiteten. Tre av tio koordinater var fel:
+While preparing the external validation, strand was required (TSS depends on it). That
+check revealed that `scripts/fetch_regions.py` trusted UCSC's **fuzzy search hit**
+instead of confirming gene identity. Three of ten coordinates were wrong:
 
-| gen | vi hade | korrekt | fel |
+| gene | we had | correct | error |
 |---|---|---|---|
-| **Gfi1 (mm10)** | **chr2:28,609,450** | **chr5:107,716,654** | **fel kromosom - det var Gfi1b** |
-| Sox2 (mm10) | chr3:34,560,381 (117 kb) | chr3:34,649,994 (2,5 kb) | det var Sox2ot, 89.6 kb fel |
-| GFI1 (hg38) | chr9:132,945,531 | chr1:92,473,042 | fel kromosom |
-| POU4F3 (hg38) | chr5:146,203,605 (138 kb) | chr5:146,338,838 (2,9 kb) | 135 kb fel |
+| **Gfi1 (mm10)** | **chr2:28,609,450** | **chr5:107,716,654** | **wrong chromosome — it was Gfi1b** |
+| Sox2 (mm10) | chr3:34,560,381 (117 kb) | chr3:34,649,994 (2.5 kb) | it was Sox2ot, 89.6 kb off |
+| GFI1 (hg38) | chr9:132,945,531 | chr1:92,473,042 | wrong chromosome |
+| POU4F3 (hg38) | chr5:146,203,605 (138 kb) | chr5:146,338,838 (2.9 kb) | 135 kb off |
 
-Dessutom: `Myo7a` ar minus-strandad. Utan strand hade dess TSS hamnat 58 kb fel.
+In addition: `Myo7a` is minus-stranded. Without strand, its TSS would have landed 58 kb off.
 
-### Varfor det inte upptacktes tidigare
+### Why It Was Not Caught Earlier
 
-Jag flaggade Sox2 och POU4F3 redan 2026-11-22 formiddag, eftersom deras **langd** sag
-orimlig ut. Men Gfi1b ar 12,5 kb - fullt rimlig storlek for Gfi1. **Storlekskontrollen
-kunde inte upptacka fel gen pa fel kromosom.** Det kravdes en oberoende kontroll av
-genidentiteten, och den gjordes forst nu.
+I flagged Sox2 and POU4F3 already on the morning of 2026-11-22 because their **length** looked
+implausible. But Gfi1b is 12.5 kb — a completely reasonable size for Gfi1. **The size check
+could not detect the wrong gene on the wrong chromosome.** An independent check of
+gene identity was required, and it was only done now.
 
-### Rackvidd
+### Scope
 
-`Gfi1`-fonstret ingick i regionmangd B i Test 1 och Test 4, som ett av tolv fonster:
+The `Gfi1` window was included in region set B in Test 1 and Test 4, as one of twelve windows:
 
-| korning | fonster | rho |
+| run | window | rho |
 |---|---|---|
 | Test 1 (131 kb) | chr2:28,550,180-28,681,252 | +0.119 |
 | Test 1 (524 kb) | chr2:28,353,572-28,877,860 | +0.192 |
 
-Det var alltsa inte ett slumpfonster utan **Gfi1b-lokuset** - en paralog som uttrycks i
-blodceller, inte i innerorat.
+So it was not a random window but the **Gfi1b locus** — a paralog expressed in
+blood cells, not in the inner ear.
 
-**Slutsatserna star.** Test 1 gav NO-GO pa en poolad signal over tolv fonster; att ett av dem
-var fel gen andrar inte utfallet, och per-fonster-varden lag nara medianen. Test 4 delade in
-bins efter ENCODE-cCRE, inte efter gen. Plan B anvande aldrig regions.json for traning eller
-utvardering, och jamforelsen anvande bara Atoh1 och Pou4f3 - bada korrekta.
+**The conclusions stand.** Test 1 gave NO-GO on a pooled signal across twelve windows; that one of them
+was the wrong gene does not change the outcome, and the per-window values lay near the median. Test 4 partitioned
+bins by ENCODE cCRE, not by gene. Plan B never used `regions.json` for training or
+evaluation, and the head-to-head comparison used only Atoh1 and Pou4f3 — both correct.
 
-Men **pastaendet att regionmangd B bestod av fyra inneroregener var falskt**. Den bestod av
-tre, plus ett blodcellslokus.
+However, **the claim that region set B consisted of four inner-ear genes was false**. It consisted of
+three, plus a blood-cell locus.
 
-### Atgard
+### Action
 
-`fetch_regions.py` bekraftar nu varje traff mot `ncbiRefSeqCurated` med exakt matchning pa
-`name2`, och lagrar strand och TSS. Soktraffen sparas som `search_hit_was` sa att avvikelser
-syns. Regionerna ar omhamtade.
+`fetch_regions.py` now confirms every hit against `ncbiRefSeqCurated` with exact matching on
+`name2`, and stores strand and TSS. The search hit is saved as `search_hit_was` so discrepancies
+are visible. The regions have been re-fetched.
 
-**Lardom:** rimlighetskontroll pa storlek racker inte for att verifiera identitet. En
-koordinat ar verifierad forst nar genens namn bekraftats i en annotationsdatabas - inte nar
-den "ser rimlig ut".
+**Lesson:** a sanity check on size is not sufficient to verify identity. A
+coordinate is verified only once the gene's name has been confirmed in an annotation database — not when
+it "looks reasonable".
 
 ---
 
-## 2026-11-23: Data hamtad fran det parallella Flotoswitch-projektet
+## 2026-11-23: Data Fetched from the Parallel Flotoswitch Project
 
-Ett systerprojekt (`~/Skrivbord/Flotoswitch`, `github.com/hencyber/Flotoswitch`) hade redan
-laddat ned primardata som detta projekt saknar. Mappen och repot ar skrivskyddade for oss och
-har inte andrats.
+A sister project (`~/Skrivbord/Flotoswitch`, `github.com/hencyber/Flotoswitch`) had already
+downloaded primary data that this project lacked. That folder and repo are read-only to us and
+have not been modified.
 
-### Vad som hamtades
+### What Was Fetched
 
-| katalog | innehall | filer |
+| directory | contents | files |
 |---|---|---|
 | `data/raw/GSE150010_histones` | H3K4me1, H3K27ac, H3K27me3, H3K4me3, ATOH1 CUT&RUN; P1HC, P1SC, **P6SC**, P21cSC, P21uSC, E17HC | 22 |
-| `data/raw/GSE150010_permissive` | P1SC 48 h permissiv/icke-permissiv ATAC och H3K27ac CUT&RUN | 6 |
-| `data/raw/ENCODE_brain_mm10` | ENCODE P0 mushjarna ATAC (`ENCSR310MLB`) och H3K27ac (`ENCSR094TTT`), IDR- och replikerade toppar | 4 |
+| `data/raw/GSE150010_permissive` | P1SC 48 h permissive/non-permissive ATAC and H3K27ac CUT&RUN | 6 |
+| `data/raw/ENCODE_brain_mm10` | ENCODE P0 mouse brain ATAC (`ENCSR310MLB`) and H3K27ac (`ENCSR094TTT`), IDR and replicated peaks | 4 |
 
-Allt ar mm10, samma bygge som vi redan anvander (regel 7). Varje fil bar `MANIFEST.json` med
-GSM/ENCFF-accession, kall-URL, md5, sha256, bygge och toppantal.
+All are mm10, the same build we already use (Rule 7). Every file carries `MANIFEST.json` with
+GSM/ENCFF accession, source URL, md5, sha256, build, and peak count.
 
-### Verifiering
+### Verification
 
-Samtliga 32 sha256-summor rakmades om oberoende i detta repo mot manifestens varden: 32 OK,
-0 fel. Filnamnen kommer fran GEO:s egna suppl-filnamn, sa stadie-etiketterna (`P1SC`, `P6SC`,
-...) ar forfattarnas, inte patsatta i efterhand. Datan ar gitignorerad (regel 10).
+All 32 sha256 checksums were recomputed independently in this repo against the manifest values: 32 OK,
+0 errors. The filenames come from GEO's own supplementary filenames, so the stage labels (`P1SC`, `P6SC`,
+...) are the authors', not applied after the fact. The data are gitignored (Rule 10).
 
-`ENST00001118702` ("TBX2-208") sag ut som ett paphittat Ensembl-ID. Det kontrollerades mot
-Ensembl REST och **ar aktat**: protein_coding, GRCh38, chr17, `ENSG00000121068`. Misstanken
-var fel, och det ar skalet att kontrollera i stallet for att pasta.
+`ENST00001118702` ("TBX2-208") looked like a fabricated Ensembl ID. It was checked against
+Ensembl REST and **is genuine**: `protein_coding`, GRCh38, chr17, `ENSG00000121068`. The suspicion
+was wrong, and that is the reason to verify rather than assert.
 
-### Vad som medvetet INTE hamtades
+### What Was Deliberately NOT Fetched
 
-- **Resultat, matt och slutsatser.** I Flotoswitch ligger forregistreringarna och resultaten i
-  *samma* commit (`d004f64`, hela repot har tre commits). Regel 4 vilar pa att git-tidsstampeln
-  visar att troskeln sattes fore berakningen. Den bevisningen finns inte dar, vilket inte
-  betyder att nagon troskel flyttades - bara att det inte gar att visa att den inte gjordes.
-  Varje siffra vi vill anvanda rakmas om har, under egen forregistrering.
-- **Tranade `SmallCNN v2/v3`-vikter.** 12 kanaler och annan arkitektur an var modell; inte
-  jamforbara med vara matt utan omtraning.
-- **AP3-artefakter** (MPRA-bibliotek, AAV-plasmider, Pareto-kandidater). Regel 1: stage-gaten
-  for AP3 ar inte oppnad.
-- **Human scRNA** (`GSE207817`, `GSE244056`, `GSE213796`, 301 MB). Tillhor AP2 och lamnas
-  kvar tills AP1 ar avklarad. Sokvagen ar kand nar gaten oppnas.
+- **Results, metrics, and conclusions.** In Flotoswitch the preregistrations and results sit in
+  the *same* commit (`d004f64`, the entire repo has three commits). Rule 4 rests on the git timestamp
+  showing that the threshold was set before computation. That evidence does not exist there, which does not
+  mean any threshold was moved — only that it cannot be shown that it was not.
+  Every number we want to use is recomputed here, under our own preregistration.
+- **Trained `SmallCNN v2/v3` weights.** 12 channels and a different architecture from our model; not
+  comparable with our metrics without retraining.
+- **AP3 artifacts** (MPRA libraries, AAV plasmids, Pareto candidates). Rule 1: the stage-gate
+  for AP3 is not open.
+- **Human scRNA** (`GSE207817`, `GSE244056`, `GSE213796`, 301 MB). Belongs to AP2 and is left
+  aside until AP1 is completed. The path is known when the gate opens.
 
-### Varfor detta spelar roll for mognadsaxeln
+### Why This Matters for the Maturation Axis
 
-P1 -> P21 har varit outvarderat eftersom vi bara hade ATAC. Nu finns H3K4me1 for **P1SC, P6SC,
-P21cSC och P21uSC** - och litteraturen sager att klass 2 stangs mellan P1 och **P6**, inte P1
-och P21. P6-ledet ar det som gor axeln matbar.
+P1 -> P21 had been unevaluated because we only had ATAC. Now H3K4me1 exists for **P1SC, P6SC,
+P21cSC, and P21uSC** — and the literature states that Class 2 closes between P1 and **P6**, not P1
+and P21. The P6 timepoint is what makes the axis measurable.
 
-En forsta orienterande matning (signalviktad tackning vid vara mm10-koordinater, normaliserad
-mot filens medianpeak) pekar i vantad riktning:
+An initial exploratory measurement (signal-weighted coverage at our mm10 coordinates, normalized
+to the file's median peak) points in the expected direction:
 
-| stadium | klass 1 (n=6) | klass 2 (Eh5, Eh7) | kvot k2/k1 |
+| stage | Class 1 (n=6) | Class 2 (Eh5, Eh7) | ratio k2/k1 |
 |---|---|---|---|
-| P1SC | 2,625 | 3,257 | 1,241 |
-| P6SC | 1,192 | 1,370 | 1,150 |
-| P21cSC | 0,801 | 0,506 | 0,631 |
-| P21uSC | 1,406 | 1,082 | 0,770 |
+| P1SC | 2.625 | 3.257 | 1.241 |
+| P6SC | 1.192 | 1.370 | 1.150 |
+| P21cSC | 0.801 | 0.506 | 0.631 |
+| P21uSC | 1.406 | 1.082 | 0.770 |
 
-Eh7 enskilt: 3,53 (P1SC) -> 0,62 (P6SC) -> 0,30 (P21cSC).
+Eh7 individually: 3.53 (P1SC) -> 0.62 (P6SC) -> 0.30 (P21cSC).
 
-**Detta ar inte ett resultat.** Det ar en forhandsblick som visar att datan racker for att
-stalla fragan. Tva invandningar ar redan synliga: klass 1 sjunker ocksa (en global nedgang,
-darfor ar kvoten det intressanta maattet, inte nivan), och spridningen mellan replikat ar stor
-- P6SC-replikaten ger 0,454 mot 2,286 for klass 2, en femfaldig skillnad pa n=2 utan IDR.
-Siffrorna ovan far darfor inte citeras, och ingen troskel har satts utifran dem. Mognadsaxeln
-forregistreras separat, med nollfordelning och de kontrollarmar regel 2 kraver.
+**This is not a result.** It is a preliminary look showing that the data are sufficient to
+ask the question. Two objections are already visible: Class 1 also drops (a global decline,
+so the ratio is the interesting metric, not the level), and spread between replicates is large
+— the P6SC replicates give 0.454 vs 2.286 for Class 2, a fivefold difference at n=2 without IDR.
+The numbers above may therefore not be cited, and no threshold has been set from them. The maturation axis
+will be preregistered separately, with a null distribution and the control arms required by Rule 2.
 
 ---
 
-## 2026-11-23: Granskning av Flotoswitch — vad som holl, vad som inte gar att visa
+## 2026-11-23: Audit of Flotoswitch — What Held, What Cannot Be Shown
 
-Genomgang av systerprojektet `~/Skrivbord/Flotoswitch` (14 500 rader kod, 741 rader docs, 3
-commits, allt daterat 2026-11-23). Mappen och repot ar skrivskyddade for oss och ar oforandrade.
-Notering: arbetstradet dar hade 30 ocommittade andringar innan vi borjade - lasning kan inte ha
-orsakat dem, men osparat arbete finns.
+Review of the sister project `~/Skrivbord/Flotoswitch` (14,500 lines of code, 741 lines of docs, 3
+commits, all dated 2026-11-23). That folder and repo are read-only to us and remain unchanged.
+Note: the working tree there had 30 uncommitted changes before we started — reading could not have
+caused them, but unsaved work exists.
 
-### Det som holl, verifierat sjalvstandigt
+### What Held, Independently Verified
 
-**1. ATOH1 CUT&RUN skiljer klass 1 fran klass 2 i mus.** Detta ar granskningens viktigaste fynd.
-Egen matning pa `GSM4519392/93_E17HC_ATOH1_CutnRun`, hogsta overlappande `signalValue` per
-element, bada replikaten:
+**1. ATOH1 CUT&RUN separates Class 1 from Class 2 in mouse.** This is the audit's most important finding.
+Independent measurement on `GSM4519392/93_E17HC_ATOH1_CutnRun`, highest overlapping `signalValue` per
+element, both replicates:
 
-| element | klass | rep 1 | rep 2 |
+| element | class | rep 1 | rep 2 |
 |---|---|---|---|
-| Eh1 | 1 | 35,7 | 50,6 |
-| Eh2 | 1 | 25,2 | 42,0 |
-| Eh3 | 1 | 57,6 | 77,3 |
-| Eh4 (3 delar) | 1 | **0,0** | **0,0** |
-| Eh5 | 2 | 0,0 | 0,0 |
-| Eh6 | - | 0,0 | 0,0 |
-| Eh7 | 2 | 0,0 | 0,0 |
+| Eh1 | 1 | 35.7 | 50.6 |
+| Eh2 | 1 | 25.2 | 42.0 |
+| Eh3 | 1 | 57.6 | 77.3 |
+| Eh4 (3 parts) | 1 | **0.0** | **0.0** |
+| Eh5 | 2 | 0.0 | 0.0 |
+| Eh6 | - | 0.0 | 0.0 |
+| Eh7 | 2 | 0.0 | 0.0 |
 
-Hittills har klass 1/2-etiketten i `data/enhancers.json` varit **overford fran zebrafisk** - det
-star uttryckligen i filens `_provenance`. Nu finns fysiskt uppmatt ATOH1-bindning i mus som
-stodjer uppdelningen: klass 1 Eh1-Eh3 ar ATOH1-bundna, klass 2 Eh5/Eh7 ar det inte.
+Until now the Class 1/2 label in `data/enhancers.json` had been **transferred from zebrafish** — that
+is stated explicitly in the file's `_provenance`. Now there is physically measured ATOH1 binding in mouse
+supporting the split: Class 1 Eh1–Eh3 are ATOH1-bound, Class 2 Eh5/Eh7 are not.
 
-**Och en rattelse:** `Eh4` ar markt klass 1 hos oss men binder inte ATOH1 alls. Klass 1 ar
-alltsa inte en homogen grupp i mus, och tre av vara sex klass 1-element ar Eh4-delar. Varje
-analys som anvander "klass 1" som kontrastgrupp hade varit halvt sammansatt av element som inte
-hor dit. Flotoswitch rapporterar hogre absoluttal (55,9 / 47,6 / 127,3) an vi far, formodligen
-annan aggregering an max - men nollorna ar exakta i bada matningarna och monstret ar identiskt.
+**And a correction:** `Eh4` is labeled Class 1 in our file but does not bind ATOH1 at all. Class 1 is
+therefore not a homogeneous group in mouse, and three of our six Class 1 elements are Eh4 segments. Any
+analysis using "Class 1" as a contrast group would have been half composed of elements that do not
+belong there. Flotoswitch reports higher absolute numbers (55.9 / 47.6 / 127.3) than we obtain, presumably
+a different aggregation than max — but the zeros are exact in both measurements and the pattern is identical.
 
-**2. Normaliseringsfallan.** Flotoswitch varnar att per-fonster-normalisering blaser upp Eh5 i
-tysta P21cSC-fonster, och har en separat `measure_genome_normalized_signal()` for det. Vi provade
-bada satten pa samma data:
+**2. The normalization trap.** Flotoswitch warns that per-window normalization inflates Eh5 in
+silent P21cSC windows, and has a separate `measure_genome_normalized_signal()` for it. We tested
+both approaches on the same data:
 
-| element | per fonster, log2(P1SC/P21cSC) | genomnormaliserat |
+| element | per-window, log2(P1SC/P21cSC) | genome-normalized |
 |---|---|---|
-| Eh5 | **-1,00** (stiger 2x) | **+1,93** (faller 3,8x) |
-| Eh7 | +0,15 | +3,03 |
+| Eh5 | **-1.00** (rises 2x) | **+1.93** (drops 3.8x) |
+| Eh7 | +0.15 | +3.03 |
 
-**Motsatt tecken pa projektets centrala pastaende.** Orsaken: hela Atoh1-lokuset tystas 6,8x fran
-P1SC till P21cSC (fonstermedel 0,234 -> 0,090 -> 0,034), och per-fonster-normalisering dividerar
-bort precis det.
+**Opposite sign on the project's central claim.** The cause: the entire Atoh1 locus is silenced 6.8x from
+P1SC to P21cSC (window mean 0.234 -> 0.090 -> 0.034), and per-window normalization divides
+away exactly that.
 
-Vart `measured.py::population_signal` normaliserar per fonster. Det ar **ratt for celltypsaxeln**
-- P1SC och P1HC delar lokusets nivaa, sa fonstermedlet ar ren djupskillnad - och **fel for
-mognadsaxeln**. Funktionen andras inte, eftersom redan rapporterade celltypsresultat vilar pa
-den; mognadsaxeln far en egen vag. Se `docs/mognadsaxel_prereg.md` avsnitt 3.
+Our `measured.py::population_signal` normalizes per window. That is **right for the cell-type axis**
+— P1SC and P1HC share the locus level, so the window mean is pure depth difference — and **wrong for
+the maturation axis**. The function is not modified, since already-reported cell-type results rest on
+it; the maturation axis gets its own path. See `docs/mognadsaxel_prereg.md` Section 3.
 
-Siffrorna i foregaende anteckning (orienterande H3K4me1-tackning) anvande en tredje variant,
-skalning mot filens medianpeak. De ar darmed inte jamforbara med nagon av raderna ovan och far
-inte citeras.
+The numbers in the previous entry (exploratory H3K4me1 coverage) used a third variant,
+scaling by the file's median peak. They are therefore not comparable with either row above and must
+not be cited.
 
-**3. Replikatkonkordans i H3K4me1-facit**, egen matning, chr6+chr18, 1 kb-bins, bins kallade i
-bada replikaten: P1SC 0,629 · P1HC 0,658 · P6SC 0,560 · P21cSC 0,563 · **P21uSC 0,407**.
-Detta ar reproducerbarhetstaket och det ar det som satter troskeln i forregistreringen, inte en
-gissning. P21uSC ar svagast i hela materialet.
+**3. Replicate concordance in H3K4me1 ground truth**, independent measurement, chr6+chr18, 1 kb bins, bins called in
+both replicates: P1SC 0.629 · P1HC 0.658 · P6SC 0.560 · P21cSC 0.563 · **P21uSC 0.407**.
+This is the reproducibility ceiling and is what sets the threshold in the preregistration, not a
+guess. P21uSC is the weakest in the entire material.
 
-**4. `ENST00001118702` ("TBX2-208")** - kontrollerad mot Ensembl REST, akta (se foregaende
-anteckning).
+**4. `ENST00001118702` ("TBX2-208")** — verified against Ensembl REST, genuine (see previous
+entry).
 
-### Det som inte gar att visa, och darfor inte hamtas
+### What Cannot Be Shown, and Is Therefore Not Fetched
 
-**Forregistreringarna och resultaten ligger i samma commit** (`d004f64`; repot har tre commits,
-alla samma dag). Regel 4 vilar helt pa att git-tidsstampeln visar att troskeln sattes fore
-berakningen. Den bevisningen finns inte. Det betyder inte att nagon troskel flyttades - bara att
-det inte gar att visa att den inte gjordes, och en siffra utan den bevisningen ar inte starkare
-an ett efterhandsnarrativ.
+**The preregistrations and results sit in the same commit** (`d004f64`; the repo has three commits,
+all on the same day). Rule 4 rests entirely on the git timestamp showing that the threshold was set before
+computation. That evidence does not exist. That does not mean any threshold was moved — only that
+it cannot be shown that it was not, and a number without that evidence is no stronger
+than a post-hoc narrative.
 
-Darfor hamtas inga matt, inga slutsatser och inga trosklar. Konkret galler det aven de
-pastaenden som ser mest anvandbara ut: `SmallCNN v2/v3`-resultaten, Test E1/E2/E3-siffrorna,
-`Lfng RE1-RE3`-koordinaterna (PNAS 2025, artikeln har vi inte - koordinater vi inte kan spara
-till primarkalla anvands inte), Dataset S4D:s 82,5 % (ska lasas ur vart eget `sd04.xlsx` innan
-den citeras), samt samtliga PMID-, FDA- och ClinicalTrials-uppgifter, varav flera ligger efter
-var kunskapsgrans och ingen ar kontrollerad har.
+Therefore no metrics, no conclusions, and no thresholds are fetched. Specifically, this also applies to the
+claims that look most useful: the `SmallCNN v2/v3` results, the Test E1/E2/E3 figures,
+the `Lfng RE1-RE3` coordinates (PNAS 2025, we do not have the paper — coordinates we cannot trace
+to a primary source are not used), Dataset S4D's 82.5% (must be read from our own `sd04.xlsx` before
+being cited), and all PMID, FDA, and ClinicalTrials claims, several of which lie beyond
+our knowledge cutoff and none of which have been verified here.
 
-Inte heller: tranade `SmallCNN v2/v3`-vikter (12 kanaler, annan arkitektur - inte jamforbara med
-vara matt), AP3-artefakter (MPRA-bibliotek, AAV-plasmider; regel 1, stage-gaten ar inte oppnad),
-eller human scRNA (AP2).
+Nor: trained `SmallCNN v2/v3` weights (12 channels, different architecture — not comparable with
+our metrics), AP3 artifacts (MPRA libraries, AAV plasmids; Rule 1, the stage-gate is not open),
+or human scRNA (AP2).
 
-### Noterat utan att hamtas
+### Noted Without Being Fetched
 
-Tva av Flotoswitchs egna utfall ar varda att komma ihag for att de pekar mot vara begransningar,
-inte mot vara styrkor: deras Test C1/C2 ger `FAIL` for att `SmallCNN` inte slar AG2 pa AUROC
-over oselegerade rutor vid Atoh1/Pou4f3 (vi matte aldrig oselegerade rutor), och deras Test A1
-ger `FAIL` pa replikatkonkordans i ATAC-facit. Bada ror svagheter vi redan listat i
-`sjalvgranskning.md`. De ar namnda hos oss som andrahandsuppgift, inte som resultat.
+Two of Flotoswitch's own outcomes are worth remembering because they point toward our limitations,
+not our strengths: their Test C1/C2 gives `FAIL` because `SmallCNN` does not beat AG2 on AUROC
+over unselected windows at Atoh1/Pou4f3 (we never measured unselected windows), and their Test A1
+gives `FAIL` on replicate concordance in the ATAC ground truth. Both touch weaknesses we already listed in
+`sjalvgranskning.md`. They are mentioned here as secondhand reports, not as results.
 
 ---
 
-## 2026-11-23: Dataset S4D:s 82,5 % verifierad ur primarkallan
+## 2026-11-23: Dataset S4D's 82.5% Verified from the Primary Source
 
-Systerprojektet citerade "82,5 % (5 124 / 6 208) av klass 2-lika toppar tappar tillganglighet
-mellan P1 och P6". Siffran lastes nu ur var egen kopia av artikeln
-(`data/raw/pnas2024/pnas.202418098.pdf`, huvudtexten):
+The sister project cited "82.5% (5,124 / 6,208) of Class 2-like peaks lose accessibility
+between P1 and P6". The number has now been read from our own copy of the paper
+(`data/raw/pnas2024/pnas.202418098.pdf`, main text):
 
 > "revealed 6,208 Class 2-like peaks associated with 1,143 early HC [genes] ... 82.5 % of
 > Class 2-like peaks (5,124) lost accessibility in SCs (log2FC < -0.5) from P1 to P6"
 
-**Akta, och korrekt citerad.** Tva preciseringar: matningen galler **ATAC-tillganglighet**, inte
-H3K4me1, och artikelns text sager 1 143 gener medan `sd04.xlsx` ark "Dataset S4D" har 1 142
-datarader. Var egen H3K4me1-matning ger 64,3 % over 2 593 toppar pa chr6/chr18 - samma riktning,
-lagre magnitud, annat marke.
+**Genuine, and accurately cited.** Two clarifications: the measurement is for **ATAC accessibility**, not
+H3K4me1, and the paper's text says 1,143 genes whereas `sd04.xlsx` sheet "Dataset S4D" has 1,142
+data rows. Our own H3K4me1 measurement gives 64.3% across 2,593 peaks on chr6/chr18 — same direction,
+lower magnitude, different mark.
 
-Aven hamtat: `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (sha256 i MANIFEST.json) for TSS till
-S4D-generna och for TSS-avstand i den matchade bakgrunden. Enskilda API-anrop per gen gar inte
-for 1 142 gener; tabellen ar samma kalla och samma spar som `fetch_regions.py` anvander.
+Also fetched: `data/raw/ucsc_mm10/ncbiRefSeqCurated.txt.gz` (sha256 in `MANIFEST.json`) for TSSs of
+the S4D genes and for TSS distances in the matched background. Individual per-gene API calls are not feasible
+for 1,142 genes; the table is the same source and same track used by `fetch_regions.py`.
 
 ---
 
-## 2026-11-23: GSE150010 har ingen P6 SC ATAC - en lucka i den publicerade dokumentationen
+## 2026-11-23: GSE150010 Has No P6 SC ATAC — A Gap in the Published Documentation
 
-PNAS 2024 anger i metoderna (SI Appendix, "Differentially accessible peaks near HC genes") att
-klass 2-lika toppar bestamdes med DiffBind pa "previously published HC and SC chromatin
-accessibility data(15)", och Fig. 6:s legend sager "Class 2 peaks are selectively accessible in
-P1 SCs versus P1 HCs and **P6 SCs**". Ref 15/39 ar GSE150010.
+PNAS 2024 states in the methods (SI Appendix, "Differentially accessible peaks near HC genes") that
+Class 2-like peaks were determined with DiffBind on "previously published HC and SC chromatin
+accessibility data(15)", and the Fig. 6 legend states "Class 2 peaks are selectively accessible in
+P1 SCs versus P1 HCs and **P6 SCs**". Ref 15/39 is GSE150010.
 
-**Vi gick igenom samtliga prover i GSE150010:** 81 stycken via GEO `targ=gsm`, och dess tre
-delserier GSE150000 (48), GSE150001 (7), GSE150002 (26) - 48+7+26 = 81, alltsa komplett tackning.
-P6SC finns **enbart** som `H3K4me1_CutnRun` och `H3K4me3_CutnRun`. **Ingen P6 SC ATAC-seq
-existerar i studien.**
+**We inspected every sample in GSE150010:** 81 samples via GEO `targ=gsm`, and its three
+subseries GSE150000 (48), GSE150001 (7), GSE150002 (26) — 48+7+26 = 81, i.e., complete coverage.
+P6SC exists **only** as `H3K4me1_CutnRun` and `H3K4me3_CutnRun`. **No P6 SC ATAC-seq
+exists in the study.**
 
-Antingen anvande forfattarna H3K4me1 vid P6 som tillganglighetsmatt utan att skriva det, eller
-data som aldrig deponerades. Det gar inte att avgora harifran, och det gar inte att losa med
-berakning: aven SRA saknar lasningarna, eftersom provet inte finns.
+Either the authors used H3K4me1 at P6 as an accessibility proxy without stating so, or
+data that were never deposited. It cannot be determined from here, and it cannot be solved
+computationally: SRA also lacks the reads, because the sample does not exist.
 
-Dessutom: GEO deponerade **bara `.narrowPeak`** for samtliga prover (inga BAM, inga bigWig), sa
-DiffBind gar inte att kora om. Ett forsok att emulera med `signalValue`-kvoter gav 22 000-28 000
-toppar nastan oberoende av troskel, mot artikelns 6 208 - orsaken ar att en topp som inte ar
-*anropad* i P1HC far vardet 0 i stallet for sin faktiska tackning. **Toppanrop kan inte emulera
-lasningsbaserad differentialanalys.**
+Furthermore: GEO deposited **only `.narrowPeak`** for all samples (no BAM, no bigWig), so
+DiffBind cannot be re-run. An attempt to emulate it with `signalValue` ratios yielded 22,000–28,000
+peaks almost independent of threshold, versus the paper's 6,208 — the cause is that a peak not
+*called* in P1HC gets the value 0 instead of its actual coverage. **Peak calls cannot emulate
+read-based differential analysis.**
 
-Lokalt finns varken bowtie2, bwa, hisat2, macs2, samtools, bedtools eller sra-toolkit.
+Locally we have none of `bowtie2`, `bwa`, `hisat2`, `macs2`, `samtools`, `bedtools`, or `sra-toolkit`.
 
-**Konsekvens for projektet:** artikelns 82,5 %-matning kan inte reproduceras av nagon utifran det
-publika materialet. Var mognadsmatning gors pa H3K4me1, det enda marke som finns vid P6, och far
-darfor inte jamforas med 82,5 % som om de matte samma sak. Se
+**Consequence for the project:** the paper's 82.5% measurement cannot be reproduced by anyone from the
+public material. Our maturation measurement is performed on H3K4me1, the only mark available at P6, and must
+therefore not be compared against 82.5% as if they measured the same thing. See
 `docs/klass2_genomtackande_resultat.md`.
 
-### Rattelse till del 1
+### Correction to Part 1
 
-Del 1 beskrev klass 1 som "harcellsenhancers som aldrig var SC-aktiva". Det galler
-ATOH1-**bindning** (Eh1-Eh3 binder, Eh5/Eh7 inte alls), men **inte tillganglighet**: i P1-ATAC ar
-Eh1 och Eh3 oppna i bade SC (11-23) och HC (7-14). Artikelns Fig. 6-legend bekraftar detta -
-klass 1 definieras av att stanga vid P6, inte av HC-selektivitet. Felet andrar inte del 1:s
-utfall, eftersom klass 1 inte anvandes som kontrastgrupp dar, men resonemanget var fel.
-
----
-
-## 2026-11-23: GSE224563 loser accessibility-axeln; H3K27ac efter P1 finns inte
-
-Systematisk GEO-sokning efter den data syntesen konstaterade saknas. Se
-`docs/externa_data_mognadsaxeln.md` for full inventering och verifierade filstorlekar.
-
-**Fyndet:** GSE224563 (Nguyen et al., *PNAS* 2023, PMID 37549271, mm10) har sorterade
-stodjeceller vid **P1, P8 och P21** med CUTAC H3K4me2 (tillganglighet), H3K4me1, H3K27me3 och
-WGBS - tva replikat per ruta, allt som **bigWig**. Plus scMultiome ATAC vid P1, P8, **P70
-wildtype och P70 dovad**.
-
-Tre hinder faller samtidigt: (1) tillganglighet vid mogna aldrar i sorterade stodjeceller, som
-GSE150010 saknar helt; (2) H3K4me1 vid samma tre aldrar fran **annat labb och annat protokoll**,
-alltsa en oberoende replikering av vart negativa resultat med riktningen forutsagd i forvag;
-(3) bigWig i stallet for toppanrop, vilket loser pseudocount-problemet som gjorde
-DiffBind-emuleringen omojlig. `pyBigWig 0.3.30` finns redan i `.venv`.
-
-**H3K27ac efter P1 finns inte.** Samtliga mus-serier i GEO med H3K27ac och koklea genomgangna pa
-provniva: sorterad stodjecell med H3K27ac finns enbart vid P1. Det enda vuxna H3K27ac ar hel
-koklea i ett replikat (GSE303887), dar hårceller, stodjeceller, *stria vascularis* och neuron
-blandas. Tvastegshypotesen i syntesens avsnitt 5 gar darfor inte att prova direkt - men CUTAC
-mater tillganglighet, det andra ledet i samma hypotes.
-
-**Notering om artikeln:** Nguyen et al. skriver sjalva att forlusten av transdifferentieringsformaga
-tidigare kopplats *"in part"* till H3K4me1-dekommissionering, och lagger fram DNA-metylering som
-det som ersatter H3K27me3-repression. Faltet har alltsa sjalvt flyttat sig bort fran H3K4me1 som
-hela forklaringen. Vart negativa resultat ligger i linje med den rorelsen.
-
-### Metodnotering: 403 ar inte "filen saknas"
-
-NCBI:s FTP-spegel svarade `403` pa slumpmassigt olika filer vid varje forsok. Forst sag det ut som
-att flera prover saknade filer. Vid omkorning flyttade felen sig - ren hastighetsbegransning - och
-GEO:s egen nedladdningssida (`/geo/download/?acc=GSM...`) bekraftade samtliga 14 filer. Samma sorts
-falska negativ som regel 12 finns for, och katalogslistning via FTP fungerade inte heller som
-kontroll. **Anvand GEO:s nedladdningssida, inte FTP-HEAD, for att avgora om en fil finns.**
+Part 1 described Class 1 as "hair-cell enhancers that were never SC-active". That applies to
+ATOH1 **binding** (Eh1–Eh3 bind, Eh5/Eh7 not at all), but **not accessibility**: in P1 ATAC,
+Eh1 and Eh3 are open in both SC (11–23) and HC (7–14). The paper's Fig. 6 legend confirms this —
+Class 1 is defined by closing at P6, not by HC selectivity. The error does not change Part 1's
+outcome, since Class 1 was not used as a contrast group there, but the reasoning was wrong.
 
 ---
 
-## 2026-11-24: H3K4me1-resultatet replikerade INTE i GSE224563
+## 2026-11-23: GSE224563 Solves the Accessibility Axis; H3K27ac After P1 Does Not Exist
 
-Forregistrering `a982bb0` med **riktningen forutsagd i forvag**. Utfall: P1 (positiv kontroll)
-PASS, R1/R2/R3 FAIL. Se `docs/replikering_h3k4me1_resultat.md`.
+Systematic GEO search for the data the synthesis concluded were missing. See
+`docs/externa_data_mognadsaxeln.md` for the full inventory and verified file sizes.
 
-Vid det forregistrerade primarmattet P8 ar skillnaden **-0,041** mot originalets **-0,262** -
-tecknet stammer, storleken ar en sjattedel, och p = 0,011 nar inte gransen 0,01.
+**The finding:** GSE224563 (Nguyen et al., *PNAS* 2023, PMID 37549271, mm10) has sorted
+supporting cells at **P1, P8, and P21** with CUTAC H3K4me2 (accessibility), H3K4me1, H3K27me3, and
+WGBS — two replicates per cell, all as **bigWig**. Plus scMultiome ATAC at P1, P8, **P70
+wildtype, and P70 deafened**.
 
-**Den positiva kontrollen passerar**, och det ar det som gor utfallet skarpt. Klass 2-lika
-toppar, definierade ur GSE150010:s ATAC, ar H3K4me1-anrikade i P1SC mot P1HC i GSE224563 med
-median +0,669. De tva labben sorterar jamforbara celler och SC-selektivitet overfors mellan
-marken. Det ar inte ett tekniskt misslyckande - det ar mognadsaxeln som inte replikerar.
+Three obstacles fall at once: (1) accessibility at mature ages in sorted supporting cells, which
+GSE150010 lacks completely; (2) H3K4me1 at the same three ages from a **different lab and different protocol**,
+i.e., an independent replication of our negative result with the direction predicted in advance;
+(3) bigWig instead of peak calls, which solves the pseudocount problem that made
+DiffBind emulation impossible. `pyBigWig 0.3.30` is already in `.venv`.
 
-**Atgard, enligt forregistreringen:** klass 2-mangden far inte anvandas som om den forutsade
-dekommissionering. Vad som ar provat och haller ar dess celltypsselektivitet (P1 i bada dataset,
-plus SOX2-anrikning 35,3 % mot 26,3 %). Vad som inte haller ar kopplingen till mognad. Mangden
-ar darmed anvandbar som en SC-selektiv, SOX-anrikad regionmangd - inget mer. scATAC-sparet ska
-inte koras med den som mognadsprediktor.
+**H3K27ac after P1 does not exist.** All mouse series in GEO with H3K27ac and cochlea inspected at
+sample level: sorted supporting cells with H3K27ac exist only at P1. The only adult H3K27ac is whole
+cochlea in a single replicate (GSE303887), where hair cells, supporting cells, *stria vascularis*, and neurons
+are mixed. The two-step hypothesis in Section 5 of the synthesis can therefore not be tested directly — but CUTAC
+measures accessibility, the other leg of the same hypothesis.
 
-### En rad jag inte lyfte fram
+**Note on the paper:** Nguyen et al. themselves write that the loss of transdifferentiation capacity
+was previously linked *"in part"* to H3K4me1 decommissioning, and put forward DNA methylation as
+what replaces H3K27me3 repression. The field has thus itself moved away from H3K4me1 as the
+entire explanation. Our negative result is in line with that shift.
 
-Vid P21 ar skillnaden -0,291 (p = 0,001), nastan exakt originalets -0,262. Det ar INTE en
-replikering: P8 var forregistrerat som primarmatt, och aldersmonstret ar omvant mellan
-dataseten (GSE150010 stark vid P6 och borta vid P21c; GSE224563 borta vid P8 och stark vid P21).
-Med fyra aldersjamforelser over tva dataset ar en slumpmassig likhet i storlek inget fynd.
-Noterat har sa att det inte kan plockas upp senare som om det vore ett.
+### Methodological Note: 403 Does Not Mean "File Missing"
 
----
-
-## 2026-11-24: multiome-grinden faller - fragmentfilerna hamtas inte
-
-De fyra multiome-h5 (199 MB) hamtades fore fragmentfilerna (5 GB) som en avsiktlig grind. 4/4
-sha256 OK. Grinden faller. Se `docs/externa_data_mognadsaxeln.md` avsnitt 8.
-
-**Orsak:** multiome-proven ar hel koklea, inte sorterad sensorisk epitel. Vid P8 ar **51,9 % av
-cellerna Mpz+** (Schwannceller). Vid P70 finns **inga harceller alls** (Pou4f3 och Atoh1 i 0,0 %
-av cellerna), och hela provet ar 396 respektive 754 celler varav 41-48 % icke-sensorisk epitel.
-
-Mitt forsta kriterium (">= 3x anrikning mot ovriga celler") gav ratt svar av fel skal: vid P70wt
-annoterades alla sex kluster som stodjecell, vilket gor en kvot mot ovriga meningslos. Kontrollen
-mot absoluta markornivaer bekraftade nejet men bytte orsak - fran "ingen anrikning" till "fel
-vavnadssammansattning och for fa celler".
-
-**Rattelse:** jag skrev i gar att P70-dovad ar "OtoSwitch:s faktiska malcell ... och den finns
-matt". Det var for optimistiskt, skrivet efter provlistan och artikelns sammanfattning men fore
-matning i filerna. Datan finns men bar inte fragan.
-
-**Notering om Hes5:** fran 0,3 % vid P70 far INTE dras slutsatsen att Sox2+-cellerna inte ar
-stodjeceller. Hes5 ar ett Notch-mal i neonatala stodjeceller och sjunker med mognaden - precis den
-sortens markorfelslut som regel 13 och klustringen redan straffat oss for.
-
-**Avgransning:** forfattarna identifierade uppenbarligen stodjeceller i dessa prover. Att vi inte
-kan det sager i forsta hand nagot om var panel och vart cellantal.
+NCBI's FTP mirror returned `403` on randomly different files on each attempt. At first it looked as if
+several samples lacked files. On rerunning, the errors shifted — pure rate limiting — and
+GEO's own download page (`/geo/download/?acc=GSM...`) confirmed all 14 files. The same kind of
+false negative that Rule 12 exists for, and FTP directory listing did not work as a check either.
+**Use GEO's download page, not FTP HEAD, to determine whether a file exists.**
 
 ---
 
-## 2026-11-24: H3K27ac vid P1 bekraftar klass 1/2-uppdelningen - andra oberoende market
+## 2026-11-24: The H3K4me1 Result Did NOT Replicate in GSE224563
 
-Vid specificeringen av det saknade experimentet behovde jag ett forvantat utfall for
-celltypskontrollen, och citerade forst systerprojektets siffror. Enligt beslutet 2026-11-23 far
-deras matt inte anvandas, sa talen matees om ur primardata (GSE150010, genomnormaliserad H3K27ac,
-bada replikaten, vara mm10-koordinater):
+Preregistration `a982bb0` with **direction predicted in advance**. Outcome: P1 (positive control)
+PASS, R1/R2/R3 FAIL. See `docs/replikering_h3k4me1_resultat.md`.
 
-| element | klass | P1SC | P1HC | log2(SC/HC) |
+On the preregistered primary metric P8, the difference is **-0.041** vs the original's **-0.262** —
+the sign matches, the magnitude is one-sixth, and p = 0.011 misses the 0.01 cutoff.
+
+**The positive control passes**, and that is what makes the outcome sharp. Class 2-like
+peaks, defined from GSE150010 ATAC, are H3K4me1-enriched in P1SC versus P1HC in GSE224563 with
+median +0.669. The two labs sort comparable cells and SC selectivity transfers across
+marks. This is not a technical failure — it is the maturation axis that does not replicate.
+
+**Action, per the preregistration:** the Class 2 set may not be used as if it predicted
+decommissioning. What has been tested and holds is its cell-type selectivity (P1 in both datasets,
+plus SOX2 enrichment 35.3% vs 26.3%). What does not hold is the link to maturation. The set is
+therefore usable as an SC-selective, SOX-enriched region set — nothing more. The scATAC track must
+not be run with it as a maturation predictor.
+
+### One Line I Did Not Highlight
+
+At P21 the difference is -0.291 (p = 0.001), almost identical to the original's -0.262. That is NOT a
+replication: P8 was preregistered as the primary metric, and the age pattern is inverted between
+datasets (GSE150010 strong at P6 and gone at P21c; GSE224563 gone at P8 and strong at P21).
+With four age comparisons across two datasets, a chance resemblance in magnitude is not a finding.
+Noted here so that it cannot be picked up later as if it were one.
+
+---
+
+## 2026-11-24: Multiome Gate Fails — Fragment Files Will Not Be Fetched
+
+The four multiome h5 files (199 MB) were fetched before the fragment files (5 GB) as a deliberate gate. 4/4
+sha256 OK. The gate fails. See `docs/externa_data_mognadsaxeln.md` Section 8.
+
+**Cause:** the multiome samples are whole cochlea, not sorted sensory epithelium. At P8, **51.9% of
+cells are Mpz+** (Schwann cells). At P70 there are **no hair cells at all** (Pou4f3 and Atoh1 in 0.0%
+of cells), and the entire sample is 396 and 754 cells respectively, of which 41–48% are non-sensory epithelium.
+
+My first criterion (">= 3x enrichment vs other cells") gave the right answer for the wrong reason: at P70wt
+all six clusters were annotated as supporting cell, making a ratio against other cells meaningless. The check
+against absolute marker levels confirmed the no but changed the cause — from "no enrichment" to "wrong
+tissue composition and too few cells".
+
+**Correction:** I wrote yesterday that P70-deafened is "OtoSwitch's actual target cell ... and it exists
+measured". That was too optimistic, written from the sample list and the paper's abstract before
+measuring in the files. The data exist but cannot carry the question.
+
+**Note on Hes5:** from 0.3% at P70 one must NOT conclude that the Sox2+ cells are not
+supporting cells. Hes5 is a Notch target in neonatal supporting cells and declines with maturation — precisely the
+kind of marker fallacy that Rule 13 and the clustering have already punished us for.
+
+**Scope:** the authors clearly identified supporting cells in these samples. That we cannot
+do so says first and foremost something about our panel and our cell count.
+
+---
+
+## 2026-11-24: H3K27ac at P1 Confirms the Class 1/2 Split — Second Independent Mark
+
+When specifying the missing experiment I needed an expected outcome for the
+cell-type control, and first cited the sister project's numbers. Under the 2026-11-23 decision,
+their metrics may not be used, so the numbers were re-measured from primary data (GSE150010, genome-normalized H3K27ac,
+both replicates, our mm10 coordinates):
+
+| element | class | P1SC | P1HC | log2(SC/HC) |
 |---|---|---|---|---|
-| Eh5 | 2 | 1,541 | 0,122 | **+3,55** |
-| Eh7 | 2 | 1,331 | 0,066 | **+4,14** |
-| Eh1 | 1 | 0,308 | 5,383 | **-4,09** |
-| Eh3 | 1 | 0,000 | 4,565 | **-8,84** |
+| Eh5 | 2 | 1.541 | 0.122 | **+3.55** |
+| Eh7 | 2 | 1.331 | 0.066 | **+4.14** |
+| Eh1 | 1 | 0.308 | 5.383 | **-4.09** |
+| Eh3 | 1 | 0.000 | 4.565 | **-8.84** |
 
-**Klass 2 ar kraftigt SC-specifik i aktiv enhancer-markering, klass 1 kraftigt HC-specifik** -
-over 12 log2-enheters spann. Tillsammans med ATOH1 CUT&RUN (Eh1-Eh3 bundna, Eh5/Eh7 noll) ger
-**tva oberoende marken samma uppdelning**. Det ar projektets bast belagda biologiska fynd.
+**Class 2 is strongly SC-specific in active enhancer marking, Class 1 strongly HC-specific** —
+over 12 log2 units of span. Together with ATOH1 CUT&RUN (Eh1–Eh3 bound, Eh5/Eh7 zero),
+**two independent marks yield the same split**. This is the project's best-supported biological finding.
 
-**Och en notering om jamforbarhet:** Flotoswitch anger +5,69 / +6,02 for Eh5/Eh7 och -2,46 /
--6,41 for Eh1/Eh3. Tecken och monster stammer exakt; magnituderna skiljer ~2 log2-enheter
-genomgaende. Sannolikt en annan normalisering. Att tva matningar pa samma rader kan vara
-konsistenta i riktning men inte i niva ar ett konkret argument for att alltid ange
-normaliseringen explicit.
-
----
-
-## 2026-11-24: kriterierna K0-K4 som kod; tva buggar hittade av testerna
-
-`src/otoswitch/criteria.py` (rena funktioner), `tests/test_criteria.py` (32 tester mot
-for hand raknade svar), `scripts/run_experiment_criteria.py` (korning + utvarderingsbarhet).
-Se `docs/experiment_som_saknas.md` avsnitt 10.
-
-**K0 ar korbar i dag** och kord: median log2(P1SC/P1HC) = +0,4878 over 4 567 toppar, med
-Eh5 +3,46, Eh7 +3,95, Eh1 -4,01, Eh3 -8,84. Inom 0,2 log2-enheter fran den oberoende
-matningen samma dag - tva implementationer som mots inom den toleransen.
-
-### Bugg 1: permutationstestet degenererar pa bimodal data
-
-`permutation_p` pa tva skarpt separerade konstanta fordelningar gav **p = 0,47 trots en
-skillnad pa 5,0**. Orsak: slas de ihop hamnar medianen av varje slumpad halva vid gransen
-mellan modera och hoppar mellan dem. K1 och K2 anvander darfor bootstrap-CI. Varning i
-docstringen, och ett test laser fast degenerationen sa att den inte tystas bort.
-
-**Paverkar INTE tidigare resultat.** Kontrollerat: klass 2-analysens log2(P1SC/P6SC)-
-fordelning har 89,5 % unika varden, vanligaste vardet i 5,8 % av fallen, jamna kvantiler.
-Kontinuerlig, inte bimodal. De rapporterade p-vardena star.
-
-### Bugg 2: "NO-GO" for ett experiment som aldrig gjorts
-
-`verdict()` behandlade ett **saknat** kriterium som ett **fallet**, sa en korning med bara
-K0 rapporterade "NO-GO (K1 faller)". Det hade kunnat lasas som ett vetenskapligt utfall.
-
-Fixat med uttrycklig precedens: K0 faller -> EJ TOLKBART; K1 faller -> NO-GO; saknas nagot
-obligatoriskt -> EJ UTVARDERAT. De tva forsta galler aven nar senare kriterier inte kordes.
-Regressionstest tillagt.
-
-Buggen fanns bara i rapporteringen, inte i matningen. **Ett kriterium som inte kunnat koras
-ar inte ett negativt resultat** - och koden far inte kunna pasta nagot annat.
+**And a note on comparability:** Flotoswitch reports +5.69 / +6.02 for Eh5/Eh7 and -2.46 /
+-6.41 for Eh1/Eh3. Signs and pattern match exactly; magnitudes differ by ~2 log2 units
+throughout. Likely a different normalization. That two measurements on the same rows can be
+consistent in direction but not in level is a concrete argument for always stating the
+normalization explicitly.
 
 ---
 
-## 2026-11-24: kodgranskning gav sex fynd; ett forregistrerat utfall andrades
+## 2026-11-24: Criteria K0–K4 as Code; Two Bugs Caught by Tests
 
-Full redovisning: `docs/granskning_20261124.md`. Sex bekraftade fynd i `src/otoswitch/` och
-`scripts/`, alla atgardade, samtliga mognadsanalyser omraknade.
+`src/otoswitch/criteria.py` (pure functions), `tests/test_criteria.py` (32 tests against
+hand-calculated answers), `scripts/run_experiment_criteria.py` (execution + evaluability).
+See `docs/experiment_som_saknas.md` Section 10.
 
-**Replikeringens utfall gick fran EJ REPLIKERAT till DELVIS REPLIKERAT.** R1 kravde p < 0,01
-och lag pa 0,011 - strax over. Med rattad kod ligger den pa 0,0030. Troskarna i `a982bb0` ar
-oforandrade; tva buggar i implementationen ar rattade.
+**K0 is runnable today** and was run: median log2(P1SC/P1HC) = +0.4878 across 4,567 peaks, with
+Eh5 +3.46, Eh7 +3.95, Eh1 -4.01, Eh3 -8.84. Within 0.2 log2 units of the independent
+measurement the same day — two implementations agreeing within that tolerance.
 
-Slutsatsen blev mer precis, inte mer gynnsam: **riktningen replikerar (-0,048, samma tecken som
-originalets -0,248), storleken inte** (2,7x under R2-fonstret [0,131; 0,524]). R2 och R3 faller
-fortfarande.
+### Bug 1: The Permutation Test Degenerates on Bimodal Data
 
-Att vara tydlig om granserna: jag andrade kod, inte trosklar, och en av buggarna innebar att
-koden inte ens implementerade det villkor som stod i forregistreringen. Men utfallet rorde sig
-over en troskel, och det ska lasas med den vetskapen. Gammal kod: `9875559`. Ny: HEAD.
+`permutation_p` on two sharply separated constant distributions gave **p = 0.47 despite a
+difference of 5.0**. Cause: when pooled, the median of each random half lands on the boundary
+between modes and jumps between them. K1 and K2 therefore use bootstrap CIs. Warning added in
+the docstring, and a test pins the degeneration so it is not silently masked.
 
-### De tva som betydde nagot
+**Does NOT affect earlier results.** Checked: the Class 2 analysis's log2(P1SC/P6SC)
+distribution has 89.5% unique values, most common value in 5.8% of cases, smooth quantiles.
+Continuous, not bimodal. The reported p-values stand.
 
-**1. `maturity._profile` matte inte hela regionen.** `(end - start) // bin_size` ignorerade allt
-efter sista hela binen - i snitt 10,9 % av varje klass 2-lik topp, som mest 49,7 %. Eh5 (1096 bp)
-mattes som 1000 bp. Regioner smalare an bin_size gav dessutom tom profil och darmed NaN, vilket
-far kriterier att FAIL och ser ut som ett negativt vetenskapligt utfall i stallet for ett datafel.
+### Bug 2: "NO-GO" for an Experiment Never Performed
 
-**2. Reproducerbarhetsvillkoret var asymmetriskt.** "Anropad i bada P1SC-replikaten" var
-implementerat som "anropad i replikat 1 och overlappande nagot i replikat 2". Mangden berodde pa
-filordningen: 81 980 mot 92 441 reproducerbara toppar. Nu `consensus_reproducible()`, symmetrisk
-av konstruktion.
+`verdict()` treated a **missing** criterion as a **failed** one, so a run with only
+K0 reported "NO-GO (K1 fails)". That could have been read as a scientific outcome.
 
-### Ovriga
+Fixed with explicit precedence: K0 fails -> NOT INTERPRETABLE; K1 fails -> NO-GO; any mandatory
+criterion missing -> NOT EVALUATED. The first two apply even when later criteria were not run.
+Regression test added.
 
-NaN gav ogiltig JSON i rapporterna (nu `null`); runnern dubblerade profilkoden och gav darfor
-andra svar an modulen; multiome-grindens kvot blev NaN vid ett enda kluster och lastes tyst som
-ett nej.
-
-### Vad omraknade siffror gav
-
-Klass 2: 4 567 -> 4 378 toppar, M1 -0,262 -> -0,248, SOX2 35,3/26,3 % -> 37,6/28,9 %. **Alla
-slutsatser oforandrade** (NO-GO). Del 1 oforandrat. Regel 12-kontrollen oforandrad (Eh5 76,0:e
-och Eh7 90,0:e percentilen, bada under 95). Celltypsaxeln helt oberord - den gar genom
-`measured.py`, dar 524288/128 = 4096 gar jamnt upp.
-
-### Rattelse av min egen formulering fran i gar
-
-Jag beskrev avvikelsen mellan runnern och den fristaende matningen (Eh5 +3,455 mot +3,55) som
-"en binningsdetalj" och "en rimlig konsistenskontroll". Det var fel. Det var tva implementationer
-av samma sak, varav den ena buggig. Efter rattningen ger bada +3,551. **Tva olika svar pa samma
-fraga ar inte en konsistenskontroll - det ar ett fel som inte undersoktes.**
-
-Testsviten: 31 -> 85 tester.
+The bug was only in reporting, not in measurement. **A criterion that could not be run
+is not a negative result** — and the code must not be able to claim otherwise.
 
 ---
 
-## 2026-11-24: AGENTS.md ar en symlink till CLAUDE.md, inte en kopia
+## 2026-11-24: Code Review Yielded Six Findings; One Preregistered Outcome Changed
 
-En otrackad `AGENTS.md` dok upp i repot, byte-identisk med `CLAUDE.md` - sannolikt speglad av
-nagot verktyg. Tre alternativ, och valet handlar om vad som hander nar filerna glider ifran
-varandra.
+Full report: `docs/granskning_20261124.md`. Six confirmed findings in `src/otoswitch/` and
+`scripts/`, all fixed, all maturation analyses recomputed.
 
-| alternativ | risk |
+**The replication outcome moved from NOT REPLICATED to PARTIALLY REPLICATED.** R1 required p < 0.01
+and sat at 0.011 — just above. With the fixed code it sits at 0.0030. Thresholds in `a982bb0` are
+unchanged; two bugs in the implementation were fixed.
+
+The conclusion became more precise, not more favorable: **the direction replicates (-0.048, same sign as
+the original's -0.248), the magnitude does not** (2.7x below the R2 window [0.131, 0.524]). R2 and R3 still
+fail.
+
+To be clear about boundaries: I changed code, not thresholds, and one of the bugs meant that
+the code did not even implement the condition stated in the preregistration. Still, the outcome crossed
+a threshold, and it must be read with that knowledge. Old code: `9875559`. New: HEAD.
+
+### The Two That Mattered
+
+**1. `maturity._profile` did not measure the whole region.** `(end - start) // bin_size` ignored everything
+after the last full bin — on average 10.9% of each Class 2-like peak, up to 49.7%. Eh5 (1,096 bp)
+was measured as 1,000 bp. Regions narrower than `bin_size` also produced an empty profile and thus NaN, which
+makes criteria FAIL and looks like a negative scientific outcome instead of a data error.
+
+**2. The reproducibility condition was asymmetric.** "Called in both P1SC replicates" was
+implemented as "called in replicate 1 and overlapping anything in replicate 2". The set depended on
+file order: 81,980 vs 92,441 reproducible peaks. Now `consensus_reproducible()`, symmetric
+by construction.
+
+### Other Findings
+
+NaN produced invalid JSON in reports (now `null`); the runner duplicated the profile code and therefore gave
+different answers from the module; the multiome gate's ratio became NaN at a single cluster and was silently read as
+a no.
+
+### What Recomputed Numbers Showed
+
+Class 2: 4,567 -> 4,378 peaks, M1 -0.262 -> -0.248, SOX2 35.3/26.3% -> 37.6/28.9%. **All
+conclusions unchanged** (NO-GO). Part 1 unchanged. Rule 12 check unchanged (Eh5 76.0th
+and Eh7 90.0th percentile, both below 95). Cell-type axis completely unaffected — it goes through
+`measured.py`, where 524288/128 = 4096 divides evenly.
+
+### Correction of My Own Phrasing from Yesterday
+
+I described the discrepancy between the runner and the standalone measurement (Eh5 +3.455 vs +3.55) as
+"a binning detail" and "a reasonable consistency check". That was wrong. It was two implementations
+of the same thing, one of them buggy. After the fix, both give +3.551. **Two different answers to the same
+question are not a consistency check — they are a bug that was not investigated.**
+
+Test suite: 31 -> 85 tests.
+
+---
+
+## 2026-11-24: `AGENTS.md` Is a Symlink to `CLAUDE.md`, Not a Copy
+
+An untracked `AGENTS.md` appeared in the repo, byte-identical to `CLAUDE.md` — likely mirrored by
+some tool. Three options, and the choice is about what happens when the files drift apart.
+
+| option | risk |
 |---|---|
-| gitignorera | Filen blir oversionerad och kan sta kvar med gamla regler nar CLAUDE.md andras. Ett verktyg som laser AGENTS.md foljer da **inaktuella projektregler**, tyst. |
-| committa som kopia | Tva filer med samma innehall som maste halls i synk for hand. Glidning ar inte en risk utan en tidsfraga. |
-| **symlink** | Ingen glidning ar mojlig. Bada filnamnen fungerar, en enda sanningskalla. |
+| gitignore | The file becomes unversioned and can remain with old rules when `CLAUDE.md` changes. A tool reading `AGENTS.md` then follows **stale project rules**, silently. |
+| commit as copy | Two files with the same content that must be kept in sync by hand. Drift is not a risk but a matter of time. |
+| **symlink** | No drift is possible. Both filenames work, a single source of truth. |
 
-**Valt: symlink**, relativ, `AGENTS.md -> CLAUDE.md`. Git lagrar den som mode 120000.
+**Chosen: symlink**, relative, `AGENTS.md -> CLAUDE.md`. Git stores it as mode 120000.
 
-Skalet att det ar det *sakraste* och inte bara det snyggaste: projektets regler styr varje
-analys i repot. En andra kopia av dem som tystnar och blir gammal ar precis den sorts fel som ar
-svar att upptacka - ingen larmklocka ringer nar ett verktyg foljer fel regelfil. Skulle
-symlinken daremot inte fungera nagonstans (Windows-checkout, verktyg som inte foljer lankar)
-misslyckas den **synligt** i stallet for att tyst ge foraldrade regler. Hogt fel ar battre an
-tyst fel.
+Why it is the *safest* and not just the cleanest option: the project rules govern every
+analysis in the repo. A second copy of them that goes silent and stale is precisely the kind of failure that is
+hard to detect — no alarm rings when a tool follows the wrong rules file. If the symlink
+fails somewhere (Windows checkout, tools that do not follow links), on the other hand,
+it fails **visibly** instead of silently serving outdated rules. A loud failure is better than
+a silent failure.
 
-Kontrollerat fore bytet: ingen kod, inget CI-steg och ingen konfiguration laser nagon av
-filerna (grep over *.py, *.yml, *.toml), och CI kor pa ubuntu-latest dar symlinkar fungerar.
+Checked before switching: no code, no CI step, and no config reads either
+file (grep over `*.py`, `*.yml`, `*.toml`), and CI runs on `ubuntu-latest` where symlinks work.
 
 ---
 
-## 2026-11-24: toppanropen forklarar bara 16 % av magnitudfallet - gissningen var mestadels fel
+## 2026-11-24: Peak Calling Explains Only 16% of the Magnitude Drop — The Guess Was Mostly Wrong
 
-Forregistrering `5ef6bdf`, resultat `docs/representationstest_resultat.md`.
+Preregistration `5ef6bdf`, result `docs/representationstest_resultat.md`.
 
-Projektet har sagt att replikeringens magnitudfall (-0,248 mot -0,048) "troligast" var en
-artefakt av GSE150010:s toppanrop. Det var en gissning. Nu matt, helt inom GSE224563 sa att
-labb, protokoll och aldrar ar konstanta och bara representationen varierar:
+The project had stated that the replication's magnitude drop (-0.248 vs -0.048) was "most likely" an
+artifact of GSE150010's peak calling. That was a guess. Now measured, entirely within GSE224563 so that
+lab, protocol, and ages are constant and only the representation varies:
 
-| arm | skillnad |
+| arm | difference |
 |---|---|
-| A kontinuerlig bigWig-tackning | **-0,0481** |
-| B samma data, troskladd sa att genomandelen matchar GSE150010:s toppteckning | **-0,0796** |
-| GSE150010 (narrowPeak) som referens | -0,248 |
+| A continuous bigWig coverage | **-0.0481** |
+| B same data, thresholded so genomic fraction matches GSE150010 peak coverage | **-0.0796** |
+| GSE150010 (narrowPeak) as reference | -0.248 |
 
-Trosklingen forstorar 1,65x. For att na -0,248 hade den behovt forstora 5,2x. **Representationen
-star for 16 % av gapet; resten ligger i labb, protokoll eller P6 mot P8.** Utfall:
-DELFORKLARING (P1 och R1 PASS, R2 FAIL).
+Thresholding amplifies by 1.65x. To reach -0.248 it would have needed to amplify by 5.2x. **Representation
+accounts for 16% of the gap; the rest lies in lab, protocol, or P6 versus P8.** Outcome:
+PARTIAL EXPLANATION (P1 and R1 PASS, R2 FAIL).
 
-**Arm A gav -0,0481 - exakt replikeringens varde.** Samma data genom en annan kodvag, samma svar
-till fyra decimaler. Det var testets referenspunkt och det som gjorde resultatet avgorbart.
+**Arm A gave -0.0481 — the exact replication value.** Same data through a different code path, same answer
+to four decimal places. That was the test's reference point and what made the result decidable.
 
-### Varfor referenspunkten var avgorande
+### Why the Reference Point Was Decisive
 
-Fyra konfigurationer gav fyra svar: arm A spann fran **+0,091 till -0,098**, arm B fran +0,011
-till -0,271, och andelen av gapet fran -51 % till 115 %. Vid n i hundratal ar en medianskillnad
-pa 0,05 inte skattbar - CI:erna overlappade genomgaende.
+Four configurations gave four answers: arm A ranged from **+0.091 to -0.098**, arm B from +0.011
+to -0.271, and the fraction of the gap from -51% to 115%. At n in the hundreds, a median difference
+of 0.05 is not estimable — CIs overlapped throughout.
 
-Bara den fulla genomtackande korningen reproducerade arm A:s referensvarde. **Utan ett
-forspecificerat tal att traffa hade vilken som helst av de fyra kunnat valjas och motiveras i
-efterhand.** Det ar det konkreta skalet att en analys ska ha en inbyggd kontroll mot ett kant
-varde, inte bara forregistrerade trosklar.
+Only the full genome-wide run reproduced arm A's reference value. **Without a
+prespecified number to hit, any one of the four could have been chosen and rationalized after
+the fact.** That is the concrete reason an analysis should have a built-in check against a known
+value, not just preregistered thresholds.
 
-### En avvikelse jag gjorde och tog tillbaka
+### One Deviation I Made and Reverted
 
-Tva av korningarna begransades till chr6+chr18 - infort under felsokning for att matcha var
-trosklarna kalibrerats, men det stod INTE i forregistreringen och kapade n fran 4 378 till 463.
-Rattat genom att kalibrera trosklarna genomtackande i stallet; malfraktionerna (4,79 % / 4,06 %)
-ar de lasta.
+Two of the runs were restricted to chr6+chr18 — introduced during debugging to match where
+thresholds had been calibrated, but that was NOT in the preregistration and cut n from 4,378 to 463.
+Fixed by calibrating thresholds genome-wide instead; the target fractions (4.79% / 4.06%)
+are the locked ones.
 
 ---
 
-## 2026-11-24: Flotoswitch v0.5.0 - kodflodet gar OtoSwitch -> Flotoswitch
+## 2026-11-24: Flotoswitch v0.5.0 — Code Flow Runs OtoSwitch -> Flotoswitch
 
-Full granskning: `docs/granskning_flotoswitch_v050.md`. Mappen och repot oforandrade; enbart
-lasningar.
+Full review: `docs/granskning_flotoswitch_v050.md`. Folder and repo unchanged; read-only
+inspection.
 
-**Fyndet som andrar allt annat:** Flotoswitch v0.5.0:s `src/otoswitch/criteria.py` innehaller
-identifierare jag myntade i DETTA projekt i dag - `K0_celltypskontroll`, `K1_tappar_h3k27ac`,
-`K2_specifik_mot_bakgrund`, `failure_scenario` (7 forekomster i bada), `consensus_reproducible`,
-samma `REQUIRED`-tupel, plus var NaN-rattning och var kalibermatchning. Var fil skapades **10:08**
-(`07e0f10`), deras **18:02** (`9ad6b8c`) - atta timmar senare. Deras README anger att de laser
+**The finding that changes everything else:** Flotoswitch v0.5.0's `src/otoswitch/criteria.py` contains
+identifiers I coined in THIS project today — `K0_celltypskontroll`, `K1_tappar_h3k27ac`,
+`K2_specifik_mot_bakgrund`, `failure_scenario` (7 occurrences in both), `consensus_reproducible`,
+the same `REQUIRED` tuple, plus our NaN fix and our caliper matching. Our file was created at **10:08**
+(`07e0f10`), theirs at **18:02** (`9ad6b8c`) — eight hours later. Their README states that they read
 `../OtoSwitch`.
 
-Att samma person kopierar sitt eget arbete mellan sina egna repon ar legitimt. Den epistemiska
-konsekvensen ar inte forhandlingsbar: **Flotoswitchs fas 5 kan inte vara oberoende bekraftelse av
-nagot i OtoSwitch.** Deras analyser anvander vara kriterier och vara trosklar.
+That the same person copies their own work between their own repos is legitimate. The epistemic
+consequence is non-negotiable: **Flotoswitch's Phase 5 cannot serve as independent confirmation of
+anything in OtoSwitch.** Their analyses use our criteria and our thresholds.
 
-**Och jag var nara att rakna den som det.** Under granskningen beskrev jag forst deras fas 5-FAIL
-pa metylering som "oberoende konvergens" med vara H3K4me1-resultat. Det var fel - det ar var egen
-metod pa ett annat marke. Precis den cirkularitet regel 2 finns for.
+**And I came close to counting it as such.** During the review I initially described their Phase 5 FAIL
+on methylation as "independent convergence" with our H3K4me1 results. That was wrong — it is our own
+method on a different mark. Precisely the circularity Rule 2 exists to prevent.
 
-### Vad som ar vart att ta: pekaren till metyleringsaxeln
+### What Is Worth Taking: The Pointer to the Methylation Axis
 
-Verifierat mot GEO, inte mot deras pastaende. GSE224563 har, som bigWig i mm10:
+Verified against GEO, not against their claim. GSE224563 has, as bigWig in mm10:
 
-- **WGBS** vid P1_HC, P1_SC, **P6_SC**, P21_SC och **P6_SC_DAPT** (10 filer)
-- **H3K27me3** CUT&Tag vid P1_HC, P1_SC, P8_SC, P21_SC (8 filer)
+- **WGBS** at P1_HC, P1_SC, **P6_SC**, P21_SC, and **P6_SC_DAPT** (10 files)
+- **H3K27me3** CUT&Tag at P1_HC, P1_SC, P8_SC, P21_SC (8 files)
 
-**DNA-metylering finns vid P6** - exakt den alder litteraturen pekar pa, och det marke Nguyen et
-al. utpekar som mekanismen. Plus en Notch-inhiberad perturbation.
+**DNA methylation exists at P6** — the exact age the literature points to, and the mark Nguyen et
+al. identify as the mechanism. Plus a Notch-inhibited perturbation.
 
-### Rattelse av ett faktafel i var egen syntes
+### Correction of a Factual Error in Our Own Synthesis
 
-`mognadsaxel_syntes.md` sa "mognadsaxeln kan alltsa bara matas i H3K4me1". Det ar fel. Det som
-inte finns vid P6 ar **tillganglighet och acetylering**; metylering och H3K27me3 finns.
+`mognadsaxel_syntes.md` stated "the maturation axis can therefore only be measured in H3K4me1". That is wrong. What
+does not exist at P6 is **accessibility and acetylation**; methylation and H3K27me3 do exist.
 
-Varre: **var egen inventering motsager pastaendet.** `externa_data_mognadsaxeln.md` har raden
-`| WGBS (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |`. Vi noterade att datan fanns och skrev sedan en
-slutsats som bortsag fran det. Eget fel, men det var genomgangen av deras fas 5 som avslojade det.
+Worse: **our own inventory contradicts the claim.** `externa_data_mognadsaxeln.md` has the row
+`| WGBS (metylering) | ✓✓ | – (P6 ✓✓) | ✓✓ |`. We noted that the data existed and then wrote a
+conclusion that ignored it. Our own error, though it was inspecting their Phase 5 that exposed it.
 
-### Metodlardom
+### Methodological Lesson
 
-**Kodateranvandning mellan egna projekt gor dem beroende, och beroendet ar osynligt i
-resultatfilerna.** Ingen av deras JSON-rapporter anger att kriterierna kommer harifran. Hade jag
-inte kant igen mina egna identifierarnamn hade jag raknat deras fas 5 som oberoende.
+**Code reuse across one's own projects makes them dependent, and the dependency is invisible in
+the result files.** None of their JSON reports state that the criteria come from here. Had I
+not recognized my own identifier names I would have counted their Phase 5 as independent.
 
-Argument for att varje resultatfil ska bara harkomst for sin **metod**, inte bara for sin data -
-pa samma satt som var CI redan kraver `git_commit` och `genome_build`.
+Argument that every result file should carry provenance for its **method**, not just for its data —
+in the same way our CI already requires `git_commit` and `genome_build`.
 
 ---
 
-## 2026-11-24: metyleringsaxeln provad mot EXTERNA DMR-anrop - klass 2 ar utarmade
+## 2026-11-24: Methylation Axis Tested Against EXTERNAL DMR Calls — Class 2 Is Depleted
 
-Forregistrering `f53153c`, resultat `docs/dmr_anrikning_resultat.md`.
+Preregistration `f53153c`, result `docs/dmr_anrikning_resultat.md`.
 
-Granskningen av Flotoswitch avslojade att metylering finns vid P6. I stallet for ett fjarde
-kontinuerligt signaltest - och i stallet for att lita pa deras fas 5, som bygger pa var egen kod -
-anvandes **forfattarnas egna DMR-anrop**, deponerade i GSE224563: en extern regionmangd beraknad
-av dem, med deras metoder, pa deras data.
+The review of Flotoswitch revealed that methylation exists at P6. Instead of a fourth
+continuous signal test — and instead of relying on their Phase 5, which is built on our own code —
+we used **the authors' own DMR calls**, deposited in GSE224563: an external region set computed
+by them, with their methods, on their data.
 
-| DMR-mangd | klass 2 | bakgrund | anrikning | p |
+| DMR set | Class 2 | background | enrichment | p |
 |---|---|---|---|---|
-| **de novo SC-specific** | 0,55 % | 1,14 % | **0,48x** | 0,999 |
-| de novo HC-specific | 0,82 % | 1,76 % | 0,47x | 1,000 |
-| de novo common | 4,77 % | 5,59 % | 0,85x | 0,958 |
-| pre-established | 1,60 % | 1,17 % | **1,37x** | 0,057 |
+| **de novo SC-specific** | 0.55% | 1.14% | **0.48x** | 0.999 |
+| de novo HC-specific | 0.82% | 1.76% | 0.47x | 1.000 |
+| de novo common | 4.77% | 5.59% | 0.85x | 0.958 |
+| pre-established | 1.60% | 1.17% | **1.37x** | 0.057 |
 
-**E1 faller.** Klass 2-lika toppar ar inte anrikade i de novo SC-specifika DMR:er - de ar
-utarmade. Matchningen holl (ATAC-median 1,2550 mot 1,2128), och eftersom bakgrunden ocksa ar
-ATAC-oppna toppar ar den generella hypometyleringen av oppet kromatin kontrollerad.
+**E1 fails.** Class 2-like peaks are not enriched in de novo SC-specific DMRs — they are
+depleted. Matching held (ATAC median 1.2550 vs 1.2128), and because the background also consists of
+ATAC-open peaks, the general hypomethylation of open chromatin is controlled for.
 
-**E2 passerade men betyder ingenting**: bada varden ar utarmningar (0,48 mot 0,47), sa
-"SC mer an HC" ar sant pa tredje decimalen av tva nastan identiska negativa tal. Femte exemplet
-i projektet pa att ett kriterium kan passera av fel skal.
+**E2 passed but means nothing**: both values are depletions (0.48 vs 0.47), so
+"SC more than HC" is true in the third decimal place of two nearly identical negative numbers. Fifth example
+in the project of a criterion passing for the wrong reason.
 
-`pre-established` ar enda mangden med anrikning (1,37x) men p = 0,057 mot forregistrerade 0,01 -
-inget resultat, noterat for att det ar det enda som pekar at annat hall.
+`pre-established` is the only set with enrichment (1.37x), but p = 0.057 vs preregistered 0.01 —
+not a result, noted because it is the only thing pointing the other way.
 
-**Lagesbild:** fyra tester, tre marken, tva dataset, och nu en extern regiondefinition. Premissens
-prediktion har inte fatt stod i nagot av dem. Det ar inte samma sak som att premissen ar fel, men
-det ar fyra oberoende forsok att finna stodet dar det borde finnas.
+**Status:** four tests, three marks, two datasets, and now an external region definition. The premise's
+prediction has received no support in any of them. That is not the same as proving the premise wrong, but
+it is four independent attempts to find the support where it ought to be.
 
-### Hazard: omkastade etiketter i GSE224563:s DAPT-prover
+### Hazard: Swapped Labels in GSE224563's DAPT Samples
 
-GSM7026040 har titel `..._TDT_GFP_WGBS_rep1` men filnamn `..._TDT-cSC-...`; GSM7026042 har det
-omvanda. GSM7026044 har titeln `P6_SC_DAPT...` men `developmental stage: P0`, plus explant-kultur
-och Lfng-creERT2/Atoh1-GFP mot P6_SC:s in vivo NuTRAP. **Ingen DAPT-kontrast ar saker fran det
-publika materialet**, och den kontrast som skulle varit renast (GFP+ mot GFP- i samma explant) ar
-just den med omkastade etiketter. Skulle ha inverterat hela analysen om den anvants.
+GSM7026040 has title `..._TDT_GFP_WGBS_rep1` but filename `..._TDT-cSC-...`; GSM7026042 has the
+reverse. GSM7026044 is titled `P6_SC_DAPT...` but has `developmental stage: P0`, plus explant culture
+and Lfng-creERT2/Atoh1-GFP versus P6_SC's in vivo NuTRAP. **No DAPT contrast is safe from the
+public material**, and the contrast that would have been cleanest (GFP+ vs GFP- in the same explant) is
+the exact one with swapped labels. Would have inverted the entire analysis if used.
 
 ---
 
-## 2026-11-25: modellen skiljer oppet fran stangt vid AUROC 0,96
+## 2026-11-25: The Model Separates Open from Closed at AUROC 0.96
 
-Forregistrering `330b4d6`, resultat `docs/bakgrundstest_resultat.md`.
+Preregistration `330b4d6`, result `docs/bakgrundstest_resultat.md`.
 
-Plan B tranades enbart pa toppar och hade aldrig utvarderats pa en stangd region. Pastaendet
-rho = 0,4255 handlade darmed om relativ signal BLAND toppar. For projektets mal - en syntetisk
-enhancer - kravs ett orakel som kan bedoma en KONSTRUERAD sekvens, och en rangordnare av kanda
-toppar duger inte.
+Plan B was trained solely on peaks and had never been evaluated on a closed region. The claim
+rho = 0.4255 therefore concerned relative signal AMONG peaks. For the project's goal — a synthetic
+enhancer — an oracle is needed that can score a CONSTRUCTED sequence, and a ranker of known
+peaks is not enough.
 
-6 391 oppna mot 6 391 stangda 1 kb-fonster pa chr6/chr18. Stangt = ingen overlapp med nagon topp
-i nagon av 30 matningsfiler (164 466 sammanslagna intervall).
+6,391 open vs 6,391 closed 1 kb windows on chr6/chr18. Closed = zero overlap with any peak
+in any of 30 measurement files (164,466 merged intervals).
 
-| arm | AUROC | 95 %-CI |
+| arm | AUROC | 95% CI |
 |---|---|---|
-| **modellen** | **0,9594** | [0,9562; 0,9627] |
-| GC-halt | 0,7910 | [0,7837; 0,7984] |
-| permuterad | 0,4957 | - |
+| **model** | **0.9594** | [0.9562, 0.9627] |
+| GC content | 0.7910 | [0.7837, 0.7984] |
+| permuted | 0.4957 | - |
 
-**B1, B2, B3 passerar.** Modellen generaliserar till en regionklass den aldrig tranats pa. Forsta
-klart positiva forregistrerade utfallet pa tva dagar - och det galler verktyget, inte premissen.
+**B1, B2, B3 pass.** The model generalizes to a region class it was never trained on. First
+clearly positive preregistered outcome in two days — and it concerns the tool, not the premise.
 
-### Tva saker som inte ska overtolkas
+### Two Things Not to Overinterpret
 
-**Slumpmassigt genom ar ett latt negativ.** GC-halt ensam nar 0,79, vilket visar att negativen
-skiljer sig i bassammansattning. Den svara uppgiften for design - att skilja en sekvens som SER UT
-som en enhancer fran en som fungerar - testas inte och kraver MPRA.
+**Random genome is an easy negative.** GC content alone reaches 0.79, showing that negatives
+differ in base composition. The hard task for design — distinguishing a sequence that LOOKS
+like an enhancer from one that functions — is not tested and requires MPRA.
 
-**B3 gav +0,5736 mot referensens 0,4255.** Det ar INTE en forbattring utan en delvis lattare
-regionmangd (konsensustoppar pa chr6/chr18 centrerade till 1 kb). Kriteriet var satt som ett
-intervall 0,25-0,65 just for att fanga bade sankning och orimlig hojning. Talet som galler ar
-fortfarande 0,4255 pa referensmangden.
+**B3 gave +0.5736 vs the reference's 0.4255.** That is NOT an improvement, just a somewhat easier
+region set (consensus peaks on chr6/chr18 centered to 1 kb). The criterion was set as an
+interval 0.25–0.65 specifically to catch both degradation and implausible inflation. The governing number
+remains 0.4255 on the reference set.
 
-Stanger en lucka i `sjalvgranskning.md` (ny punkt 10).
+Closes a gap in `sjalvgranskning.md` (new item 10).
 
 ---
 
-## 2026-11-25: modellens SC-selektivitet ar SOX-driven - designregeln haller
+## 2026-11-25: The Model's SC Selectivity Is SOX-Driven — The Design Rule Holds
 
-Forregistrering `fa292ec` med tillagg `f293f60`, resultat `docs/motivberoende_resultat.md`.
+Preregistration `fa292ec` with addendum `f293f60`, result `docs/motivberoende_resultat.md`.
 
-| mangd | n | d_sox | d_rand | skillnad | 95 %-CI |
+| set | n | d_sox | d_rand | difference | 95% CI |
 |---|---|---|---|---|---|
-| **A klass 2-lika** | 2 018 | 0,2587 | 0,0073 | **+0,2572** | [+0,2247; +0,2892] |
-| B matchad bakgrund | 1 322 | 0,0636 | 0,0036 | +0,0679 | - |
+| **A Class 2-like** | 2,018 | 0.2587 | 0.0073 | **+0.2572** | [+0.2247, +0.2892] |
+| B matched background | 1,322 | 0.0636 | 0.0036 | +0.0679 | - |
 
-Att forstora SOX2-stallen sanker log2(P1SC/P1HC) med 0,26; att forstora lika manga baser nagon
-annanstans sanker med 0,007. Effekten ar **3,8x storre i klass 2-lika toppar** an i matchade
-icke-klass-2. Dinukleotidblandning sanker 1,97 - golvet fungerar, modellen laser ordning.
+Destroying SOX2 sites lowers log2(P1SC/P1HC) by 0.26; destroying the same number of bases
+elsewhere lowers it by 0.007. The effect is **3.8x larger in Class 2-like peaks** than in matched
+non-Class-2 peaks. Dinucleotide shuffling lowers it by 1.97 — the floor works, the model reads order.
 
-**S1', S2', S3' passerar.** Tredje positiva utfallet i rad pa verktygssidan:
-(1) slar AG2 med +0,198, (2) AUROC 0,9594 oppet mot stangt, (3) SOX-beroende regel.
+**S1', S2', S3' pass.** Third positive outcome in a row on the tool side:
+(1) beats AG2 by +0.198, (2) AUROC 0.9594 open vs closed, (3) SOX-dependent rule.
 
-Det var den tredje som saknades for att design ska vara forsvarbar. En kandidat som ar bra av
-okant skal kan man inte forbattra, felsoka eller forsvara.
+That third one was what was missing to make design defensible. A candidate that scores well for
+an unknown reason cannot be improved, debugged, or defended.
 
-### Originaldesignen var inte utvarderingsbar
+### The Original Design Was Not Evaluable
 
-Forsta korningen gav NO-GO, ogiltigt: SOX2-traffar per element var 1, 0, 0, 1. Klass 2-toppar har
-0,64 traffar i snitt och 46,2 % har minst en, sa fyra element var for lite. Tillagget bytte
-ANALYSENHET till ~2 000 toppar med parad design. Inga trosklar andrade. Bada ligger i git i
-ordning.
+The first run gave NO-GO, invalid: SOX2 hits per element were 1, 0, 0, 1. Class 2 peaks have
+0.64 hits on average and 46.2% have at least one, so four elements were too few. The addendum changed the
+UNIT OF ANALYSIS to ~2,000 peaks with a paired design. No thresholds changed. Both are in git in
+order.
 
-Sjatte gangen ett forregistrerat kriterium matt fel sak - forsta gangen orsaken var for lite data
-per enhet snarare an fel jamforelse.
+Sixth time a preregistered criterion measured the wrong thing — first time the cause was too little data
+per unit rather than the wrong comparison.
 
-### En observation vard att komma ihag
+### One Observation Worth Remembering
 
-Eh7 har **noll** SOX2-traffar men behaller +2,586 i selektivitet. Dess selektivitet kommer alltsa
-fran nagot annat an SOX2 MA0143.5 - forenligt med att artikelns topprankade motiv ar **Sox3**, och
-att SOX-familjen delar karnmotivet CCWTTGT. En familjeomfattande ablation vore starkare.
+Eh7 has **zero** SOX2 hits yet retains +2.586 in selectivity. Its selectivity therefore comes
+from something other than SOX2 MA0143.5 — consistent with the paper's top-ranked motif being **Sox3**, and
+the SOX family sharing the core motif CCWTTGT. A family-wide ablation would be stronger.
 
-Modellen ger ocksa Eh5/Eh7 positiv och Eh1/Eh3 negativ selektivitet - samma polaritet som var
-H3K27ac-matning och som ATOH1 CUT&RUN. Tre oberoende matt pa samma uppdelning.
+The model also gives Eh5/Eh7 positive and Eh1/Eh3 negative selectivity — the same polarity as our
+H3K27ac measurement and as ATOH1 CUT&RUN. Three independent measures of the same split.
 
-## 2026-11-25: CNS-kanalen fungerar men kan inte intyga tystnad - AP3 oppnas inte
+## 2026-11-25: The CNS Channel Works but Cannot Certify Silence — AP3 Does Not Open
 
-Forregistrering `2b4901f`, resultat `docs/hjarnkanal_resultat.md`. Sexkanalsmodell tranad pa
-531 985 fonster (430 607 train), 975 238 parametrar, GPU, basta val-forlust 0,25516 vid epok 8.
+Preregistration `2b4901f`, result `docs/hjarnkanal_resultat.md`. Six-channel model trained on
+531,985 windows (430,607 train), 975,238 parameters, GPU, best val loss 0.25516 at epoch 8.
 
-**C1 PASS:** hjarnkanalen ger rho = +0,5111 [0,5026; 0,5188] mot naiv 0,2371, GC 0,1814,
-permutation 0,0030. Icke-overlappande intervall.
+**C1 PASS:** the brain channel gives rho = +0.5111 [0.5026, 0.5188] vs naive 0.2371, GC 0.1814,
+permutation 0.0030. Non-overlapping intervals.
 
-**C2 PASS:** celltypsaxeln oforandrad, rho = +0,4311 [0,3931; 0,4744] pa exakt de 1 809 fonster
-referensen anvande (0,4255). Sex utgangar kostade ingenting.
+**C2 PASS:** cell-type axis unchanged, rho = +0.4311 [0.3931, 0.4744] on the exact 1,809 windows
+used by the reference (0.4255). Six outputs cost nothing.
 
-**C3 FAIL:** Eh5 och Eh7 mater **exakt noll** i P0-hjarna men predikteras pa **65,8:e och
-75,9:e percentilen**.
+**C3 FAIL:** Eh5 and Eh7 measure **exact zero** in P0 brain yet are predicted at the **65.8th and
+75.9th percentiles**.
 
-### Regel 12-kontroll: inte en troskelartefakt
+### Rule 12 Check: Not a Threshold Artifact
 
-Modellen KAN predicera lagt (14,5 % av testfonstren far exakt 0) och separerar verkligt
-(median 0,0754 for uppmatt stangda mot 0,8749 for oppna - **11,6x**). Men bara 30,5 % av de
-uppmatt stangda hamnar under p25, och Eh5/Eh7 ligger over MEDIANEN. Aven ett krav pa "under
-medianen" hade fallit.
+The model CAN predict low (14.5% of test windows get exact 0) and genuinely separates
+(median 0.0754 for measured closed vs 0.8749 for open — **11.6x**). Yet only 30.5% of
+measured closed windows fall below p25, and Eh5/Eh7 lie above the MEDIAN. Even a requirement of "below
+the median" would have failed.
 
-**Trolig orsak:** Eh5/Eh7 ar starka, oppna, SOX-rika element. Modellen har lart sig att sadant
-ser ut som en enhancer, och enhancer-lik sekvens ger utslag i VARJE vavnadskanal. Att Eh1 far
-hogst varde av alla fyra och faktiskt ar det enda med uppmatt hjarnsignal visar att kanalen inte
-ar blind - men den kan inte saga nej.
+**Likely cause:** Eh5/Eh7 are strong, open, SOX-rich elements. The model has learned that such sequences
+look like enhancers, and enhancer-like sequence triggers EVERY tissue channel. That Eh1 gets the
+highest value of all four and is actually the only one with measured brain signal shows the channel is not
+blind — but it cannot say no.
 
-**Det ar precis det fellaget som gor AP3 oforsvarbart.** En designad enhancer ar maximalt
-enhancer-lik. En screening som inte kan saga nej ar ingen screening.
+**That is precisely the failure mode that makes AP3 indefensible.** A designed enhancer is maximally
+enhancer-like. A screen that cannot say no is not a screen.
 
-### Foljd
+### Consequence
 
-**AP3 oppnas inte.** Stage-gaten star, nu av ett matt skal i stallet for ett formellt.
+**AP3 does not open.** The stage-gate holds, now for a measured reason instead of a formal one.
 
-Nasta steg enligt forregistreringen: negativ vavnad som delar epitelial kontext med koklean.
-ENCODE P0 forebrain ar hel vavnad dominerad av neuroner och glia - en modell som ska lara sig
-"inte aktiv i CNS men aktiv i stodjecell" riskerar att i stallet lara sig skilja hjarna fran
-epitel.
+Next step per the preregistration: negative tissue that shares epithelial context with the cochlea.
+ENCODE P0 forebrain is whole tissue dominated by neurons and glia — a model asked to learn
+"inactive in CNS but active in supporting cell" risks instead learning to separate brain from
+epithelium.
 
-Sexkanalsmodellen kan anda ersatta fyrkanalsmodellen: den kostar inget i celltypsaxeln och
-rangordnar CNS-risk, aven om den inte kan intyga tystnad.
+The six-channel model can still replace the four-channel model: it costs nothing on the cell-type axis and
+ranks CNS risk, even though it cannot certify silence.
 
-## 2026-11-25: styrka forutsager promiskuitet - forregistreringens nasta steg var fel atgard
+## 2026-11-25: Strength Predicts Promiscuity — The Preregistration's Next Step Was the Wrong Action
 
-Diagnos efter C3-felet, fore nasta forregistrering. `docs/exklusivitet_prereg.md` avsnitt 1.
+Diagnosis after the C3 failure, before the next preregistration. `docs/exklusivitet_prereg.md` Section 1.
 
-C3-forregistreringen angav nasta steg som "negativ vavnad som delar epitelial kontext med
-koklean". **Den diagnosen holl inte vid kontroll.** Uppmatt data pa chr6/chr18:
+The C3 preregistration stated the next step as "negative tissue that shares epithelial context with
+the cochlea". **That diagnosis did not hold on inspection.** Measured data on chr6/chr18:
 
-| P1SC-styrka | n | andel med hjarna = 0 |
+| P1SC strength | n | fraction with brain = 0 |
 |---|---|---|
-| p50-p75 | 7 545 | 85,1 % |
-| p90-p95 | 2 467 | 53,6 % |
-| p95-p99 | 1 966 | **32,3 %** |
-| p99-p100 | 490 | **21,0 %** |
+| p50-p75 | 7,545 | 85.1% |
+| p90-p95 | 2,467 | 53.6% |
+| p95-p99 | 1,966 | **32.3%** |
+| p99-p100 | 490 | **21.0%** |
 
-**Ju starkare kokleara topp, desto mer sannolikt oppen ocksa i hjarnan.** Bland de starkaste 5 %
-ar bara 30,1 % hjarnstangda.
+**The stronger the cochlear peak, the more likely it is also open in brain.** Among the top 5%,
+only 30.1% are brain-closed.
 
-Modellen underanpassar alltsa inte - den har lart sig ett verkligt samband. Att den ger Eh5/Eh7
-hoga hjarnvarden ar den regeln tillampad, och Eh5/Eh7 (percentil 99,4 och 99,6, hjarna = 0)
-tillhor undantaget pa 21 %.
+The model is therefore not underfitting — it has learned a real relationship. Giving Eh5/Eh7
+high brain values is that rule applied, and Eh5/Eh7 (99.4th and 99.6th percentiles, brain = 0)
+belong to the 21% exception.
 
-**Mer negativ vavnad av samma slag fixar inte det.** Problemet ar inte att hjarnan ar ett daligt
-negativ, utan att vavnadsexklusivitet ar det sallsynta fallet bland starka enhancers.
+**More negative tissue of the same kind does not fix this.** The problem is not that brain is a poor
+negative, but that tissue exclusivity is the rare case among strong enhancers.
 
-### Tva foljder
+### Two Consequences
 
-**For designen:** en sekvens optimerad for hog SC-aktivitet kommer att likna den starka
-majoriteten, som oftast ar promiskuos. "Hog aktivitet + CNS-tystnad" ar darmed inte bara svart
-att verifiera - det kan vara intrinsiskt sallsynt, uppnatt av ~21-30 % av de starkaste naturliga
-kokleara enhancers. Designmalet maste optimera MOT promiskuitet, inte bara FOR aktivitet.
+**For design:** a sequence optimized for high SC activity will resemble the strong
+majority, which is usually promiscuous. "High activity + CNS silence" is therefore not only hard
+to verify — it may be intrinsically rare, achieved by ~21–30% of the strongest natural
+cochlear enhancers. The design objective must optimize AGAINST promiscuity, not only FOR activity.
 
-**For nasta test:** fragan ar omformulerad. Inte "kan modellen saga nej" utan "gar
-vavnadsexklusivitet att forutsaga ur sekvens, med styrkan bortkontrollerad". Forregistrerat i
-`docs/exklusivitet_prereg.md` med P1SC-styrka som obligatorisk jamforelsearm - det ar den regel
-som faller C3, och slar sekvensen inte den har vi inget nytt.
+**For the next test:** the question is reframed. Not "can the model say no" but "is
+tissue exclusivity predictable from sequence, with strength controlled out". Preregistered in
+`docs/exklusivitet_prereg.md` with P1SC strength as a mandatory comparison arm — that is the rule
+that fails C3, and if sequence does not beat it we have nothing new.
 
-## 2026-11-25: vavnadsexklusivitet GAR att forutsaga ur sekvens - AP3:s sakerhetsarm ar byggbar
+## 2026-11-25: Tissue Exclusivity IS Predictable from Sequence — AP3's Safety Arm Is Buildable
 
-Forregistrering `afa5d9f`, resultat `docs/exklusivitet_resultat.md`.
+Preregistration `afa5d9f`, result `docs/exklusivitet_resultat.md`.
 
-| arm | AUROC | informationsinnehall |
+| arm | AUROC | information content |
 |---|---|---|
-| **sekvens** | **0,8614** [0,8482; 0,8747] | **0,3614** |
-| GC-halt | 0,2168 [0,1993; 0,2340] | 0,2832 |
-| P1SC-styrka | 0,3807 [0,3553; 0,4039] | 0,1193 |
-| permuterad | 0,5008 | 0,0008 |
+| **sequence** | **0.8614** [0.8482, 0.8747] | **0.3614** |
+| GC content | 0.2168 [0.1993, 0.2340] | 0.2832 |
+| P1SC strength | 0.3807 [0.3553, 0.4039] | 0.1193 |
+| permuted | 0.5008 | 0.0008 |
 
-GC och styrka ligger UNDER 0,5 - bada forutsager promiskuitet. Darfor jamfors
-informationsinnehall, avstand fran 0,5. Sekvensens undre CI (0,8482) overstiger GC:s OVRE
-informationsgrans (0,8007) och styrkans (0,6447) - haller aven strangt.
+GC and strength lie BELOW 0.5 — both predict promiscuity. Therefore we compare
+information content, distance from 0.5. Sequence's lower CI (0.8482) exceeds GC's UPPER
+information bound (0.8007) and strength's (0.6447) — holds even strictly.
 
-**E1, E2, E3 passerar.** Klassificeraren hittar Eh5 pa 89,7:e och Eh7 pa 98,3:e percentilen -
-precis de element regressionsmodellen missade i C3. Precision 0,659 vid 50 % kanslighet mot
-basandel 0,292, alltsa 2,3x lyft.
+**E1, E2, E3 pass.** The classifier finds Eh5 at the 89.7th and Eh7 at the 98.3rd percentile —
+precisely the elements the regression model missed in C3. Precision 0.659 at 50% recall vs
+base rate 0.292, i.e., 2.3x lift.
 
-**AP3:s sakerhetsarm ar darmed byggbar i princip** - inte genom att be regressionsmodellen saga
-nej, utan genom en egen exklusivitetsklassificerare. Det var fragan som blockerade.
+**AP3's safety arm is therefore buildable in principle** — not by asking the regression model to say
+no, but via a dedicated exclusivity classifier. That was the blocking question.
 
-### Den invandning som vager tyngst
+### The Objection That Carries the Most Weight
 
-**GC-halt ensam ger informationsinnehall 0,2832 av sekvensens 0,3614.** En stor del av signalen
-ar kompositionell: "exklusiv" ar till betydande del "inte GC-rik, inte CpG-oliknande".
+**GC content alone gives information content 0.2832 out of sequence's 0.3614.** A large share of the signal
+is compositional: "exclusive" is to a substantial degree "not GC-rich, not CpG-island-like".
 
-Foljden for design ar konkret: en optimerare som far poang for exklusivitet kan na dit genom att
-sanka GC-halten, utan att sekvensen blir CNS-tyst i en cell. **Modellen kan rankas mot, men den
-kan luras.** En designpipeline maste darfor hålla GC fix (eller matcha naturliga klass
-2-enhancers) och krava att poangen stiger INOM den begransningen.
+The consequence for design is concrete: an optimizer rewarded for exclusivity can get there by
+lowering GC content, without the sequence becoming CNS-silent in a cell. **The model can be ranked against, but it
+can be gamed.** A design pipeline must therefore hold GC fixed (or match natural Class
+2 enhancers) and require the score to rise WITHIN that constraint.
 
-### Traningen var instabil, resultatet robust
+### Training Was Unstable, the Result Robust
 
-Basta epok ar 2. Valideringsforlusten svanger 0,56-1,29 medan traningsforlusten faller monotont -
-overanpassning pa 20 610 fonster. Men ett rokprov med EN epok gav AUROC 0,8707 mot den fulla
-korningens 0,8614, sa signalen lars nastan omedelbart och slutsatsen vilar inte pa ett lyckligt
-checkpointval.
+Best epoch is 2. Validation loss oscillates 0.56–1.29 while training loss drops monotonically —
+overfitting on 20,610 windows. Yet a smoke test with ONE epoch gave AUROC 0.8707 vs the full
+run's 0.8614, so the signal is learned almost immediately and the conclusion does not rest on a lucky
+checkpoint choice.
 
-## 2026-11-25: GC-invandningen provad - exklusivitetssignalen ar mer an bassammansattning
+## 2026-11-25: The GC Objection Tested — The Exclusivity Signal Is More Than Base Composition
 
-Forregistrering `47199c7`, resultat `docs/gc_kontroll_resultat.md`.
+Preregistration `47199c7`, result `docs/gc_kontroll_resultat.md`.
 
-Jag rapporterade GC-beroendet som den tyngsta invandningen mot exklusivitetsresultatet. I stallet
-for att lata det sta som ett forbehall provades det.
+I reported the GC dependence as the heaviest objection to the exclusivity result. Instead
+of letting it stand as a caveat, it was tested.
 
-| mangd | sekvens-AUROC | GC-AUROC |
+| set | sequence AUROC | GC AUROC |
 |---|---|---|
-| omatchad (2 637) | 0,8614 | 0,2168 |
-| **GC-matchad (680 par)** | **0,7723** [0,7462; 0,7972] | **0,4993** |
+| unmatched (2,637) | 0.8614 | 0.2168 |
+| **GC-matched (680 pairs)** | **0.7723** [0.7462, 0.7972] | **0.4993** |
 
-**G1, G2, G3 passerar.** Matchningen kontrollerades i stallet for att forutsattas: median-GC
-0,4495 i bada klasserna, storsta parskillnad 0,004, och GC:s egen AUROC blev 0,4993 - i praktiken
-slantsingling.
+**G1, G2, G3 pass.** Matching was verified instead of assumed: median GC
+0.4495 in both classes, largest pair difference 0.004, and GC's own AUROC became 0.4993 — effectively
+a coin flip.
 
-GC forklarar **0,089** av de 0,8614, inte huvuddelen. Och Eh5/Eh7 ligger kvar pa 85,0:e och
-96,7:e percentilen bland 500-tals toppar med nara identisk GC-halt - klassificeraren hittar dem
-alltsa inte pa deras komposition.
+GC explains **0.089** of the 0.8614, not the bulk of it. And Eh5/Eh7 remain at the 85.0th and
+96.7th percentiles among hundreds of peaks with nearly identical GC content — so the classifier is not
+finding them from their composition.
 
-**Slutsatsen att AP3:s sakerhetsarm ar byggbar star, och star starkare** eftersom dess uttalade
-svaghet nu ar provad.
+**The conclusion that AP3's safety arm is buildable stands, and stands stronger** because its stated
+weakness has now been tested.
 
-Kravet pa GC-matchad jamforelse i designpipelinen kvarstar, men som en motiverad
-forsiktighetsatgard i stallet for en raddning.
+The requirement for GC-matched comparison in the design pipeline remains, but as a motivated
+precaution rather than a rescue.
 
-**Nasta naturliga steg:** vi vet att nagot utover GC finns, inte vad. En motivanalys av vad som
-skiljer exklusiva fran promiskuosa starka enhancers ar oprovad.
+**Next natural step:** we know something beyond GC exists, not what it is. A motif analysis of what
+distinguishes exclusive from promiscuous strong enhancers is untested.
 
-## 2026-11-30: exklusivitet ar distal och CpG-fattig - signalen ar forklarlig
+## 2026-11-30: Exclusivity Is Distal and CpG-Poor — The Signal Is Explainable
 
-Forregistrering `9b15e63`, resultat `docs/exklusivitet_motiv_resultat.md`. 679 GC-matchade par.
+Preregistration `9b15e63`, result `docs/exklusivitet_motiv_resultat.md`. 679 GC-matched pairs.
 
-| matt | exklusiva | promiskuosa | skillnad | p | utfall |
+| metric | exclusive | promiscuous | difference | p | outcome |
 |---|---|---|---|---|---|
-| SOX2-traffar (median) | 0,0000 | 0,0000 | +0,0000 | 1,0000 | FAIL |
-| **CpG obs/forv** | **0,2111** | **0,3472** | **-0,1352** | **0,0010** | PASS |
-| **log10 TSS-avstand** | **4,4681** | **3,2279** | **+0,6807** | **0,0010** | PASS |
+| SOX2 hits (median) | 0.0000 | 0.0000 | +0.0000 | 1.0000 | FAIL |
+| **CpG obs/exp** | **0.2111** | **0.3472** | **-0.1352** | **0.0010** | PASS |
+| **log10 TSS distance** | **4.4681** | **3.2279** | **+0.6807** | **0.0010** | PASS |
 
-**2 av 3 -> signalen ar forklarlig.** Promiskuosa starka enhancers ligger i median **1,7 kb**
-fran en TSS, exklusiva **29 kb**. Och de promiskuosa ar CpG-rikare vid samma GC-halt, alltsa
-CpG-oliknande. Det som gor en stark kokleara region oppen ocksa i hjarnan ar att den ar en
-promotor, inte en vavnadsspecifik enhancer.
+**2 of 3 -> the signal is explainable.** Promiscuous strong enhancers lie at a median of **1.7 kb**
+from a TSS, exclusive ones at **29 kb**. And the promiscuous ones are more CpG-rich at the same GC content, i.e.,
+CpG-island-like. What makes a strong cochlear region also open in brain is that it is a
+promoter, not a tissue-specific enhancer.
 
-### M1 foll pa fel statistik, inte pa fel hypotes
+### M1 Failed on the Wrong Statistic, Not the Wrong Hypothesis
 
-Medianen ar 0 i bada klasserna eftersom halften av regionerna saknar SOX2-traff. Regel
-12-kontroll med statistik som tal nollorna:
+The median is 0 in both classes because half the regions lack a SOX2 hit. Rule
+12 check with statistics that handle zeros:
 
-- medel-traffar 0,649 mot 0,489
-- andel med >= 1 traff 48,6 % mot 37,8 %
-- parat teckentest pa 390 oavgjorda par: exklusiv hade mer i 237 (60,8 %), **p < 0,0001**
+- mean hits 0.649 vs 0.489
+- fraction with >= 1 hit 48.6% vs 37.8%
+- paired sign test on 390 non-tied pairs: exclusive had more in 237 (60.8%), **p < 0.0001**
 
-**SOX2 AR anrikat i exklusiva.** Men forregistreringen angav ett mediantest, och det foll. Att i
-efterhand byta statistik och kalla kriteriet godkant vore precis det regel 4 finns for att
-hindra - utfallet star pa 2 av 3. Diagnosen rapporteras separat, for att skriva "SOX2 skiljer
-inte klasserna" vore sakligt fel.
+**SOX2 IS enriched in exclusive elements.** However, the preregistration specified a median test, and it failed. Switching
+statistics after the fact and calling the criterion passed would be precisely what Rule 4 exists to
+prevent — the outcome stands at 2 of 3. The diagnosis is reported separately, because writing "SOX2 does not
+separate the classes" would be factually wrong.
 
-Sjunde gangen ett forregistrerat kriterium matt fel sak, och forsta gangen felet var valet av
-TESTSTATISTIK snarare an av jamforelse, region eller enhet.
+Seventh time a preregistered criterion measured the wrong thing, and the first time the error was the choice of
+TEST STATISTIC rather than comparison, region, or unit.
 
-### Designregeln ar nu tvadelad och belagd
+### The Design Rule Is Now Two-Part and Supported
 
-| egenskap | regel | belagd |
+| property | rule | supported |
 |---|---|---|
-| SC-selektivitet | SOX-grammatik | dSOX +0,2572, 3,8x over bakgrund |
-| CNS-exklusivitet | distal, CpG-fattig | 29 kb mot 1,7 kb; CpG 0,21 mot 0,35 |
+| SC selectivity | SOX grammar | dSOX +0.2572, 3.8x over background |
+| CNS exclusivity | distal, CpG-poor | 29 kb vs 1.7 kb; CpG 0.21 vs 0.35 |
 
-Och de ar INTE oberoende - SOX2 ar anrikat i bada, vilket gor designproblemet lattare an M1:s
-misslyckandescenario forutsatte. Konkret: en kandidat ska bara SOX-grammatik OCH se distal och
-CpG-fattig ut. Att maximera SOX utan att halla CpG nere riskerar en promotorliknande sekvens -
-alltsa precis den promiskuosa klassen.
+And they are NOT independent — SOX2 is enriched in both, making the design problem easier than M1's
+failure scenario assumed. Concretely: a candidate should carry SOX grammar AND look distal and
+CpG-poor. Maximizing SOX without keeping CpG down risks a promoter-like sequence —
+i.e., precisely the promiscuous class.
 
-## 2026-11-30: poangsattning av 300 bp-kandidater - fast neutral flank, last for AP3
+## 2026-11-30: Scoring 300 bp Candidates — Fixed Neutral Flank, Locked for AP3
 
-Forregistrering `c78f196`, resultat `docs/inbaddning_resultat.md`.
+Preregistration `c78f196`, result `docs/inbaddning_resultat.md`.
 
-**Fallan:** regel 11 anger kandidatlangd 200-350 bp, modellen tranades pa 1 000 bp, och
-`one_hot` fyller resten med all-noll - samma kodning som N. En 300 bp-kandidat poangsatts alltsa
-som "300 bp sekvens foljt av 700 N". Eh5 faller fran +3,448 till +0,348.
+**The trap:** Rule 11 specifies a candidate length of 200–350 bp, the model was trained on 1,000 bp, and
+`one_hot` pads the rest with all-zeros — the same encoding as N. A 300 bp candidate is thus scored
+as "300 bp of sequence followed by 700 N". Eh5 drops from +3.448 to +0.348.
 
-**Utfall**, 400 toppar pa chr6/chr18, centrala 300 bp mot egen fullangdspoang (median +0,961):
+**Outcome**, 400 peaks on chr6/chr18, central 300 bp against own full-length score (median +0.961):
 
-| strategi | Spearman | medianpoang |
+| strategy | Spearman | median score |
 |---|---|---|
-| nollutfyllnad | 0,7347 | **+0,116** |
-| blandad flank | 0,7424 | +0,686 |
-| upprepning | 0,7621 | +1,103 |
-| **fast neutral flank** | **0,8219** | **+1,078** |
+| zero-padding | 0.7347 | **+0.116** |
+| shuffled flank | 0.7424 | +0.686 |
+| tiling | 0.7621 | +1.103 |
+| **fixed neutral flank** | **0.8219** | **+1.078** |
 
-I1, I2, I3 passerar. **Vald strategi: fast neutral flank** (chr19, stangd i samtliga tolv
-matningar), last for all AP3-poangsattning.
+I1, I2, I3 pass. **Chosen strategy: fixed neutral flank** (chr19, closed in all twelve
+measurements), locked for all AP3 scoring.
 
-### I1 passerade med 0,0012 - och det andrade tolkningen
+### I1 Passed by 0.0012 — and That Changed the Interpretation
 
-Nollutfyllnadens CI slutar pa 0,7786, fast neutrals borjar pa 0,7798. Formellt
-icke-overlappande, i praktiken pa gransen.
+Zero-padding's CI ends at 0.7786; fixed neutral's begins at 0.7798. Formally
+non-overlapping, in practice on the knife-edge.
 
-Det tvingade en arligare formulering: nollutfyllnad bevarar RANGORDNINGEN forvanansvart val
-(0,7347). Vad den forstor ar STORLEKEN - median +0,116 mot +0,961. Fallan var verklig men inte av
-det skal jag trodde. **Hade jag bara matt korrelation och inte medianpoang hade jag dragit fel
-slutsats i bada riktningarna.**
+That forced a more honest formulation: zero-padding preserves RANKING surprisingly well
+(0.7347). What it destroys is MAGNITUDE — median +0.116 vs +0.961. The trap was real, just not for
+the reason I thought. **Had I only measured correlation and not median score, I would have drawn the wrong
+conclusion in both directions.**
 
-### Praktisk regel som foljer
+### Practical Rule That Follows
 
-Magnituden komprimeras aven med basta strategin: Eh5 ger +1,855 mot fullangdens +3,448.
+Magnitude is compressed even with the best strategy: Eh5 gives +1.855 vs full-length +3.448.
 
-1. Fast neutral flank, samma for varje kandidat
-2. Kandidater rangordnas MOT VARANDRA, aldrig mot genomiska fullangdsvarden
-3. Trosklar satts pa kandidatfordelningen, inte pa lanade genomiska tal
+1. Fixed neutral flank, identical for every candidate
+2. Candidates are ranked AGAINST EACH OTHER, never against genomic full-length values
+3. Thresholds are set on the candidate distribution, not on borrowed genomic numbers
 
-Punkt 2 och 3 ar den forvaxling som annars hade gett falsk trygghet: en kandidat som ser svag ut
-mot Eh5:s +3,448 kan vara likvardig.
+Points 2 and 3 are the confusion that would otherwise have given false reassurance: a candidate that looks weak
+against Eh5's +3.448 may be equivalent.
 
-## 2026-11-30: P21uSC ar UTRICULUS, inte ett andra moget kokleart stadium
+## 2026-11-30: P21uSC Is UTRICLE, Not a Second Mature Cochlear Stage
 
-Upptackt vid kontroll infor AP3:s designspecifikation, efter att ha anvants hela projektet utan
-verifiering. GEO:s `Sample_source_name`, bade ATAC och histoner:
+Discovered during a check ahead of AP3's design specification, after having been used throughout the project without
+verification. GEO's `Sample_source_name`, both ATAC and histones:
 
-| population | organ | alder | celltyp |
+| population | organ | age | cell type |
 |---|---|---|---|
-| P1SC | Cochlea | P1 | stodjeceller (Lfng-GFP) |
-| P1HC | Cochlea | P1 | harceller |
-| P21cSC | **Cochlea** | P21 | stodjeceller | <- "c" = cochlea
-| P21uSC | **UTRICULUS** | P21 | stodjeceller | <- "u" = utricle, INTE "untreated"
+| P1SC | Cochlea | P1 | supporting cells (Lfng-GFP) |
+| P1HC | Cochlea | P1 | hair cells |
+| P21cSC | **Cochlea** | P21 | supporting cells | <- "c" = cochlea
+| P21uSC | **UTRICLE** | P21 | supporting cells | <- "u" = utricle, NOT "untreated"
 
-Jag har genomgaende beskrivit armen P21cSC-mot-P21uSC som "tva mogna stadier". Det ar fel - det
-ar tva ORGAN vid samma alder.
+I have consistently described the P21cSC-vs-P21uSC arm as "two mature stages". That is wrong — they
+are two ORGANS at the same age.
 
-### Paverkar det nagot resultat? Nej - och armen var battre an jag trodde
+### Does It Affect Any Result? No — and the Arm Was Better Than I Thought
 
-Armen anvands som ortogonal kontroll i `maturity_axis_part1`, `klass2_genomtackande`,
-`external_validation` och `eval_planb`, overallt med samma syfte: en kontrast som INTE ska
-korrelera med huvudsignalen. Som koklea-mot-utriculus ar den en **vavnadskontrast**, vilket ar
-ett starkare sadant negativ an tva redundanta aldrar skulle vara. Kontrollen gjorde sitt jobb;
-beskrivningen var osaklig.
+The arm is used as an orthogonal control in `maturity_axis_part1`, `klass2_genomtackande`,
+`external_validation`, and `eval_planb`, everywhere with the same purpose: a contrast that should NOT
+correlate with the main signal. As cochlea-vs-utricle it is a **tissue contrast**, which is
+a stronger such negative than two redundant ages would be. The control did its job;
+the description was factually inaccurate.
 
-Rattat i `config.py` (med `TISSUE`-karta), `docs/mognadsaxel_prereg.md` och
-`docs/mognadsaxel_resultat.md`. Utfall oforandrade.
+Fixed in `config.py` (with `TISSUE` map), `docs/mognadsaxel_prereg.md`, and
+`docs/mognadsaxel_resultat.md`. Outcomes unchanged.
 
-### Och det ar en tillgang for AP3
+### And It Is an Asset for AP3
 
-Modellens fjarde kanal ar alltsa **utrikular stodjecell** - ett icke-kokleart sensoriskt organ.
-Regel 11 kraver kokleaspecificitet, och utriculus ar ett VASENTLIGT narmare negativ an hel
-framhjarna: samma celltyp, samma markor (Lfng-GFP), samma alder, annat organ.
+The model's fourth channel is therefore **utricular supporting cell** — a non-cochlear sensory organ.
+Rule 11 requires cochlear specificity, and utricle is a SUBSTANTIALLY closer negative than whole
+forebrain: same cell type, same marker (Lfng-GFP), same age, different organ.
 
-Designspecifikationen kan darfor fa en off-target-arm jag inte visste att vi hade. Hade jag
-skrivit specifikationen utan den har kontrollen hade den bade innehallit ett sakfel och missat en
-tillgang.
+The design specification can therefore include an off-target arm I did not know we had. Had I
+written the specification without this check, it would both have contained a factual error and missed an
+asset.
 
-**Lardom:** en forkortning i ett filnamn ar inte en verifierad etikett. Samma klass av fel som
-regel 7 finns for (mm10 mot mm39) - och den har levde i projektet i atta dagar.
+**Lesson:** an abbreviation in a filename is not a verified label. Same class of error that
+Rule 7 exists for (mm10 vs mm39) — and this one lived in the project for eight days.
 
-## 2026-11-30 - Peakmangdens sha256 i tre dokument ar foraldrad
+## 2026-11-30 — The Peak Set's sha256 in Three Documents Is Outdated
 
-Vid skrivandet av `docs/designspec_prereg.md` kontrollerade jag hashen for
-`data/processed/klass2_lika_toppar.bed` i stallet for att kopiera den fran ett tidigare
-dokument. Den stammer inte.
+While writing `docs/designspec_prereg.md`, I checked the hash of
+`data/processed/klass2_lika_toppar.bed` instead of copying it from an earlier
+document. It did not match.
 
-| kalla | sha256 | n toppar |
+| source | sha256 | n peaks |
 |---|---|---|
-| `replikering_h3k4me1_resultat.md`, `dmr_anrikning_prereg.md`, `experiment_som_saknas.md` | `d2d0036444b77568...` | 4 567 |
-| **filen pa disk, matt 2026-11-30** | **`d2c845d1c06112f5...`** | **4 378** |
+| `replikering_h3k4me1_resultat.md`, `dmr_anrikning_prereg.md`, `experiment_som_saknas.md` | `d2d0036444b77568...` | 4,567 |
+| **file on disk, measured 2026-11-30** | **`d2c845d1c06112f5...`** | **4,378** |
 
-Forklaringen finns i resultat-JSON:erna: `replikering_h3k4me1_20261124-002627.json` anger
-`d2d00364...`, och omkorningen samma dag, `replikering_h3k4me1_20261124-104338.json`, anger
-`d2c845d1...`. Filen genererades om mellan korningarna och krympte fran 4 567 till 4 378
-toppar. Samtliga senare JSON:er (`representationstest`, `dmr_anrikning`) anvander den nya.
+The explanation is in the result JSONs: `replikering_h3k4me1_20261124-002627.json` records
+`d2d00364...`, and the rerun the same day, `replikering_h3k4me1_20261124-104338.json`, records
+`d2c845d1...`. The file was regenerated between runs and shrank from 4,567 to 4,378
+peaks. All later JSONs (`representationstest`, `dmr_anrikning`) use the new one.
 
-Dokumenten beskriver korningar som faktiskt anvande den version de citerar. De rattas darfor
-**inte** i efterhand - det vore att skriva om vad som mattes. Men varje nytt dokument maste
-ange den verifierade nuvarande hashen, och `designspec_prereg.md` avsnitt 2.1 forklarar
-skillnaden pa plats.
+The documents describe runs that actually used the version they cite. They are therefore **not**
+retroactively edited — that would be rewriting what was measured. However, every new document must
+state the verified current hash, and `designspec_prereg.md` Section 2.1 explains
+the discrepancy in place.
 
-**Lardom:** en hash kopierad fran ett tidigare dokument ar ingen kontroll av filen, bara en
-kopia av en tidigare kontroll. Filen hade bytt innehall utan att nagon citering foljde med.
-Samma klass av fel som P21uSC-etiketten: ett varde som sag verifierat ut for att det stod
-nedskrivet.
+**Lesson:** a hash copied from an earlier document is not a check of the file, only a
+copy of an earlier check. The file had changed content without any citation following along.
+Same class of error as the P21uSC label: a value that looked verified because it was written
+down.
 
-## 2026-11-30 - Referenskorningen: ett kriterium om, ett negativt fynd avvisat
+## 2026-11-30 — The Reference Run: One Criterion Rewritten, One Negative Finding Rejected
 
-`scripts/designref.py` korde referensfordelningen for AP3:s designfilter. Tre beslut foll ut.
+`scripts/designref.py` ran the reference distribution for AP3's design filter. Three decisions fell out.
 
-**1. D2 skrivs om till D2' (tillagg i `designspec_prereg.md` avsnitt 8).** Kriteriets troskel
-var 25:e percentilen av de naturliga karnornas dSOX. Den percentilen ar 0,000, liksom medianen
-och p75: bara 24,0 % av 300 bp-karnorna har ett SOX2-sate alls. Samma nollinflation som fallde
-M1. D2' kraver minst ett sate och dSOX over den BETINGADE medianen (+0,876). Andringen ar gjord
-innan nagon kandidat existerar - referenskorningen poangsatter enbart naturliga enhancers - och
-det ar skillnaden mot att flytta en malstolpe.
+**1. D2 is rewritten to D2' (addendum in `designspec_prereg.md` Section 8).** The criterion's threshold
+was the 25th percentile of the natural cores' dSOX. That percentile is 0.000, as are the median
+and p75: only 24.0% of the 300 bp cores have a SOX2 site at all. The same zero-inflation that failed
+M1. D2' requires at least one site and dSOX above the CONDITIONAL median (+0.876). The change is made
+before any candidate exists — the reference run scores only natural enhancers — and
+that is the difference from moving a goalpost.
 
-**2. GFI1-nollan ar verklig och far sta.** Saten finns i 0,7 % av karnorna vid 80 % av maxpoang
-och 2,4 % vid 65 %. Kontrollerat over fem trosklar enligt regel 12. Motivet som
-sjalvavstangningen vilar pa finns alltsa nastan inte i de enhancers vi efterliknar. Det ar ett
-negativt fynd om projektets centrala mekanism, och det ar det slutgiltiga skalet att D7 inte
-grindar: det finns ingen naturlig jamforelsefordelning att satta en troskel mot.
+**2. The GFI1 zero is real and stands.** Sites occur in 0.7% of cores at 80% of max score
+and 2.4% at 65%. Checked across five thresholds per Rule 12. The motif on which
+self-shutdown rests is thus nearly absent in the enhancers we are mimicking. That is a
+negative finding about the project's central mechanism, and it is the decisive reason D7 does not
+gate: there is no natural comparison distribution to set a threshold against.
 
-**3. Ett blockerande fynd var en fellasning - och jag hade nastan tagit det.**
-`rho(300 bp-karna, fullangd)` for exklusivitetspoangen blev 0,55. Oraklets motsvarande krav var
-0,70. Rakt last: D3 oanvandbar, CNS-screening omojlig, AP3 stoppat. Den DIREKTA matningen
-(`scripts/a3_vid_300bp.py`) ger AUROC **0,7827** [0,7665; 0,7997] vid 300 bp mot 0,8614 i
-fullangd, med GC-kontroll 0,2922 och permutation 0,5010. Klassificeraren fungerar.
+**3. A blocking finding was a misreading — and I nearly accepted it.**
+`rho(300 bp core, full length)` for the exclusivity score came out 0.55. The oracle's corresponding requirement was
+0.70. Read literally: D3 unusable, CNS screening impossible, AP3 halted. The DIRECT measurement
+(`scripts/a3_vid_300bp.py`) gives AUROC **0.7827** [0.7665, 0.7997] at 300 bp vs 0.8614 at
+full length, with GC control 0.2922 and permutation 0.5010. The classifier works.
 
-Skillnaden ar omradesrestriktion: klass 2-mangden ar selekterad pa styrka, och en korrelation
-inom en avsmalnad fordelning sjunker aven nar signalen ar oforandrad. **Jag rattade mig sjalv pa
-exakt det felet en gang tidigare i projektet** (anvandbarhetsregeln som krade stigande
-konkordans i topp-bins) och var nara att gora om det, nu med ett negativt utfall som hade
-stoppat AP3.
+The difference is range restriction: the Class 2 set is selected on strength, and a correlation
+within a narrowed distribution drops even when the signal is unchanged. **I corrected myself on
+this exact error once before in the project** (the usability rule that required rising
+concordance in top bins) and nearly repeated it, this time with a negative outcome that would have
+halted AP3.
 
-**Lardom:** regel 12 galler aven nar proxyn ar negativ. Ett lagt vardes pa ett ombudsmatt far
-inte doma ut ett verktyg nar den direkta matningen finns, ar billig och svarar pa fragan.
+**Lesson:** Rule 12 applies even when the proxy is negative. A low value on a proxy metric must
+not condemn a tool when the direct measurement exists, is cheap, and answers the question.
 
-## 2026-11-30 - AP3-korningen: GO pa papperet, nej i sak
+## 2026-11-30 — AP3 Run: GO on Paper, No in Substance
 
-Generatorn korde den lasta budgeten en gang. 173 av 400 kandidater godkanda, D6 passerar med
-0 av 800 kontrollsekvenser godkanda. Det forregistrerade utfallet ar GO.
+The generator ran the locked budget once. 173 of 400 candidates passed; D6 passes with
+0 of 800 control sequences passing. The preregistered outcome is GO.
 
-**Listan ska inte till vatlabb.** Kandidaterna bar 5 SOX2-saten i median, max 13. Ingen naturlig
-klass 2-karna bar fler an 3. Tretton saten ar 91 av 300 baser ren konsensus - en motivstapel,
-inte en enhancer. D2' kravde SOX-beroende, inte ett kopietal inom naturligt intervall, och en
-girig sokning hittar forstas att fler kopior ger mer.
+**The list must not go to the wet lab.** The candidates carry 5 SOX2 sites in median, max 13. No natural
+Class 2 core carries more than 3. Thirteen sites is 91 of 300 bases of pure consensus — a motif stack,
+not an enhancer. D2' required SOX dependence, not a copy number within the natural range, and a
+greedy search of course discovers that more copies give more.
 
-**Kontrollen andrade min forsta slutsats.** Jag misstankte att dSOX var ett artefaktmatt: fem
-saten ablerar 35 bp, ett ablerar 7. motivberoende.py hade redan ratt kontroll - delta-slump med
-lika manga baser utanfor satena - och jag hade utelamnat den. Kord i efterhand:
+**The control changed my initial conclusion.** I suspected that dSOX was an artifact metric: five
+sites ablate 35 bp, one ablates 7. `motivberoende.py` already had the right control — delta-random with
+the same number of bases outside the sites — and I had omitted it. Run post-hoc:
 
-| | dSOX | delta-slump | kvot |
+| | dSOX | delta-random | ratio |
 |---|---|---|---|
-| kandidater | +4,674 | +1,147 | **4,1x** |
-| naturliga | +0,896 | +0,216 | **4,2x** |
+| candidates | +4.674 | +1.147 | **4.1x** |
+| natural | +0.896 | +0.216 | **4.2x** |
 
-Per sate ar kandidaterna naturlika. Misstanken holl inte, och kritiken blev skarpare i stallet
-for svagare: problemet ar kopietalet, inte matningen.
+Per site, the candidates are natural-like. The suspicion did not hold, and the critique became sharper rather
+than weaker: the problem is copy number, not measurement.
 
-**D8 stoppade extrapolation i poang men inte i sekvens.** A1 ligger pa taket +5,062 for samtliga
-400 med fyra decimalers precision (sd 0,0004). Taket gjorde sitt jobb som filter, men som
-styrning var straffvikten for svag (186 av 400 over taket under sokning), och A1 forlorade all
-sarskiljande formaga. Rangordningen vilar nu pa en A3-marginal som spanner 0,05.
+**D8 stopped extrapolation in score but not in sequence.** A1 sits on the ceiling +5.062 for all
+400 to four decimal places (sd 0.0004). The ceiling did its job as a filter, but as
+guidance the penalty weight was too weak (186 of 400 above ceiling during search), and A1 lost all
+discriminative power. Ranking now rests on an A3 margin spanning 0.05.
 
-Nya kriterier kravs, och ingetdera far laggas till i denna korning: D9 motivkopietal inom
-naturligt intervall, D10 hard projektion i stallet for straff. Budgeten var last till en
-korning, och nya trosklar kraver ny forregistrering.
+New criteria are required, and neither may be added to this run: D9 motif copy number within
+natural range, D10 hard projection instead of penalty. The budget was locked to one
+run, and new thresholds require a new preregistration.
 
-**Lardom, nionde gangen ett forregistrerat kriterium matt fel sak - men pa en ny niva:** ett tak
-pa UTFALLET hindrar inte en modell fran att nas via en vag ingen biologi tar. Att begransa
-poangen ar inte samma sak som att begransa sekvensen.
+**Lesson, ninth time a preregistered criterion measured the wrong thing — but at a new level:** a cap
+on the OUTCOME does not prevent a model from being reached via a path no biology takes. Bounding
+the score is not the same as bounding the sequence.
 
-## 2026-11-30 - AP3 korning 2: motivstapeln borta, men allt ligger pa granserna
+## 2026-11-30 — AP3 Run 2: Motif Stack Gone, but Everything Sits on the Boundaries
 
-290 av 400 godkanda, D6 passerar (1 av 800 kontrollsekvenser). SOX-kopietal 3 i median mot
-forra korningens 5 (max 13). Delta-slump-kontrollen: kvoten dSOX/delta-slump ar 3,65x for
-kandidater och 4,16x for naturliga - beroendet ar naturlikt, inte uppblast. Topplistan ar 50
-oberoende sekvenser (parvis identitet 0,2533).
+290 of 400 passed; D6 passes (1 of 800 control sequences). SOX copy number 3 in median vs
+the previous run's 5 (max 13). Delta-random control: ratio dSOX/delta-random is 3.65x for
+candidates and 4.16x for natural — dependence is natural-like, not inflated. The top list is 50
+independent sequences (pairwise identity 0.2533).
 
-**Invandningen som star kvar:** varje bindande villkor ar mattat. A1 ligger pa taket (sd
-0,0074), kopietalet pa taket (3 av 3 tillatna i 229 av 290). Naturliga karnor har 0 saten i
-median och 1 % har tva eller fler - kandidaterna ligger vid 99,9:e percentilen av naturligt
-kopietal. Formellt innanfor holjet, i dess yttersta horn. D9c och D4 ar INTE mattade, sa
-mattnaden uppstar dar malfunktionen har nagot att vinna, inte overallt.
+**The objection that remains:** every binding constraint is saturated. A1 sits on the ceiling (sd
+0.0074), copy number on the ceiling (3 of 3 allowed in 229 of 290). Natural cores have 0 sites in
+median and 1% have two or more — the candidates sit at the 99.9th percentile of natural
+copy number. Formally inside the envelope, in its extreme corner. D9c and D4 are NOT saturated, so
+saturation arises where the objective function has something to gain, not everywhere.
 
-**Och taket pa tre ar inte nodvandigt:** kandidater med ETT sate klarar D2' i 100 % av fallen,
-med dSOX +1,778 mot troskeln +0,868. Bland de godkanda finns 6 med ett sate och 55 med tva. Ett
-stratifierat urval over kopietal skulle ge vatlabbet en dos-responsserie. Det urvalet gors INTE
-nu: rangordningen var forregistrerad pa exklusivitetsmarginalen, och att byta urvalsregel efter
-att ha sett utfallet ar vad regel 4 finns for att hindra. Det kraver egen forregistrering.
+**And the cap of three is not necessary:** candidates with ONE site pass D2' in 100% of cases,
+with dSOX +1.778 vs threshold +0.868. Among the passing candidates are 6 with one site and 55 with two. A
+stratified selection across copy number would give the wet lab a dose-response series. That selection is NOT
+done now: ranking was preregistered on the exclusivity margin, and changing the selection rule after
+seeing the outcome is what Rule 4 exists to prevent. It requires its own preregistration.
 
-## 2026-11-30 - Referensen las: trosklarna lag i en gitignorerad fil
+## 2026-11-30 — Reference Lock: The Thresholds Lived in a Gitignored File
 
-Samtliga trosklar i D1-D9 lases ur `data/processed/designref.json`. Den filen ar
-**gitignorerad** (`data/processed/*`) och varje korning av `designref.py` skriver over den.
-En andring i hur ett arm-matt beraknas, en annan peakmangd eller ett annat fro gav darmed nya
-trosklar - och `generera.py` laste dem utan att nagot stoppade den.
+All thresholds in D1–D9 are read from `data/processed/designref.json`. That file is
+**gitignored** (`data/processed/*`) and every run of `designref.py` overwrites it.
+A change in how an arm metric is computed, a different peak set, or a different seed thus produced new
+thresholds — and `generera.py` read them with nothing stopping it.
 
-Det ar inte ett hypotetiskt problem. Under dagen flyttade sig den betingade dSOX-medianen fran
-+0,876 till +0,797 enbart for att en slumpgenerator bytte tillstand, och motivtackningen och
-upprepningsmattet lades till i efterhand. Varje sadan andring skrev over trosklarna tyst. Att
-korningarna anda blev korrekta berodde pa att jag kontrollerade manuellt varje gang - inte pa
-att nagot hindrade felet.
+This is not a hypothetical problem. During the day the conditional dSOX median shifted from
++0.876 to +0.797 solely because a random generator changed state, and motif coverage and
+the repeat metric were added after the fact. Every such change silently overwrote the thresholds. That
+the runs still came out correct depended on my checking manually each time — not on
+anything preventing the error.
 
-**reference_lock.json** i repo-roten ar nu committat och innehaller innehallshashen over
-referensens `reference`-trad, de 18 grindande talen (bada referenserna), samt peakmangdens,
-flankens och bada modellernas sha256. `reflock.verify()` jamfor **utan tolerans** och avbryter
-med namnet pa den troskel som flyttat sig. `generera.py` kor det innan nagot annat;
-`designref.py` kontrollerar och kraver `--update-lock` for att skriva om laset, sa att en
-avsedd andring syns i en diff.
+**`reference_lock.json`** in the repo root is now committed and contains the content hash over
+the reference's `reference` tree, the 18 gating numbers (both references), and the sha256 of the peak set,
+flank, and both models. `reflock.verify()` compares **with zero tolerance** and aborts
+with the name of the threshold that moved. `generera.py` runs it before anything else;
+`designref.py` checks and requires `--update-lock` to rewrite the lock, so that any
+intended change appears in a diff.
 
-Tolerans ar noll med avsikt: trosklarna beraknas med samma fro och samma kod, sa de ska vara
-bitidentiska. En tolerans hade dolt precis den drift laset finns for att fanga.
+Tolerance is zero by design: the thresholds are computed with the same seed and the same code, so they must be
+bit-identical. A tolerance would have hidden precisely the drift the lock exists to catch.
 
-**Vakten ar provad genom att utlosa den, inte genom att den var tyst.** 16 test kraver att
-verify() AVBRYTER vid flyttad troskel (aven 1e-9), bytt peakmangd, bytt modell, bytt flank,
-andrat antal ablationsdragningar, saknad eller tillkommen troskel och saknat las. Dessutom
-provat i den riktiga pipelinen: med D1-golvet manipulerat +0,5 vagrar `generera.py` starta och
-namner bade talet och atgarden. Referensen aterstalldes darefter och hashen kontrollerades mot
-en sparad sha256.
+**The guard was tested by triggering it, not by observing it stay quiet.** 16 tests require that
+`verify()` ABORTS on a shifted threshold (even 1e-9), swapped peak set, swapped model, swapped flank,
+changed number of ablation draws, missing or added threshold, and missing lock. Also
+tested in the real pipeline: with the D1 floor tampered by +0.5, `generera.py` refuses to start and
+names both the number and the remedy. The reference was then restored and the hash verified against
+a saved sha256.
 
-**Lardom:** det som ett resultat vilar pa ska vara last och kontrollerbart, inte underforstatt.
-Att jag kontrollerade manuellt varje gang ar inte en kontroll - det ar ett beroende av att jag
-inte glommer.
+**Lesson:** whatever a result rests on must be locked and verifiable, not implicit.
+That I checked manually every time is not a control — it is a dependency on my
+not forgetting.
 
-## 2026-11-30 - D8:s utfall ar brus for 39 % av kandidaterna
+## 2026-11-30 — D8's Outcome Is Noise for 39% of Candidates
 
-U3 i urvalsforregistreringen krävde att varje rad raknas om fran sekvensen. Den foll - och
-fangade nagot helt annat an den var skriven for.
+U3 in the selection preregistration required every row to be recomputed from the sequence. It failed — and
+caught something completely different from what it was written for.
 
-**Modellen ar deterministisk per enhet och batchindelning, men inte oberoende av batchen.**
-Samma anrop tva ganger ger bitidentiskt svar; cuda mot cpu ger 3,9e-3 i A1, och batch 512 mot
-batch 8 ger 7,2e-4. Over sex konfigurationer (cuda/cpu x batch 8/64/256/512) ar A1:s spridning
-median 3,0e-3, p95 6,6e-3, max 1,1e-2. cuDNN valjer algoritm och reduktionsordning efter
-tensorns form.
+**The model is deterministic per device and batching, but not independent of batching.**
+The same call twice gives a bit-identical answer; cuda vs cpu gives 3.9e-3 in A1, and batch 512 vs
+batch 8 gives 7.2e-4. Across six configurations (cuda/cpu x batch 8/64/256/512), A1's spread is
+median 3.0e-3, p95 6.6e-3, max 1.1e-2. cuDNN chooses algorithm and reduction order based on
+tensor shape.
 
-**Och D8:s marginal ar mindre an det.** Taket ar +5,062261; kandidaternas marginal till det ar
-median 4,97e-3 och minst 1,19e-5. **114 av 290 (39,3 %) har mindre marginal till taket an sin
-egen numeriska spridning.** For dem avgors D8 av vilken enhet och batchstorlek som rakade
-poangsatta dem. Det ar inte ett utfall.
+**And D8's margin is smaller than that.** The ceiling is +5.062261; candidates' margin to it is
+median 4.97e-3 and minimum 1.19e-5. **114 of 290 (39.3%) have a smaller margin to the ceiling than their
+own numerical spread.** For them, D8 is decided by which device and batch size happened to
+score them. That is not an outcome.
 
-Orsaken ar strukturell: malfunktionen pressar A1 mot taket, sa varje kandidat hamnar i gransens
-omedelbara narhet - och da maste matprecisionen vara mycket finare an marginalen.
+The cause is structural: the objective function pushes A1 against the ceiling, so every candidate lands in the
+immediate vicinity of the boundary — and then measurement precision must be much finer than the margin.
 
-**Andra fyndet: dSOX ar inte en egenskap hos kandidaten.** Ablationsutfyllnaderna dras ur en
-delad slumpstrom i listans ordning, sa en kandidat som ar nummer 7 av 400 far andra utfyllnader
-an som nummer 7 av 30. Avvikelsen blev 0,88. Samma klass av fel som jag fixade tidigare samma
-dag genom att medelvardesbilda fem dragningar - medelvardet gjorde talet stabilare men inte
-oberoende av ordningen, och det andra kontrollerade jag inte.
+**Second finding: dSOX is not a property of the candidate.** The ablation fills are drawn from a
+shared RNG stream in list order, so a candidate that is number 7 of 400 gets different fills
+than as number 7 of 30. The discrepancy was 0.88. Same class of error I fixed earlier the same
+day by averaging five draws — averaging made the number more stable but not
+order-independent, and I did not check the second point.
 
-Jag sanker INTE D8:s tak och justerar INTE U3:s tolerans. Bagge hade gjort listan leveransbar pa
-papperet.
+I do NOT lower D8's ceiling and do NOT relax U3's tolerance. Either would have made the list deliverable on
+paper.
 
-**Lardom, och den galler regel 13:** ett kriterium behover tva saker, inte ett - ett konkret
-misslyckandescenario OCH en marginal som ar storre an matprecisionen. D8 mater ratt sak, i ratt
-riktning, med ett biologiskt motiverat tak, och anda var 39 % av utfallen brus. Regel 13 tackte
-det forsta men inte det andra, och jag kontrollerade aldrig det andra forran ett
-valideringskriterium tvingade mig.
+**Lesson, and it applies to Rule 13:** a criterion needs two things, not one — a concrete
+failure scenario AND a margin larger than measurement precision. D8 measures the right thing, in the right
+direction, with a biologically motivated ceiling, and yet 39% of outcomes were noise. Rule 13 covered
+the first but not the second, and I never checked the second until a
+validation criterion forced me to.
 
-U3 var skriven for att fanga "ett fel mellan korningen och filen" och var forvantad att passera.
-Det ar argumentet for att skriva valideringskriterier aven nar man ar saker pa utfallet.
+U3 was written to catch "an error between the run and the file" and was expected to pass.
+That is the argument for writing validation criteria even when one is confident of the outcome.
 
-## 2026-11-30 - Urvalet leveransbart, U3 omojligt, min forutsagelse fel
+## 2026-11-30 — Selection Deliverable, U3 Impossible, My Prediction Wrong
 
-**Korning 3 under D11: 311 godkanda, 21 obestamda, 0 av 800 kontrollsekvenser godkanda.**
-Kandidaternas marginal till A1-taket ar nu 1,35x delta i median mot korning 2:s 0,34x.
+**Run 3 under D11: 311 passed, 21 indeterminate, 0 of 800 control sequences passed.**
+Candidates' margin to the A1 ceiling is now 1.35x delta in median vs Run 2's 0.34x.
 
-**Min forutsagelse var fel i riktning.** Jag skrev i forregistreringen att antalet godkanda
-skulle falla kraftigt, eftersom 80 % av korning 2:s kandidater lag inom delta fran taket.
-Antalet STEG, fran 290 till 311. Jag resonerade som om de gamla kandidaterna skulle omprovas
-under den nya regeln - men en ny sokning kordes, och eftersom det harda villkoret nu ar taket
-minus delta flyttade sokningen sig innanfor gransen i stallet for att fastna i brusbandet. Det
-var avsikten med andringen, men forutsagelsen stod i git fore korningen och var fel.
+**My prediction was wrong in direction.** I wrote in the preregistration that the number of passing candidates
+would drop sharply, since 80% of Run 2's candidates lay within delta of the ceiling.
+The count ROSE, from 290 to 311. I reasoned as if the old candidates would be re-tested
+under the new rule — but a new search was run, and because the hard constraint is now the ceiling
+minus delta, the search moved inside the boundary instead of getting stuck in the noise band. That
+was the intent of the change, but the prediction stood in git before the run and was wrong.
 
-**U3 var ett omojligt krav, inte ett hart.** Toleransen 1e-5 ar 0,0007x delta for A1 - alltsa
-reproducerbarhet tusen ganger finare an modellens egen numeriska precision. Tva korningar foll
-pa det. Samma defekt som D8: en troskel satt utan att jamforas med matprecisionen. Tionde
-gangen i projektet ett forregistrerat kriterium mater fel sak.
+**U3 was an impossible requirement, not a strict one.** The tolerance 1e-5 is 0.0007x delta for A1 — i.e.,
+reproducibility a thousand times finer than the model's own numerical precision. Two runs failed
+on it. Same defect as D8: a threshold set without comparing it to measurement precision. Tenth
+time in the project a preregistered criterion measures the wrong thing.
 
-U3' ersatter med tolerans delta. Uppmjukningen efter ett misslyckande ar en berattigad
-invandning och U3:s misslyckande star kvar i protokollet. Forsvaret: delta mattes pa naturliga
-karnor och lastes i reference_lock.json FORE korningen, U3:s 1e-5 skrevs innan delta var matt,
-och U3' kraver fortfarande reproducerbarhet till hardvarans grans plus exakthet for allt
-sekvensbaserat. dSOX ligger pa 0,98x delta.
+U3' replaces it with tolerance delta. Softening after a failure is a legitimate
+objection and U3's failure remains in the protocol. The defense: delta was measured on natural
+cores and locked in `reference_lock.json` BEFORE the run, U3's 1e-5 was written before delta was measured,
+and U3' still requires reproducibility to the hardware limit plus exactness for everything
+sequence-based. dSOX sits at 0.98x delta.
 
-**U3 fangade en verklig bugg innan den mjukades upp.** Forsta omrakningen gav dSOX-avvikelse
-1,164 - urval.py sadde ablationen ur den GAMLA delade strommen medan generera.py sar ur
-sekvensens hash. Kontrollen jamforde tva definitioner av samma matt. Efter rattelsen 3,71e-3.
-Det ar precis vad U3 fanns for, och inget annat kriterium hade hittat det.
+**U3 caught a real bug before it was softened.** The first recomputation gave a dSOX discrepancy of
+1.164 — `urval.py` seeded the ablation from the OLD shared stream while `generera.py` seeds from
+the sequence's hash. The check compared two definitions of the same metric. After the fix, 3.71e-3.
+That is precisely what U3 existed for, and no other criterion would have caught it.
 
-**Tva processfel av mig, bada noterade:** jag startade korningen tva ganger (18:12:25 och
-18:13:15) sa de konkurrerade om GPU och CPU i en timme, och jag kunde inte uppskatta aterstaende
-tid eftersom stdout var buffrad. Harefter: pgrep-kontroll fore start, och python -u vid
-filloggning.
+**Two process errors of mine, both noted:** I started the run twice (18:12:25 and
+18:13:15) so they competed for GPU and CPU for an hour, and I could not estimate remaining
+time because stdout was buffered. Going forward: `pgrep` check before start, and `python -u` when
+logging to file.
 
-**Kvarstaende invandning som inte ar lost:** kandidaterna ligger PA det nya harda villkoret
-(marginal som minst exakt delta, 86,2 % inom 2 delta). D11 flyttade vaggen och sokningen
-flyttade till den nya vaggen. En robustare regel vore 2 delta, vilket kraver ny forregistrering
-och ny korning.
+**Remaining objection not resolved:** candidates sit ON the new hard constraint
+(minimum margin exactly delta, 86.2% within 2 delta). D11 moved the wall and the search
+moved to the new wall. A more robust rule would be 2 delta, which requires a new preregistration
+and a new run.
 
-## 2026-11-30 - 2 delta: korning 3:s lista ersatts, och varfor den maste det
+## 2026-11-30 — 2 delta: Run 3's List Replaced, and Why It Had to Be
 
-**Korning 4 under D11' (2 delta, delta over 4 378 karnor): 285 godkanda, 29 obestamda, D6
-passerar. Urvalet LEVERERBART med 8/10/12 over kopietal 1/2/3.**
+**Run 4 under D11' (2 delta, delta over 4,378 cores): 285 passed, 29 indeterminate, D6
+passes. Selection DELIVERABLE with 8/10/12 across copy numbers 1/2/3.**
 
-Det strangare kravet kostade 26 kandidater av 311 - inte halften, och inte det No-Go jag
-flaggade. Och det gav nagot tillbaka: stratum 1 vaxte fran 3 till 8 godkanda, eftersom ett lagre
-A1-tak gor kriterierna lattare att na med ett enda SOX-sate. Dos-responsseriens svagaste ande
-blev dess storsta forbattring.
+The stricter requirement cost 26 candidates out of 311 — not half, and not the No-Go I
+flagged. And it gave something back: stratum 1 grew from 3 to 8 passing, because a lower
+A1 ceiling makes the criteria easier to reach with a single SOX site. The dose-response series's weakest end
+became its biggest improvement.
 
-**Korning 3:s lista ersatts, och skalet ar inte kosmetiskt.** Matt mot det korrekta delta
-(2,190e-2, over 4 378 karnor) hade dess kandidater marginal 0,91x i median och 0,67x som minst -
-alltsa INNE i brusbandet, trots att de passerade D8. Utfallet var inte fel beraknat; det var
-ratt beraknat mot ett fel tal.
+**Run 3's list is replaced, and the reason is not cosmetic.** Measured against the correct delta
+(2.190e-2, over 4,378 cores), its candidates had a margin of 0.91x in median and 0.67x at minimum —
+i.e., INSIDE the noise band, even though they passed D8. The outcome was not wrongly computed; it was
+rightly computed against a wrong number.
 
-Det enda som fangade det var att jag matte delta:s urvalsberoende INNAN jag hojde marginalen i
-stallet for efter. Hade jag bara satt 2 x delta(400) hade dSOX-marginalen blivit 7,56e-3 mot en
-faktisk spridning pa 1,16e-2 - fortfarande inne i bruset, i den arm dar underskattningen var
-storst (3,05x).
+The only thing that caught it was that I measured delta's sample-size dependence BEFORE raising the margin
+instead of after. Had I simply set 2 x delta(400), the dSOX margin would have been 7.56e-3 against an
+actual spread of 1.16e-2 — still inside the noise, in the arm where underestimation was
+largest (3.05x).
 
-**Kvarstaende, och det ar en principfraga:** 94,4 % av kandidaterna ligger inom 3 delta.
-Sokningen gar alltid till gransen, var den an satts - det ar vad en optimerare gor. Att hoja
-till 3 eller 4 delta flyttar bara vaggen igen och kostar A1 varje gang utan att gora marginalen
-mer motiverad. Stopppunkten ar inte "sa langt bort som mojligt" utan en marginal som ar motiverad
-av en matning, och det ar 2 delta nu: delta ar maxet over hela naturliga karnmangden och faktorn
-2 motsvarar maxstatistikens egen urvalsspridning. Ytterligare iterationer vore siffror utan nya
-skal.
+**Remaining, and it is a matter of principle:** 94.4% of candidates lie within 3 delta.
+Search always goes to the boundary, wherever it is set — that is what an optimizer does. Raising
+to 3 or 4 delta just moves the wall again and costs A1 every time without making the margin
+more motivated. The stopping point is not "as far away as possible" but a margin motivated
+by a measurement, and that is 2 delta now: delta is the max over the entire natural core set and the factor
+of 2 corresponds to the max statistic's own sampling spread. Further iterations would be numbers without new
+reasons.
 
-**Lardom:** nar ett resultat vilar pa en uppmatt storhet ska den storhetens EGEN
-skattningsosakerhet matas, inte antas liten. delta var ett max, och ett max vaxer med
-urvalsstorleken - det ar elementart, och jag anvande det anda i tre korningar innan jag
-kontrollerade det.
+**Lesson:** when a result rests on a measured quantity, that quantity's OWN
+estimation uncertainty must be measured, not assumed small. delta was a max, and a max grows with
+sample size — that is elementary, yet I used it across three runs before checking it.
 
-## 2026-11-30 - Toppankringen flaterar: R1 foll, punkt 6 ar matt
+## 2026-11-30 — Peak Anchoring Flatters: R1 Failed, Item 6 Is Measured
 
-Punkt 6 i sjalvgranskningen, oppen sedan 22 november, ar nu matt. Invandningen holl, och mer an
-jag trodde.
+Item 6 of the self-review, open since November 22, is now measured. The objection held, and more than
+I expected.
 
-| arm | modell | naiv | parad skillnad |
+| arm | model | naive | paired difference |
 |---|---|---|---|
-| toppankrad, n = 37 204 | +0,4048 | +0,3164 | +0,0884 [+0,0803; +0,0963] |
-| slumpad med signal, n = 4 185 | +0,2991 | +0,2530 | +0,0461 [+0,0219; +0,0706] |
-| slumpad, allt, n = 20 000 | +0,0641 | +0,0441 | +0,0200 [+0,0092; +0,0310] |
+| peak-anchored, n = 37,204 | +0.4048 | +0.3164 | +0.0884 [+0.0803, +0.0963] |
+| random with signal, n = 4,185 | +0.2991 | +0.2530 | +0.0461 [+0.0219, +0.0706] |
+| random, all, n = 20,000 | +0.0641 | +0.0441 | +0.0200 [+0.0092, +0.0310] |
 
-**En fjardedel av korrelationen forsvinner (+0,1057) utanfor toppankrade fonster, och marginalen
-mot naiv halveras.** R1 - icke-overlappande marginal-CI - FOLL.
+**A quarter of the correlation vanishes (+0.1057) outside peak-anchored windows, and the margin
+over naive is halved.** R1 — non-overlapping marginal CIs — FAILED.
 
-**R1 star kvar som misslyckat.** Den parade bootstrappen utesluter noll i alla tre armarna, sa
-modellen ar inte bara en oppenhetsdetektor - men marginal-CI var det test som forregistrerades,
-och att byta till parad bootstrap i efterhand och kalla kriteriet godkant vore precis vad regel
-4 finns for. Diagnosen rapporteras separat, som vid M1.
+**R1 stands as failed.** The paired bootstrap excludes zero in all three arms, so
+the model is not merely an openness detector — but marginal CI was the test preregistered,
+and switching to paired bootstrap after the fact to call the criterion passed would be precisely what Rule
+4 exists to stop. The diagnosis is reported separately, as with M1.
 
-Elfte gangen ett forregistrerat kriterium valt fel matredskap, och den gang det spelar mest
-roll: resultatet ar negativt, sa frestelsen att statistik-shoppa ar som storst.
+Eleventh time a preregistered criterion chose the wrong measuring instrument, and the time it matters most:
+the result is negative, so the temptation to shop for statistics is highest.
 
-**Bindande foljd:** varje rho i projektet ska rapporteras med slumpregionsarmen vid sin sida.
-Formuleringen som ersatter ensamma "rho = 0,43" star i slumpregioner_resultat.md avsnitt 4.
+**Binding consequence:** every rho in the project must be reported alongside the random-region arm.
+The wording that replaces standalone "rho = 0.43" is in `slumpregioner_resultat.md` Section 4.
 
-**Tva processfel av mig, bada tysta:**
+**Two process errors of mine, both silent:**
 
-1. Pgrep-skyddet jag lade till for att forhindra dubbletter matchade sin EGEN kommandorad,
-   eftersom kommandot innehöll bade "[s]lumpregioner.py" och den oskyddade sokvagen
-   scripts/slumpregioner.py (i nohup-delen och i commit-meddelandet). Korningen startade aldrig,
-   processen rapporterade exit 0, och det sag lyckat ut. Tjugo minuter forlorade.
-2. Vantaren led av samma fel och hade vantat i evighet.
+1. The `pgrep` guard I added to prevent duplicates matched its OWN command line,
+   because the command contained both `"[s]lumpregioner.py"` and the unguarded path
+   `scripts/slumpregioner.py` (in the `nohup` part and in the commit message). The run never started,
+   the process reported exit 0, and it looked successful. Twenty minutes lost.
+2. The waiter suffered from the same bug and would have waited forever.
 
-Lardom: ett skydd mot ett hogljutt fel kan orsaka ett tystare. En korning som aldrig startar ser
-ut som en korning som gar bra. Monstret far forekomma i EN form i kommandot, och vantaren
-anvander nu "slumpreg[i]oner" i ett kommando som inte namner skriptet nagon annanstans.
+Lesson: a guard against a loud error can cause a quieter one. A run that never starts looks
+like a run that is going fine. The pattern may appear in ONE form in the command, and the waiter
+now uses `"slumpreg[i]oner"` in a command that does not mention the script anywhere else.
 
 ---
 
-## 2026-12-01 – 2026-12-02: Replikatöverensstämmelse (punkt 2 i självgranskningen) — GO
+## 2026-12-01 – 2026-12-02: Replicate Concordance (Item 2 in Self-Review) — GO
 
-Förregistrering `docs/idr_prereg.md` (`21fe3f7`), resultat `docs/idr_resultat.md` och
+Preregistration `docs/idr_prereg.md` (`21fe3f7`), result `docs/idr_resultat.md` and
 `results/replikat_idr_20261202-022408.json` (commit `73d229c`, `mm10`, `contains_alphagenome_output: false`).
 
-- **2026-12-01 (commit `21fe3f7`):** Förregistrerade `V1`/`V2`, `I0–I4` och Go/No-Go-regler i
-  `docs/idr_prereg.md` innan ändringar i körskriptet.
-- **2026-12-02 (commit `73d229c`):** Rättade felaktig `CHROMSIZES`-sökväg (`ucsc_mm10` →
-  `genome`) som orsakade `FileNotFoundError` i `I1`, utökade `--dry-run` till att kontrollera
-  samtliga 11 externa indatafiler, lade till enhetstester i `tests/test_replikat_intervall.py`
-  samt lade till den icke-trösklade diagnosen `i5_mogen_diagnos` (`I5_diagnos_p21`). Alla
-  förregistrerade trösklar och formler i `V1`, `V2`, `I0–I4` lämnades orörda.
-- **2026-12-02 (körning `results/replikat_idr_20261202-022408.json`):** `V1` (`0,5296 / 0,9481`)
-  och `V2` (`0,5564 < 0,70`) föll enligt plan eftersom `idr 2.0.3` är otillämpligt på det
-  kvantiserade tie-gittret i `GSM4519350` (`48,6 %` delade `signalValue`). `I0` (`+0,4084`),
-  `I1` (`11,78×–26,86×` över slumpnivå), `I3a` (`T1 ρ = +0,5137`, `T2 ρ = +0,5449`) och `I3b`
-  (parad skillnad `+0,6485` resp. `+0,7396`) passerade. Enligt förregistreringens avsnitt 5
-  stängs självgranskningens punkt 2 med utfallet **GO (facitet är stabilt)**: nuvarande Plan B-tal
-  behöver inte tränas om på grund av replikatbrus, men begränsningarna i `docs/idr_prereg.md`
-  avsnitt 6 (peak-calls i stället för rådata, samt slumpregionsarmens degradering ovanpå) kvarstår.
+- **2026-12-01 (commit `21fe3f7`):** Preregistered `V1`/`V2`, `I0–I4`, and Go/No-Go rules in
+  `docs/idr_prereg.md` before any changes to the run script.
+- **2026-12-02 (commit `73d229c`):** Fixed wrong `CHROMSIZES` path (`ucsc_mm10` →
+  `genome`) that caused `FileNotFoundError` in `I1`, extended `--dry-run` to check
+  all 11 external input files, added unit tests in `tests/test_replikat_intervall.py`,
+  and added the non-gating diagnostic `i5_mogen_diagnos` (`I5_diagnos_p21`). All
+  preregistered thresholds and formulas in `V1`, `V2`, `I0–I4` were left untouched.
+- **2026-12-02 (run `results/replikat_idr_20261202-022408.json`):** `V1` (`0.5296 / 0.9481`)
+  and `V2` (`0.5564 < 0.70`) failed as expected because `idr 2.0.3` is inapplicable to the
+  quantized tie grid in `GSM4519350` (`48.6%` tied `signalValue`). `I0` (`+0.4084`),
+  `I1` (`11.78×–26.86×` over random), `I3a` (`T1 ρ = +0.5137`, `T2 ρ = +0.5449`), and `I3b`
+  (paired difference `+0.6485` and `+0.7396`, respectively) passed. Per Section 5 of the preregistration,
+  self-review Item 2 is closed with outcome **GO (ground truth is stable)**: current Plan B numbers
+  do not need retraining due to replicate noise, though the limitations in `docs/idr_prereg.md`
+  Section 6 (peak calls instead of raw data, plus the random-region degradation on top) remain.
 
 ---
 
-## 2026-12-02: Utvärdering av moget kromatinorakel (`P21cSC`, Plan B) — NO-GO
+## 2026-12-02: Evaluation of Mature Chromatin Oracle (`P21cSC`, Plan B) — NO-GO
 
-Förregistrering `docs/mogen_orakel_prereg.md` (`fc7884d`), resultat `docs/mogen_orakel_resultat.md`
-och `results/mogen_orakel_20261202-022712.json` (`mm10`, `contains_alphagenome_output: false`).
+Preregistration `docs/mogen_orakel_prereg.md` (`fc7884d`), result `docs/mogen_orakel_resultat.md`
+and `results/mogen_orakel_20261202-022712.json` (`mm10`, `contains_alphagenome_output: false`).
 
-- **2026-12-02 (`fc7884d`):** Förregistrerade `M0`, `M1_HC`, `M2_NEONATAL_SEP`, `M3_UTR` och
-  sekundära `M4_EXT` med parad bootstrap (`N = 2000`, `RANDOM_SEED = 20261122`) och
-  konsensusnormalisering över `505 637` fönster i `mm10` före all kod och körning.
-- **2026-12-02 (`e7c6c36`):** Implementerade och verifierade `scripts/eval_mogen_orakel.py`
-  (`--dry-run` + syntetiska tester) samt `tests/test_mogen_orakel.py` (154/154 tester passerade).
-- **2026-12-02 (`results/mogen_orakel_20261202-022712.json`):** Skarp körning gav `M0` PASS
-  (`+0,4084`), `M2_NEONATAL_SEP` PASS (`+0,1799` / `+0,3125`), `M3_UTR` PASS (`+0,2141`),
-  `M4_EXT` PASS (`+0,1766`), men **`M1_HC` FAIL** (`K_HC` Arm A `ρ = +0,2182 < 0,30`, Arm B
-  `ρ = +0,1576`). Stage-gate-beslut: **`NO-GO`** för mogen enhancerdesign baserad enbart på
+- **2026-12-02 (`fc7884d`):** Preregistered `M0`, `M1_HC`, `M2_NEONATAL_SEP`, `M3_UTR`, and
+  secondary `M4_EXT` with paired bootstrap (`N = 2000`, `RANDOM_SEED = 20261122`) and
+  consensus normalization over `505,637` windows in `mm10` prior to all code and runs.
+- **2026-12-02 (`e7c6c36`):** Implemented and verified `scripts/eval_mogen_orakel.py`
+  (`--dry-run` + synthetic tests) and `tests/test_mogen_orakel.py` (154/154 tests passed).
+- **2026-12-02 (`results/mogen_orakel_20261202-022712.json`):** Live run gave `M0` PASS
+  (`+0.4084`), `M2_NEONATAL_SEP` PASS (`+0.1799` / `+0.3125`), `M3_UTR` PASS (`+0.2141`),
+  `M4_EXT` PASS (`+0.1766`), but **`M1_HC` FAIL** (`K_HC` Arm A `ρ = +0.2182 < 0.30`, Arm B
+  `ρ = +0.1576`). Stage-gate decision: **`NO-GO`** for mature enhancer design based solely on
   `results/planb/model_best.pt`.
 
 ---
 
-## 2026-12-02: Audit av AP3 v3 (`P21cSC` och sub-threshold SOX2) samt mogen SC-grammatik
+## 2026-12-02: Audit of AP3 v3 (`P21cSC` and Sub-Threshold SOX2) and Mature SC Grammar
 
-Förregistrering `docs/ap3_v3_audit_prereg.md` (`4114308`), resultat `docs/ap3_v3_audit_resultat.md`
-och `results/ap3_v3_audit_20261202-022735.json` (`mm10`, `contains_alphagenome_output: false`).
+Preregistration `docs/ap3_v3_audit_prereg.md` (`4114308`), result `docs/ap3_v3_audit_resultat.md`
+and `results/ap3_v3_audit_20261202-022735.json` (`mm10`, `contains_alphagenome_output: false`).
 
-1. **Git-ordning och noll läckage följdes strikt:** `docs/ap3_v3_audit_prereg.md` committades i
-   `4114308` före kod/tester (`0076465`), följt av en engångs-buggfix för saknad `gc_core`-kolumn
-   i `sample_random_distal_controls` (`4952ee4`) före den skarpa körningen
-   (`2026-12-02T01:27:35+00:00`, i `results/ap3_v3_audit_20261202-022735.json`). Inga kriterier
-   eller trösklar ändrades efter körning.
-2. **Konsekvens för AP3-generering:**
-   - **SOX2-taket D9a (`0,80 × max`) måste kompletteras med sub-threshold-kontroll ned till
-     `0,65 × max`** (eller direkt mätning av `dSOX_65`), eftersom optimeraren annars smugglar in
-     degenererade `[0,65; 0,80)`-SOX2-säten som står för **`78,3 %`** av kvarvarande `A1` i
-     `godkanda_285` (`A2_SOX_SMUGGLING` PASS: CMH `OR = 2,43`, `p = 2,47e-03`; Wilcoxon
-     `p = 1,54e-16`).
-   - **AP3 v3:s kandidater kan inte antas vara aktiva i mogna kokleära stödjeceller
-     (`P21cSC`):** `100,0 %` (`30/30`) av våtlabbskandidaterna har `P21cSC < P21uSC` (`A1_P21_KOLLAPS`
-     FAIL med `56,7 %` under `M_PERSIST`-median `0,1203` i `urval_30`, `66,0 %` i `godkanda_285`),
-     och dessutom underpredikterar nuvarande `SmallCNN`-orakel `P21cSC` även på genuina
-     `M_PERSIST`-enhancers (`0,120` vs `0,378` för `K_slump_300`). En ny modell/träning eller
-     förbättrad 300 bp-representation för `P21cSC` behövs innan `P21cSC`-selektiv design kan drivas.
-   - **Biologisk ledtråd för mogen kokleär stödjecellsdesign:** Naturliga `M_PERSIST`-enhancers
-     (`591` fönster på `train`, bekräftade genom ökande `H3K4me1` P1→P8→P21 i Nguyen et al.
-     `GSE224563`, `log2(P21SC/P1SC) = +1,026` mot `−0,642`, `p = 3,19e-52`, även om
-     DMR-delkriteriet i `B2_NGUYEN_RETENTION` föll på `p = 0,0894`) har **lägre** SOX2-täthet än
-     transient neonatalelement (`OR = 0,63` vid `0,65 × max`) och är i stället kraftigt anrikade
-     på **`AGGTCA`** (nukleära receptorer, `OR = 2,39`, `FDR = 1,23e-05`) och **AP-1
+1. **Git ordering and zero leakage strictly followed:** `docs/ap3_v3_audit_prereg.md` was committed in
+   `4114308` before code/tests (`0076465`), followed by a one-off bugfix for a missing `gc_core` column
+   in `sample_random_distal_controls` (`4952ee4`) prior to the live run
+   (`2026-12-02T01:27:35+00:00`, in `results/ap3_v3_audit_20261202-022735.json`). No criteria
+   or thresholds were altered after execution.
+2. **Consequences for AP3 generation:**
+   - **The SOX2 ceiling D9a (`0.80 × max`) must be complemented with a sub-threshold control down to
+     `0.65 × max`** (or direct measurement of `dSOX_65`), because the optimizer otherwise smuggles in
+     degenerate `[0.65, 0.80)` SOX2 sites that account for **`78.3%`** of remaining `A1` in
+     `godkanda_285` (`A2_SOX_SMUGGLING` PASS: CMH `OR = 2.43`, `p = 2.47e-03`; Wilcoxon
+     `p = 1.54e-16`).
+   - **AP3 v3 candidates cannot be assumed active in mature cochlear supporting cells
+     (`P21cSC`):** `100.0%` (`30/30`) of the wet-lab candidates have `P21cSC < P21uSC` (`A1_P21_KOLLAPS`
+     FAIL with `56.7%` below `M_PERSIST` median `0.1203` in `urval_30`, `66.0%` in `godkanda_285`),
+     and moreover the current `SmallCNN` oracle underpredicts `P21cSC` even on genuine
+     `M_PERSIST` enhancers (`0.120` vs `0.378` for `K_slump_300`). A new model/training or
+     improved 300 bp representation for `P21cSC` is needed before `P21cSC`-selective design can proceed.
+   - **Biological lead for mature cochlear supporting-cell design:** Natural `M_PERSIST` enhancers
+     (`591` windows in `train`, confirmed by increasing `H3K4me1` P1→P8→P21 in Nguyen et al.
+     `GSE224563`, `log2(P21SC/P1SC) = +1.026` vs `−0.642`, `p = 3.19e-52`, even though the
+     DMR sub-criterion in `B2_NGUYEN_RETENTION` failed at `p = 0.0894`) have **lower** SOX2 density than
+     transient neonatal elements (`OR = 0.63` at `0.65 × max`) and are instead strongly enriched
+     for **`AGGTCA`** (nuclear receptors, `OR = 2.39`, `FDR = 1.23e-05`) and **AP-1
      (`GACTCA`/`AGTCAC`)** (`B1_MOTIV_SIGNATUR` PASS).
 
 ---
 
-## 2026-12-02: Triangulering av mogna kokleära stödjecells-TF:er (`M_PERSIST` på `train`) — `MOGEN_TF_TRIANGULERING = FAIL`
+## 2026-12-02: Triangulation of Mature Cochlear Supporting-Cell TFs (`M_PERSIST` on `train`) — `MOGEN_TF_TRIANGULERING = FAIL`
 
-Förregistrering `docs/tf_mogen_prereg.md` (`9e2086b`), kod/tester/motivbank `38c6f6b`, resultat
-`docs/tf_mogen_resultat.md` och `results/tf_mogen_20261202-143529.json` (gren `swarm/tf-mogen`,
+Preregistration `docs/tf_mogen_prereg.md` (`9e2086b`), code/tests/motif bank `38c6f6b`, result
+`docs/tf_mogen_resultat.md` and `results/tf_mogen_20261202-143529.json` (branch `swarm/tf-mogen`,
 `aee66b5`; `mm10`, `contains_alphagenome_output: false`).
 
-1. **Strikt git-ordning, noll läckage och inga flyttade målstolpar:** `docs/tf_mogen_prereg.md`
-   committades separat (`9e2086b`) före skript, tester och `data/motifs_mogen/` (`38c6f6b`) och före
-   den skarpa körningen (`timestamp_utc: 2026-12-02T13:35:29+00:00`). Skikt 1 kördes enbart på
-   `split == "train"` (`430 607` fönster, `0` fönster från `chr6`, `chr18`, `chr9`, `chr13`).
-   `T0_SCRNA_QC` (`GSE137299`) passerade (`P1`: `n_SC=883`, `n_HC=875`, kvoter `12,6×` / `142,8×`;
-   `P7`: `n_SC=81`, `n_HC=235`, kvoter `8,9×` / `249,2×`), men `T0_TSS_QC` föll på `P21SC_CUTAC`
-   (`r = 0,4167 < 0,50`) och **`MOGEN_TF_TRIANGULERING` rapporteras som `FAIL`** (`0`
+1. **Strict git ordering, zero leakage, and no moved goalposts:** `docs/tf_mogen_prereg.md`
+   was committed separately (`9e2086b`) before scripts, tests, and `data/motifs_mogen/` (`38c6f6b`) and before
+   the live run (`timestamp_utc: 2026-12-02T13:35:29+00:00`). Tier 1 was run strictly on
+   `split == "train"` (`430,607` windows, `0` windows from `chr6`, `chr18`, `chr9`, `chr13`).
+   `T0_SCRNA_QC` (`GSE137299`) passed (`P1`: `n_SC=883`, `n_HC=875`, ratios `12.6×` / `142.8×`;
+   `P7`: `n_SC=81`, `n_HC=235`, ratios `8.9×` / `249.2×`), but `T0_TSS_QC` failed on `P21SC_CUTAC`
+   (`r = 0.4167 < 0.50`) and **`MOGEN_TF_TRIANGULERING` is reported as `FAIL`** (`0`
    `VALIDERAD_MOGEN_AKTIVATOR`, `GFI1` = `EJ_STODD`).
-2. **Diagnostik av JASPAR-matriser och promotorfilter:**
-   - Fyra faktorer klarar både `TF1_PWM` (300 bp `0,80` och `0,70 × max`) och `TF3_UTTRYCK` i P7-SC
-     (`DELVIS` 2/3): **`ATF3`** (`MA1988.2`, `OR = 3,58`/`2,12`, `FDR = 3,67e-06`/`1,84e-04`, `37,0 %`
-     P7-SC), **`RORB`** (`MA1150.2`, `OR = 2,13`/`2,17`, `34,6 %` P7-SC, `log2FC = +2,00`),
-     **`NR2F2`** (`MA1111.2`, `OR = 3,32`/`2,60`, `17,3 %` P7-SC) och **`ESRRA`** (`MA0592.4`,
-     `OR = 4,30`/`2,46`, `6,2 %` P7-SC), med **`RORA`** (`MA0072.2`) precis på `0,70`-gränsen i
-     300 bp (`FDR = 5,52e-02`, men `1,04e-03` i 1 000 bp och `87,7 %` uttryck i P7-SC).
-   - `FOS::JUN` (`MA1126.2`) och `FOSL2::JUNB` (`MA1139.2`) kodar det palindromiska CRE-motivet
-     (`ATGACGTCAT`, `OR = 0,40–0,50`) i JASPAR CORE snarare än det 7 bp TRE-motiv (`TGACTCA`) som
-     `ATF3` (`MA1988.2`) fångar; korta halvsätesmatriser för `AGGTCA` fångar signalen medan `15–18 bp`
-     DR-dimermatriser (`THRB`, `THRA`, `NR2F1`, `RARA`) ger `0–0,2 %` träffar.
-   - `TF2_PROMOTOR` (`P21SC_H3K4me1 >= P1HC_H3K4me1` och `P21SC_CUTAC >= P1HC_CUTAC`) föll för `26/27`
-     faktorer (inklusive `SOX2`, `PROX1`, `SOX9`) och ska **inte** användas som hårt filter i
-     framtida förregistreringar; använd i stället `P6SC_H3K4me3` (`r = 0,9731`), `P21cSC_H3K4me1`
-     (`r = 0,8924`) och `P21SC_H3K4me1` (`r = 0,8590`) mot aktiv promotornivå.
+2. **Diagnostics of JASPAR matrices and promoter filter:**
+   - Four factors pass both `TF1_PWM` (300 bp `0.80` and `0.70 × max`) and `TF3_UTTRYCK` in P7-SC
+     (`DELVIS` 2/3): **`ATF3`** (`MA1988.2`, `OR = 3.58`/`2.12`, `FDR = 3.67e-06`/`1.84e-04`, `37.0%`
+     P7-SC), **`RORB`** (`MA1150.2`, `OR = 2.13`/`2.17`, `34.6%` P7-SC, `log2FC = +2.00`),
+     **`NR2F2`** (`MA1111.2`, `OR = 3.32`/`2.60`, `17.3%` P7-SC), and **`ESRRA`** (`MA0592.4`,
+     `OR = 4.30`/`2.46`, `6.2%` P7-SC), with **`RORA`** (`MA0072.2`) right on the `0.70` boundary in
+     300 bp (`FDR = 5.52e-02`, but `1.04e-03` in 1,000 bp and `87.7%` expression in P7-SC).
+   - `FOS::JUN` (`MA1126.2`) and `FOSL2::JUNB` (`MA1139.2`) encode the palindromic CRE motif
+     (`ATGACGTCAT`, `OR = 0.40–0.50`) in JASPAR CORE rather than the 7 bp TRE motif (`TGACTCA`) that
+     `ATF3` (`MA1988.2`) captures; short half-site matrices for `AGGTCA` capture the signal whereas `15–18 bp`
+     DR dimer matrices (`THRB`, `THRA`, `NR2F1`, `RARA`) give `0–0.2%` hits.
+   - `TF2_PROMOTOR` (`P21SC_H3K4me1 >= P1HC_H3K4me1` and `P21SC_CUTAC >= P1HC_CUTAC`) failed for `26/27`
+     factors (including `SOX2`, `PROX1`, `SOX9`) and must **not** be used as a hard filter in
+     future preregistrations; use instead `P6SC_H3K4me3` (`r = 0.9731`), `P21cSC_H3K4me1`
+     (`r = 0.8924`), and `P21SC_H3K4me1` (`r = 0.8590`) against active promoter level.
 
 ---
 
-## 2026-12-02: Inhemskt 300 bp replikatrent ensemble-orakel (`orakel_300`) och Fas 3 Stage-Gate-stopp — `NO-GO`
+## 2026-12-02: Native 300 bp Replicate-Clean Ensemble Oracle (`orakel_300`) and Phase 3 Stage-Gate Halt — `NO-GO`
 
-Förregistrering `docs/orakel_300_prereg.md` (`b1a71a1`), kod/tester `882ef32`, tränade vikter
-`5d64cbb`, resultat `docs/orakel_300_resultat.md` och `results/orakel_300_eval_20261202-150245.json`
-(gren `swarm/orakel-300`, `4bb48c2`; `mm10`, `contains_alphagenome_output: false`, `cuda`).
+Preregistration `docs/orakel_300_prereg.md` (`b1a71a1`), code/tests `882ef32`, trained weights
+`5d64cbb`, result `docs/orakel_300_resultat.md` and `results/orakel_300_eval_20261202-150245.json`
+(branch `swarm/orakel-300`, `4bb48c2`; `mm10`, `contains_alphagenome_output: false`, `cuda`).
 
-1. **Matrisbyggnad och träning utan testläckage:** Byggde `data/processed/matrix_300_repro.parquet`
-   (`249 537` fönster á `300 bp`: `199 956` `train`, `25 363` `val` på `chr9`/`chr13`, `24 218` `test`
-   på `chr6`/`chr18`, inklusive `40 000` äkta stängda negativ med `0 bp` överlapp mot 34 peak/bed-filer)
-   och tränade 3-frö-ensemblen `SmallCNN300` (`20261122`, `20261123`, `20261124`, `874 182`
-   parametrar) med replikatmaskning, online dinukleotidblandad negativ augmentering (`p = 0,15`),
-   invers-prevalensbalanserad MSE och parvis kontrast-MSE.
-2. **Utvärdering på `chr6`/`chr18` (`O1–O4`):**
-   - **Tydligt metodlyft:** `T0_300_repro = +0,6089`; **`O2_K_UTR` PASS** (`ρ = +0,4755`, alla 4
-     kontroller utesluter 0 positivt); **`O4_EXT_MOGNAD` PASS** (`ρ = +0,1733`, `+0,2516` över
-     neonatal `P1SC/P1HC`); `O1` Arm A `ρ = +0,4500` (mer än dubbelt mot tidigare `+0,2182`);
-     `M_PERSIST_TEST` (`n = 46`) slår `K_slump_300` (`n = 230`) med **`3,1068×`** mediankvot,
-     `K_blandad_300` med `AUROC = 0,8250` (`PASS`) och `M_TRANSIENT_TEST` (`n = 44`) med
-     `AUROC = 0,7347` (`PASS`). Alla tre frön har `same_sign = True`.
-   - **Fällda stage-gate-kriterier:** **`O1_K_HC_REPRO` FAIL** på grund av lågt stickprov i `Arm B_300`
-     (`n = 263` reproducerbara av `20 000` slumpade 300 bp-fönster, `Δnaiv = +0,0810 [−0,0798; +0,2470]`),
-     och **`O3_SLUMP_OCH_PERSIST` FAIL** på `vs_K_slump_300` (`AUROC = 0,7474 < 0,85`) och
-     `vs_BRAIN_open` (`AUROC = 0,6343 < 0,70`).
-3. **Stage-Gate-beslut (Regel 1):** Både `tf-mogen` och `orakel-300` stannar vid **`FAIL` / `NO-GO`**
-   utan efterhandsjustering av trösklar. **Ingen `ap3-v4`-generator startas på `orakel-300`**
-   (se syntes i `docs/fas3_mogen_design_syntes.md`). Nästa steg kräver dels våtlabb enligt
-   `docs/experiment_som_saknas.md`, dels en dedikerad 300 bp hjärnexklusivitetsklassificerare och
-   starkare separering mot stängt GC-matchat DNA om `O3` ska nå `≥ 0,85 / 0,70`.
+1. **Matrix construction and training without test leakage:** Built `data/processed/matrix_300_repro.parquet`
+   (`249,537` windows of `300 bp`: `199,956` `train`, `25,363` `val` on `chr9`/`chr13`, `24,218` `test`
+   on `chr6`/`chr18`, including `40,000` true closed negatives with `0 bp` overlap against 34 peak/bed files)
+   and trained the 3-seed ensemble `SmallCNN300` (`20261122`, `20261123`, `20261124`, `874,182`
+   parameters) with replicate masking, online dinucleotide-shuffled negative augmentation (`p = 0.15`),
+   inverse-prevalence-balanced MSE, and pairwise contrast MSE.
+2. **Evaluation on `chr6`/`chr18` (`O1–O4`):**
+   - **Clear methodological lift:** `T0_300_repro = +0.6089`; **`O2_K_UTR` PASS** (`ρ = +0.4755`, all 4
+     controls exclude 0 positively); **`O4_EXT_MOGNAD` PASS** (`ρ = +0.1733`, `+0.2516` above
+     neonatal `P1SC/P1HC`); `O1` Arm A `ρ = +0.4500` (more than double the previous `+0.2182`);
+     `M_PERSIST_TEST` (`n = 46`) beats `K_slump_300` (`n = 230`) by a **`3.1068×`** median ratio,
+     `K_blandad_300` with `AUROC = 0.8250` (`PASS`), and `M_TRANSIENT_TEST` (`n = 44`) with
+     `AUROC = 0.7347` (`PASS`). All three seeds have `same_sign = True`.
+   - **Failed stage-gate criteria:** **`O1_K_HC_REPRO` FAIL** due to low sample size in `Arm B_300`
+     (`n = 263` reproducible out of `20,000` random 300 bp windows, `Δnaiv = +0.0810 [−0.0798, +0.2470]`),
+     and **`O3_SLUMP_OCH_PERSIST` FAIL** on `vs_K_slump_300` (`AUROC = 0.7474 < 0.85`) and
+     `vs_BRAIN_open` (`AUROC = 0.6343 < 0.70`).
+3. **Stage-Gate decision (Rule 1):** Both `tf-mogen` and `orakel-300` stop at **`FAIL` / `NO-GO`**
+   with no post-hoc adjustment of thresholds. **No `ap3-v4` generator is launched on `orakel-300`**
+   (see synthesis in `docs/fas3_mogen_design_syntes.md`). Next steps require wet-lab work per
+   `docs/experiment_som_saknas.md`, as well as a dedicated 300 bp brain-exclusivity classifier and
+   stronger separation against closed GC-matched DNA if `O3` is to reach `≥ 0.85 / 0.70`.
 
-## 2026-12-02 — Oberoende kontroll av Fas 2 och Fas 3, och en rättelse i `I3b`
+## 2026-12-02 — Independent Verification of Phase 2 and Phase 3, and a Correction in `I3b`
 
-Kontroll av det svärmarbete som lades på `develop` (`5391436`, `4d7fd82`), gjord utan att
-lita på sammanfattningen: git-tidsordning, testsvit, och huvudtalen mot rådata.
+Audit of the swarm work merged to `develop` (`5391436`, `4d7fd82`), performed without
+trusting the summary: git chronology, test suite, and main numbers against raw data.
 
-**Det som höll.** Alla fem körningar har förregistreringen committad före koden och koden
-före resultatets `timestamp_utc`. `ruff` rent, `171/171` tester gröna. `CHROMSIZES`-buggen
-(`ucsc_mm10` → `genome`) var min, och är lagad i `73d229c`. Stage-gate-regeln hölls: två
-NO-GO (`mogen-orakel`, `orakel-300`) stoppade AP3 v4.
+**What held.** All five runs have the preregistration committed before the code and the code
+before the result's `timestamp_utc`. `ruff` clean, `171/171` tests green. The `CHROMSIZES` bug
+(`ucsc_mm10` → `genome`) was mine, and is fixed in `73d229c`. The stage-gate rule held: two
+NO-GOs (`mogen-orakel`, `orakel-300`) stopped AP3 v4.
 
-**Rättelse i `I3b`.** Den parade marginalen `+0,6485` / `+0,7396` beskrevs som modellens
-försprång mot den naiva armen. Den är det inte. `P1HC`-only-fönstren är `49,8 %` av `T0` men
-`6,5 %` / `10,2 %` av `T1` / `T2`, eftersom de till övervägande del är enreplikatsanrop
-(`GSM4519350`: `419 011` toppar mot `GSM4519349`: `112 658`). Korrelationen mellan uppmätt
-total signal och uppmätt kontrast vänder därför i **facitet självt**, räknat utan modellen:
-`+0,4310` → `−0,2329` → `−0,2527`. Den naiva armen följer den vändningen. Kriteriet står
-kvar som `PASS` — det prövades som det skrevs — men talet används inte.
-`I3a` står, och starkare än rapporterat: ρ stiger trots att kontrastens spännvidd krymper
-`6,9×`.
+**Correction in `I3b`.** The paired margin `+0.6485` / `+0.7396` was described as the model's
+lead over the naive arm. It is not. `P1HC`-only windows make up `49.8%` of `T0` but
+`6.5%` / `10.2%` of `T1` / `T2`, because they are predominantly single-replicate calls
+(`GSM4519350`: `419,011` peaks vs `GSM4519349`: `112,658`). The correlation between measured
+total signal and measured contrast therefore flips in the **ground truth itself**, computed without the model:
+`+0.4310` → `−0.2329` → `−0.2527`. The naive arm follows that flip. The criterion remains
+`PASS` — it was tested as written — but the number is not used.
+`I3a` stands, and stronger than reported: ρ rises even as the contrast's span shrinks
+`6.9×`.
 
-**Lärdom:** en kontrollarm är definierad av urvalsregeln lika mycket som av sin formel. När
-urvalsregeln är det som prövas byter kontrollen innebörd mitt i jämförelsen. Lägg till i
-regel 13:s checklista: *ändrar detta kriterium urvalet av de enheter kontrollarmen mäts på?*
+**Lesson:** a control arm is defined by its sampling rule just as much as by its formula. When
+the sampling rule is what is being tested, the control changes meaning mid-comparison. Add to
+Rule 13's checklist: *does this criterion alter the selection of the units the control arm is measured on?*
 
-**Avvikelse mellan chattsammanfattning och repo.** Sammanfattningen av `motiv-audit` återgav
-`P21cSC`-kollapsen som etablerad. `docs/ap3_v3_audit_resultat.md` har den riktigt:
-`A1_P21_KOLLAPS` är **FAIL**, därför att andra delkravet föll på `urval_30` (`17/30`,
-`p = 0,292`). Dokumenten i repot gäller, inte referat av dem.
+**Discrepancy between chat summary and repo.** The summary of `motiv-audit` reported the
+`P21cSC` collapse as established. `docs/ap3_v3_audit_resultat.md` gets it right:
+`A1_P21_KOLLAPS` is **FAIL**, because the second sub-requirement failed on `urval_30` (`17/30`,
+`p = 0.292`). The documents in the repo govern, not recaps of them.
 
-## 2026-12-02 — CI föll: två tester läste nedladdad data
+## 2026-12-02 — CI Failed: Two Tests Read Downloaded Data
 
-Första röda CI-körningen i projektet (`46903873693` på `develop`, `46904412110` på `main`).
-Lokalt gick 171/171. Orsaken var inte en skillnad i beroenden utan i **data**:
-`test_indatafiler_innehall_och_chromsizes` och `test_dry_run_fangar_saknad_fil` byggde på
-`kontrollera_indatafiler() == []`, vilket bara är sant om de elva gitignorerade indatafilerna
-ligger på disk. De provade alltså om datan var nedladdad, inte om spärren fungerar.
+First red CI run in the project (`46903873693` on `develop`, `46904412110` on `main`).
+Locally it passed 171/171. The cause was not a difference in dependencies but in **data**:
+`test_indatafiler_innehall_och_chromsizes` and `test_dry_run_fangar_saknad_fil` relied on
+`kontrollera_indatafiler() == []`, which is only true if the eleven gitignored input files
+exist on disk. They were therefore testing whether the data were downloaded, not whether the guard works.
 
-Det är samma feltyp som punkt 13 handlar om, fast i testlagret: assertionen var formellt
-riktig och mätte fel sak. Och den var osynlig här, därför att den alltid var sann på min
-maskin — `ci.yml` säger uttryckligen att testerna *"ska gå att köra av vem som helst som
-klonar repot"*.
+This is the same error class as Rule 13, moved down into the test layer: the assertion was formally
+correct and measured the wrong thing. And it was invisible here, because it was always true on my
+machine — `ci.yml` explicitly states that the tests *"must be runnable by anyone who
+clones the repo"*.
 
-**Åtgärd.** Testerna bygger nu sitt eget kompletta indataträd i `tmp_path` och patchar
-`CHROMSIZES`, `MATRIX`, `MODEL` och `C.RAW` dit. Spärren prövas på kontrollerade filer:
-komplett träd → `[]`, en fil borttagen → exakt den filen, `main()` ger `1` respektive `0`.
-Strukturtestet behåller sökvägskontrollen (inklusive `genome` i stället för `ucsc_mm10`) men
-har ingen filsystemsberoende assertion kvar.
+**Action.** The tests now construct their own complete input tree in `tmp_path` and patch
+`CHROMSIZES`, `MATRIX`, `MODEL`, and `C.RAW` there. The guard is tested on controlled files:
+complete tree → `[]`, one file removed → exactly that file, `main()` returns `1` and `0` respectively.
+The structural test keeps the path check (including `genome` instead of `ucsc_mm10`) but
+retains no filesystem-dependent assertion.
 
-**Verifierat, inte antaget.** Fixen prövades i en kopia som bara innehåller spårade filer
-(`git ls-files | tar`), alltså utan data, vilket är exakt CI:s villkor: gamla testerna faller
-där, nya går igenom (15 skippade, samma antal som CI rapporterar). Att köra testsviten i
-projektkatalogen kan inte skilja de två fallen åt.
+**Verified, not assumed.** The fix was tested in a copy containing only tracked files
+(`git ls-files | tar`), i.e., without data, which is exact CI conditions: the old tests fail
+there, the new ones pass (15 skipped, the same count CI reports). Running the test suite in
+the project directory cannot distinguish the two cases.
 
-**Lärdom:** ett test vars utfall beror på vad som råkar ligga nedladdat provar miljön, inte
-koden. Repot har redan rätt mönster — 15 tester skippar när data saknas — och dessa två
-följde det inte.
+**Lesson:** a test whose outcome depends on what happens to be downloaded tests the environment, not
+the code. The repo already has the right pattern — 15 tests skip when data are absent — and these two
+did not follow it.
 
-## 2026-12-02 — Avgörbarhetsanalys av `orakel_300`:s NO-GO
+## 2026-12-02 — Decidability Analysis of `orakel_300`'s NO-GO
 
 `docs/avgorbarhet_resultat.md`, `scripts/avgorbarhet.py`, `results/avgorbarhet_20261202-155026.json`.
-Ingen ny körning: aritmetik på redan inskrivna tal, med Hanley-McNeils SE validerad mot
-simulering vid de faktiska mängdstorlekarna (`tests/test_avgorbarhet.py`).
+No new run: arithmetic on already-recorded numbers, with Hanley-McNeil's SE validated against
+simulation at the actual sample sizes (`tests/test_avgorbarhet.py`).
 
-**Utfallet står.** `NO-GO` oförändrat. Det som klarnade är vad det vilar på.
+**The outcome stands.** `NO-GO` unchanged. What became clear is what it rests on.
 
-- `O1 Arm B` (`n = 263`) krävde effekt `≥ +0,1634` för att utesluta noll, medan punkt 6:s
-  uppmätta degradering utanför toppar (`0,521×`) ger en väntad effekt på `+0,0999`. Kriteriet
-  krävde `1,64×` den effekt det letade efter och kunde inte avgöras. `1/√n`-skalningen
-  prövades mot den observerade `arm_B_300_raw` (kvot `0,931`), inte antagen.
-- `O3 vs_BRAIN_open`: `AUROC = 0,6343`, `95 %-CI [0,547; 0,721]` innehåller kravet `0,70`.
-  Oavgörbart vid `n_pos = 46`.
-- `O3 vs_K_blandad_300`: passerade med `0,64 SE` — inom sitt eget brus.
-- **`O3 vs_K_slump_300` är det enda informativa:** `0,7474`, `CI [0,661; 0,833]` utesluter
-  `0,85`. Samma vägg som AP3 v3-auditen såg från andra hållet (`M_PERSIST` får `P21cSC = 0,120`
-  mot GC-matchad slump `0,378`).
+- `O1 Arm B` (`n = 263`) required effect `≥ +0.1634` to exclude zero, whereas Item 6's
+  measured degradation outside peaks (`0.521×`) yields an expected effect of `+0.0999`. The criterion
+  demanded `1.64×` the effect it was looking for and could not be decided. The `1/√n` scaling
+  was tested against the observed `arm_B_300_raw` (ratio `0.931`), not assumed.
+- `O3 vs_BRAIN_open`: `AUROC = 0.6343`, `95% CI [0.547, 0.721]` includes the `0.70` requirement.
+  Undecidable at `n_pos = 46`.
+- `O3 vs_K_blandad_300`: passed by `0.64 SE` — within its own noise.
+- **`O3 vs_K_slump_300` is the only informative one:** `0.7474`, `CI [0.661, 0.833]` excludes
+  `0.85`. Same wall that the AP3 v3 audit saw from the other side (`M_PERSIST` gets `P21cSC = 0.120`
+  vs GC-matched random `0.378`).
 
-**Beslut:** nästa insats läggs på `K_slump`-separationen, inte på att förstora `Arm B`
-(`≈ 126 000` slumpfönster för 80 % styrka) eller hjärnmängden. Att åtgärda de oavgörbara
-armarna vore att optimera mot mätbrus.
+**Decision:** the next effort goes to `K_slump` separation, not to enlarging `Arm B`
+(`≈ 126,000` random windows for 80% power) or the brain set. Fixing the undecidable
+arms would be optimizing against measurement noise.
 
-**Rättelse under arbetet:** jag hårdkodade `K_blandad`-kravet till `0,85`. Förregistreringen
-säger `0,80`. Läst ur `orakel_300_prereg.md` rad 132 och rättat före rapportering — tecknet på
-avståndet vände därmed från `+0,64 SE` till `−0,64 SE`.
+**Correction during work:** I hardcoded the `K_blandad` requirement to `0.85`. The preregistration
+says `0.80`. Read from `orakel_300_prereg.md` line 132 and corrected before reporting — the sign of
+the distance thus flipped from `+0.64 SE` to `−0.64 SE`.
 
-**Lärdom till regel 13:** räkna upplösningen *innan* tröskeln låses. `O1` och `O3` hade
-välskrivna misslyckandescenarier men ingen siffra på vilken effekt de kunde upplösa vid sin
-`n`. Hittills har precisionen kontrollerats i efterhand varje gång (`D11`, `D11'`, `U3'`).
+**Lesson for Rule 13:** compute resolution *before* locking the threshold. `O1` and `O3` had
+well-written failure scenarios but no number for what effect they could resolve at their
+`n`. So far precision has been checked after the fact every time (`D11`, `D11'`, `U3'`).
 
-## 2026-12-02 — Diagnos: `K_slump`-taket gäller redan på träningsdatan
+## 2026-12-02 — Diagnosis: The `K_slump` Ceiling Already Holds on the Training Data
 
 `docs/diagnos_kslump_resultat.md`, `scripts/diagnos_kslump.py`,
-`results/diagnos_kslump_20261202-160305.json`. Diagnos, inget kriterium; `NO-GO` oförändrat.
+`results/diagnos_kslump_20261202-160305.json`. Diagnosis, no criterion; `NO-GO` unchanged.
 
-`AUROC` för `pred_P21cSC`, `M_PERSIST` mot GC-matchad stängd, samma konstruktion som `O3`:
-`train` `0,7819` [0,758; **0,806**], `val` `0,7519`, `test` `0,7474`. Spann `0,0345`.
-GC-kontrollen ligger på `0,5008` / `0,5000` och uppmätt `P21cSC` på `1,0000`, så mängderna är
-de avsedda och separationen kommer inte från baskomposition.
+`AUROC` for `pred_P21cSC`, `M_PERSIST` vs GC-matched closed, same construction as `O3`:
+`train` `0.7819` [0.758, **0.806**], `val` `0.7519`, `test` `0.7474`. Span `0.0345`.
+The GC control sits at `0.5008` / `0.5000` and measured `P21cSC` at `1.0000`, so the sets are
+the intended ones and separation does not come from base composition.
 
-**Modellen når inte kravet `0,85` ens på fönster den tränats på** — trainarmens övre
-CI-gräns är `0,806`, och kravet ligger `5,5 SE` över punktskattningen vid `n = 530`.
-Alltså ett tak, inte överanpassning.
+**The model does not reach the `0.85` requirement even on windows it was trained on** — the train arm's upper
+CI bound is `0.806`, and the requirement lies `5.5 SE` above the point estimate at `n = 530`.
+Thus a ceiling, not overfitting.
 
-**Beslut:** regularisering, fler frön, fler GC-matchade negativ och en större `Arm B`-pool
-är uteslutna som åtgärder — inget av dem kan lyfta ett tak som gäller på träningsdatan.
-Kvar står arkitektur, målvariabel (`P21cSC` är öppen i bara `21,9 %` av giltiga
-träningsfönster men har median `3,163` bland de öppna) eller sekvenslängd. Nästa experiment
-skiljer dem åt: en dedikerad binär klassificerare på exakt denna diskriminering, tränad på
-`train`, mätt på `val`. Förregistreras före körning.
+**Decision:** regularization, more seeds, more GC-matched negatives, and a larger `Arm B` pool
+are ruled out as remedies — none of them can lift a ceiling that holds on the training data.
+What remains is architecture, target variable (`P21cSC` is open in only `21.9%` of valid
+training windows yet has median `3.163` among the open ones), or sequence length. The next experiment
+separates them: a dedicated binary classifier on this exact discrimination, trained on
+`train`, measured on `val`. Preregistered before execution.
 
-**Eget processfel, upprepat.** Väntesnurran `until ! pgrep -f "scripts/diagnos_kslump.py"`
-matchade sin egen kommandorad och kunde aldrig avslutas. Exakt samma fälla som
-2026-11-30 (`slumpregioner`), där ett `pgrep`-skydd matchade sig självt. Analysen var klar och
-sparad; det var bara snurran som hängde. Lärdomen från den gången var formulerad men inte
-tillämpad: **matcha aldrig på en sträng som finns i den egna kommandoraden** — vänta på pid,
-eller på att en utfil innehåller sin slutrad.
+**Own process error, repeated.** The wait loop `until ! pgrep -f "scripts/diagnos_kslump.py"`
+matched its own command line and could never exit. Exact same trap as
+2026-11-30 (`slumpregioner`), where a `pgrep` guard matched itself. The analysis was done and
+saved; only the loop hung. The lesson from that time had been formulated but not
+applied: **never match on a string that appears in your own command line** — wait on PID,
+or on an output file containing its final line.
 
-## 2026-12-02 — Klassificerarexperimentet: båda kriterierna föll, tolkningen höll inte
+## 2026-12-02 — Classifier Experiment: Both Criteria Failed, the Interpretation Did Not Hold
 
-`docs/klassificerare_resultat.md`, förregistrering `1d5aea5`, skript `82fccfb`,
-resultat `results/klassificerare_20261202-161342.json`.
+`docs/klassificerare_resultat.md`, preregistration `1d5aea5`, script `82fccfb`,
+result `results/klassificerare_20261202-161342.json`.
 
-Out-of-fold `AUROC = 0,6947` [0,6703; 0,7181] mot ensemblens `0,7819` på samma fönster;
-parad skillnad `−0,0873` [−0,1136; −0,0610]. `K1` och `K2` **FAIL**, och de står som fallna.
+Out-of-fold `AUROC = 0.6947` [0.6703, 0.7181] vs the ensemble's `0.7819` on the same windows;
+paired difference `−0.0873` [−0.1136, −0.0610]. `K1` and `K2` **FAIL**, and they stand as failed.
 
-**Men den förregistrerade tolkningen är ogiltig.** Avsnitt 5 sade att ett dubbelt fall talar
-för att `300 bp` inte bär distinktionen. Det följer inte: ensemblen tränades på `199 956`
-fönster, klassificeraren på `≈ 2 400` per fold — faktor `84`. Förregistreringen låste
-arkitektur, mängder, folds och trösklar men inte **träningsbudgeten**, så armarna skilde sig
-i mer än det som prövades.
+**However, the preregistered interpretation is invalid.** Section 5 stated that a double failure argues
+that `300 bp` does not carry the distinction. That does not follow: the ensemble was trained on `199,956`
+windows, the classifier on `≈ 2,400` per fold — a factor of `84`. The preregistration locked
+architecture, sets, folds, and thresholds, but not the **training budget**, so the arms differed
+in more than what was being tested.
 
-Felet skrevs samma dag som lärdomen i `avgorbarhet_resultat.md`. Rutinen som fattades:
-**lista allt som skiljer armarna åt, inte bara det som är tänkt att skilja dem åt.**
+The error was written the same day as the lesson in `avgorbarhet_resultat.md`. The routine that was missing:
+**list everything that differs between the arms, not only what is meant to differ between them.**
 
-**Det som står oberoende av confounden:** klassificeraren når `AUROC = 0,5792` på
-dinukleotidblandade sekvenser medan GC ensamt ger `0,5008`. Signalen är alltså till
-övervägande del k-mer-sammansättning bortom GC, inte motivarrangemang — samstämmigt med
-`B1_MOTIV_SIGNATUR`, som fann 6-mer-frekvenser (`AGGTCA`, `GACTCA`), inte syntax.
+**What stands independent of the confound:** the classifier reaches `AUROC = 0.5792` on
+dinucleotide-shuffled sequences while GC alone gives `0.5008`. The signal is therefore
+predominantly k-mer composition beyond GC, not motif arrangement — consistent with
+`B1_MOTIV_SIGNATUR`, which found 6-mer frequencies (`AGGTCA`, `GACTCA`), not syntax.
 
-**Nästa steg:** ny förregistrering där båda armarna utgår från **samma förtränade vikter**
-och endast målet skiljer (fryst sexkanalig `pred_P21cSC` mot finjusterat enkanaligt huvud).
-Inte "mer n tills det vänder" — borttagning av en confound som gör utfallet otolkbart.
+**Next step:** new preregistration where both arms start from **the same pretrained weights**
+and only the objective differs (frozen six-channel `pred_P21cSC` vs fine-tuned single-channel head).
+Not "more n until it flips" — removal of a confound that renders the outcome uninterpretable.
 
-## 2026-12-02 — Målet var inte flaskhalsen; finjusteringen var det
+## 2026-12-02 — The Objective Was Not the Bottleneck; Fine-Tuning Was
 
-`docs/mal_vs_komposition_resultat.md`, förregistrering `d9a6a82`, skript `bd49288`/`9beb961`,
-resultat `results/mal_vs_komposition_20261202-163022.json`.
+`docs/mal_vs_komposition_resultat.md`, preregistration `d9a6a82`, script `bd49288`/`9beb961`,
+result `results/mal_vs_komposition_20261202-163022.json`.
 
-`T1` **FAIL**: `B − A′ = −0,0000` [−0,0083; +0,0086]. Med samma förträning, fönster, steg och
-förstärkning spelar bytet från sexkanalig regression till binärt mål **ingen** roll.
-Verifierat att det inte är ett rörmokerifel (regel 12): armarna har olika poängskalor
-(`−0,45…3,99` mot `−10,57…14,58`) och `Spearman = 0,8577` mellan sig, men rangordnar lika bra.
+`T1` **FAIL**: `B − A′ = −0.0000` [−0.0083, +0.0086]. With the same pretraining, windows, steps, and
+augmentation, switching from six-channel regression to a binary objective makes **no** difference.
+Verified that it is not a plumbing error (Rule 12): the arms have different score scales
+(`−0.45…3.99` vs `−10.57…14.58`) and `Spearman = 0.8577` between them, yet rank equally well.
 
-`T2` **PASS**: `+0,1100` [+0,0864; +0,1326]. Den djupa modellen slår en linjär modell på
-2 080 kanoniska 6-merer. Av k-mer-armens `0,7448` ligger `0,5491` i dinukleotidsammansättning.
+`T2` **PASS**: `+0.1100` [+0.0864, +0.1326]. The deep model beats a linear model on
+2,080 canonical 6-mers. Of the k-mer arm's `0.7448`, `0.5491` sits in dinucleotide composition.
 
-**Det viktigaste låg utanför båda kriterierna:** finjustering på uppgiften lyfte `0,7819` →
-`0,8548`, oavsett mål. Min tidigare diagnos kallade `0,78` ett tak och uteslöt åtgärder på den
-grunden. Det var för vitt: modellen hade sett fönstren med *regressionsmål*, aldrig tränats på
-*diskrimineringen*. Rättelse införd i `diagnos_kslump_resultat.md`.
+**The most important finding lay outside both criteria:** fine-tuning on the task lifted `0.7819` →
+`0.8548`, regardless of objective. My earlier diagnosis called `0.78` a ceiling and ruled out remedies on that
+basis. That was too broad: the model had seen the windows with a *regression objective*, never been trained on
+the *discrimination*. Correction added to `diagnos_kslump_resultat.md`.
 
-**`0,8548` är inte ett godkänt `O3`.** Det är out-of-fold på träningskromosomerna; den
-finjusterade modellen har aldrig mätts på `chr6`/`chr18`. Den frysta modellen föll `0,0345`
-från train till test; ett lika stort fall landar under kravet. `orakel_300` står kvar som
+**`0.8548` is not a passing `O3`.** It is out-of-fold on the training chromosomes; the
+fine-tuned model has never been measured on `chr6`/`chr18`. The frozen model dropped `0.0345`
+from train to test; an equally large drop lands below the requirement. `orakel_300` remains
 `NO-GO`.
 
-**Testmängdens budget:** `chr6`/`chr18` har nu burit AP1-utvärderingen och `orakel_300`.
-En tredje prövning måste förregistrera hur upprepad användning vägs in. En undanhållen mängd
-som prövas om tillräckligt många gånger är inte längre undanhållen.
+**Test-set budget:** `chr6`/`chr18` have now carried the AP1 evaluation and `orakel_300`.
+A third test must preregister how repeated use is accounted for. A held-out set
+retested enough times is no longer held out.
 
-## 2026-12-02 — Finjusteringen är kontrastspecifik: G1 föll, och testmängden sparades
+## 2026-12-02 — Fine-Tuning Is Contrast-Specific: G1 Failed, and the Test Set Was Spared
 
-`docs/generalisering_resultat.md`, förregistrering `7328a9a`, skript `176317f`,
-resultat `results/generalisering_20261202-164748.json`. `chr6`/`chr18` orörda.
+`docs/generalisering_resultat.md`, preregistration `7328a9a`, script `176317f`,
+result `results/generalisering_20261202-164748.json`. `chr6`/`chr18` untouched.
 
-Återskapandekontrollen gav `+0,0728` mot väntat `+0,0729`, så uppställningen återger exakt
-den tidigare mätningen.
+The reproduction check gave `+0.0728` vs expected `+0.0729`, so the setup reproduces
+the earlier measurement exactly.
 
-| negativ klass | sedd | `A` fryst | `A′` | vinst |
+| negative class | seen | `A` frozen | `A′` | gain |
 |---|---|---:|---:|---:|
-| `K_slump` | ja | 0,7819 | 0,8548 | +0,0728 |
-| `M_TRANSIENT` | nej | 0,6856 | **0,5063** | **−0,1793** |
-| `K_blandad` | nej | 0,8084 | 0,8142 | +0,0058 |
-| `BRAIN_open` | nej | 0,2644 | 0,6683 | +0,4039 |
+| `K_slump` | yes | 0.7819 | 0.8548 | +0.0728 |
+| `M_TRANSIENT` | no | 0.6856 | **0.5063** | **−0.1793** |
+| `K_blandad` | no | 0.8084 | 0.8142 | +0.0058 |
+| `BRAIN_open` | no | 0.2644 | 0.6683 | +0.4039 |
 
-**`G1` FAIL, och värre än misslyckandescenariot förutsåg:** vinsten uteblev inte, den vändes.
-Finjusteringen raderade förmågan att skilja mogna persistenta från neonatalt transienta
-enhancers (`0,6856` → `0,5063`, slantsingling) — exakt den förväxling AP3 kräver.
-`G2` PASS (CNS), `G3` deskriptivt (`+0,0058`, CI innehåller noll).
+**`G1` FAIL, and worse than the failure scenario predicted:** the gain did not merely vanish, it reversed.
+Fine-tuning erased the ability to distinguish mature persistent from neonatally transient
+enhancers (`0.6856` → `0.5063`, coin flip) — the exact confusion AP3 requires.
+`G2` PASS (CNS), `G3` descriptive (`+0.0058`, CI includes zero).
 
-**Slutsats:** `0,8548` var ingen bättre orakelkandidat, bara en bättre öppenhetsdetektor.
-Testmängden spenderas inte på den — det stod i förregistreringen före körning.
+**Conclusion:** `0.8548` was not a better oracle candidate, just a better openness detector.
+The test set is not spent on it — that was stated in the preregistration prior to running.
 
-**Nytt fynd:** den frysta modellens `pred_P21cSC` rangordnar CNS-öppna fönster **högre** än
-äkta mogna kokleära enhancers (`AUROC = 0,2644`). Det motsäger inte `O3`:s `0,6343`, som
-mätte kontrasten mot `BRAIN`-kanalen — men det betyder att `P21cSC` ensam saknar
-CNS-exklusivitet, och att en generator måste bära en explicit CNS-spärr.
+**New finding:** the frozen model's `pred_P21cSC` ranks CNS-open windows **higher** than
+genuine mature cochlear enhancers (`AUROC = 0.2644`). This does not contradict `O3`'s `0.6343`, which
+measured the contrast against the `BRAIN` channel — but it means `P21cSC` alone lacks
+CNS exclusivity, and a generator must carry an explicit CNS guard.
 
-**Metodvinst värd att behålla:** att ställa den billiga frågan (andra negativa klasser,
-inom train) före den dyra (testmängden) sparade tredje användningen av `chr6`/`chr18` på en
-modell som är sämre på projektets egentliga fråga. Den ordningen bör vara förstahandsvalet
-varje gång ett resultat ser ut att motivera att undanhållen data spenderas.
+**Methodological gain worth keeping:** asking the cheap question (other negative classes,
+within train) before the expensive one (the test set) saved the third use of `chr6`/`chr18` on a
+model that is worse on the project's actual question. That ordering should be the default
+whenever a result appears to justify spending held-out data.
 
-## 2026-12-02 — Mognadsmålet ur GSE224563: premissen föll på replikatkvalitet
+## 2026-12-02 — Maturation Target from GSE224563: The Premise Failed on Replicate Quality
 
 `docs/qc_mognadsmal_resultat.md`, `scripts/qc_mognadsmal.py`,
-`results/qc_mognadsmal_20261202-170013.json`. Premisskontroll, inget kriterium.
+`results/qc_mognadsmal_20261202-170013.json`. Premise check, no criterion.
 
-Planen var att ersätta det kvantiserade `P21cSC`-målet (58 nivåer, öppet i 21,9 % av
-fönstren) med kontinuerlig täckning ur GSE224563. Kontrollen före förregistrering fällde den.
+The plan was to replace the quantized `P21cSC` target (58 levels, open in 21.9% of
+windows) with continuous coverage from GSE224563. The pre-preregistration check killed it.
 
-`P21_SC_CUTAC` — provet projektet behöver — har replikat-Spearman **`0,2667`** över
-konsensusfönster, och bara `296 / 4 000` fönster har signal i båda replikaten. Restriktion
-till fönster med signal ger `0,2185`. **Spearman är skalinvariant, så det går inte att
-normalisera bort.** `H3K4me1` är stabilt (`0,71–0,75`) men korrelerar bättre med neonatal
-ATAC (`+0,4020`) än med mogen (`+0,2148`), vilket är väntat för ett primingmärke och gör det
-olämpligt som mognadsmål.
+`P21_SC_CUTAC` — the sample the project needs — has replicate Spearman **`0.2667`** across
+consensus windows, and only `296 / 4,000` windows have signal in both replicates. Restricting
+to windows with signal gives `0.2185`. **Spearman is scale-invariant, so it cannot be
+normalized away.** `H3K4me1` is stable (`0.71–0.75`) but correlates better with neonatal
+ATAC (`+0.4020`) than with mature (`+0.2148`), which is expected for a priming mark and makes it
+unsuitable as a maturation target.
 
-Oberoende stöd: `T0_TSS_QC` i `tf_mogen_resultat.md` fällde samma prov på promotornivå
-(`r = 0,4167 < 0,50`, övriga fem `0,8335–0,9731`). Två mätningar, olika regionmängder, samma
-prov.
+Independent support: `T0_TSS_QC` in `tf_mogen_resultat.md` failed the same sample at promoter level
+(`r = 0.4167 < 0.50`, the other five `0.8335–0.9731`). Two measurements, different region sets, same
+sample.
 
-Tidigare resultat som använt GSE224563 (`O4_EXT_MOGNAD`, `B2_NGUYEN_RETENTION`) använde
-`H3K4me1` och står.
+Earlier results using GSE224563 (`O4_EXT_MOGNAD`, `B2_NGUYEN_RETENTION`) used
+`H3K4me1` and stand.
 
-**Metodvinst:** premisskontrollen tog en kvart. Att bygga matris, mål och träning hade tagit
-dagar och gett en modell tränad mot något vars egna replikat är överens till `ρ = 0,22`.
-GSE224563 förblir dessutom oberoende valideringsmängd, eftersom den aldrig blev träningsdata.
-**Mät målet innan du tränar mot det.**
+**Methodological gain:** the premise check took fifteen minutes. Building matrix, targets, and training would have taken
+days and produced a model trained against something whose own replicates agree to `ρ = 0.22`.
+GSE224563 moreover remains an independent validation set, since it never became training data.
+**Measure the target before you train against it.**
 
-## 2026-12-02 — GSE310785: N1 passerade, N2 föll på min egen definition
+## 2026-12-02 — GSE310785: N1 Passed, N2 Failed on My Own Definition
 
-`docs/notch_subpop_resultat.md`, förregistrering `9eca0ee`, skript `9dca3f5`,
-resultat `results/grind_notch_subpop_20261202-172139.json`. 410 MB hämtat med sha256.
+`docs/notch_subpop_resultat.md`, preregistration `9eca0ee`, script `9dca3f5`,
+result `results/grind_notch_subpop_20261202-172139.json`. 410 MB downloaded with sha256.
 
-`N1` **PASS** (`36 833` respektive `21 164` stödjeceller — mot `396–754` celler *totalt* i
-P70-grinden). `N2` **FAIL** (`68` mot `32`, `OR = 1,22`, `p = 0,204`).
+`N1` **PASS** (`36,833` and `21,164` supporting cells, respectively — vs `396–754` cells *total* in
+the P70 gate). `N2` **FAIL** (`68` vs `32`, `OR = 1.22`, `p = 0.204`).
 
-**Två fel, båda mina.** (a) Argmax över råa markörmedelvärden annoterade `96,8 %` av cellerna
-som stödjecell och gav **noll** Schwannceller i tre av fyra prov; `score_genes` ger
-`3 105–3 832` Schwannceller per prov. Samma fel som dokumenterades vid P70 2026-11-24.
-(b) `N2` krävde stödjecellsidentitet **och** påslaget hårcellsprogram, men en konverterande
-cell slutar per definition se ut som en stödjecell — kriteriet valde en tunn skiva mitt i
-övergången. Trettonde gången ett förregistrerat kriterium mäter fel storhet.
+**Two errors, both mine.** (a) Argmax over raw marker means annotated `96.8%` of cells
+as supporting cell and gave **zero** Schwann cells in three of four samples; `score_genes` yields
+`3,105–3,832` Schwann cells per sample. Same error documented at P70 on 2026-11-24.
+(b) `N2` required supporting-cell identity **and** an activated hair-cell program, but a converting
+cell by definition stops looking like a supporting cell — the criterion selected a thin slice mid-transition.
+Thirteenth time a preregistered criterion measures the wrong quantity.
 
-Diagnos (regel 12, ej kriterium): andelen celler med `Atoh1 > 0` och `Pou4f3 > 0` är
-`1,310 %` i CompE mot `1,120 %` i DMSO, `OR = 1,17`, `p = 0,0225` — rätt riktning, under
-`α = 0,01`, liten effekt. Motsägelse som står utskriven: korrigerad annotering ger **fler**
-hårceller i DMSO_rep1 (`3 022`) än i CompE (`1 007`, `688`), vilket är motsatsen till väntat.
+Diagnosis (Rule 12, not a criterion): the fraction of cells with `Atoh1 > 0` and `Pou4f3 > 0` is
+`1.310%` in CompE vs `1.120%` in DMSO, `OR = 1.17`, `p = 0.0225` — right direction, below
+`α = 0.01`, small effect. Contradiction noted explicitly: corrected annotation gives **more**
+hair cells in DMSO_rep1 (`3,022`) than in CompE (`1,007`, `688`), which is the opposite of expected.
 
-**Beslut:** inga fler definitionsjusteringar — det vore statistikshopping. Författarnas egen
-cellannotering finns inte i GEO-serien; den ska hämtas ur artikelns tilläggsmaterial innan
-`P1`/`P2` körs, så att de prövar oraklet och inte vår förmåga att återskapa deras klustring.
+**Decision:** no further definition adjustments — that would be statistics shopping. The authors' own
+cell annotation is not in the GEO series; it must be fetched from the paper's supplementary material before
+`P1`/`P2` are run, so that they test the oracle rather than our ability to recreate their clustering.
 
-**Lärdom:** en markörpanel som argmax:as över råa medelvärden mäter vilken uppsättning som
-har högst baslinje, inte vilken celltyp klustret är. Använd baslinjekorrigerad poängsättning.
-Detta är andra gången samma fel kostar en grind.
+**Lesson:** a marker panel argmaxed over raw means measures which gene set
+has the highest baseline, not which cell type the cluster is. Use baseline-corrected scoring.
+This is the second time the same error has cost a gate.
 
-## 2026-12-02 — Författarnas annotering hämtad; rDC finns, vår panel var felet
+## 2026-12-02 — Authors' Annotation Fetched; rDC Exists, Our Panel Was the Error
 
 `scripts/download_gear_notch.py`, `data/raw/gEAR_notch/MANIFEST.json` (970 MB, sha256).
 
-Artikelns dataöverenskommelse pekar ut **gEAR-portalen** vid sidan av GEO. Där ligger
-*"Multimodal profiling of cochlear supporting cells — Annotated Cell Subset"*: `3 566` celler
-med författarnas egna subtyper.
-
-**Den konverterande populationen finns: `rDC`, `139` celler i CompE mot `5` i DMSO**
-(`5,69 %` mot `0,44 %`). `N2` föll alltså helt på vår markörpanel, precis som
-förregistreringen skrev i förväg att ett fall skulle betyda. `N2` står kvar som FAIL.
-
-**Matchningen är exakt:** streckkodssuffixen `_1`–`_4` mappar entydigt till proven, och
-**samtliga 3 566 celler** återfinns i GEO-h5:ernas streckkoder, inklusive alla 144 rDC.
-
-**Hinder uppmätt före beräkning:** de fyra h5-filernas toppmängder är disjunkta — `92 101`
-till `159 471` toppar per prov och **noll** gemensamma intervall. CellRanger ARC anropar
-toppar per prov. Räkningarna aggregeras därför till projektets befintliga 1 000 bp
-konsensusfönster (oberoende av denna datamängd). Priset är toppankring, och det ska stå i
-rapporten tillsammans med punkt 6:s degradering.
-
-**Lärdom:** per-prov-toppanrop i 10x ARC kan inte summeras på identitet. Kontrollera
-överlappet mellan toppmängder innan en pseudobulkplan läggs, inte efter.
-
-## 2026-12-02 — `P1` passerade, `P2` föll på sin egen riktning
-
-`docs/notch_subpop_resultat.md`, förregistrering `9eca0ee` + `T6` `3488327`, skript
-`054290f`, resultat `results/notch_p1p2_20261202-223458.json`. `chr6`/`chr18` orörda.
-
-**`P1` PASS.** Oraklet (`results/planb/model_best.pt`) överför till 10x-multiome-scATAC
-från ett annat labb, `ρ = 0,3462` [+0,3263; +0,3659] på `chr13`/`chr9`, `n = 7 882`. Alla
-fyra kontrollarmar slås med parad bootstrap.
-
-**`T6`:s siffra:** `ρ_train = 0,3559` mot `ρ_val = 0,3462`. Memoreringen av oraklets
-träningsfönster blåser upp talet med `0,0097`. Läckan fanns i uppställningen men inte i
-utfallet — och det kunde ingen veta i förväg. Spärren kostade ingenting och gjorde talet
-tolkbart. Den tidigare externa valideringen (`GSE157398`, `ρ = 0,459`) beräknades över alla
-kromosomer och bär alltså samma, nu kvantifierade, uppblåsning.
-
-**`P2` FAIL — och kriteriet mätte fel sak.** Klass 2-kärnorna är `−0,5815` i
-`log2(tDC_CompE/SC_DMSO)`, mot `−0,2052` för GC-matchad kontroll.
-
-Tre förklaringar prövades före tolkning (`scripts/notch_p2_diagnos.py`, `4c861c0`):
-
-1. **Urvalsartefakt:** nej. Ommatchning på `SC_DMSO`-signal i stället för GC ger `−0,3760`
-   mot `−0,3763`. Korrelationen signal/log-kvot i poolen är `−0,0540`.
-2. **Baslinjen:** klass 2 var redan öppet i `SC_DMSO` vid P0 (`0,7702` mot poolens
-   `0,5028`). Felscenariot förutsatte en stängd utgångspunkt.
-3. **Regionmängdens definition:** villkor 4 i `klass2_genomtackande_prereg.md` (`ef05308`)
-   är SC-selektivitet. `P2` bad SC-identitetselement att öppnas mer i celler som lämnar
-   SC-identitet.
-
-Regel 13:s feltyp igen, men en ny variant: riktningen ärvdes från **regionmängdens egen
-definition**, inte från en tröskel. Kriteriet var formellt korrekt och skrivet i god tro.
-Det förregistrerade felscenariot fångade det inte, eftersom scenariot självt byggde på den
-felaktiga premissen att elementen var stängda vid utgångspunkten. Lärdom: när ett kriterium
-jämför en regionmängd mellan två celltillstånd, skriv ut vad mängdens **definition** redan
-säger om den jämförelsen — annars är riktningen bestämd innan biologin får ett ord med.
-
-**Vad körningen visade i stället.** Klass 2-definitionen replikerar i oberoende data
-(`SC_DMSO/HC_DMSO`: `+1,5856` mot poolens `+0,0895`, `p ≈ 4 × 10⁻²⁵³`) — första gången
-mängden prövats mot data den inte härletts ur. Den konverterande cellen ligger mellan
-stödjecell och hårcell på klass 2-axeln (`SC → tDC` `+0,58`, `tDC → HC` `+0,79`). Och: vid
-P0 är klass 2 öppet i stödjeceller som ändå inte konverterar utan Notch-hämning (`rDC`
-`0,44 %` i DMSO mot `5,69 %` i CompE), så **öppet klass 2 är inte tillräckligt för
-konvertering**. Det är en begränsning för AP3:s designlogik, inte ett avfärdande av den.
-
-`N2` och `P2` står kvar som FAIL. `orakel_300` står kvar som `NO-GO`. Inget sägs om vuxna
-celler; explantaten är P0.
-
-## 2026-12-03 — Facitet räknat om ur rådata: `R0` föll på mitt grindval, `R1`–`R3` passerade
-
-`docs/radata_resultat.md`. Förregistrering `f94120b` + `623c041` + `558b813`, skript `279f696`
-och `9813490`, resultat `results/radata_jamfor_20261203-074024.json`, diagnos
-`results/radata_diagnos_20261203-074328.json`. `chr6`/`chr18` orörda.
-
-Självgranskningens punkt 1 är inte längre sann i bokstavlig form: `231 259 538` läspar hämtade
-från AWS SRA Open Data, `vdb-validate` godkänd, egen `bowtie2`-inriktning ur projektets egen
-`mm10.fa`, och täckning över de befintliga `505 637` konsensusfönstren.
-
-**`R0` FAIL (6/8 tecken).** `Myo7a` (`+0,5066`) och `Gfi1` (`+0,0957`) kom ut positiva där
-deras data ger `−0,9439` och `−1,4562`.
-
-**Orsaken är mitt grindval, och projektets regel 2 namnger den i klartext.** Markörerna är
-**promotorer**, och promotorer är öppna i nästan alla celltyper. Uppmätt i vår täckning:
-promotornära fönster bär `3,09×` genomsnittets signal och medianen är `65,42` i `P1SC` mot
-`42,86` i `P1HC` — höga i båda. Ett råt täckningsmått trycker kvoten mot noll just där, medan
-`signalValue` (fold enrichment med nollgolv) behåller ett stort tal.
-
-Jag tillämpade regel 2 på huvudsignalen och missade den i min egen valideringsgrind. **En
-valideringsgrind behöver samma granskning som ett resultat.**
-
-**Pipelinefel är uteslutet, med mätning:** TSS-anrikning `3,38×`, överlappningsgrad `82–98 %`,
-och kontrasten återkommer med rätt tecken i alla fyra skikten `D3` prövade — HC-specifika
-distala fönster ger `−0,9591` över `137 386` fönster. Samma åtta markörer mätta **distalt**
-ger `7/8` rätt tecken; `Myo7a` vänder till `−0,7068` och `Gfi1` till `−0,4538`.
-
-`R0a` står som **FAIL**. Men dess förregistrerade följd — att `R1`–`R5` då är meningslösa och
-körningen är ett pipelinefel — följer inte, eftersom varje orsak den vilade på är motbevisad.
-Samma mönster som `P2` dagen före. Konsekvensen skrivs ut: `R1`–`R3` är rapporterbara men
-skyddas av efterhandsdiagnostik, inte av sin grind.
-
-**`R1` PASS:** `0,7961` / `0,7064` / `0,5850` / `0,7467`, alltså `73,2`–`91,0 %` av det
-uträknade taket. Taket var avgörande: `P21cSC` har `80,1 %` nollor och kan aldrig överstiga
-`0,6971`, så en absolut tröskel på `0,80` hade fallit av ren struktur.
-
-**`R2` PASS:** kontrasten `ρ = +0,6750` [+0,6732; +0,6767], `68,2 %` av taket `0,9897`.
-Två oberoende härledningar delar `68 %` av rangordningen — resten är pipelineberoende, och den
-tredjedelen var tidigare okänd.
-
-**`R3` PASS, och bättre än väntat:** modellen ger `ρ = +0,3973` mot deras facit och
-**`+0,4442` mot vårt**. Parat fall `−0,0470` [−0,0541; −0,0400], alltså en **vinst**.
-Invändningen var att modellen kunde ha lärt sig `narrowPeak`-signaturen; den presterar bättre
-mot ett oberoende facit. Rimligaste läsningen är att deras kvantisering (`58` nivåer, `48,6 %`
-på ett värde) kostade prestanda. Omträning mot det nya facitet är en egen körning med egen
-förregistrering — den smygs inte in här.
-
-**`R4`, nytt och nyktert:** replikat-Spearman ur läsningarna är `0,5837` / `0,5115` / `0,3832`
-/ `0,6060`. `idr_resultat.md` mätte `11,78×`–`26,86×` överlapp på toppanrop och gav `GO`;
-kontinuerligt är överensstämmelsen måttlig. Toppanropen döljer spridning. Jämför
-`P21_SC_CUTAC` i `GSE224563` (`0,2667`, bedömt oanvändbart): vårt svagaste, `P21cSC` vid
-`0,3832`, är bättre men inte med mycket.
-
-**`R5` beskrivande:** vi anropar `2`–`7,6×` färre toppar. Deras `P1HC_2` har `419 011` toppar
-från `12,1` miljoner läspar — minsta biblioteket med flest toppar i serien — och det är
-exakt det prov där vår Jaccard är lägst (`0,2616`).
-
-**Eh5 och Eh7 håller i vår egen inriktning:** `+4,1139` och `+4,6525` mot deras `+4,4257` och
-`+5,0765`. Alla åtta Eh-element har samma tecken i båda härledningarna. Beskrivande,
-förregistrerat som sådant, inget beslut beror på dem.
-
-**Verktygsnotering:** `sra-tools 3.4.1` segfaultar på alla sina verktyg i den här miljön;
-`3.2.1` läser samma filer utan problem. Ett segfaultande integritetsverktyg ser ut som en
-trasig nedladdning — filstorlekarna kontrollerades mot metadatan innan versionen byttes.
-
-**GPU-notering:** bootstrappen flyttades till `cuda`, uppmätt `11,8×` (`7,6` mot `90,6` ms per
-iteration vid `n = 409 680`). Viktigare: den **naiva** porten var fel. `argsort`-rang gav
-`ρ = 0,2971` där scipy ger `0,2441` — `5,3 × 10⁻²` — eftersom `61,6 %` av fönstren ligger på
-noll och medelrang krävs. `R1`:s gräns för `P1SC` är `0,4375`; ett fel på `0,05` hade flyttat
-en förregistrerad jämförelse tyst. `src/otoswitch/spearman_torch.py` har exakt
-bindningshantering, bitidentisk med `scipy.stats.rankdata` i test vid `0`, `30`, `61,6`,
-`80,1` och `95 %` bindningar.
-
-## 2026-12-03 — Omträning mot det kontinuerliga facitet: `O1` föll, och förklaringen saknas
-
-`docs/omtraning_resultat.md`. Förregistrering `6e162e2`, skript `4de32ff` och `9ecd208`,
-resultat `results/omtraning_eval_20261203-112022.json`, diagnos
-`results/omtraning_diagnos_20261203-112500.json`. Undanhållet `chr3`/`chr16`; `chr6`/`chr18`
-orörda.
-
-**Rättelse av mitt eget påstående.** Jag skrev att `R3` pekade på att omträning mot det nya
-facitet *borde* ge en bättre modell. Fel slutsats: `R3` mätte att facitet är ett bättre
-**utvärderingsmål**, inte ett bättre **träningsmål**. Förregistreringens felscenario namngav
-skillnaden, och den inträffade.
-
-**`O1` FAIL, i motsatt riktning.** På GSE157398 (annat labb, `8 714` toppar på `chr3`/`chr16`)
-ger `A_deras` ensemble `+0,4697` och `B_vart` `+0,4472`. Parad skillnad `−0,0226`
-[−0,0331; −0,0125]. Frönas intervall överlappar inte (`0,4507`–`0,4551` mot `0,4180`–`0,4320`),
-och alla nio parvisa jämförelser går åt A:s håll.
-
-**`O3` PASS.** På de undanhållna kromosomerna slår `B` `A` mot **båda** facit: `+0,0193` mot
-deras, `+0,0451` mot vårt. Vinsten är verklig men lokal till datamängden.
-
-Mönstret — bättre inom datamängden, sämre över labbgränsen — har samma form som
-`generalisering_resultat.md`:s `G1`: finjusteringen höjde den sedda kontrasten (`+0,0728`) och
-förstörde mognadsdiskrimineringen (`−0,1793`). Axeln är en annan, slutsatsen densamma.
-
-**`O2` PASS** för båda armarna mot alla fyra kontroller, så ingen av dem är en
-öppenhetsdetektor. **`O4`:** `B` är `3,2×` mer frövariabel (`sd 0,0070` mot `0,0022`) — det
-kontinuerliga målet ger också mindre stabil träning.
-
-**Två förklaringar prövades i efterhand. Båda motbevisades.**
-
-1. *Generell tillgänglighet* (det förregistrerade felscenariot): nej. Underskottet är störst
-   vid **stark** kontrast (`−0,0316`) och obefintligt vid svag (`+0,0064`); promotorskiktets CI
-   rymmer noll; och `B` korrelerar **mindre** med GC än `A` (`−0,2587` mot `−0,3579`).
-2. *Målbrus dämpar inlärningen*: nej, och åt fel håll. Underskottet är större där **våra egna**
-   replikat är **eniga** (`−0,0240`) och försvinner där de är oeniga (`−0,0041`).
-
-**Fallet är robust och oförklarat.** Ingen förklaring sätts i stället. Tre oprövade kandidater
-namnges som oprövade: den asymmetriska winsoriseringen (`B` winsoriserad, `A` inte — ett
-ingrepp jag själv införde), labbspecifik kontraststruktur, och toppankringen.
-
-**En hypotes blir motiverad av fallet:** bakgrundskorrigerad täckning. Den förkastades före
-förregistreringen därför att den var ett sämre *utvärderingsmål* (`+0,4229` mot `+0,4442`) —
-men `O1` visar att utvärderings- och träningsmål är skilda frågor, så det talet säger inget om
-dess värde som träningsmål. Nästa prov, med egen förregistrering.
-
-**Beslut:** den befintliga `planb`-modellen står kvar som orakel. `radata_matrix.parquet`
-används enbart som utvärderingsfacit. De 30 kandidaterna ompoängsätts inte. `orakel_300` står
-kvar som `NO-GO`. `chr3`/`chr16` är nu förbrukade som undanhållen mängd.
-
-## 2026-12-03 — `O1`:s fall var inte min winsorisering, och inte labbspecifik bakgrund
-
-`docs/malvarianter_resultat.md`. Förregistrering `df0f12d`, skript `883f8ab` och `e31c58c`,
-resultat `results/malvarianter_eval_20261203-144818.json`. Undanhållet `chr4`/`chr19`;
-`chr6`/`chr18` orörda.
-
-Fyra armar, tre frön var, identiska i allt utom målet. GSE157398, `10 228` toppar:
-`A_deras +0,4696`, `B_winsor +0,4282`, `C_rat +0,4275`, `D_bgkorr +0,4097`.
-
-**`P2` FAIL — och det var frågan.** `ρ(C_rat) − ρ(B_winsor) = −0,0008` [−0,0074; +0,0048].
-Winsoriseringen hade ingen mätbar effekt. `O1`:s slutsats är alltså **inte** en artefakt av den
-asymmetri jag själv införde. Det förregistrerade felscenariot beskrev exakt detta utfall, så
-tolkningen är inte efterhandskonstruerad.
-
-**`P1` FAIL, starkare än `O1`.** Den rena facitjämförelsen utan ingrepp någonstans:
-`ρ(C_rat) − ρ(A_deras) = −0,0421` [−0,0504; −0,0328], mot `O1`:s `−0,0226`. Utan winsorisering
-blir underskottet större. Frönas intervall överlappar inte.
-
-**`P3` FAIL i båda leden.** `D_bgkorr − C_rat = −0,0181` [−0,0258; −0,0107] och
-`D_bgkorr − A_deras = −0,0598`. Bakgrundskorrigeringen gör det **sämre** och `D_bgkorr` är sämst
-av alla fyra. Hypotesen som `O1` motiverade är motbevisad.
-
-**`P4` PASS** för alla fyra armarna mot alla fyra kontroller. **`P5`:** fröspridning
-`sd 0,005`–`0,012`, mindre än varje avgjord effekt.
-
-**Sekundärt, och det är det mest generella fyndet:** på de undanhållna fönstren slår **varje**
-täckningstränad arm `A_deras` mot **båda** facit (`B +0,4248/+0,4753`, `C +0,4266/+0,4740`,
-`D +0,4151/+0,4683` mot `A +0,4067/+0,4392`). Mönstret "bättre inom datamängden, sämre över
-labbgränsen" är alltså en egenskap hos täckningsmålet som sådant, uppmätt i tre oberoende
-varianter — inte en följd av någon behandling.
-
-**Två av tre kandidater uteslutna.** Kvar som enda namngivna, oprövade: **toppankringen**
-(självgranskningens punkt 6, `ρ`-fall `0,1057`).
-
-**Ny hypotes, namngiven som obeprövad:** om det inte är bakgrundsnormaliseringen som ger
-`signalValue` sin överförbarhet är närmast liggande kandidat dess **tröskling** — MACS2 kastar
-signal under `p < 0,01` helt, medan vår täckning behåller allt inklusive vad som i ett annat
-labb är brus. Prövbart med ett tröskelsatt täckningsmål, egen förregistrering.
-
-**Beslut:** `planb` står kvar som orakel. `radata_matrix.parquet` är utvärderingsfacit.
-Kandidaterna ompoängsätts inte. `orakel_300` `NO-GO`. `chr3`/`chr16` och `chr4`/`chr19`
-förbrukade som undanhållna mängder.
-
-**Avgränsning:** tre körningar i rad har gett mer precisa svar om varför ett träningsmål
-fungerar sämre, utan att göra oraklet bättre. Det som binder projektet är frånvaron av en
-tillgänglighetsmätning i mogna stödjeceller, inte beräkning.
-
-## 2026-12-03 — Granskning av dagens rapportering mot de lagrade resultaten
-
-Inget nytt experiment. En kontroll av att det jag rapporterat stämmer med vad skripten
-faktiskt skrev, eftersom tre körningar på en dag ger många tal som citeras vidare.
-
-**31 tal granskade** mot `results/radata_jamfor_20261203-074024.json`,
-`results/omtraning_eval_20261203-112022.json`,
-`results/malvarianter_eval_20261203-144818.json`,
-`results/radata_diagnos_20261203-074328.json` och
-`results/omtraning_diagnos_20261203-112500.json`: `R1`–`R4`, `Eh5`/`Eh7`, `O1`/`O3`/`O4`,
-`P1`–`P3`, sekundärtalen, `D2`:s TSS-anrikning och båda diagnosskikten.
-
-**Inga avvikelser.** Varje tal i `radata_resultat.md`, `omtraning_resultat.md`,
-`malvarianter_resultat.md` och dagens posterna här återfinns identiskt i JSON-filerna.
-
-**Ett fel hittades, och det låg utanför repot.** Jag uppgav muntligt `318` tester; det korrekta
-antalet är **`333`** över 22 filer, verifierat med två oberoende räkningar. Felet var att jag
-citerade ett tal från före `tests/test_traningsmal.py` (15 tester) lades till. Talet förekommer
-inte i något dokument, så ingenting i repot behövde rättas — men det är värt att notera att ett
-tal jag inte hade räknat var det enda som visade sig fel av dagens rapportering.
-
-Lärdomen är smal men konkret: siffror som rör **koden** (testantal, filantal) kontrollerades
-inte med samma disciplin som siffror som rör **resultaten**, därför att de senare går genom
-JSON-rapporter och de förra inte gör det. Räkna dem, eller nämn dem inte.
-
-## 2026-12-03 — Konverterande stödjeceller i GSE310785: kromatin (`K1`–`K3` FAIL) och TF-uttryck (`T1`–`T4` PASS); Våg 2 stoppad
-
-Två förregistrerade analyser slogs ihop till `develop`:
-
-1. **Kromatinöppnande (`docs/konvertering_oppnar_resultat.md`, prereg `d8fc72b`, JSON
-   `results/konvertering_oppnar_20261203-172355.json`, `chr6`/`chr18` uteslutna):**
-   - `K1_OVER_SLUMP` **FAIL** (`4 705` öppnande mot perm `p95 = 3 914,55`, `1,20× < 2,0×`),
-     `K2_REPLIKAT` **FAIL** (`ρ = +0,0942`, men `Fisher OR = 1,8245 < 2,0`),
-     `K3_TRANSIENT_KLASS` **FAIL** (`tDC_UNIK = 3 534` mot perm `p95 = 3 301,80`,
-     `FDR_median = 87,0 %`, `FDR_p95 = 93,4 %`), `K4_RNA_KOPPLING` **PASS** (`p = 9,48e-12`).
-     Identiskt utfall i både `max` och `alla`.
-   - Den reproducerbara öppningen drivs av tidiga ATOH1-bundna `tDC_TILL_HC`-element (`47,48 %`
-     union mot `5,81 %` i matchad kontroll, `OR = 14,66`, `p = 1,22e-126`; replikatsnitt
-     `36,98 %`, `OR = 19,62`). Klass 2 är inte anrikat (`OPPNAR_ALLA`: `OR = 0,99`, `p = 1,0`).
-   - Endast i den extrema svansen (`log2 ≥ +2,0`) ligger signalen tydligt över slump (`313` mot
-     perm `p95 = 132,05`, `2,37×`).
-
-2. **TF-uttryck (`docs/konvertering_tf_resultat.md`, prereg `0a24bec`, JSON
-   `results/konvertering_tf_20261203-172329.json`, `3 566` celler):**
-   - `T1`–`T4` **PASS**. Replikat-`ρ = 0,7483` i panelen och `0,8817` genomvidt (`97,22 %`
-     teckenkonsistens); permutation (`N = 500`) ger `0,064` falskt signifikanta i snitt mot `18`
-     observerade.
-   - `TF_TILL_HC`: `Pou4f3` (`+3,96`), `Atoh1` (`+2,72`), `Gfi1` (`+2,14`, sen HC-uppgång
-     `tDC/HC = −2,20`) och `Bach2` (`+1,35`).
-   - `TF_STANG`: mogna/AP-1-/NR-faktorer stänger av (`Rora −2,30`, `Atf3 −1,82`, `Nr4a1 −1,75`,
-     `Rorb −1,58`, `Sox9 −1,52`, `Thra −0,81`, `Junb −0,68`, `Jun −0,50`, `Ikzf2 −1,70`).
-   - Transienta projekt-TF:er begränsade till `Nfib` (`+0,53` mot SC / `+2,36` mot HC) och
-     `Nr2f2` (`+0,44` mot SC, svagare än läkemedelseffekten `+0,72`).
-
-**Beslut (Regel 1 — stage-gate):** Våg 2 (`konv-grammatik`, motivgrammatisk analys på
-`tDC_UNIK`) körs **inte**. När `K1_OVER_SLUMP`, `K2_REPLIKAT` och `K3_TRANSIENT_KLASS` faller och
-`tDC_UNIK` vid `log2 ≥ +1,0` domineras av samplingsbrus (`FDR_median = 87,0 %`) vore en
-efterföljande motivanalys på den mängden att tolka brus. Designkonsekvensen är att
-självavstängning inte kan hämtas som färdig `tDC_UNIK`-klass från P0-konvertering utan måste
-byggas med aktiv HC-repression (`Gfi1`/`Bach2`) ovanpå SC-aktivatorer. `orakel_300` förblir
-`NO-GO`, `planb` och de 30 kandidaterna är oförändrade, och `chr6`/`chr18` är fortfarande orörda.
+The paper's data-availability statement points to the **gEAR portal** alongside GEO. Hosted there is
+*"Multimodal profiling of cochlear supporting cells — Annotated Cell Subset"*: `3,566` cells
+with the authors' own subtypes.
+
+**The converting population exists: `rDC`, `139` cells in CompE vs `5` in DMSO**
+(`5.69%` vs `0.44%`). `N2` thus failed entirely on our marker panel, precisely as the
+preregistration stated in advance a failure would mean. `N2` remains FAIL.
+
+**The match is exact:** barcode suffixes `_1`–`_4` map unambiguously to the samples, and
+**all 3,566 cells** are recovered in the GEO h5 barcodes, including all 144 rDC.
+
+**Obstacle measured before computation:** the four h5 files' peak sets are disjoint — `92,101`
+to `159,471` peaks per sample and **zero** shared intervals. CellRanger ARC calls
+peaks per sample. Counts are therefore aggregated into the project's existing 1,000 bp
+consensus windows (independent of this dataset). The cost is peak anchoring, which must be stated in
+the report alongside Item 6's degradation.
+
+**Lesson:** per-sample peak calls in 10x ARC cannot be summed by identity. Check
+overlap between peak sets before laying out a pseudobulk plan, not after.
+
+## 2026-12-02 — `P1` Passed, `P2` Failed on Its Own Direction
+
+`docs/notch_subpop_resultat.md`, preregistration `9eca0ee` + `T6` `3488327`, script
+`054290f`, result `results/notch_p1p2_20261202-223458.json`. `chr6`/`chr18` untouched.
+
+**`P1` PASS.** The oracle (`results/planb/model_best.pt`) transfers to 10x multiome scATAC
+from another lab, `ρ = 0.3462` [+0.3263, +0.3659] on `chr13`/`chr9`, `n = 7,882`. All
+four control arms are beaten with paired bootstrap.
+
+**`T6`'s number:** `ρ_train = 0.3559` vs `ρ_val = 0.3462`. Memorization of the oracle's
+training windows inflates the figure by `0.0097`. The leak existed in the setup but not in the
+outcome — and nobody could have known that in advance. The guard cost nothing and made the number
+interpretable. The earlier external validation (`GSE157398`, `ρ = 0.459`) was computed across all
+chromosomes and thus carries the same, now quantified, inflation.
+
+**`P2` FAIL — and the criterion measured the wrong thing.** The Class 2 cores are `−0.5815` in
+`log2(tDC_CompE/SC_DMSO)`, vs `−0.2052` for GC-matched control.
+
+Three explanations were tested before interpretation (`scripts/notch_p2_diagnos.py`, `4c861c0`):
+
+1. **Selection artifact:** no. Rematching on `SC_DMSO` signal instead of GC gives `−0.3760`
+   vs `−0.3763`. Correlation of signal/log-ratio in the pool is `−0.0540`.
+2. **Baseline:** Class 2 was already open in `SC_DMSO` at P0 (`0.7702` vs pool's
+   `0.5028`). The failure scenario assumed a closed starting point.
+3. **Definition of the region set:** condition 4 in `klass2_genomtackande_prereg.md` (`ef05308`)
+   is SC selectivity. `P2` asked SC-identity elements to open further in cells that are leaving
+   SC identity.
+
+Rule 13's error class again, but a new variant: the direction was inherited from **the region set's own
+definition**, not from a threshold. The criterion was formally valid and written in good faith.
+The preregistered failure scenario did not catch it, because the scenario itself rested on the
+mistaken premise that the elements were closed at baseline. Lesson: when a criterion
+compares a region set between two cell states, write out what the set's **definition** already
+says about that comparison — otherwise the direction is decided before biology gets a word in.
+
+**What the run showed instead.** The Class 2 definition replicates in independent data
+(`SC_DMSO/HC_DMSO`: `+1.5856` vs pool's `+0.0895`, `p ≈ 4 × 10⁻²⁵³`) — the first time
+the set has been tested against data it was not derived from. The converting cell lies between
+supporting cell and hair cell on the Class 2 axis (`SC → tDC` `+0.58`, `tDC → HC` `+0.79`). And: at
+P0, Class 2 is open in supporting cells that still do not convert without Notch inhibition (`rDC`
+`0.44%` in DMSO vs `5.69%` in CompE), so **open Class 2 is not sufficient for
+conversion**. That is a limitation for AP3's design logic, not a refutation of it.
+
+`N2` and `P2` remain FAIL. `orakel_300` remains `NO-GO`. Nothing is said about adult
+cells; the explants are P0.
+
+## 2026-12-03 — Ground Truth Recomputed from Raw Data: `R0` Failed on My Gate Choice, `R1`–`R3` Passed
+
+`docs/radata_resultat.md`. Preregistration `f94120b` + `623c041` + `558b813`, scripts `279f696`
+and `9813490`, result `results/radata_jamfor_20261203-074024.json`, diagnosis
+`results/radata_diagnos_20261203-074328.json`. `chr6`/`chr18` untouched.
+
+Self-review Item 1 is no longer literally true: `231,259,538` read pairs fetched
+from AWS SRA Open Data, `vdb-validate` passed, independent `bowtie2` alignment against the project's own
+`mm10.fa`, and coverage across the existing `505,637` consensus windows.
+
+**`R0` FAIL (6/8 signs).** `Myo7a` (`+0.5066`) and `Gfi1` (`+0.0957`) came out positive where
+their data give `−0.9439` and `−1.4562`.
+
+**The cause is my gate choice, and Project Rule 2 names it in plain text.** The markers are
+**promoters**, and promoters are open in almost all cell types. Measured in our coverage:
+promoter-proximal windows carry `3.09×` the mean signal, and the median is `65.42` in `P1SC` vs
+`42.86` in `P1HC` — high in both. A raw coverage metric pushes the ratio toward zero right there, whereas
+`signalValue` (fold enrichment with a zero floor) retains a large number.
+
+I applied Rule 2 to the main signal and missed it in my own validation gate. **A
+validation gate requires the same scrutiny as a result.**
+
+**Pipeline error is ruled out, by measurement:** TSS enrichment `3.38×`, overlap rate `82–98%`,
+and the contrast reappears with the right sign in all four strata `D3` tested — HC-specific
+distal windows give `−0.9591` across `137,386` windows. The same eight markers measured **distally**
+give `7/8` right signs; `Myo7a` flips to `−0.7068` and `Gfi1` to `−0.4538`.
+
+`R0a` stands as **FAIL**. However, its preregistered consequence — that `R1`–`R5` are then meaningless and
+the run is a pipeline failure — does not follow, because every cause it rested on is refuted.
+Same pattern as `P2` the day before. The consequence is stated explicitly: `R1`–`R3` are reportable but
+protected by post-hoc diagnostics, not by their gate.
+
+**`R1` PASS:** `0.7961` / `0.7064` / `0.5850` / `0.7467`, i.e., `73.2`–`91.0%` of the
+computed ceiling. The ceiling was decisive: `P21cSC` has `80.1%` zeros and can never exceed
+`0.6971`, so an absolute threshold of `0.80` would have failed by pure structure.
+
+**`R2` PASS:** contrast `ρ = +0.6750` [+0.6732, +0.6767], `68.2%` of ceiling `0.9897`.
+Two independent derivations share `68%` of the ranking — the rest is pipeline-dependent, and that
+third was previously unknown.
+
+**`R3` PASS, and better than expected:** the model gives `ρ = +0.3973` against their ground truth and
+**`+0.4442` against ours**. Paired drop `−0.0470` [−0.0541, −0.0400], i.e., a **gain**.
+The objection was that the model might have learned the `narrowPeak` signature; it performs better
+against an independent ground truth. The most plausible reading is that their quantization (`58` levels, `48.6%`
+at a single value) cost performance. Retraining against the new ground truth is a separate run with its own
+preregistration — it is not slipped in here.
+
+**`R4`, new and sobering:** replicate Spearman from the reads is `0.5837` / `0.5115` / `0.3832`
+/ `0.6060`. `idr_resultat.md` measured `11.78×`–`26.86×` overlap on peak calls and gave `GO`;
+continuously, concordance is moderate. Peak calls hide spread. Compare
+`P21_SC_CUTAC` in `GSE224563` (`0.2667`, judged unusable): our weakest, `P21cSC` at
+`0.3832`, is better, but not by much.
+
+**`R5` descriptive:** we call `2`–`7.6×` fewer peaks. Their `P1HC_2` has `419,011` peaks
+from `12.1` million read pairs — the smallest library with the most peaks in the series — and it is
+the exact sample where our Jaccard is lowest (`0.2616`).
+
+**Eh5 and Eh7 hold in our own alignment:** `+4.1139` and `+4.6525` vs their `+4.4257` and
+`+5.0765`. All eight Eh elements have the same sign in both derivations. Descriptive,
+preregistered as such, no decision depends on them.
+
+**Tooling note:** `sra-tools 3.4.1` segfaults across all its tools in this environment;
+`3.2.1` reads the same files without issue. A segfaulting integrity tool looks like a
+corrupted download — file sizes were verified against metadata before switching versions.
+
+**GPU note:** the bootstrap was moved to `cuda`, measured `11.8×` (`7.6` vs `90.6` ms per
+iteration at `n = 409,680`). More importantly: the **naive** port was wrong. `argsort` rank gave
+`ρ = 0.2971` where scipy gives `0.2441` — `5.3 × 10⁻²` — because `61.6%` of windows sit at
+zero and average ranks are required. `R1`'s cutoff for `P1SC` is `0.4375`; an error of `0.05` would have shifted
+a preregistered comparison silently. `src/otoswitch/spearman_torch.py` has exact
+tie handling, bit-identical to `scipy.stats.rankdata` in tests at `0`, `30`, `61.6`,
+`80.1`, and `95%` ties.
+
+## 2026-12-03 — Retraining Against the Continuous Ground Truth: `O1` Failed, and the Explanation Is Missing
+
+`docs/omtraning_resultat.md`. Preregistration `6e162e2`, scripts `4de32ff` and `9ecd208`,
+result `results/omtraning_eval_20261203-112022.json`, diagnosis
+`results/omtraning_diagnos_20261203-112500.json`. Held-out `chr3`/`chr16`; `chr6`/`chr18`
+untouched.
+
+**Correction of my own claim.** I wrote that `R3` indicated retraining against the new
+ground truth *ought* to yield a better model. Wrong inference: `R3` measured that the ground truth is a better
+**evaluation target**, not a better **training target**. The preregistration's failure scenario named
+the distinction, and it occurred.
+
+**`O1` FAIL, in the opposite direction.** On GSE157398 (other lab, `8,714` peaks on `chr3`/`chr16`),
+`A_deras` ensemble gives `+0.4697` and `B_vart` `+0.4472`. Paired difference `−0.0226`
+[−0.0331, −0.0125]. Seed intervals do not overlap (`0.4507`–`0.4551` vs `0.4180`–`0.4320`),
+and all nine pairwise comparisons favor A.
+
+**`O3` PASS.** On the held-out chromosomes, `B` beats `A` against **both** ground truths: `+0.0193` against
+theirs, `+0.0451` against ours. The gain is real but local to the dataset.
+
+The pattern — better within dataset, worse across the lab boundary — has the same shape as
+`generalisering_resultat.md`'s `G1`: fine-tuning raised the seen contrast (`+0.0728`) and
+destroyed maturation discrimination (`−0.1793`). The axis is different, the conclusion the same.
+
+**`O2` PASS** for both arms against all four controls, so neither is an
+openness detector. **`O4`:** `B` is `3.2×` more seed-variable (`sd 0.0070` vs `0.0022`) — the
+continuous target also yields less stable training.
+
+**Two explanations tested post-hoc. Both refuted.**
+
+1. *General accessibility* (the preregistered failure scenario): no. The deficit is largest
+   at **strong** contrast (`−0.0316`) and absent at weak (`+0.0064`); the promoter stratum's CI
+   includes zero; and `B` correlates **less** with GC than `A` (`−0.2587` vs `−0.3579`).
+2. *Target noise damps learning*: no, and in the wrong direction. The deficit is larger where **our own**
+   replicates **agree** (`−0.0240`) and disappears where they disagree (`−0.0041`).
+
+**The drop is robust and unexplained.** No explanation is substituted. Three untested candidates
+are named as untested: the asymmetric winsorization (`B` winsorized, `A` not — an
+intervention I introduced myself), lab-specific contrast structure, and peak anchoring.
+
+**One hypothesis is motivated by the failure:** background-corrected coverage. It was rejected before
+preregistration because it was a worse *evaluation target* (`+0.4229` vs `+0.4442`) —
+but `O1` shows that evaluation and training targets are distinct questions, so that number says nothing about
+its value as a training target. Next test, with its own preregistration.
+
+**Decision:** the existing `planb` model remains the oracle. `radata_matrix.parquet`
+is used solely as an evaluation ground truth. The 30 candidates are not rescored. `orakel_300` remains
+`NO-GO`. `chr3`/`chr16` are now spent as a held-out set.
+
+## 2026-12-03 — `O1`'s Failure Was Neither My Winsorization Nor Lab-Specific Background
+
+`docs/malvarianter_resultat.md`. Preregistration `df0f12d`, scripts `883f8ab` and `e31c58c`,
+result `results/malvarianter_eval_20261203-144818.json`. Held-out `chr4`/`chr19`;
+`chr6`/`chr18` untouched.
+
+Four arms, three seeds each, identical in everything except the target. GSE157398, `10,228` peaks:
+`A_deras +0.4696`, `B_winsor +0.4282`, `C_rat +0.4275`, `D_bgkorr +0.4097`.
+
+**`P2` FAIL — and that was the question.** `ρ(C_rat) − ρ(B_winsor) = −0.0008` [−0.0074, +0.0048].
+Winsorization had no measurable effect. `O1`'s conclusion is therefore **not** an artifact of the
+asymmetry I introduced myself. The preregistered failure scenario described this exact outcome, so
+the interpretation is not post-hoc.
+
+**`P1` FAIL, stronger than `O1`.** The pure ground-truth comparison with no intervention anywhere:
+`ρ(C_rat) − ρ(A_deras) = −0.0421` [−0.0504, −0.0328], vs `O1`'s `−0.0226`. Without winsorization
+the deficit grows larger. Seed intervals do not overlap.
+
+**`P3` FAIL on both legs.** `D_bgkorr − C_rat = −0.0181` [−0.0258, −0.0107] and
+`D_bgkorr − A_deras = −0.0598`. Background correction makes it **worse**, and `D_bgkorr` is worst
+of all four. The hypothesis motivated by `O1` is refuted.
+
+**`P4` PASS** for all four arms against all four controls. **`P5`:** seed spread
+`sd 0.005`–`0.012`, smaller than every decided effect.
+
+**Secondary, and the most general finding:** on the held-out windows, **every**
+coverage-trained arm beats `A_deras` against **both** ground truths (`B +0.4248/+0.4753`, `C +0.4266/+0.4740`,
+`D +0.4151/+0.4683` vs `A +0.4067/+0.4392`). The pattern "better within dataset, worse across
+the lab boundary" is therefore a property of the coverage target as such, measured across three independent
+variants — not a consequence of any post-processing.
+
+**Two of three candidates ruled out.** Remaining as the sole named, untested candidate: **peak anchoring**
+(self-review Item 6, `ρ` drop `0.1057`).
+
+**New hypothesis, named as untested:** if it is not background normalization that gives
+`signalValue` its transferability, the nearest candidate is its **thresholding** — MACS2 discards
+signal below `p < 0.01` completely, whereas our coverage retains everything including what in another
+lab is noise. Testable with a thresholded coverage target, under its own preregistration.
+
+**Decision:** `planb` remains the oracle. `radata_matrix.parquet` is an evaluation ground truth.
+Candidates are not rescored. `orakel_300` `NO-GO`. `chr3`/`chr16` and `chr4`/`chr19`
+are spent as held-out sets.
+
+**Boundary:** three runs in a row have yielded more precise answers about why a training target
+performs worse, without making the oracle better. What binds the project is the absence of an
+accessibility measurement in mature supporting cells, not computation.
+
+## 2026-12-03 — Audit of Today's Reporting Against Stored Results
+
+No new experiment. A check that what I reported matches what the scripts
+actually wrote, since three runs in one day produce many numbers cited onward.
+
+**31 numbers audited** against `results/radata_jamfor_20261203-074024.json`,
+`results/omtraning_eval_20261203-112022.json`, `results/malvarianter_eval_20261203-144818.json`,
+`results/radata_diagnos_20261203-074328.json`, and `results/omtraning_diagnos_20261203-112500.json`:
+`R1`–`R4`, `Eh5`/`Eh7`, `O1`/`O3`/`O4`, `P1`–`P3`, secondary numbers, `D2`'s TSS enrichment, and both diagnostic tiers.
+
+**Zero discrepancies.** Every number in `radata_resultat.md`, `omtraning_resultat.md`,
+`malvarianter_resultat.md`, and today's entries here matches the JSON files identically.
+
+**One error was found, and it lay outside the repo.** I stated verbally `318` tests; the correct
+count is **`333`** across 22 files, verified by two independent counts. The error was that I
+cited a figure from before `tests/test_traningsmal.py` (15 tests) was added. The number does not appear
+in any document, so nothing in the repo needed fixing — but it is worth noting that a
+number I had not counted was the only one that proved wrong in today's reporting.
+
+The lesson is narrow but concrete: numbers concerning **the code** (test counts, file counts) were not checked
+with the same discipline as numbers concerning **the results**, because the latter flow through
+JSON reports and the former do not. Count them, or do not mention them.
+
+## 2026-12-03 — Converting Supporting Cells in GSE310785: Chromatin (`K1`–`K3` FAIL) and TF Expression (`T1`–`T4` PASS); Wave 2 Halted
+
+Two preregistered analyses were merged into `develop`:
+
+1. **Chromatin opening (`docs/konvertering_oppnar_resultat.md`, prereg `d8fc72b`, JSON
+   `results/konvertering_oppnar_20261203-172355.json`, `chr6`/`chr18` excluded):**
+   - `K1_OVER_SLUMP` **FAIL** (`4,705` opening vs perm `p95 = 3,914.55`, `1.20× < 2.0×`),
+     `K2_REPLIKAT` **FAIL** (`ρ = +0.0942`, but `Fisher OR = 1.8245 < 2.0`),
+     `K3_TRANSIENT_KLASS` **FAIL** (`tDC_UNIK = 3,534` vs perm `p95 = 3,301.80`,
+     `FDR_median = 87.0%`, `FDR_p95 = 93.4%`), `K4_RNA_KOPPLING` **PASS** (`p = 9.48e-12`).
+     Identical outcome in both `max` and `alla`.
+   - Reproducible opening is driven by early ATOH1-bound `tDC_TILL_HC` elements (`47.48%`
+     union vs `5.81%` in matched control, `OR = 14.66`, `p = 1.22e-126`; replicate intersection
+     `36.98%`, `OR = 19.62`). Class 2 is not enriched (`OPPNAR_ALLA`: `OR = 0.99`, `p = 1.0`).
+   - Only in the extreme tail (`log2 ≥ +2.0`) does the signal sit clearly above chance (`313` vs
+     perm `p95 = 132.05`, `2.37×`).
+
+2. **TF expression (`docs/konvertering_tf_resultat.md`, prereg `0a24bec`, JSON
+   `results/konvertering_tf_20261203-172329.json`, `3,566` cells):**
+   - `T1`–`T4` **PASS**. Replicate `ρ = 0.7483` in the panel and `0.8817` genome-wide (`97.22%`
+     sign consistency); permutation (`N = 500`) yields `0.064` false positives on average vs `18`
+     observed.
+   - `TF_TILL_HC`: `Pou4f3` (`+3.96`), `Atoh1` (`+2.72`), `Gfi1` (`+2.14`, late HC rise
+     `tDC/HC = −2.20`), and `Bach2` (`+1.35`).
+   - `TF_STANG`: mature/AP-1/NR factors shut down (`Rora −2.30`, `Atf3 −1.82`, `Nr4a1 −1.75`,
+     `Rorb −1.58`, `Sox9 −1.52`, `Thra −0.81`, `Junb −0.68`, `Jun −0.50`, `Ikzf2 −1.70`).
+   - Transient project TFs limited to `Nfib` (`+0.53` vs SC / `+2.36` vs HC) and
+     `Nr2f2` (`+0.44` vs SC, weaker than the drug effect `+0.72`).
+
+**Decision (Rule 1 — stage-gate):** Wave 2 (`konv-grammatik`, motif-grammar analysis on
+`tDC_UNIK`) is **not** run. When `K1_OVER_SLUMP`, `K2_REPLIKAT`, and `K3_TRANSIENT_KLASS` fail and
+`tDC_UNIK` at `log2 ≥ +1.0` is dominated by sampling noise (`FDR_median = 87.0%`), a
+follow-up motif analysis on that set would be interpreting noise. The design consequence is that
+self-shutdown cannot be obtained as a ready-made `tDC_UNIK` class from P0 conversion and must instead
+be built with active HC repression (`Gfi1`/`Bach2`) layered on top of SC activators. `orakel_300` remains
+`NO-GO`, `planb` and the 30 candidates are unchanged, and `chr6`/`chr18` remain untouched.

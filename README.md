@@ -2,47 +2,51 @@
 
 [![CI](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml/badge.svg)](https://github.com/hencyber/otoswitch/actions/workflows/ci.yml)
 
-Beräkningspipeline för AI-designade, **självavstängande syntetiska enhancers** (~200–350 bp)
-som ska slå på hårcellsprogrammet i skadade vuxna stödjeceller i koklean — och stänga av sig
-själv igen så fort cellen börjat bli en hårcell.
+Computational pipeline for AI-designed, **self-silencing synthetic enhancers** (~200–350 bp)
+intended to switch on the hair-cell program in damaged adult supporting cells in the cochlea — and turn
+themselves off again as soon as the cell begins to become a hair cell.
 
-## Status: AP1 kört, utfall NO-GO för AG2-spåret
+> **Start here:** For the current project status (updated 2026-12-03), see the 1-page wet-lab executive summary in [`docs/HANDOFF_BRIEF.md`](docs/HANDOFF_BRIEF.md) and the full source-cited synthesis in [`docs/projektlage_20261202.md`](docs/projektlage_20261202.md).
+>
+> **Translation note:** All repository documentation was translated from the original Swedish to English. Original Swedish pre-registration commits are preserved verbatim in git history for auditability.
 
-Första arbetspaketet är genomfört. Resultatet mot de förregistrerade kriterierna:
+## Status: AP1 run, outcome NO-GO for the AG2 track
 
-| arm | ρ | 95 % CI |
+The first work package has been completed. Result against the pre-registered criteria:
+
+| arm | ρ | 95% CI |
 |---|---|---|
-| **Huvudsignal: stödjecell vs hårcell** | **+0,190** | [+0,145, +0,234] |
-| Kontroll: naiv medelaktivitet | +0,163 | [+0,119, +0,208] |
-| Kontroll: sekvens-GC | +0,104 | [+0,057, +0,149] |
-| Kontroll: fel celltyp (lever/hjärna) | −0,066 | [−0,107, −0,027] |
-| Kontroll: permuterade etiketter | +0,010 | — |
+| **Primary signal: supporting cell vs hair cell** | **+0.190** | [+0.145, +0.234] |
+| Control: naive mean activity | +0.163 | [+0.119, +0.208] |
+| Control: sequence GC | +0.104 | [+0.057, +0.149] |
+| Control: wrong cell type (liver/brain) | −0.066 | [−0.107, −0.027] |
+| Control: permuted labels | +0.010 | — |
 
-Tröskeln var 0,30, satt i förväg. Den naiva kontrollen — som inte innehåller någon
-celltypsinformation alls — når 0,163 med överlappande CI. **AlphaGenome 2:s
-`imputed_exploratory`-prediktioner för koklea bär alltså inte celltypsupplösning.**
+The threshold was 0.30, set in advance. The naive control — which contains no
+cell-type information at all — reaches 0.163 with overlapping CI. **AlphaGenome 2's
+`imputed_exploratory` predictions for cochlea therefore do not carry cell-type resolution.**
 
-Enbart Atoh1-fönstret hade gett ρ = +0,414 och sett ut som ett genombrott. Medianen över alla
-tolv fönster är +0,016. Hela analysen finns i [`docs/ap1_resultat.md`](docs/ap1_resultat.md).
+The Atoh1 window alone would have yielded ρ = +0.414 and looked like a breakthrough. The median across all
+twelve windows is +0.016. The full analysis is in [`docs/ap1_resultat.md`](docs/ap1_resultat.md).
 
-Nästa steg är Plan B: lokal CREsted-modell tränad enbart på uppmätt ATAC.
+The next step is Plan B: a local CREsted model trained solely on measured ATAC. (For subsequent Plan B, external validation, AP3 candidate selection, raw-read audit, and conversion-state results through 2026-12-03, see [`docs/HANDOFF_BRIEF.md`](docs/HANDOFF_BRIEF.md) and [`docs/projektlage_20261202.md`](docs/projektlage_20261202.md).)
 
-## Arbetssätt
+## Methodology
 
-Fyra regler som avgör om projektet är värt något. Hela uppsättningen står i
+Four rules that determine whether the project is worth anything. The full set is in
 [`CLAUDE.md`](CLAUDE.md).
 
-1. **Förregistrering.** Trösklar och kontrollarmar committas före körning. Git-tidsstämpeln är
-   beviset för att de inte flyttades efteråt.
-2. **Negativa kontroller obligatoriska.** Ingen siffra rapporteras utan dem. En korrelation mot
-   uppmätt ATAC betyder ingenting förrän den slagit "gissa genomsnittet" och GC-halt.
-3. **Härkomst för varje siffra.** Koordinater hämtas från UCSC via skript, dataset bär sha256,
-   varje resultatfil bär git-commit, modellversion, genombygge och imputeringsnivå. CI avvisar
-   resultatfiler utan det.
-4. **Negativa resultat verifieras lika hårt som positiva.** En dtype-bugg gav en gång falskt
-   "inga träffar" på koklea och hade nästan skrotat huvudspåret i onödan.
+1. **Pre-registration.** Thresholds and control arms are committed before execution. The git timestamp is
+   the proof that they were not moved afterward.
+2. **Negative controls mandatory.** No number is reported without them. A correlation against
+   measured ATAC means nothing until it has beaten "guess the average" and GC content.
+3. **Provenance for every number.** Coordinates are fetched from UCSC via script, datasets carry sha256,
+   every result file carries git commit, model version, genome build, and imputation level. CI rejects
+   result files without it.
+4. **Negative results are verified just as hard as positive ones.** A dtype bug once produced a false
+   "no hits" on cochlea and almost scrapped the main track unnecessarily.
 
-## Kom igång
+## Getting started
 
 ```bash
 git clone https://github.com/hencyber/otoswitch.git && cd otoswitch
@@ -53,67 +57,67 @@ uv sync
 ```
 
 ```bash
-cp .env.example .env   # fyll i ALPHA_GENOME_API_KEY
+cp .env.example .env   # fill in ALPHA_GENOME_API_KEY
 ```
 
 ```bash
 uv run pytest
 ```
 
-Testerna kräver varken API-nyckel, nätverk eller nedladdad data.
+The tests require no API key, no network, and no downloaded data.
 
-### Köra om analysen
-
-```bash
-uv run python scripts/verify_datasets.py      # kontrollera att GEO-accessionerna finns
-```
+### Re-running the analysis
 
 ```bash
-uv run python scripts/fetch_regions.py        # koordinater från UCSC, mm10
+uv run python scripts/verify_datasets.py      # verify that the GEO accessions exist
 ```
 
 ```bash
-uv run python scripts/download_data.py        # ATAC-facit med checksummor
+uv run python scripts/fetch_regions.py        # coordinates from UCSC, mm10
 ```
 
 ```bash
-uv run python scripts/inspect_peaks.py        # QC av facit
+uv run python scripts/download_data.py        # ATAC ground truth with checksums
 ```
 
 ```bash
-uv run python scripts/run_test1.py --dry-run  # ett fönster, 4 API-anrop
+uv run python scripts/inspect_peaks.py        # QC of ground truth
 ```
 
 ```bash
-uv run python scripts/run_test1.py            # full körning, 48 anrop
+uv run python scripts/run_test1.py --dry-run  # one window, 4 API calls
 ```
 
-Prediktioner cachas i `data/interim/ag2_cache/`, så en omkörning kostar ingen kvot och ger
-bitvis identiskt resultat.
-
-## Struktur
-
-```
-src/otoswitch/     config, inläsning av facit, AG2-klient med cache, mått
-scripts/           körbara steg, vart och ett med egen härkomstutskrift
-tests/             31 tester mot kända svar
-docs/              analysplan (förregistrerad), resultat, beslutslogg
-data/              manifest och koordinater; rådata laddas ned, versioneras inte
-results/           resultatfiler med full härkomst, QC-tabeller
+```bash
+uv run python scripts/run_test1.py            # full run, 48 calls
 ```
 
-## Grenar
+Predictions are cached in `data/interim/ag2_cache/`, so a re-run costs no quota and yields
+bit-identical results.
 
-- `main` — granskat och kört. Analysplaner låses här före körning.
-- `develop` — integration. Allt går via PR med grön CI.
+## Structure
 
-CI kör ruff och pytest på Python 3.11 och 3.12, och spärrar dessutom mot resultatfiler utan
-härkomst och mot inbäddade API-nycklar.
+```
+src/otoswitch/     config, ground-truth loading, AG2 client with cache, metrics
+scripts/           executable steps, each with its own provenance output
+tests/             31 tests against known answers
+docs/              analysis plan (pre-registered), results, decision log, handoff brief
+data/              manifests and coordinates; raw data is downloaded, not versioned
+results/           result files with full provenance, QC tables
+```
 
-## Licens och villkor
+## Branches
 
-**Privat projekt.** Icke-kommersiell forskning, inget publiceras eller delas. Repot ar privat.
+- `main` — reviewed and run. Analysis plans are locked here before execution.
+- `develop` — integration. Everything goes via PR with green CI.
 
-Koden: MIT ([`LICENSE`](LICENSE)). Resultat från AlphaGenome-API:t lyder under separata,
-**icke-kommersiella** villkor — se [`NOTICE.md`](NOTICE.md). Ingenting här är medicinsk
-rådgivning.
+CI runs ruff and pytest on Python 3.11 and 3.12, and also guards against result files without
+provenance and against embedded API keys.
+
+## License and terms
+
+**Private project.** Non-commercial research, nothing is published or shared. The repo is private.
+
+Code: MIT ([`LICENSE`](LICENSE)). Results from the AlphaGenome API are governed by separate,
+**non-commercial** terms — see [`NOTICE.md`](NOTICE.md). Nothing here is medical
+advice.
