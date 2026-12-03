@@ -1,18 +1,18 @@
-"""Motivskanning som konvolution. Samma traffar som motivberoende.find_hits.
+"""Motif scanning as convolution. Same hits as motivberoende.find_hits.
 
-En PWM-skanning ar en konvolution over en one-hot-kodad sekvens: poangen vid position
-i ar summan av log-odds for de baser som star dar. `find_hits` i motivberoende.py ar
-skriven som en Python-trippelloop, vilket var rimligt nar den korde fyra ganger pa fyra
-element - men inte nar den kor 800 000 ganger i en generatorkorning (6,1 ms per
-sekvens och motiv-uppsattning, alltsa 1,4 timmar).
+A PWM scan is a convolution over a one-hot-encoded sequence: the score at position i is
+the sum of log-odds for the bases present there. `find_hits` in motivberoende.py is
+written as a triple Python loop, which was reasonable when it ran four times on four
+elements — but not when it runs 800,000 times in a generator run (6.1 ms per sequence
+and motif set, i.e., 1.4 hours).
 
-Denna modul ger samma svar pa GPU. `find_hits` ar och forblir referensen:
-tests/test_motifscan.py kraver EXAKT likhet pa slumpade och naturliga sekvenser, och
-den har modulen far inte anvandas om testet faller.
+This module gives the same answer on GPU. `find_hits` is and remains the reference:
+tests/test_motifscan.py requires EXACT equality on random and natural sequences, and
+this module must not be used if that test fails.
 
-Varfor exakt likhet och inte "tillrackligt nara": traffarna styr dSOX-ablationen och
-D9:s kopietal. En skanning som hittar en traff mer eller mindre an referensen flyttar
-ett forregistrerat kriterium utan att nagon ser det.
+Why exact equality rather than "close enough": hits drive the dSOX ablation and D9's
+copy count. A scan that finds one hit more or fewer than the reference shifts a
+pre-registered criterion without anyone noticing.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ _COMPLEMENT = {0: 3, 1: 2, 2: 1, 3: 0}
 
 
 def _encode(seq: str) -> tuple[np.ndarray, np.ndarray]:
-    """One-hot (4 x L) plus en mask over positioner som INTE ar A/C/G/T."""
+    """One-hot (4 x L) plus a mask over positions that are NOT A/C/G/T."""
     s = seq.upper()
     x = np.zeros((4, len(s)), dtype=np.float32)
     bad = np.zeros(len(s), dtype=bool)
@@ -39,7 +39,7 @@ def _encode(seq: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def reverse_complement_pwm(lo: np.ndarray) -> np.ndarray:
-    """Log-odds for den omvanda komplementara strangen."""
+    """Log-odds for the reverse-complement strand."""
     out = np.empty_like(lo)
     for b, c in _COMPLEMENT.items():
         out[c] = lo[b][::-1]
@@ -48,11 +48,10 @@ def reverse_complement_pwm(lo: np.ndarray) -> np.ndarray:
 
 def scan(seqs: list[str], lo: np.ndarray, thr: float,
          device: str | None = None) -> list[list[tuple[int, int]]]:
-    """Traffar (start, slut) per sekvens, pa nagon av strangarna, sorterade.
+    """Hits (start, end) per sequence, on either strand, sorted.
 
-    Identisk utdata med motivberoende.find_hits, inklusive att fonster som
-    innehaller N hoppas over och att samma koordinat fran bada strangarna
-    raknas en gang.
+    Identical output to motivberoende.find_hits, including skipping windows containing N
+    and counting the same coordinate from both strands once.
     """
     if not seqs:
         return []
@@ -68,14 +67,14 @@ def scan(seqs: list[str], lo: np.ndarray, thr: float,
     enc = [_encode(s) for s in seqs]
     x = torch.from_numpy(np.stack([e[0] for e in enc])).to(dev)
     bad = np.stack([e[1] for e in enc])
-    # Ett fonster ar ogiltigt om nagon position i det ar N: glidande summa over masken.
+    # A window is invalid if any position in it is N: sliding sum over the mask.
     cs = np.concatenate([np.zeros((bad.shape[0], 1), dtype=int),
                          np.cumsum(bad.astype(int), axis=1)], axis=1)
     n_pos = length - w + 1
     invalid = (cs[:, w:w + n_pos] - cs[:, :n_pos]) > 0
 
     weights = np.stack([lo, reverse_complement_pwm(lo)]).astype(np.float32)
-    # conv1d korrelerar (ingen kernelvandning), vilket ar vad en PWM-skanning gor.
+    # conv1d computes cross-correlation (no kernel flip), which is what a PWM scan does.
     scores = torch.nn.functional.conv1d(
         x, torch.from_numpy(weights).to(dev)).cpu().numpy()
 
@@ -92,7 +91,7 @@ def scan(seqs: list[str], lo: np.ndarray, thr: float,
 
 def coverage(seqs: list[str], los: dict[str, np.ndarray], frac_of_max: float,
              device: str | None = None) -> np.ndarray:
-    """Andel baser tackta av nagon konsensustraff, per sekvens. Union over motiven."""
+    """Fraction of bases covered by any consensus hit, per sequence. Union over motifs."""
     if not seqs:
         return np.zeros(0)
     mask = np.zeros((len(seqs), len(seqs[0])), dtype=bool)

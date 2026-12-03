@@ -1,12 +1,13 @@
-"""Förregistrerade kriterier K0–K4 för experimentet i docs/experiment_som_saknas.md.
+"""Pre-registered criteria K0-K4 for the experiment in docs/experiment_som_saknas.md.
 
-Rena funktioner, inga filer och ingen I/O — så att de går att testa mot kända svar.
+Pure functions, no files and no I/O — so they can be tested against known answers.
 
-Varje kriterium bär sitt **misslyckandescenario** i koden (regel 13). Rapporten kan
-därför aldrig visa ett utfall utan att samtidigt visa vad kriteriet skulle ha fångat.
-Det är avsiktligt: en tröskel utan ett konkret scenario är en gissning med auktoritet.
+Each criterion carries its **failure scenario** in code (rule 13). The report can
+therefore never display an outcome without also showing what the criterion would have
+caught. This is intentional: a threshold without a concrete scenario is a guess with
+authority.
 
-Trösklarna här är desamma som i specifikationen och ändras inte när data kommer.
+The thresholds here match the specification and are not changed when data arrive.
 """
 
 from __future__ import annotations
@@ -15,16 +16,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-# Förregistrerade trösklar (docs/experiment_som_saknas.md avsnitt 6)
+# Pre-registered thresholds (docs/experiment_som_saknas.md section 6)
 K1_MIN_MEDIAN = 0.0
-K2_MIN_MARGIN = 0.5          # artikelns egen gräns för "lost accessibility"
+K2_MIN_MARGIN = 0.5          # the paper's own cutoff for "lost accessibility"
 K3_MIN_FRACTION = 0.5
 P_MAX = 0.01
 N_PERM_DEFAULT = 1_000
 
 
 def _jsonable(v):
-    """Gor ett varde sakert for json.dumps: NaN och inf blir None, dict/list rekursivt."""
+    """Make a value safe for json.dumps: NaN and inf become None, recursively for dicts/lists."""
     if isinstance(v, bool) or v is None or isinstance(v, str):
         return v
     if isinstance(v, (int, np.integer)):
@@ -40,7 +41,7 @@ def _jsonable(v):
 
 @dataclass
 class Outcome:
-    """Utfallet för ett kriterium, med sitt misslyckandescenario."""
+    """Outcome of a criterion, paired with its failure scenario."""
 
     name: str
     passed: bool
@@ -54,13 +55,13 @@ class Outcome:
                 f"{self.value:+.4f} (krav {self.threshold:+.3f})")
 
     def as_dict(self) -> dict:
-        """Serialiserbar form. Icke-finita tal blir None, inte NaN.
+        """Serializable form. Non-finite numbers become None, not NaN.
 
-        `json.dumps` skriver NaN som bart `NaN`, vilket inte ar giltig JSON enligt
-        RFC 8259: jq tolkar det som null, medan JavaScripts JSON.parse och R:s
-        jsonlite avvisar hela filen. Eftersom rapporterna i results/ ar avsedda att
-        bli preprintens tabeller far de inte kunna bli oparsbara. K3 ger NaN sa snart
-        medianen vid P1 inte overstiger P21 - ett fullt mojligt utfall.
+        `json.dumps` writes NaN as bare `NaN`, which is not valid JSON under RFC 8259:
+        jq interprets it as null, whereas JavaScript's JSON.parse and R's jsonlite reject
+        the entire file. Since reports in results/ are meant to become the preprint's
+        tables, they must never become unparseable. K3 produces NaN whenever the median
+        at P1 does not exceed P21 — a completely possible outcome.
         """
         return {"name": self.name, "passed": bool(self.passed),
                 "value": _jsonable(self.value), "threshold": _jsonable(self.threshold),
@@ -70,17 +71,17 @@ class Outcome:
 
 def permutation_p(a: np.ndarray, b: np.ndarray, rng: np.random.Generator,
                   n: int = N_PERM_DEFAULT, direction: str = "positive") -> tuple[float, float]:
-    """Permutationstest på medianskillnad. Returnerar (observerad skillnad, p).
+    """Permutation test on the difference in medians. Returns (observed difference, p).
 
-    direction="positive": p = andel permutationer med skillnad >= den observerade.
+    direction="positive": p = fraction of permutations with difference >= observed.
 
-    VARNING — degenererar på bimodal data. Slås två skarpt separerade fördelningar
-    ihop hamnar medianen av varje slumpad halva vid gränsen mellan modera och hoppar
-    mellan dem. Då blir p ≈ 0,5 oavsett hur stor den observerade effekten är. Upptäckt
-    i tester: `full(200, 5.0)` mot `full(200, 0.0)` gav p = 0,47 trots en skillnad på 5.
+    WARNING — degenerates on bimodal data. Pooling two sharply separated distributions
+    places the median of each random half at the boundary between modes, jumping between
+    them. Then p ≈ 0.5 regardless of how large the observed effect is. Discovered in
+    tests: `full(200, 5.0)` vs `full(200, 0.0)` gave p = 0.47 despite a difference of 5.
 
-    K1 och K2 använder därför bootstrap-CI i stället. Denna funktion finns kvar för de
-    befintliga skripten, där fördelningarna är kontinuerliga och problemet inte uppstår.
+    K1 and K2 therefore use bootstrap CIs instead. This function remains for existing
+    scripts where distributions are continuous and the issue does not occur.
     """
     if len(a) == 0 or len(b) == 0:
         return float("nan"), 1.0
@@ -99,7 +100,7 @@ def permutation_p(a: np.ndarray, b: np.ndarray, rng: np.random.Generator,
 def bootstrap_median_ci(x: np.ndarray, rng: np.random.Generator,
                         n: int = N_PERM_DEFAULT,
                         alpha: float = P_MAX) -> tuple[float, float]:
-    """Medianen och den ensidiga nedre gränsen för dess (1-alpha)-CI."""
+    """The median and the one-sided lower bound of its (1-alpha) CI."""
     if len(x) == 0:
         return float("nan"), float("nan")
     meds = np.array([np.median(rng.choice(x, size=len(x), replace=True))
@@ -110,10 +111,10 @@ def bootstrap_median_ci(x: np.ndarray, rng: np.random.Generator,
 def bootstrap_diff_ci(a: np.ndarray, b: np.ndarray, rng: np.random.Generator,
                       n: int = N_PERM_DEFAULT,
                       alpha: float = P_MAX) -> tuple[float, float]:
-    """Skillnaden mellan medianer och den ensidiga nedre gränsen för dess CI.
+    """The difference between medians and the one-sided lower bound of its CI.
 
-    Resamplar inom varje grupp, vilket skattar osäkerheten i den observerade
-    skillnaden - inte om etiketterna kunde varit slumpmässiga.
+    Resamples within each group, estimating the uncertainty of the observed difference
+    rather than testing whether labels could have been random.
     """
     if len(a) == 0 or len(b) == 0:
         return float("nan"), float("nan")
@@ -126,11 +127,11 @@ def bootstrap_diff_ci(a: np.ndarray, b: np.ndarray, rng: np.random.Generator,
 
 def k0_celltype_control(log2_sc_over_hc: np.ndarray,
                         per_element: dict[str, float] | None = None) -> Outcome:
-    """K0: klass 2-regionerna ska ha högre H3K27ac i P1 SC än i P1 HC.
+    """K0: class 2 regions must have higher H3K27ac in P1 SC than in P1 HC.
 
-    Billig och stark kontroll: utfallet är känt ur GSE150010 (Eh5 +3,55, Eh7 +4,14,
-    Eh1 −4,09, Eh3 −8,84), så en avvikelse betyder att sorteringen inte gav jämförbara
-    celler — och då är inget annat kriterium tolkbart.
+    Cheap and strong control: the outcome is known from GSE150010 (Eh5 +3.55, Eh7 +4.14,
+    Eh1 -4.09, Eh3 -8.84), so a deviation means sorting did not yield comparable cells —
+    in which case no other criterion is interpretable.
     """
     med = float(np.median(log2_sc_over_hc)) if len(log2_sc_over_hc) else float("nan")
     return Outcome(
@@ -147,7 +148,7 @@ def k0_celltype_control(log2_sc_over_hc: np.ndarray,
 
 def k1_loses_h3k27ac(log2_p1_over_p6: np.ndarray, rng: np.random.Generator,
                      n_perm: int = N_PERM_DEFAULT) -> Outcome:
-    """K1: klass 2-lika toppar ska tappa H3K27ac mellan P1 och P6."""
+    """K1: class 2-like peaks must lose H3K27ac between P1 and P6."""
     med, lo = bootstrap_median_ci(log2_p1_over_p6, rng, n_perm)
     return Outcome(
         name="K1_tappar_h3k27ac",
@@ -164,9 +165,9 @@ def k1_loses_h3k27ac(log2_p1_over_p6: np.ndarray, rng: np.random.Generator,
 def k2_specific_vs_background(klass2: np.ndarray, background: np.ndarray,
                               rng: np.random.Generator,
                               n_perm: int = N_PERM_DEFAULT) -> Outcome:
-    """K2: nedgången ska överstiga kalibermatchad bakgrund med minst 0,5 log2-enheter.
+    """K2: the drop must exceed caliper-matched background by at least 0.5 log2 units.
 
-    Detta är frågans kärna, och det kriterium som föll två gånger i H3K4me1.
+    This is the core of the question, and the criterion that failed twice in H3K4me1.
     """
     diff, lo = bootstrap_diff_ci(klass2, background, rng, n_perm)
     return Outcome(
@@ -187,10 +188,10 @@ def k2_specific_vs_background(klass2: np.ndarray, background: np.ndarray,
 
 
 def k3_p6_carries_effect(p1: np.ndarray, p6: np.ndarray, p21: np.ndarray) -> Outcome:
-    """K3: minst halva nedgången P1 → P21 ska vara klar vid P6.
+    """K3: at least half of the P1 -> P21 drop must be complete by P6.
 
-    Räknas på medianerna av råsignalen, inte på log2-kvoter, eftersom frågan är hur
-    stor andel av den totala nedgången som hunnit ske.
+    Computed on medians of the raw signal rather than log2 ratios, because the question
+    is what fraction of the total drop has already occurred.
     """
     m1, m6, m21 = (float(np.median(x)) if len(x) else float("nan")
                    for x in (p1, p6, p21))
@@ -211,7 +212,7 @@ def k3_p6_carries_effect(p1: np.ndarray, p6: np.ndarray, p21: np.ndarray) -> Out
 
 def k4_canonical_elements(group_median: float,
                           per_element: dict[str, float]) -> Outcome:
-    """K4: Eh5 och Eh7 ska peka samma väg som gruppen."""
+    """K4: Eh5 and Eh7 must point in the same direction as the group."""
     needed = ("Eh5", "Eh7")
     present = {k: v for k, v in per_element.items() if k in needed}
     agree = {k: bool(np.sign(v) == np.sign(group_median)) for k, v in present.items()}
@@ -233,20 +234,20 @@ REQUIRED = ("K0_celltypskontroll", "K1_tappar_h3k27ac", "K2_specifik_mot_bakgrun
 
 
 def verdict(outcomes: list[Outcome]) -> str:
-    """Go/No-Go enligt specifikationen avsnitt 6.
+    """Go/No-Go according to specification section 6.
 
-    Skiljer **ej utvärderat** från **fallet**. Ett kriterium som inte kunnat köras är
-    inte ett negativt resultat, och att blanda ihop dem vore allvarligt: rapporten
-    skulle visa "NO-GO" för ett experiment som aldrig gjorts.
+    Distinguishes **not evaluated** from **failed**. A criterion that could not be run
+    is not a negative result, and conflating the two would be serious: the report would
+    show "NO-GO" for an experiment that was never performed.
     """
     by = {o.name: o for o in outcomes}
 
     def failed(name: str) -> bool:
-        """Kort och gott: finns kriteriet OCH foll det?"""
+        """Simply: is the criterion present AND did it fail?"""
         return name in by and not by[name].passed
 
-    # Foregripande utfall forst: faller K0 ar inget annat tolkbart, och faller K1 ar
-    # K2 irrelevant. De beskeden galler aven om senare kriterier inte kortes.
+    # Preemptive outcomes first: if K0 fails nothing else is interpretable, and if K1
+    # fails K2 is irrelevant. These verdicts apply even if later criteria were not run.
     if failed("K0_celltypskontroll"):
         return "EJ TOLKBART (K0 faller)"
     if failed("K1_tappar_h3k27ac"):

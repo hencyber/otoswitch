@@ -1,32 +1,32 @@
-"""Lokal bakgrundskorrigering av tackning.
+"""Local background correction of coverage.
 
-Varfor modulen finns: `O1` foll, och den enda forklaring som blev MOTIVERAD av fallet
-ar att MACS2:s lokala lambda-korrigering tar bort en komponent som inte overfor mellan
-labb. Rat tackning bar den komponenten; bakgrundskorrigerad gor det inte.
+Why this module exists: `O1` failed, and the only explanation motivated by that failure
+is that MACS2's local lambda correction removes a component that does not transfer
+between labs. Raw coverage carries that component; background-corrected coverage does not.
 
-Varianten forkastades en gang, och det ar vart att minnas varfor det inte raknas:
-den gav ett SAMRE utvarderingsmal (rho = +0,4229 mot rat tackningens +0,4442,
-results/radata_malkvalitet_20261203-092623.json). `O1` visade sedan att
-utvarderings- och traningsmal ar skilda fragor, sa det talet sager ingenting om dess
-varde som traningsmal.
+This variant was rejected once before, and it is worth remembering why that does not
+count: it gave a WORSE evaluation target (rho = +0.4229 vs raw coverage's +0.4442,
+results/radata_malkvalitet_20261203-092623.json). `O1` later showed that evaluation
+targets and training targets are separate questions, so that number says nothing about
+its value as a training target.
 
-Median och inte medel som bakgrund: en enstaka stark topp ska inte lyfta sin egen
-bakgrund och darmed dolja sig sjalv.
+Median rather than mean as background: a single strong peak should not lift its own
+background and thereby mask itself.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-FONSTER_PER_SIDA = 10          # 10 x 1000 bp = +/- 10 kb lokal bakgrund
-GOLV_ANDEL = 0.01              # golv for bakgrunden, som andel av global median
+FONSTER_PER_SIDA = 10          # 10 x 1000 bp = +/- 10 kb local background
+GOLV_ANDEL = 0.01              # floor for the background, as a fraction of the global median
 
 
 def glidande_median(x: np.ndarray, k: int = FONSTER_PER_SIDA) -> np.ndarray:
-    """Median over 2k+1 fonster. Kanterna speglas, sa langden bevaras.
+    """Median over 2k+1 windows. Edges are mirrored so length is preserved.
 
-    Helt vektoriserad via sliding_window_view: ingen Python-loop over positioner
-    (projektregel 14.1).
+    Fully vectorized via sliding_window_view: no Python loop over positions
+    (project rule 14.1).
     """
     x = np.asarray(x, dtype=float)
     n = len(x)
@@ -45,11 +45,11 @@ def korrigera(
     k: int = FONSTER_PER_SIDA,
     golv_andel: float = GOLV_ANDEL,
 ) -> np.ndarray:
-    """varden / lokal bakgrund, berakmad per kromosom.
+    """varden / local background, computed per chromosome.
 
-    Fonstren maste vara sorterade pa position inom varje kromosom. Bakgrunden ges ett
-    golv pa `golv_andel` x global median, sa tomma trakter inte ger division med
-    nastan noll och darmed ett gigantiskt kvottal ur rent brus.
+    Windows must be sorted by position within each chromosome. The background is floored
+    at `golv_andel` x global median so empty regions do not divide by near-zero and
+    produce huge ratios from pure noise.
     """
     varden = np.asarray(varden, dtype=float)
     kromosom = np.asarray(kromosom)

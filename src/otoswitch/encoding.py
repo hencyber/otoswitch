@@ -1,20 +1,21 @@
-"""One-hot-kodning utan Python-loop over baser. Bitidentisk med train_planb.one_hot.
+"""One-hot encoding without a Python loop over bases. Bit-identical to train_planb.one_hot.
 
-one_hot i train_planb.py loopar over varje tecken i sekvensen. Det var rimligt nar den
-korde nagra tusen ganger; i en generatorkorning kors den tva ganger per variant, alltsa
-1,6 miljoner ganger pa 1 000 bp vardera.
+one_hot in train_planb.py loops over every character in the sequence. That was reasonable
+when it ran a few thousand times; in a generator run it executes twice per variant, i.e.,
+1.6 million times on 1,000 bp each.
 
-Matt pa 400 sekvenser x 1 000 bp (se docs/prestanda.md):
+Measured on 400 sequences x 1,000 bp (see docs/prestanda.md):
 
-    train_planb.one_hot   62,0 ms
-    one_hot_batch          1,6 ms      38x
+    train_planb.one_hot   62.0 ms
+    one_hot_batch          1.6 ms      38x
 
-Kodningen ar en tabellslagning, inte en berakning: darfor numpy och inte GPU. Att flytta
-den till enheten skulle lagga till en overforing utan att ta bort nagot arbete - och
-tensorn ska dit anda, en gang, i batch.
+Encoding is a table lookup, not a computation: hence numpy rather than GPU. Moving it to
+the device would add a transfer without removing any work — and the tensor is transferred
+there anyway, once, in batch.
 
-train_planb.one_hot ar facit: tests/test_encoding.py kraver bitidentisk utdata, inklusive
-att N och andra tecken blir all-noll och att sekvenser langre an SEQ_LEN klipps.
+train_planb.one_hot is the ground truth: tests/test_encoding.py requires bit-identical
+output, including that N and other characters become all-zero and sequences longer than
+SEQ_LEN are truncated.
 """
 
 from __future__ import annotations
@@ -24,24 +25,24 @@ import numpy as np
 SEQ_LEN = 1000
 BASES = {"A": 0, "C": 1, "G": 2, "T": 3}
 
-# Uppslagstabell for alla 256 bytevarden: rad = basindex, 4 = "ingen bas" (all-noll).
+# Lookup table for all 256 byte values: row = base index, 4 = "not a base" (all-zero).
 _LUT = np.full(256, 4, dtype=np.uint8)
 for _b, _i in BASES.items():
     _LUT[ord(_b)] = _i
-    _LUT[ord(_b.lower())] = _i          # one_hot gor .upper() forst
+    _LUT[ord(_b.lower())] = _i          # one_hot calls .upper() first
 
 
 def one_hot(seq: str, seq_len: int = SEQ_LEN) -> np.ndarray:
-    """(4 x seq_len) float32. N och andra tecken blir all-noll, inte en gissad bas."""
+    """(4 x seq_len) float32. N and other characters become all-zero, not a guessed base."""
     b = np.frombuffer(seq.encode("ascii", "replace")[:seq_len], dtype=np.uint8)
     idx = _LUT[b]
     out = np.zeros((5, seq_len), dtype=np.float32)
     out[idx, np.arange(idx.size)] = 1.0
-    return out[:4]                       # rad 4 slangs: dar hamnade N
+    return out[:4]                       # row 4 is discarded: that is where N landed
 
 
 def one_hot_batch(seqs: list[str], seq_len: int = SEQ_LEN) -> np.ndarray:
-    """(n x 4 x seq_len) float32 for en lista sekvenser."""
+    """(n x 4 x seq_len) float32 for a list of sequences."""
     n = len(seqs)
     out = np.zeros((n, 5, seq_len), dtype=np.float32)
     for k, s in enumerate(seqs):
@@ -52,21 +53,21 @@ def one_hot_batch(seqs: list[str], seq_len: int = SEQ_LEN) -> np.ndarray:
 
 
 def longest_repeat_batch(seqs: list[str], kmax: int = 60) -> list[int]:
-    """Langsta delstrang som forekommer minst tva ganger, for en LISTA sekvenser.
+    """Longest substring occurring at least twice, for a LIST of sequences.
 
-    Vinsten ligger i att batcha over sekvenser, inte inom en. En per-sekvens-
-    vektorisering provades och blev LANGSAMMARE an Python-loopen (84,2 mot 59,0 ms
-    per 400 sekvenser, alltsa 0,70x): binarsokningen gor bara ~5 varv, och mangdloopen
-    avbryter vid forsta dubletten, sa numpys uppstartskostnad vinner aldrig igen.
-    Se docs/prestanda.md.
+    The speedup comes from batching across sequences, not within one. Per-sequence
+    vectorization was tried and was SLOWER than the Python loop (84.2 vs 59.0 ms per
+    400 sequences, i.e. 0.70x): binary search takes only ~5 iterations, and the set
+    loop exits on the first duplicate, so numpy's overhead never pays off.
+    See docs/prestanda.md.
 
-    Har kodas k-merna som heltal i bas 5 - N far egen siffra, sa "ANA" och "ACA"
-    aldrig raknas som samma upprepning - och dubletter hittas genom att sortera
-    varje rad och jamfora granngrannar. Dup(k) ar monoton i k, sa storsta k med
-    dublett ar svaret.
+    Here k-mers are encoded as base-5 integers — N gets its own digit so "ANA" and
+    "ACA" never count as the same repeat — and duplicates are found by sorting each
+    row and comparing adjacent entries. Dup(k) is monotonic in k, so the largest k
+    with a duplicate is the answer.
 
-    Sekvenser med upprepning >= kmax faller tillbaka pa den exakta skalarversionen.
-    designref.longest_repeat ar facit; tests/test_encoding.py kraver likhet.
+    Sequences with repeat >= kmax fall back to the exact scalar version.
+    designref.longest_repeat is the ground truth; tests/test_encoding.py requires equality.
     """
     if not seqs:
         return []
@@ -86,13 +87,13 @@ def longest_repeat_batch(seqs: list[str], kmax: int = 60) -> list[int]:
         if not dup.any():
             break
         out[dup] = k
-    for i in np.nonzero(out >= top)[0]:          # kan ha langre upprepning an kmax
+    for i in np.nonzero(out >= top)[0]:          # may have a repeat longer than kmax
         out[i] = _longest_repeat_small(seqs[i], 150)
     return [int(v) for v in out]
 
 
 def longest_repeat(seq: str, kmax: int = 150) -> int:
-    """En sekvens. Skalarfallet gar till referensimplementationen: den vinner."""
+    """Single sequence. The scalar case delegates to the reference implementation: it wins."""
     return _longest_repeat_small(seq, kmax)
 
 
