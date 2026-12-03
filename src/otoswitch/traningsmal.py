@@ -1,22 +1,22 @@
-"""Traningsmal for omtraningsarmarna. Forregistrering: docs/omtraning_prereg.md.
+"""Training targets for the retraining arms. Pre-registration: docs/omtraning_prereg.md.
 
-Tva armar som ska skilja sig i EXAKT en sak: vilket facit malet kommer ur. Allt
-annat - skala och svansar - maste darfor kontrolleras, annars mater jamforelsen
-normalisering i stallet for mal (samma konfundering som ogiltigforklarade
-klassificerarexperimentet).
+Two arms that must differ in EXACTLY one thing: which ground truth the target comes from.
+Everything else — scale and tails — must therefore be controlled, otherwise the
+comparison measures normalization rather than target (the same confounder that
+invalidated the classifier experiment).
 
-Tva ingrepp, bada uppmatta fore lasning (se forregistreringen avsnitt 3.2):
+Two adjustments, both measured before locking (see pre-registration section 3.2):
 
-  skalfaktor    k = median(deras > 0) / median(vart > 0) = 0,062725, berakmad pa
-                train. Utvarderingsmattet log_ratio normaliserar varje profil till
-                medelvarde 1, sa k paverkar traningen men inte utvarderingen.
-  winsorisering p99.9 per population, berakmad pa train. 410 fonster per population
-                (0,100 %) ligger 100-9 400x over medianen och skulle annars bara en
-                oproportionerlig del av en MSE-forlust. Ingreppet ar litet:
-                log1p-fordelningens sd gar fran 0,471 till 0,468.
+  scale factor  k = median(deras > 0) / median(vart > 0) = 0.062725, computed on train.
+                The evaluation metric log_ratio normalizes each profile to mean 1, so k
+                affects training but not evaluation.
+  winsorization p99.9 per population, computed on train. 410 windows per population
+                (0.100%) lie 100-9,400x above the median and would otherwise dominate an
+                MSE loss. The adjustment is small: the log1p distribution's SD moves
+                from 0.471 to 0.468.
 
-Bada granserna raknas pa TRAIN ENBART. Annars lacker val- och testfonstrens varden
-in i maltransformen, vilket ar projektregel 5:s lacka i sin subtila form.
+Both bounds are computed on TRAIN ONLY. Otherwise validation and test window values leak
+into the target transform, which is project rule 5's leakage in its subtle form.
 """
 
 from __future__ import annotations
@@ -28,14 +28,14 @@ from .bakgrund import korrigera
 
 WINSOR_PERCENTIL = 99.9
 
-# docs/malvarianter_prereg.md avsnitt 2. B_vart ar forra omgangens namn pa B_winsor och
-# behalls sa att den korningens skript fortsatter fungera oforandrat.
+# docs/malvarianter_prereg.md section 2. B_vart is the previous round's name for
+# B_winsor and is kept so that run's scripts continue to work unchanged.
 ARMAR = ("A_deras", "B_vart", "B_winsor", "C_rat", "D_bgkorr")
 WINSORISERAS = {"B_vart", "B_winsor"}
 
 
 def skalfaktor(deras: np.ndarray, vart: np.ndarray) -> float:
-    """median(deras > 0) / median(vart > 0). Bada vektorerna ska vara train-fonster."""
+    """median(deras > 0) / median(vart > 0). Both vectors must be train windows."""
     d = np.asarray(deras, dtype=float)
     v = np.asarray(vart, dtype=float)
     dp, vp = d[d > 0], v[v > 0]
@@ -49,7 +49,7 @@ def winsorgrans(v: np.ndarray, percentil: float = WINSOR_PERCENTIL) -> float:
 
 
 def winsorisera(v: np.ndarray, grans: float) -> np.ndarray:
-    """Tak vid grans. Inget golv: nollor ar meningsfulla och ror inte svansen."""
+    """Cap at grans. No floor: zeros are meaningful and do not affect the tail."""
     return np.minimum(np.asarray(v, dtype=float), grans)
 
 
@@ -59,10 +59,10 @@ def bygg_mal(
     pops: list[str],
     train_mask: np.ndarray,
 ) -> tuple[pd.DataFrame, dict]:
-    """Returnerar (ram med pops-kolumner satta for armen, parametrar som anvandes).
+    """Returns (DataFrame with pops columns set for the arm, parameters used).
 
-    `m` ska vara den sammanslagna ramen med kolumnerna `<pop>_d` och `<pop>_v`.
-    `train_mask` avgor var granserna raknas - aldrig pa val eller test.
+    `m` must be the merged DataFrame with columns `<pop>_d` and `<pop>_v`.
+    `train_mask` determines where bounds are computed — never on val or test.
     """
     if arm not in ARMAR:
         raise ValueError(f"okand arm {arm!r}, valj bland {ARMAR}")
@@ -75,7 +75,7 @@ def bygg_mal(
         param["ingrepp"] = "inga - facitet anvands som det ar"
         return ut, param
 
-    # D_bgkorr arbetar pa lokalt bakgrundskorrigerad tackning; ovriga pa den raa.
+    # D_bgkorr operates on locally background-corrected coverage; all other arms on raw.
     if arm == "D_bgkorr":
         raa_per_pop = {p: korrigera(m[f"{p}_v"].to_numpy(dtype=float),
                                     m["chrom"].to_numpy()) for p in pops}

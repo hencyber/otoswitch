@@ -1,7 +1,7 @@
-"""Läs uppmätt ATAC (narrowPeak) och binna till fasta fönster.
+"""Read measured ATAC (narrowPeak) and bin into fixed windows.
 
-Peak-calls beror på sekvensdjup och caller-inställningar, så vi använder kvantitativ
-signalstyrka per bin - aldrig närvaro/frånvaro av toppar. Se docs/decisions.md.
+Peak calls depend on sequencing depth and caller settings, so we use quantitative
+signal strength per bin — never peak presence/absence. See docs/decisions.md.
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ def _load(filename: str) -> pd.DataFrame:
 
 def peaks_to_bins(df: pd.DataFrame, chrom: str, start: int, end: int,
                   bin_size: int = BIN_SIZE) -> np.ndarray:
-    """Max signalValue per bin i [start, end). Bins utan topp får 0.
+    """Max signalValue per bin in [start, end). Bins without a peak get 0.
 
-    Ren funktion utan filsystem - testbar mot kända svar.
+    Pure function without filesystem access — testable against known answers.
     """
     n_bins = (end - start) // bin_size
     out = np.zeros(n_bins, dtype=float)
@@ -48,12 +48,12 @@ def binned_signal(filename: str, chrom: str, start: int, end: int) -> np.ndarray
 
 
 def population_signal(population: str, chrom: str, start: int, end: int) -> np.ndarray:
-    """Replikatmedelvärde. Varje replikat normaliseras till medelvärde 1 FÖRE
-    medelvärdesbildning, så att djupskillnader mellan replikat inte viktar om dem.
+    """Replicate mean. Each replicate is normalized to mean 1 BEFORE averaging so that
+    depth differences between replicates do not re-weight them.
 
-    Normaliseringen görs per fönster. Det är ett medvetet val: den globala
-    biblioteksstorleken skiljer 2.6x mellan prover (se qc_peaks.csv), och en global
-    normalisering hade låtit avlägsna delar av genomet styra lokala jämförelser.
+    Normalization is done per window. This is a deliberate choice: global library size
+    differs 2.6x across samples (see qc_peaks.csv), and global normalization would let
+    distant parts of the genome drive local comparisons.
     """
     reps = []
     for filename in MEASURED[population]:

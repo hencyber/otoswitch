@@ -1,32 +1,32 @@
-"""Spearman-bootstrap pa GPU, med EXAKT bindningshantering.
+"""Spearman bootstrap on GPU, with EXACT tie handling.
 
-Varfor modulen finns, och varfor den inte ar en genvag:
+Why this module exists, and why it is not a shortcut:
 
-Den naiva GPU-porten - rang via argsort - ger FEL svar pa den har datan. Uppmatt
-2026-12-03 pa peak_matrix.parquet:s train-fonster (n = 409 680):
+The naive GPU port — ranking via argsort — gives the WRONG answer on this data. Measured
+2026-12-03 on peak_matrix.parquet's train windows (n = 409,680):
 
-    scipy.spearmanr   rho = 0,2441477952
-    argsort-rang      rho = 0,2970838216      skillnad 5,3e-02
+    scipy.spearmanr   rho = 0.2441477952
+    argsort rank      rho = 0.2970838216      difference 5.3e-02
 
-Orsaken ar bindningarna: 61,6 % av P1SC-fonstren ligger pa exakt noll, och
-scipy.rankdata ger en bindningsgrupp dess MEDELRANG medan argsort ger den en
-godtycklig ordning inom gruppen. Ett fel pa 0,05 flyttar R1:s troskeljamforelse
-(gransen for P1SC ar 0,4375), sa den naiva versionen hade andrat ett
-forregistrerat utfall utan att nagot larmat. Projektregel 14.3.
+The cause is ties: 61.6% of P1SC windows sit at exact zero, and scipy.rankdata assigns a
+tie group its AVERAGE RANK whereas argsort assigns an arbitrary order within the group.
+An error of 0.05 shifts R1's threshold comparison (the cutoff for P1SC is 0.4375), so the
+naive version would have altered a pre-registered outcome without triggering any alarm.
+Project rule 14.3.
 
-Hastighet, uppmatt vid den batchstorlek som faktiskt anvands (n = 409 680):
+Speed, measured at the batch size actually used (n = 409,680):
 
-    CPU scipy.spearmanr   90,6 ms per iteration   ->  91 s per 1000-bootstrap
-    GPU, denna modul       7,6 ms per iteration   ->   8 s per 1000-bootstrap
+    CPU scipy.spearmanr   90.6 ms per iteration   ->  91 s per 1000-bootstrap
+    GPU, this module       7.6 ms per iteration   ->   8 s per 1000-bootstrap
 
-Alltsa 11,8x. I absoluta tal sparar det omkring sju minuter pa en flertimmarskorning,
-sa vinsten ar liten - men den ar matt, och rangerna ar exakta.
+That is 11.8x. In absolute terms it saves around seven minutes on a multi-hour run, so
+the gain is modest — but it is measured, and the ranks are exact.
 
-Exakthet: rangerna ar bitidentiska med scipy.stats.rankdata (medelrang av heltal ar
-.0 eller .5 och representeras exakt i float64). Korrelationen darpa skiljer sig i
-sista flyttalsbiten, eftersom summeringsordningen inte ar densamma som numpys - den
-avvikelsen ar under 1e-10 och kan inte flytta ett tal som rapporteras med fyra
-decimaler. Testet laser fast bada paståendena.
+Exactness: ranks are bit-identical to scipy.stats.rankdata (the average rank of integers
+is .0 or .5 and is represented exactly in float64). The subsequent correlation differs in
+the last floating-point bit because the summation order differs from numpy's — that
+deviation is below 1e-10 and cannot move a number reported to four decimal places. Tests
+lock down both claims.
 """
 
 from __future__ import annotations
@@ -36,30 +36,29 @@ import torch
 
 
 def valj_enhet(onskad: str | None = None) -> str:
-    """cuda om den finns, annars cpu. En uttrycklig onskan respekteras."""
+    """cuda if available, otherwise cpu. An explicit request is respected."""
     if onskad:
         return onskad
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def rangordna(v: torch.Tensor) -> torch.Tensor:
-    """Medelrang, bitidentiskt med scipy.stats.rankdata(v) (method='average').
+    """Average ranks, bit-identical to scipy.stats.rankdata(v) (method='average').
 
-    Helt vektoriserad: ingen Python-loop over varden eller bindningsgrupper
-    (projektregel 14.1).
+    Fully vectorized: no Python loop over values or tie groups (project rule 14.1).
     """
     n = v.numel()
     s, o = torch.sort(v)
     ny = torch.ones(n, dtype=torch.bool, device=v.device)
     ny[1:] = s[1:] != s[:-1]
-    grupp = torch.cumsum(ny, 0) - 1                      # gruppindex per sorterad plats
+    grupp = torch.cumsum(ny, 0) - 1                      # group index per sorted position
     antal_grupper = int(grupp[-1].item()) + 1
     plats = torch.arange(n, dtype=v.dtype, device=v.device)
     forst = torch.full((antal_grupper,), float("inf"), dtype=v.dtype, device=v.device)
     sist = torch.full((antal_grupper,), float("-inf"), dtype=v.dtype, device=v.device)
     forst.scatter_reduce_(0, grupp, plats, reduce="amin", include_self=False)
     sist.scatter_reduce_(0, grupp, plats, reduce="amax", include_self=False)
-    # rankdata ar 1-baserad: (forst + sist)/2 + 1
+    # rankdata is 1-based: (first + last)/2 + 1
     medel = (forst + sist) / 2 + 1
     r = torch.empty(n, dtype=v.dtype, device=v.device)
     r[o] = medel[grupp]
@@ -83,12 +82,12 @@ def bootstrap(
     n_boot: int,
     enhet: str | None = None,
 ) -> np.ndarray:
-    """n_boot Spearman-varden over omsamplade regioner.
+    """n_boot Spearman values over resampled regions.
 
-    Indexen dras med numpy ur den medskickade generatorn, inte pa GPU:n. Det ar
-    avsiktligt: samma fro ger da EXAKT samma omsamplingar som CPU-referensen, sa de
-    tva implementationerna kan jamforas tal mot tal. Overforingen av indexen ar
-    omkring 3 MB per iteration och forsvinner i berakningen.
+    Indices are drawn with numpy from the passed-in generator, not on the GPU. This is
+    intentional: the same seed then yields the EXACT same resamples as the CPU reference,
+    allowing value-by-value comparison of the two implementations. Transferring the
+    indices is ~3 MB per iteration and is negligible compared to the computation.
     """
     dev = valj_enhet(enhet)
     xt = torch.as_tensor(np.ascontiguousarray(x, dtype=np.float64), device=dev)
@@ -109,7 +108,7 @@ def bootstrap_diff(
     n_boot: int,
     enhet: str | None = None,
 ) -> np.ndarray:
-    """rho(pred, facit_a) - rho(pred, facit_b) pa SAMMA omsampling, per iteration."""
+    """rho(pred, facit_a) - rho(pred, facit_b) on the SAME resample, per iteration."""
     dev = valj_enhet(enhet)
     p = torch.as_tensor(np.ascontiguousarray(pred, dtype=np.float64), device=dev)
     a = torch.as_tensor(np.ascontiguousarray(facit_a, dtype=np.float64), device=dev)

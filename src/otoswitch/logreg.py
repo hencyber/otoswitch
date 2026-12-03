@@ -1,12 +1,12 @@
-"""L2-straffad logistisk regression, full batch med LBFGS.
+"""L2-penalized logistic regression, full batch with LBFGS.
 
-Finns for att k-mer-armen (C) i docs/mal_vs_komposition_prereg.md inte ska krava ett nytt
-beroende i pyproject - CI kor `uv sync`, och ett paket som bara finns lokalt gor sviten
-omojlig att kora for den som klonar repot (projektregel 15).
+Exists so that the k-mer arm (C) in docs/mal_vs_komposition_prereg.md does not require a
+new dependency in pyproject — CI runs `uv sync`, and a locally-only package would make
+the suite impossible to run for anyone cloning the repo (project rule 15).
 
-Samma mal som sklearns LogisticRegression(penalty="l2", C=...): minimera
-medelvard logistisk forlust + (1/(2*C*n)) * ||w||^2, utan straff pa interceptet.
-Testad mot sklearn dar sklearn finns.
+Same objective as sklearn's LogisticRegression(penalty="l2", C=...): minimize mean
+logistic loss + (1/(2*C*n)) * ||w||^2, with no penalty on the intercept.
+Tested against sklearn where sklearn is available.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import torch
 
 def fit(x: np.ndarray, y: np.ndarray, c: float, max_iter: int = 200,
         device: str = "cpu") -> tuple[np.ndarray, float]:
-    """Returnerar (vikter, intercept). y ska vara 0/1."""
+    """Returns (weights, intercept). y must be 0/1."""
     xt = torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32)).to(device)
     yt = torch.from_numpy(np.ascontiguousarray(y, dtype=np.float32)).to(device)
     n, d = xt.shape

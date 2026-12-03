@@ -1,18 +1,19 @@
-"""Mognadsaxeln: H3K4me1 över P1SC → P6SC → P21cSC/P21uSC, genomnormaliserat.
+"""Maturation axis: H3K4me1 across P1SC -> P6SC -> P21cSC/P21uSC, genome-normalized.
 
-Förregistrering: docs/mognadsaxel_prereg.md.
+Pre-registration: docs/mognadsaxel_prereg.md.
 
-Varför en egen modul i stället för `measured.py`: `population_signal` normaliserar varje
-replikat till medelvärde 1 **inom fönstret**. För celltypsaxeln är det rätt - P1SC och P1HC
-delar lokusets aktivitetsnivå, så fönstermedlet är ren djupskillnad. För mognadsaxeln är det
-förödande: hela Atoh1-lokuset tystas 6,8x från P1SC till P21cSC, och per-fönster-normalisering
-dividerar bort precis den signal vi mäter. Det vänder tecknet vid Eh5 (se decisions.md).
+Why a separate module instead of `measured.py`: `population_signal` normalizes each
+replicate to mean 1 **within the window**. For the cell-type axis this is right — P1SC
+and P1HC share the locus's activity level, so the window mean is purely a depth
+difference. For the maturation axis this is destructive: the entire Atoh1 locus is
+silenced 6.8x from P1SC to P21cSC, and per-window normalization divides out the exact
+signal being measured. It flips the sign at Eh5 (see decisions.md).
 
-`population_signal` lämnas orörd, eftersom redan rapporterade celltypsresultat vilar på den.
+`population_signal` is left untouched because already-reported cell-type results rest on it.
 
-Förbehåll: skalning mot medelvärdet av `signalValue` över alla toppar i filen korrigerar för
-peak-callerns signalskala, inte för biblioteksdjup. Det är mindre fel för den här frågan, inte
-rätt i absolut mening.
+Caveat: scaling by the mean `signalValue` across all peaks in the file corrects for the
+peak caller's signal scale, not for library depth. That is less wrong for this question,
+not right in an absolute sense.
 """
 
 from __future__ import annotations
@@ -27,8 +28,8 @@ HISTONE_DIR = "GSE150010_histones"
 BIN = 100
 PSEUDOCOUNT = 0.01
 
-# Stadium -> (markor, filnamnsmonster). Filnamnen ar GEO:s egna suppl-namn, sa
-# stadieetiketterna ar forfattarnas.
+# Stage -> list of replicate filenames. Filenames are GEO's own supplementary names, so
+# the stage labels are the original authors'.
 STAGES: dict[str, list[str]] = {
     "P1SC": ["GSM4519368_P1SC_H3K4me1_1.narrowPeak.gz",
              "GSM4519369_P1SC_H3K4me1_2.narrowPeak.gz"],
@@ -45,11 +46,11 @@ STAGES: dict[str, list[str]] = {
 
 @lru_cache(maxsize=16)
 def _load(raw: Path, filename: str) -> tuple[dict[str, np.ndarray], float]:
-    """Toppar per kromosom plus filens genomtackande signalskala.
+    """Peaks per chromosome plus the file's genome-wide signal scale.
 
-    Returnerar ({chrom: (start, end, signalValue) som Nx3-array}, genomskala), dar
-    genomskalan ar medelvardet av signalValue over SAMTLIGA toppar i filen - alltsa
-    oberoende av vilket fonster som sedan efterfragas.
+    Returns ({chrom: (start, end, signalValue) as an Nx3 array}, genome_scale), where
+    genome_scale is the mean signalValue across ALL peaks in the file — thus independent
+    of whichever window is queried later.
     """
     rows: dict[str, list[tuple[int, int, float]]] = {}
     total, count = 0.0, 0
@@ -65,19 +66,19 @@ def _load(raw: Path, filename: str) -> tuple[dict[str, np.ndarray], float]:
 
 
 def _profile(peaks: np.ndarray, start: int, end: int, bin_size: int) -> np.ndarray:
-    """Max signalValue per bin i [start, end). Bins utan topp far 0.
+    """Max signalValue per bin in [start, end). Bins without a peak get 0.
 
-    Antalet bins avrundas UPPAT, sa att hela regionen tacks. Med nedatavrundning
-    tappades alla baser efter sista hela binen tyst: i snitt 10,9 % av varje klass
-    2-lik topp och som mest 49,7 % (en 199 bp-topp mattes som 100 bp). Regioner
-    smalare an bin_size gav dessutom en tom profil, och `.mean()` pa den gav NaN
-    i stallet for ett varde eller ett tydligt fel.
+    The bin count is rounded UP so the entire region is covered. With floor division,
+    all bases past the last full bin were silently dropped: on average 10.9% of each
+    class 2-like peak and up to 49.7% (a 199 bp peak was measured as 100 bp). Regions
+    narrower than bin_size also yielded an empty profile, and `.mean()` on it gave NaN
+    instead of a value or a clear error.
 
-    Sista binen kan stracka sig forbi `end`, men `hit`-filtret nedan slapper bara
-    in toppar som overlappar [start, end), sa inget utanfor regionen raknas med.
+    The last bin may extend past `end`, but the `hit` filter below admits only peaks
+    overlapping [start, end), so nothing outside the region is counted.
     """
     span = max(0, end - start)
-    n = max(1, -(-span // bin_size))          # tak, aldrig tom
+    n = max(1, -(-span // bin_size))          # ceiling, never empty
     out = np.zeros(n, dtype=float)
     if peaks.size == 0:
         return out
@@ -93,10 +94,10 @@ def _profile(peaks: np.ndarray, start: int, end: int, bin_size: int) -> np.ndarr
 
 def stage_profile(raw: Path, stage: str, chrom: str, start: int, end: int,
                   bin_size: int = BIN, files: list[str] | None = None) -> np.ndarray:
-    """Replikatmedelvarde, varje replikat skalat med SIN EGEN genomtackande signalskala.
+    """Replicate mean, each replicate scaled by ITS OWN genome-wide signal scale.
 
-    `files` later anroparen byta ut filmangden - anvands av permutationsarmen for att
-    blanda stadieetiketterna utan att rora nagot annat.
+    `files` lets the caller substitute the file list — used by the permutation arm to
+    shuffle stage labels without touching anything else.
     """
     reps = []
     for filename in (files if files is not None else STAGES[stage]):
@@ -108,17 +109,17 @@ def stage_profile(raw: Path, stage: str, chrom: str, start: int, end: int,
 
 def region_score(raw: Path, stage: str, chrom: str, start: int, end: int,
                  files: list[str] | None = None) -> float:
-    """Genomnormaliserad medelsignal over regionen."""
+    """Genome-normalized mean signal over the region."""
     return float(stage_profile(raw, stage, chrom, start, end, files=files).mean())
 
 
 def log_change(early: float, late: float, pseudocount: float = PSEUDOCOUNT) -> float:
-    """log2(tidigt / sent). Positivt = nedstangning med mognad."""
+    """log2(early / late). Positive = closing with maturation."""
     return float(np.log2((early + pseudocount) / (late + pseudocount)))
 
 
 def _merge(intervals: np.ndarray) -> list[tuple[int, int]]:
-    """Sla ihop overlappande intervall. Forvantar sorterad (start, end)-array."""
+    """Merge overlapping intervals. Expects a sorted (start, end) array."""
     out: list[list[int]] = []
     for s, e in intervals:
         if out and s <= out[-1][1]:
@@ -131,23 +132,23 @@ def _merge(intervals: np.ndarray) -> list[tuple[int, int]]:
 def consensus_reproducible(
     reps: list[dict[str, np.ndarray]],
 ) -> list[tuple[str, int, int]]:
-    """Konsensusintervall som overlappar en topp i SAMTLIGA replikat.
+    """Consensus intervals overlapping a peak in ALL replicates.
 
-    Symmetrisk av konstruktion, och darmed oberoende av vilken fil som listas forst.
+    Symmetric by construction, and thus independent of which file is listed first.
 
-    Den tidigare implementationen itererade over det forsta replikatets toppar och
-    kravde overlapp med det andra. Det gjorde mangden beroende av filordningen:
-    GSM4519366 forst gav 81 980 reproducerbara toppar, GSM4519367 forst gav 92 441 -
-    13 % skillnad. En topp som anropats i replikat 2 men inte i replikat 1 kunde
-    aldrig komma in, trots att forregistreringen formulerar villkoret symmetriskt
-    ("anropad i bada P1SC-replikaten").
+    The previous implementation iterated over the first replicate's peaks and required
+    overlap with the second. That made the set depend on file order: GSM4519366 first
+    gave 81,980 reproducible peaks, GSM4519367 first gave 92,441 — a 13% difference.
+    A peak called in replicate 2 but not replicate 1 could never enter, even though
+    the pre-registration states the condition symmetrically ("called in both P1SC
+    replicates").
     """
     chroms = sorted({c for r in reps for c in r})
     out: list[tuple[str, int, int]] = []
     for c in chroms:
         present = [r[c] for r in reps if c in r and len(r[c])]
         if len(present) != len(reps):
-            continue                       # kallad i alla replikat kravs
+            continue                       # called in all replicates required
         union = np.concatenate([a[:, :2] for a in present])
         union = union[np.argsort(union[:, 0])]
         for a, b in _merge(union):
