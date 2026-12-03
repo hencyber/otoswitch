@@ -1,0 +1,471 @@
+{
+  "test": "P1-P5: malvarianter, var O1:s fall winsoriseringen?",
+  "prereg_commit": "df0f12d",
+  "git_commit": "e31c58c",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "bootstrap_enhet": "cuda",
+  "timestamp_utc": "2026-12-03T13:46:00+00:00",
+  "undanhallna": [
+    "chr4",
+    "chr19"
+  ],
+  "extern_celltypning": {
+    "hc_markorer": {
+      "hc_group": 0.000143,
+      "sc_group": 0.000125
+    },
+    "sc_markorer": {
+      "hc_group": 0.000183,
+      "sc_group": 0.0003
+    }
+  },
+  "n_extern_undanhallna": 10228,
+  "rho_ensemble": {
+    "A_deras": 0.4696,
+    "B_winsor": 0.4282,
+    "C_rat": 0.4275,
+    "D_bgkorr": 0.4097
+  },
+  "per_fro": {
+    "A_deras": [
+      0.458,
+      0.4366,
+      0.4521
+    ],
+    "B_winsor": [
+      0.4181,
+      0.4081,
+      0.3973
+    ],
+    "C_rat": [
+      0.421,
+      0.3997,
+      0.4007
+    ],
+    "D_bgkorr": [
+      0.3881,
+      0.3833,
+      0.3937
+    ]
+  },
+  "P1": {
+    "hog": "C_rat",
+    "lag": "A_deras",
+    "parad": {
+      "diff": -0.0421,
+      "ci": [
+        -0.0504,
+        -0.0328
+      ],
+      "slar": false
+    },
+    "alla_nio_positiva": false,
+    "parvisa_nio": [
+      [
+        20261122,
+        20261122,
+        -0.037
+      ],
+      [
+        20261122,
+        20261123,
+        -0.0156
+      ],
+      [
+        20261122,
+        20261124,
+        -0.0311
+      ],
+      [
+        20261123,
+        20261122,
+        -0.0583
+      ],
+      [
+        20261123,
+        20261123,
+        -0.0369
+      ],
+      [
+        20261123,
+        20261124,
+        -0.0524
+      ],
+      [
+        20261124,
+        20261122,
+        -0.0574
+      ],
+      [
+        20261124,
+        20261123,
+        -0.0359
+      ],
+      [
+        20261124,
+        20261124,
+        -0.0515
+      ]
+    ],
+    "pass": false
+  },
+  "P2": {
+    "hog": "C_rat",
+    "lag": "B_winsor",
+    "parad": {
+      "diff": -0.0008,
+      "ci": [
+        -0.0074,
+        0.0048
+      ],
+      "slar": false
+    },
+    "alla_nio_positiva": false,
+    "parvisa_nio": [
+      [
+        20261122,
+        20261122,
+        0.0029
+      ],
+      [
+        20261122,
+        20261123,
+        0.013
+      ],
+      [
+        20261122,
+        20261124,
+        0.0238
+      ],
+      [
+        20261123,
+        20261122,
+        -0.0184
+      ],
+      [
+        20261123,
+        20261123,
+        -0.0084
+      ],
+      [
+        20261123,
+        20261124,
+        0.0025
+      ],
+      [
+        20261124,
+        20261122,
+        -0.0175
+      ],
+      [
+        20261124,
+        20261123,
+        -0.0074
+      ],
+      [
+        20261124,
+        20261124,
+        0.0034
+      ]
+    ],
+    "pass": false
+  },
+  "P3a": {
+    "hog": "D_bgkorr",
+    "lag": "C_rat",
+    "parad": {
+      "diff": -0.0181,
+      "ci": [
+        -0.0258,
+        -0.0107
+      ],
+      "slar": false
+    },
+    "alla_nio_positiva": false,
+    "parvisa_nio": [
+      [
+        20261122,
+        20261122,
+        -0.033
+      ],
+      [
+        20261122,
+        20261123,
+        -0.0116
+      ],
+      [
+        20261122,
+        20261124,
+        -0.0126
+      ],
+      [
+        20261123,
+        20261122,
+        -0.0377
+      ],
+      [
+        20261123,
+        20261123,
+        -0.0164
+      ],
+      [
+        20261123,
+        20261124,
+        -0.0173
+      ],
+      [
+        20261124,
+        20261122,
+        -0.0273
+      ],
+      [
+        20261124,
+        20261123,
+        -0.006
+      ],
+      [
+        20261124,
+        20261124,
+        -0.007
+      ]
+    ],
+    "pass": false
+  },
+  "P3b": {
+    "hog": "D_bgkorr",
+    "lag": "A_deras",
+    "parad": {
+      "diff": -0.0598,
+      "ci": [
+        -0.0697,
+        -0.0498
+      ],
+      "slar": false
+    },
+    "alla_nio_positiva": false,
+    "parvisa_nio": [
+      [
+        20261122,
+        20261122,
+        -0.07
+      ],
+      [
+        20261122,
+        20261123,
+        -0.0485
+      ],
+      [
+        20261122,
+        20261124,
+        -0.0641
+      ],
+      [
+        20261123,
+        20261122,
+        -0.0747
+      ],
+      [
+        20261123,
+        20261123,
+        -0.0533
+      ],
+      [
+        20261123,
+        20261124,
+        -0.0688
+      ],
+      [
+        20261124,
+        20261122,
+        -0.0644
+      ],
+      [
+        20261124,
+        20261123,
+        -0.0429
+      ],
+      [
+        20261124,
+        20261124,
+        -0.0585
+      ]
+    ],
+    "pass": false
+  },
+  "P4": {
+    "A_deras": {
+      "kontroll_naiv": {
+        "diff": 0.4456,
+        "ci": [
+          0.4226,
+          0.4686
+        ],
+        "slar": true
+      },
+      "kontroll_fel_kontrast": {
+        "diff": 0.4959,
+        "ci": [
+          0.4673,
+          0.5255
+        ],
+        "slar": true
+      },
+      "kontroll_gc": {
+        "diff": 0.6072,
+        "ci": [
+          0.5771,
+          0.6373
+        ],
+        "slar": true
+      },
+      "kontroll_permutation": {
+        "rho": -0.0076,
+        "slar": true
+      },
+      "pass": true
+    },
+    "B_winsor": {
+      "kontroll_naiv": {
+        "diff": 0.4005,
+        "ci": [
+          0.3788,
+          0.422
+        ],
+        "slar": true
+      },
+      "kontroll_fel_kontrast": {
+        "diff": 0.5509,
+        "ci": [
+          0.5185,
+          0.5814
+        ],
+        "slar": true
+      },
+      "kontroll_gc": {
+        "diff": 0.5666,
+        "ci": [
+          0.5368,
+          0.5971
+        ],
+        "slar": true
+      },
+      "kontroll_permutation": {
+        "rho": -0.0007,
+        "slar": true
+      },
+      "pass": true
+    },
+    "C_rat": {
+      "kontroll_naiv": {
+        "diff": 0.3809,
+        "ci": [
+          0.3616,
+          0.4016
+        ],
+        "slar": true
+      },
+      "kontroll_fel_kontrast": {
+        "diff": 0.5621,
+        "ci": [
+          0.5309,
+          0.5936
+        ],
+        "slar": true
+      },
+      "kontroll_gc": {
+        "diff": 0.5658,
+        "ci": [
+          0.5362,
+          0.5954
+        ],
+        "slar": true
+      },
+      "kontroll_permutation": {
+        "rho": -0.0001,
+        "slar": true
+      },
+      "pass": true
+    },
+    "D_bgkorr": {
+      "kontroll_naiv": {
+        "diff": 0.3508,
+        "ci": [
+          0.334,
+          0.369
+        ],
+        "slar": true
+      },
+      "kontroll_fel_kontrast": {
+        "diff": 0.5856,
+        "ci": [
+          0.5523,
+          0.6162
+        ],
+        "slar": true
+      },
+      "kontroll_gc": {
+        "diff": 0.5466,
+        "ci": [
+          0.5188,
+          0.5737
+        ],
+        "slar": true
+      },
+      "kontroll_permutation": {
+        "rho": 0.0155,
+        "slar": true
+      },
+      "pass": true
+    }
+  },
+  "P5": {
+    "A_deras": {
+      "medel": 0.4489,
+      "sd": 0.0111,
+      "spann": 0.0214
+    },
+    "B_winsor": {
+      "medel": 0.4078,
+      "sd": 0.0104,
+      "spann": 0.0209
+    },
+    "C_rat": {
+      "medel": 0.4071,
+      "sd": 0.012,
+      "spann": 0.0213
+    },
+    "D_bgkorr": {
+      "medel": 0.3884,
+      "sd": 0.0052,
+      "spann": 0.0104
+    }
+  },
+  "sekundart": {
+    "n_fonster": 35710,
+    "A_deras": {
+      "mot_deras": 0.4067,
+      "mot_vart": 0.4392
+    },
+    "B_winsor": {
+      "mot_deras": 0.4248,
+      "mot_vart": 0.4753
+    },
+    "C_rat": {
+      "mot_deras": 0.4266,
+      "mot_vart": 0.474
+    },
+    "D_bgkorr": {
+      "mot_deras": 0.4151,
+      "mot_vart": 0.4683
+    }
+  },
+  "samlat": {
+    "P1": false,
+    "P2": false,
+    "P3a": false,
+    "P3b": false,
+    "P4": true
+  }
+}

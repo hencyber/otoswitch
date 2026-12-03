@@ -1,0 +1,89 @@
+{
+  "arm": "B_winsor",
+  "seed": 20261124,
+  "best_val_loss": 0.09697,
+  "sekunder": 952.2,
+  "historik": [
+    {
+      "epok": 1,
+      "train": 0.13144,
+      "val": 0.12401
+    },
+    {
+      "epok": 2,
+      "train": 0.11673,
+      "val": 0.1132
+    },
+    {
+      "epok": 3,
+      "train": 0.10872,
+      "val": 0.10441
+    },
+    {
+      "epok": 4,
+      "train": 0.1029,
+      "val": 0.10434
+    },
+    {
+      "epok": 5,
+      "train": 0.09855,
+      "val": 0.10593
+    },
+    {
+      "epok": 6,
+      "train": 0.09452,
+      "val": 0.09805
+    },
+    {
+      "epok": 7,
+      "train": 0.09043,
+      "val": 0.10289
+    },
+    {
+      "epok": 8,
+      "train": 0.08651,
+      "val": 0.09697
+    },
+    {
+      "epok": 9,
+      "train": 0.08286,
+      "val": 0.0971
+    },
+    {
+      "epok": 10,
+      "train": 0.07953,
+      "val": 0.09879
+    },
+    {
+      "epok": 11,
+      "train": 0.07717,
+      "val": 0.09807
+    },
+    {
+      "epok": 12,
+      "train": 0.07559,
+      "val": 0.09771
+    }
+  ],
+  "n_train": 363047,
+  "n_val": 49575,
+  "malparametrar": {
+    "arm": "B_winsor",
+    "n_train_for_granser": 363047,
+    "bakgrundskorrigerad": false,
+    "skalfaktor_k": 0.0629236587547624,
+    "winsor_percentil": 99.9,
+    "winsorgranser": {
+      "P1SC": 805.0820055998355,
+      "P1HC": 365.47658686411296,
+      "P21cSC": 235.00665046889262,
+      "P21uSC": 375.5451150059969
+    },
+    "n_winsoriserade": {
+      "P1SC": 484,
+      "P1HC": 487,
+      "P21cSC": 479,
+      "P21uSC": 496
+    }
+  }
+}
