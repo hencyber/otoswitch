@@ -1,148 +1,115 @@
-# Resultat: genomtäckande klass 2-definition
+# Results: Genome-Wide Class 2 Definition
 
-**Förregistrering:** `docs/klass2_genomtackande_prereg.md`, commit `ef05308`.
-**Körd:** 2026-11-23, **omräknad 2026-11-24** efter kodgranskning.
-**Utfall: NO-GO.** M1 faller — och i motsatt riktning mot hypotesen.
+**Pre-registration:** `docs/klass2_genomtackande_prereg.md`, commit `ef05308`.
+**Run:** 2026-11-23, **recomputed 2026-11-24** after code audit.
+**Outcome: NO-GO.** M1 fails — and in the opposite direction to the hypothesis.
 
-> **Omräkningen ändrade inga slutsatser.** Två buggar rättade (se
-> `docs/granskning_20261124.md`): toppmängden går från 4 567 till **4 378**, M1-skillnaden
-> från −0,262 till **−0,248**, SOX2-anrikningen från 35,3/26,3 % till **37,6/28,9 %**
-> (p = 0,0010). V1, V2, V3 passerar; M1, M2 faller; M3 passerar. Siffrorna nedan är
-> förstakörningens.
-
----
-
-## Kort
-
-Alla tre valideringsgrindar passerar. Toppmängden **är** rätt mängd: 4 567 klass 2-lika toppar,
-Eh5 och Eh7 inne, Eh1 och Eh3 ute, och SOX2-motivet anrikat 35,3 % mot bakgrundens 26,3 %
-(p = 0,001) — jämför artikelns 42,98 % för Sox2-konsensus.
-
-Och på en mängd som är validerad mot den publicerade biologin faller mognadspåståendet. Klass
-2-lika toppar tappar **mindre** H3K4me1 mellan P1 och P6 än matchad bakgrund: median **+0,443**
-mot **+0,705**. Skillnaden går åt fel håll, −0,262 log2-enheter.
-
-Med n = 4 567 i stället för del 1:s n = 2 är det inte längre en fråga om styrka.
+> **Recomputation changed no conclusions.** Two bugs fixed (see
+> `docs/granskning_20261124.md`): the peak set moves from 4,567 to **4,378**, the M1 difference
+> from −0.262 to **−0.248**, SOX2 enrichment from 35.3/26.3% to **37.6/28.9%**
+> (p = 0.0010). V1, V2, V3 pass; M1, M2 fail; M3 passes. The figures below are from the
+> initial run.
 
 ---
 
-## Utfall mot förregistrering
+## Summary
 
-| kriterium | krav | uppmätt | utfall |
+All three validation gates pass. The peak set **is** the right set: 4,567 class 2-like peaks, Eh5 and Eh7 in, Eh1 and Eh3 out, and the SOX2 motif enriched at 35.3% vs. background 26.3% (p = 0.001) — compare the paper's 42.98% for Sox2 consensus.
+
+And on a set validated against the published biology, the maturation claim fails. Class 2-like peaks lose **less** H3K4me1 between P1 and P6 than matched background: median **+0.443** vs. **+0.705**. The difference goes in the wrong direction, −0.262 log2 units.
+
+With n = 4,567 instead of Part 1's n = 2, this is no longer a question of statistical power.
+
+---
+
+## Outcome Against Pre-registration
+
+| criterion | requirement | measured | outcome |
 |---|---|---|---|
-| **V1** Eh5, Eh7 ingår | båda | båda inne | PASS |
-| **V2** Eh1, Eh3 uteslutna | båda | båda ute | PASS |
-| **V3** SOX2 anrikat | p < 0,01 | 35,3 % mot 26,3 %, **+9,0 pe**, p = 0,0010 | PASS |
-| **M1** över matchad bakgrund | skillnad > 0, p < 0,01 | **−0,262**, p = 1,0000 | **FAIL** |
-| **M2** skillnad ≥ 0,5 | ≥ 0,5 | −0,262 | **FAIL** |
-| **M3** genassociationen bär | skillnad > 0, p < 0,01 | +0,106, p = 0,0010 | PASS |
+| **V1** Eh5, Eh7 included | both | both in | PASS |
+| **V2** Eh1, Eh3 excluded | both | both out | PASS |
+| **V3** SOX2 enriched | p < 0.01 | 35.3% vs. 26.3%, **+9.0 pp**, p = 0.0010 | PASS |
+| **M1** above matched background | difference > 0, p < 0.01 | **−0.262**, p = 1.0000 | **FAIL** |
+| **M2** difference ≥ 0.5 | ≥ 0.5 | −0.262 | **FAIL** |
+| **M3** gene association carries | difference > 0, p < 0.01 | +0.106, p = 0.0010 | PASS |
 
-**Go/No-Go:** M1 faller → **NO-GO**.
+**Go/No-Go:** M1 fails → **NO-GO**.
 
 ---
 
-## Mängden
+## The Set
 
-| storhet | värde |
+| quantity | value |
 |---|---|
-| klass 2-lika toppar | **4 567** (artikelns 6 208; kvot 0,74) |
-| kontrollmängd > 500 kb från S4D-TSS | 21 085 |
-| kalibermatchad bakgrund | 4 212 |
-| S4D-gener | 1 142 |
-| golv (median P1SC-toppsignal, n = 174 930) | 0,674 |
+| class 2-like peaks | **4,567** (paper's 6,208; ratio 0.74) |
+| control set > 500 kb from S4D TSS | 21,085 |
+| caliber-matched background | 4,212 |
+| S4D genes | 1,142 |
+| floor (median P1SC peak signal, n = 174,930) | 0.674 |
 
-**Matchningen höll denna gång.** Klass 2-ladens P1SC-H3K4me1-median är 1,2215, bakgrundens
-1,2601 — 3 % ifrån. I del 1 var motsvarande avstånd 5–6×, och det var det felet som gjorde K2
-otolkbar. Kalibermatchningen gjordes rätt från början här, eftersom den lärdomen fanns.
+**Matching held this time.** The class 2 set's P1SC-H3K4me1 median is 1.2215, background's is 1.2601 — 3% apart. In Part 1 the corresponding gap was 5–6×, which was the flaw that rendered K2 uninterpretable. Caliber matching was done properly from the start here because that lesson was in place.
 
 ---
 
-## V3 är det som gör utfallet värt något
+## V3 Is What Makes the Outcome Worth Something
 
-Utan V3 vore detta bara en mätning på en egendefinierad toppmängd, och ett negativt utfall
-hade kunnat avfärdas med "fel mängd". V3 stänger den utgången.
+Without V3 this would merely be a measurement on a self-defined peak set, and a negative outcome could have been dismissed as "wrong set." V3 closes that escape route.
 
-SOX2-motivet (JASPAR `MA0143.5`, log-odds ≥ 80 % av max, båda strängar, mm10) finns i
-**35,3 %** (1 610/4 567) av klass 2-lika toppar mot **26,3 %** (1 106/4 212) i matchad bakgrund.
-Artikeln rapporterar Sox2-konsensus i 42,98 % och Sox3-konsensus i 65,08 % av sina 6 208 toppar,
-och SOX som topprankat motiv.
+The SOX2 motif (JASPAR `MA0143.5`, log-odds ≥ 80% of max, both strands, mm10) is present in **35.3%** (1,610/4,567) of class 2-like peaks vs. **26.3%** (1,106/4,212) in matched background. The paper reports Sox2 consensus in 42.98% and Sox3 consensus in 65.08% of its 6,208 peaks, and SOX as the top-ranked motif.
 
-Vår 35,3 % mot deras 42,98 % — med en annan toppdefinition, en annan motivscanner och en PWM i
-stället för HOMER-konsensus — är nära. Mängden fångar samma trans-kod.
+Our 35.3% vs. their 42.98% — with a different peak definition, a different motif scanner, and a PWM instead of HOMER consensus — is close. The set captures the same trans-code.
 
-Tillsammans med V1 och V2 (de kanoniska klass 2-enhancerna inne, de ATOH1-bundna klass
-1-enhancerna ute) är mängden så väl validerad som den kan bli utan DiffBind.
+Together with V1 and V2 (the canonical class 2 enhancers in, the ATOH1-bound class 1 enhancers out), the set is as well validated as it can be without DiffBind.
 
 ---
 
-## M1: fel riktning, inte bara utebliven effekt
+## M1: Wrong Direction, Not Merely Absent Effect
 
-Detta är inte "ingen skillnad". Det är en skillnad åt motsatt håll.
+This is not "no difference." It is a difference in the opposite direction.
 
-| mängd | n | median log2(P1SC/P6SC) |
+| set | n | median log2(P1SC/P6SC) |
 |---|---|---|
-| klass 2-lika | 4 567 | **+0,443** |
-| kalibermatchad bakgrund (ej SC-selektiva P1SC-toppar) | 4 212 | **+0,705** |
-| avlägsna SC-selektiva (> 500 kb från S4D) | 21 085 | +0,338 |
+| class 2-like | 4,567 | **+0.443** |
+| caliber-matched background (non-SC-selective P1SC peaks) | 4,212 | **+0.705** |
+| distal SC-selective (> 500 kb from S4D) | 21,085 | +0.338 |
 
-Klass 2-lika toppar är alltså **stabilare** över P1 → P6 än matchade toppar som är öppna i både
-stödjeceller och hårceller. Vid P21c försvinner skillnaden helt (−0,060, p = 0,979).
+Class 2-like peaks are thus **more stable** across P1 → P6 than matched peaks open in both supporting cells and hair cells. By P21c the difference disappears altogether (−0.060, p = 0.979).
 
-M3 passerar formellt — klass 2-lika faller mer än *avlägsna* SC-selektiva toppar — men
-skillnaden är +0,106 log2-enheter. Med n = 4 567 blir sådant signifikant utan att vara stort.
-Det är precis därför M2 skrevs in, och M2 faller.
+M3 passes formally — class 2-like peaks decline more than *distal* SC-selective peaks — but the difference is +0.106 log2 units. At n = 4,567 such differences become significant without being large. That is precisely why M2 was written in, and M2 fails.
 
 ---
 
-## Vad detta betyder, och vad det inte betyder
+## What This Means, and What It Does Not Mean
 
-**Det motsäger inte artikeln.** Artikelns 82,5 % gäller **ATAC-tillgänglighet** mellan P1 och P6.
-Vi mäter **H3K4me1**, därför att P6 SC ATAC inte existerar — något vi verifierade genom samtliga
-81 prover i GSE150010 och dess tre delserier. Det är två olika märken och två olika påståenden.
+**It does not contradict the paper.** The paper's 82.5% refers to **ATAC accessibility** between P1 and P6. We measure **H3K4me1**, because P6 SC ATAC does not exist — which we verified across all 81 samples in GSE150010 and its three subseries. These are two different marks and two different claims.
 
-Vad resultatet gör är att stänga en specifik väg: **H3K4me1 vid klass 2-lika toppar är inte
-måttet som visar dekommissionering.** Priming-märket faller brett i stödjecellen under mognaden
-— del 1 visade 64 % av alla P1SC-toppar kring dessa gener — och klass 2-lika toppar faller
-långsammare än genomsnittet, inte snabbare.
+What the result does is close one specific path: **H3K4me1 at class 2-like peaks is not the metric that shows decommissioning.** The priming mark declines broadly in supporting cells during maturation — Part 1 showed 64% of all P1SC peaks around these genes — and class 2-like peaks decline slower than average, not faster.
 
-Det är förenligt med del 1, där Eh5 hamnade på 46:a–71:a percentilen i sin bakgrund. Två analyser
-med helt olika n pekar på samma sak.
+This is consistent with Part 1, where Eh5 landed at the 46th–71st percentile of its background. Two analyses with completely different n point in the same direction.
 
-**Och det är förenligt med artikeln på ett sätt som är värt att notera:** om klass 2-enhancers
-behåller sin H3K4me1-priming medan tillgängligheten stängs, så är det precis en tvåstegsmodell
-— priming kvar, tillgänglighet och acetylering borta. Tao et al. beskriver nedstängningen som
-tvåstegs. Vårt resultat är ett argument för att H3K4me1 inte är det steg som stänger.
+**And it is consistent with the paper in a way worth noting:** if class 2 enhancers retain their H3K4me1 priming while accessibility closes, that is precisely a two-step model — priming retained, accessibility and acetylation lost. Tao et al. describe decommissioning as two-step. Our result is an argument that H3K4me1 is not the step that closes.
 
-Det är en hypotes, inte ett fynd. Den kan inte prövas med det vi har: **H3K27ac finns bara för
-P1SC och P1HC i GSE150010, inte för P6 eller P21.**
+That is a hypothesis, not a finding. It cannot be tested with what we have: **H3K27ac exists only for P1SC and P1HC in GSE150010, not for P6 or P21.**
 
 ---
 
-## Begränsningar
+## Limitations
 
-1. **Fel märke för frågan.** Det är den tyngsta. ATAC vid P6 finns inte, H3K27ac vid P6 finns
-   inte. Vi mäter det som finns.
-2. **Inte DiffBind.** Mängden bygger på toppanrop och `signalValue`, inte läsningar. 4 567 mot
-   6 208 är samma storleksordning och validerat på tre oberoende sätt, men det är inte artikelns
-   mängd.
-3. **Bakgrundens identitet.** Matchad bakgrund = reproducerbara P1SC-toppar som inte är
-   SC-selektiva, alltså öppna i både SC och HC. Att de faller *mer* än klass 2-lika toppar är
-   kontraintuitivt och oförklarat. Vi rapporterar det som uppmätt och spekulerar inte.
-4. **Replikatbrus.** H3K4me1-replikaten korrelerar 0,56–0,63 vid de stadier som används.
-5. **Ett enda motiv i V3.** SOX2 `MA0143.5`, inte HOMER de novo över hela familjen. Artikelns
-   topprankade motiv är Sox3; vi har ingen Sox3-matris lokalt.
+1. **Wrong mark for the question.** This is the heaviest one. ATAC at P6 does not exist, H3K27ac at P6 does not exist. We measure what exists.
+2. **Not DiffBind.** The set relies on peak calls and `signalValue`, not reads. 4,567 vs. 6,208 is the same order of magnitude and validated in three independent ways, but it is not the paper's set.
+3. **Identity of the background.** Matched background = reproducible P1SC peaks that are not SC-selective, i.e., open in both SC and HC. Why they decline *more* than class 2-like peaks is counterintuitive and unexplained. We report it as measured and do not speculate.
+4. **Replicate noise.** H3K4me1 replicates correlate at 0.56–0.63 at the stages used.
+5. **Single motif in V3.** SOX2 `MA0143.5`, not HOMER de novo across the whole family. The paper's top-ranked motif is Sox3; we have no Sox3 matrix locally.
 
 ---
 
-## Vad som inte görs
+## What Is Not Done
 
-Ingen fjärde definition, ingen omviktning, inget byte av märke för att leta efter ett utfall.
-Förregistreringen sa: faller detta står del 1:s NO-GO, och nästa steg kräver data som inte finns.
+No fourth definition, no reweighting, no switching of marks to hunt for an outcome. The pre-registration stated: if this fails, Part 1's NO-GO stands, and the next step requires data that do not exist.
 
-Det är läget. Mognadsaxeln är mätt så långt den går att mäta med GSE150010, och svaret är att
-H3K4me1 inte bär den.
+That is where things stand. The maturation axis has been measured as far as GSE150010 permits, and the answer is that H3K4me1 does not carry it.
 
-## Filer
+## Files
 
 - `results/klass2_genomtackande_20261123-232520.json`
 - `scripts/klass2_genomtackande.py`

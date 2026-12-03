@@ -1,134 +1,102 @@
-# Förregistrering: hur poängsätts en 200–350 bp designad sekvens?
+# Pre-registration: How Is a 200–350 bp Designed Sequence Scored?
 
-**Skriven:** 2026-11-30, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+**Written:** 2026-11-30, prior to measurement. **Committed before the first run.**
 
 ---
 
-## 1. Fällan
+## 1. The Trap
 
-Regel 11 anger kandidatlängd **200–350 bp**, så att enhancern plus en minimal promotor ryms
-inom AAV:s ~4,4 kb. Modellen tränades på **1 000 bp**.
+Rule 11 specifies a candidate length of **200–350 bp**, so that the enhancer plus a minimal promoter fits within AAV's ~4.4 kb capacity. The model was trained on **1,000 bp**.
 
-`train_planb.one_hot` fyller alltid en (4 × 1000)-matris och lämnar resten **all-noll** — samma
-kodning som används för `N`. En 300 bp-kandidat poängsätts alltså som *"300 bp sekvens följt av
-700 N"*.
+`train_planb.one_hot` always fills a (4 × 1000) matrix and leaves the remainder **all-zero** — the same encoding used for `N`. A 300 bp candidate is therefore scored as *"300 bp of sequence followed by 700 N"*.
 
-Mätt på verkliga enhancers med känd poäng:
+Measured on real enhancers with known scores:
 
-| element | hela 1 000 bp | centrala 300 bp, nollutfylld |
+| element | full 1,000 bp | central 300 bp, zero-padded |
 |---|---|---|
-| **Eh5** | **+3,448** | **+0,348** |
-| Eh7 | +2,586 | +1,086 |
-| Eh1 | −0,522 | −0,592 |
+| **Eh5** | **+3.448** | **+0.348** |
+| Eh7 | +2.586 | +1.086 |
+| Eh1 | −0.522 | −0.592 |
 
-**Signalen kollapsar tiofalt vid Eh5.** Hade designpipelinen byggts på detta skulle kandidater ha
-rankats efter hur mycket utfyllnadsartefakt de råkar överleva, inte efter sitt innehåll — och
-varje poäng i AP3 hade varit meningslös.
+**The signal collapses tenfold at Eh5.** Had the design pipeline been built on this, candidates would have been ranked by how much padding artifact they happened to survive, not by their content — and every score in AP3 would have been meaningless.
 
-Det är en förutsättning som måste vara löst innan designspecifikationen skrivs, inte efter.
+This is a prerequisite that must be resolved before the design specification is written, not after.
 
 ---
 
-## 2. Frågan
+## 2. The Question
 
-> Vilken inbäddningsstrategi låter en 300 bp-kärna poängsättas så att resultatet speglar
-> kärnan, inte utfyllnaden?
+> Which embedding strategy allows a 300 bp core to be scored so that the result reflects the core, not the padding?
 
-**Valideringen är inbyggd:** för verkliga enhancers vet vi den fulla 1 000 bp-poängen. En
-användbar strategi ska, applicerad på deras centrala 300 bp, återge en poäng som korrelerar med
-den fulla.
+**Validation is built in:** for real enhancers we know the full 1,000 bp score. A useful strategy, applied to their central 300 bp, must reproduce a score that correlates with the full-length score.
 
 ---
 
-## 3. Strategierna
+## 3. The Strategies
 
-Alla fyller 1 000 bp med kärnan centrerad.
+All fill 1,000 bp with the core centered.
 
-| strategi | flank |
+| strategy | flank |
 |---|---|
-| **nollutfyllnad** | inget — kärnan först, resten all-noll *(negativ kontroll, nuvarande beteende)* |
-| **blandad flank** | dinukleotidbevarande blandning av kärnan själv, symmetriskt |
-| **upprepning** | kärnan upprepad till 1 000 bp |
-| **fast neutral flank** | samma genomiska flank för alla kandidater, från en region som är stängd i samtliga tolv GSE150010-mätningar |
+| **zero-padding** | none — core first, remainder all-zero *(negative control, current behavior)* |
+| **shuffled flank** | dinucleotide-preserving shuffle of the core itself, symmetrically |
+| **tiling / repetition** | core repeated to 1,000 bp |
+| **fixed neutral flank** | the same genomic flank for all candidates, from a region closed in all twelve GSE150010 measurements |
 
-Den fasta neutrala flanken är den enda som är identisk mellan kandidater, vilket gör poängen
-jämförbar mellan dem — men den riskerar att bidra med egen signal. Blandad flank är
-kandidatmatchad i komposition men olika för varje kandidat. Avvägningen är hela skälet att mäta i
-stället för att välja.
+The fixed neutral flank is the only one that is identical across candidates, making scores comparable across them — but it risks contributing its own signal. Shuffled flank is composition-matched to the candidate but differs for each candidate. That trade-off is the entire reason to measure instead of choosing.
 
 ---
 
-## 4. Mängd och mått
+## 4. Set and Metric
 
-**Mängd:** 400 starka SC-selektiva toppar dragna ur klass 2-lika mängden
-(`data/processed/klass2_lika_toppar.bed`) med frö `RANDOM_SEED = 20261122`, alla på
-**chr6/chr18** — modellens undanhållna kromosomer.
+**Set:** 400 strong SC-selective peaks drawn from the class 2-like set (`data/processed/klass2_lika_toppar.bed`) with seed `RANDOM_SEED = 20261122`, all on **chr6/chr18** — the model's held-out chromosomes.
 
-**Referens:** modellens `log2(P1SC/P1HC)` på hela det 1 000 bp-fönster toppen sitter i.
+**Reference:** the model's `log2(P1SC/P1HC)` on the full 1,000 bp window in which the peak sits.
 
-**Mått per strategi:** Spearman ρ mellan strategins poäng på den centrala 300 bp-kärnan och
-referenspoängen, med 95 %-bootstrap-CI (1 000 omdragningar).
+**Metric per strategy:** Spearman ρ between the strategy's score on the central 300 bp core and the reference score, with 95% bootstrap CI (1,000 resamples).
 
 ---
 
-## 5. Kriterier
+## 5. Criteria
 
-### I1 — nollutfyllnaden duger inte
+### I1 — zero-padding is inadequate
 
-Nollutfyllnadens ρ ska vara **lägre** än minst en annan strategis, med icke-överlappande CI.
+Zero-padding's ρ must be **lower** than at least one other strategy's, with non-overlapping CIs.
 
-*Detta kriterium misslyckas om* nollutfyllnad är lika bra som allt annat. Då är problemet jag
-mätte i avsnitt 1 inte representativt, och nuvarande beteende kan behållas. Kontrollkriterium:
-det prövar om fällan är verklig på fler än tre element.
+*This criterion fails if* zero-padding is as good as everything else. Then the problem I measured in Section 1 is not representative, and current behavior can be kept. Control criterion: it tests whether the trap is real across more than three elements.
 
-### I2 — minst en strategi är användbar
+### I2 — at least one strategy is usable
 
-Den bästa strategins ρ ska vara **≥ 0,70** med undre CI-gräns över 0,60.
+The best strategy's ρ must be **≥ 0.70** with lower CI bound above 0.60.
 
-*Detta kriterium misslyckas om* ingen strategi når dit. Då kan modellen inte poängsätta korta
-sekvenser alls på ett sätt som speglar deras innehåll, och **AP3 kan inte använda den här
-modellen för kandidatpoäng.** Alternativet blir att träna om vid 300 bp, vilket är ett eget
-arbete. Tröskeln 0,70 är satt så att rangordningen i huvudsak bevaras — en designpipeline
-behöver rangordna rätt, inte återge absoluta tal.
+*This criterion fails if* no strategy reaches that bar. Then the model cannot score short sequences at all in a way that reflects their content, and **AP3 cannot use this model for candidate scoring.** The alternative is retraining at 300 bp, which is a separate effort. The 0.70 threshold is set so that ranking is largely preserved — a design pipeline needs to rank accurately, not reproduce absolute numbers.
 
-### I3 — strategin förstör inte polariteten
+### I3 — the strategy does not destroy polarity
 
-För den bästa strategin ska `Eh5` och `Eh7` ge **positiv** `log2(P1SC/P1HC)` och `Eh1` och `Eh3`
-**negativ**, på deras centrala 300 bp.
+For the best strategy, `Eh5` and `Eh7` must yield **positive** `log2(P1SC/P1HC)` and `Eh1` and `Eh3` **negative**, on their central 300 bp.
 
-*Detta kriterium misslyckas om* tecknen kastas om vid de fyra element vi har oberoende uppmätt
-polaritet för (H3K27ac +3,55/+4,14 mot −4,09/−8,84; ATOH1 CUT&RUN bundet mot noll). En strategi
-med hög korrelation men fel tecken vid de kanoniska elementen duger inte.
+*This criterion fails if* the signs flip at the four elements for which we have independently measured polarity (H3K27ac +3.55/+4.14 vs. −4.09/−8.84; ATOH1 CUT&RUN bound vs. zero). A strategy with high correlation but the wrong sign at the canonical elements is unacceptable.
 
-### Utfall
+### Outcomes
 
-- **Poängsättning löst:** I1, I2 och I3 passerar. Den vinnande strategin låses för all AP3-poäng,
-  och designspecifikationen kan skrivas.
-- **Delvis:** I2 passerar men I3 faller → korrelation finns men polariteten är opålitlig vid de
-  element som betyder mest.
-- **No-Go:** I2 faller → modellen kan inte poängsätta 300 bp. Omträning vid kandidatlängd krävs
-  innan AP3.
+- **Scoring resolved:** I1, I2, and I3 pass. The winning strategy is locked for all AP3 scoring, and the design specification can be written.
+- **Partial:** I2 passes but I3 fails → correlation exists, but polarity is unreliable at the elements that matter most.
+- **No-Go:** I2 fails → the model cannot score 300 bp. Retraining at candidate length is required before AP3.
 
-Inga trösklar justeras efter körning. **Strategin väljs på I2 ensamt** — högst ρ vinner — så att
-valet inte kan styras av I3-utfallet i efterhand.
+No thresholds are adjusted after the run. **The strategy is chosen on I2 alone** — highest ρ wins — so that the choice cannot be steered by the I3 outcome afterward.
 
 ---
 
-## 6. Vad jag redan vet
+## 6. What I Already Know
 
-De tre talen i avsnitt 1, mätta på Eh5, Eh7 och Eh1. Jag vet **inte** hur någon strategi beter
-sig över 400 toppar, och jag har inte beräknat någon korrelation.
+The three numbers in Section 1, measured on Eh5, Eh7, and Eh1. I do **not** know how any strategy behaves across 400 peaks, and I have not computed any correlation.
 
-Jag noterar också att en snabbkontroll med en godtycklig genomisk flank gav Eh5 +3,845 (mot
-referensens +3,448) men Eh7 +1,598 (mot +2,586) — alltså att flankvalet spelar roll. Den flanken
-är inte någon av strategierna ovan, eftersom den var kandidatspecifik och godtyckligt vald.
+I also note that a quick check with an arbitrary genomic flank gave Eh5 +3.845 (vs. the reference's +3.448) but Eh7 +1.598 (vs. +2.586) — showing that flank choice matters. That flank is not one of the strategies above, as it was candidate-specific and arbitrarily chosen.
 
-## 7. Vad testet inte avgör
+## 7. What the Test Does Not Decide
 
-1. **Det prövar kärnor ur verkliga enhancers, inte designade sekvenser.** En designad sekvens kan
-   bete sig annorlunda. Det är den bästa validering som finns utan MPRA.
-2. **1 000 bp är modellens träningslängd, inte en biologisk sanning.** Att en strategi bevarar
-   rangordningen betyder att den bevarar *modellens* bedömning.
-3. **Ingen av strategierna är konstruktkontexten.** En riktig AAV-kassett har minimal promotor,
-   ITR och WPRE omkring enhancern. Modellen har aldrig sett vektorsekvens, och att poängsätta i
-   den kontexten vore att extrapolera.
+1. **It tests cores from real enhancers, not designed sequences.** A designed sequence may behave differently. This is the best validation available without an MPRA.
+2. **1,000 bp is the model's training length, not a biological truth.** That a strategy preserves ranking means it preserves *the model's* assessment.
+3. **None of the strategies is the construct context.** A real AAV cassette has a minimal promoter, ITRs, and WPRE flanking the enhancer. The model has never seen vector sequence, and scoring in that context would be extrapolation.

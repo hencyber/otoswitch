@@ -1,146 +1,103 @@
-# Förregistrering: var `O1`:s fall mitt eget ingrepp?
+# Pre-registration: Was `O1`'s Failure My Own Intervention?
 
-Skriven 2026-12-03, **före** en enda träningskörning i den här omgången.
-Genombygge **mm10**. `chr6`/`chr18` berörs av **inget** kriterium och ingår inte i någon
-träning. `chr3`/`chr16` är förbrukade som undanhållen mängd och används **inte** som sådan här.
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+Written 2026-12-03, **before** a single training run in this round. Genome build **mm10**. `chr6`/`chr18` are touched by **no** criterion and are not part of any training. `chr3`/`chr16` are spent as a held-out set and are **not** used as such here.
 
 ---
 
-## 1. Varför den här körningen görs
+## 1. Why This Run Is Being Done
 
-`docs/omtraning_resultat.md`: `O1` föll, och `B_vart` var sämre än `A_deras` över labbgränsen
-(`−0,0226` [−0,0331; −0,0125]). Båda förklaringar jag prövade i efterhand motbevisades.
+`docs/omtraning_resultat.md`: `O1` failed, and `B_vart` was worse than `A_deras` across the lab boundary (`−0.0226` [−0.0331, −0.0125]). Both explanations I tested post hoc were refuted.
 
-Tre kandidater lämnades **oprövade**, och en av dem är ett ingrepp **jag själv införde**:
+Three candidates were left **untested**, and one of them is an intervention **I introduced myself**:
 
-> `B` winsoriserades vid `p99.9`; `A` fick inget ingrepp. Motivet var att `signalValue` är
-> implicit begränsad, och ingreppet rör `0,1 %` av fönstren, men asymmetrin är verklig.
+> `B` was winsorized at `p99.9`; `A` received no intervention. The rationale was that `signalValue` is implicitly bounded and the intervention touches `0.1%` of windows, but the asymmetry is real.
 
-Så länge den står oprövad vilar slutsatsen *"det kontinuerliga facitet duger att mäta med men
-inte att träna på"* delvis på min egen asymmetri. Det är inte godtagbart att låta stå.
+As long as that remains untested, the conclusion *"the continuous ground truth is good for measuring but not for training on"* rests partly on my own asymmetry. That is unacceptable to leave standing.
 
-Den andra kandidaten blev **motiverad av fallet**: bakgrundskorrigerad täckning. Den förkastades
-en gång därför att den var ett sämre *utvärderingsmål* (`ρ = +0,4229` mot `+0,4442`), men `O1`
-visade att utvärderings- och träningsmål är skilda frågor, så det talet säger ingenting om dess
-värde som träningsmål.
+The second candidate was **motivated by the failure**: background-corrected coverage. It was once rejected because it was a worse *evaluation target* (`ρ = +0.4229` vs. `+0.4442`), but `O1` showed that evaluation targets and training targets are distinct questions, so that number says nothing about its value as a training target.
 
-## 2. Uppställningen — en faktoriell design
+## 2. The Setup — a Factorial Design
 
-Fyra armar, identiska i allt utom målet. Tre frön var, `12` träningskörningar.
+Four arms, identical in everything except the target. Three seeds each, `12` training runs.
 
-| arm | mål | ingrepp |
+| arm | target | intervention |
 |---|---|---|
-| `A_deras` | `peak_matrix.parquet` (`signalValue`) | inget |
-| `B_winsor` | egen täckning | skala `k_B`, winsorisering `p99.9` |
-| `C_rat` | egen täckning | skala `k_C`, **ingen** winsorisering |
-| `D_bgkorr` | lokalt bakgrundskorrigerad täckning | skala `k_D`, **ingen** winsorisering |
+| `A_deras` | `peak_matrix.parquet` (`signalValue`) | none |
+| `B_winsor` | our own coverage | scale `k_B`, winsorization `p99.9` |
+| `C_rat` | our own coverage | scale `k_C`, **no** winsorization |
+| `D_bgkorr` | locally background-corrected coverage | scale `k_D`, **no** winsorization |
 
-Designen isolerar tre saker var för sig:
+The design isolates three things individually:
 
-- **`C` mot `B`** isolerar **winsoriseringen** — alltså min egen asymmetri.
-- **`C` mot `A`** är den rena facitjämförelsen, utan ingrepp på någondera sidan.
-- **`D` mot `C`** isolerar **bakgrundskorrigeringen**.
+- **`C` vs. `B`** isolates **winsorization** — i.e., my own asymmetry.
+- **`C` vs. `A`** is the clean ground-truth comparison, with no intervention on either side.
+- **`D` vs. `C`** isolates **background correction**.
 
-Skalfaktorn per arm sätter målets median till `A`:s, beräknad på träningsfönster. Den behövs
-för att `MSE`-förlusten ska vara jämförbar och påverkar **inte** utvärderingsmåttet, eftersom
-`log_ratio` normaliserar varje profil till medelvärde `1`.
+The scale factor per arm sets the target's median to `A`'s, computed on training windows. It is needed so that the `MSE` loss is comparable and does **not** affect the evaluation metric, because `log_ratio` normalizes each profile to mean `1`.
 
-**Bakgrundskorrigeringen** är glidande median över `±10` fönster (`±10 kb`) per kromosom, med
-golv på `1 %` av global median (`src/otoswitch/bakgrund.py`, 32 tester mot en långsam referens).
-Median och inte medel, så att en stark topp inte lyfter sin egen bakgrund. Uppmätt efter
-korrigering: median exakt `1,0`, `p99.9` mellan `13,4` och `32,9`, max `2 500`–`10 868` — alltså
-en svansstruktur jämförbar med råtäckningens, vilket är skälet att `C` och `D` båda körs
-**utan** winsorisering.
+**Background correction** is a rolling median over `±10` windows (`±10 kb`) per chromosome, with a floor at `1%` of the global median (`src/otoswitch/bakgrund.py`, 32 tests against a slow reference). Median rather than mean, so a strong peak does not lift its own background. Measured after correction: median exact `1.0`, `p99.9` between `13.4` and `32.9`, max `2,500`–`10,868` — i.e., a tail structure comparable to raw coverage, which is why `C` and `D` are both run **without** winsorization.
 
-### 2.1 Den undanhållna mängden: `chr4` + `chr19`
+### 2.1 The Held-Out Set: `chr4` + `chr19`
 
-Samma förhandsbestämda regel som förra gången: av alla par av träningsautosomer, det par vars
-sammanlagda fönsterantal ligger närmast den befintliga testmängdens storlek — nu med `chr3` och
-`chr16` **uteslutna**, eftersom de är förbrukade.
+Same predetermined rule as last time: among all pairs of training autosomes, the pair whose combined window count is closest to the existing test set's size — now with `chr3` and `chr16` **excluded**, since they are spent.
 
-`chr4` + `chr19` = `46 633` fönster mot testmängdens `46 382`, avvikelse `251`. Näst närmast var
-`chr10`+`chr14` (`46 953`).
+`chr4` + `chr19` = `46,633` windows vs. the test set's `46,382`, deviation `251`. Next closest was `chr10`+`chr14` (`46,953`).
 
-Fönstermängder: träning `363 047`, val `49 575` (`chr13`/`chr9`), undanhållet `46 633`.
-`chr3`/`chr16` ligger åter i **träningen** — de är inte den undanhållna mängden här, och de
-används inte till någon utvärdering.
+Window counts: train `363,047`, val `49,575` (`chr13`/`chr9`), held-out `46,633`. `chr3`/`chr16` are back in **training** — they are not the held-out set here, and they are not used for any evaluation.
 
-**Jämförelser görs inte över körningsgränsen.** Den här omgångens `A_deras` är referensen, inte
-förra omgångens, eftersom träningsmängderna skiljer sig. Förra omgångens tal citeras som
-bakgrund, aldrig som arm.
+**No comparisons are made across run boundaries.** This round's `A_deras` is the reference, not last round's, because the training sets differ. Last round's numbers are cited as background, never as an arm.
 
-## 3. Kriterier
+## 3. Criteria
 
-Primärkriterierna mäts på **GSE157398** (Waldhaus/Wang, annat labb, scATAC), som ingen arms mål
-är härledd ur, begränsat till toppar på `chr4`/`chr19`.
+The primary criteria are measured on **GSE157398** (Waldhaus/Wang, different lab, scATAC), from which no arm's target is derived, restricted to peaks on `chr4`/`chr19`.
 
-**Upplösningen är räknad före trösklarna:** `10 314` toppar, vilket vid `ρ ≈ 0,45` ger
-`SE ≈ 0,0079` och en marginell CI-bredd omkring `0,031`. Den parade CI:n blir smalare — i `O1`
-blev den uppmätt till `0,0206` vid `8 714` toppar. Kriterierna är alltså avgörbara för effekter
-ned mot ett par hundradelar, och den effekt som ska avgöras (`O1`:s `0,0226`) ligger över det.
+**Resolution is computed before the thresholds:** `10,314` peaks, which at `ρ ≈ 0.45` gives `SE ≈ 0.0079` and a marginal CI width around `0.031`. The paired CI will be narrower — in `O1` it measured `0.0206` at `8,714` peaks. The criteria are therefore decidable for effects down to a couple of hundredths, and the effect to be decided (`O1`'s `0.0226`) lies above that.
 
-### `P1` — var winsoriseringen orsaken? *(primärt)*
+### `P1` — was winsorization the cause? *(primary)*
 
-**Krav:** parad bootstrap av `ρ(C_rat) − ρ(A_deras)`.
+**Requirement:** paired bootstrap of `ρ(C_rat) − ρ(A_deras)`.
 
-- **Utesluter CI noll positivt** → den egna täckningen **är** ett bättre träningsmål, och `O1`:s
-  fall orsakades av mitt ingrepp. Då ska `docs/omtraning_resultat.md` och `decisions.md`
-  rättas, och slutsatsen *"duger att mäta med men inte att träna på"* dras tillbaka.
-- **Rymmer CI noll, eller utesluter det negativt** → `O1`:s slutsats står, och den är **inte**
-  förklarad av winsoriseringen. Asymmetrin stryks då från listan över oprövade kandidater.
+- **CI excludes zero positively** → our own coverage **is** a better training target, and `O1`'s failure was caused by my intervention. Then `docs/omtraning_resultat.md` and `decisions.md` must be corrected, and the conclusion *"good for measuring but not for training on"* retracted.
+- **CI includes zero, or excludes it negatively** → `O1`'s conclusion stands, and it is **not** explained by winsorization. The asymmetry is then struck from the list of untested candidates.
 
-> *Detta kriterium misslyckas om* winsoriseringen var oskyldig och fallet har en annan,
-> fortfarande okänd orsak. Då har jag uteslutit en av tre kandidater, vilket är ett giltigt och
-> användbart utfall — men inte en förklaring.
+> *This criterion fails if* winsorization was innocent and the drop has another, still unknown cause. Then I have ruled out one of three candidates, which is a valid and useful outcome — though not an explanation.
 
-### `P2` — winsoriseringens egen effekt *(primärt)*
+### `P2` — winsorization's own effect *(primary)*
 
-**Krav:** parad bootstrap av `ρ(C_rat) − ρ(B_winsor)`. Detta är den direkta mätningen av vad
-mitt ingrepp gjorde, oberoende av hur `C` står mot `A`.
+**Requirement:** paired bootstrap of `ρ(C_rat) − ρ(B_winsor)`. This is the direct measurement of what my intervention did, independent of how `C` stands against `A`.
 
-> *Detta kriterium misslyckas om* winsoriseringen inte har mätbar effekt. Då var den ett
-> oskyldigt ingrepp, och `P1`:s utfall handlar helt om facitet.
+> *This criterion fails if* winsorization has no measurable effect. Then it was a harmless intervention, and `P1`'s outcome is entirely about the ground truth.
 
-### `P3` — bakgrundskorrigeringens effekt *(primärt)*
+### `P3` — effect of background correction *(primary)*
 
-**Krav:** parad bootstrap av `ρ(D_bgkorr) − ρ(C_rat)`, och av `ρ(D_bgkorr) − ρ(A_deras)`.
+**Requirement:** paired bootstrap of `ρ(D_bgkorr) − ρ(C_rat)`, and of `ρ(D_bgkorr) − ρ(A_deras)`.
 
-Hypotesen som `O1` motiverade är att MACS2:s lokala korrigering tar bort en labbspecifik
-komponent. Håller den ska `D` överföra bättre än `C`.
+The hypothesis motivated by `O1` is that MACS2's local correction removes a lab-specific component. If it holds, `D` should transfer better than `C`.
 
-> *Detta kriterium misslyckas om* bakgrundskorrigeringen inte hjälper överföringen. Då är
-> "labbspecifik bakgrund" inte förklaringen till `O1`, och den tredje kandidaten —
-> toppankringen — står kvar som den enda oprövade.
+> *This criterion fails if* background correction does not help transfer. Then "lab-specific background" is not the explanation for `O1`, and the third candidate — peak anchoring — remains as the only untested one.
 
-### `P4` — kontrollarmar *(obligatoriskt, projektregel 2)*
+### `P4` — control arms *(mandatory, Project Rule 2)*
 
-För **varje** arm, på GSE157398: huvudsignalen `log2(P1SC/P1HC)` ska slå naiv medelaktivitet,
-GC-halt, permuterade etiketter och fel kontrast (`P21cSC/P21uSC`) med parad bootstrap.
+For **each** arm, on GSE157398: the main signal `log2(P1SC/P1HC)` must beat naive mean activity, GC content, permuted labels, and wrong contrast (`P21cSC/P21uSC`) by paired bootstrap.
 
-> *Detta kriterium misslyckas om* en arm vinner utan att slå sina egna kontroller. Då jämförs
-> öppenhetsdetektorer och `P1`–`P3` säger inget om celltypsspecificitet.
+> *This criterion fails if* an arm wins without beating its own controls. Then openness detectors are being compared and `P1`–`P3` say nothing about cell-type specificity.
 
-### `P5` — fröspridning *(diagnostik, ingen tröskel)*
+### `P5` — seed spread *(diagnostic, no threshold)*
 
-Spridningen per arm rapporteras. `O4` mätte `sd 0,0022` för `A` och `0,0070` för `B`; om en arms
-spridning närmar sig den effekt som ska avgöras är det kriteriet oavgörbart och ska sägas så.
+Spread per arm is reported. `O4` measured `sd 0.0022` for `A` and `0.0070` for `B`; if an arm's spread approaches the effect to be decided, that criterion is undecidable and must be declared so.
 
-## 4. Sekundärt, utan kriterium
+## 4. Secondary, Without Criterion
 
-På de undanhållna fönstren (`chr4`/`chr19`) rapporteras varje arm mot **båda** facit, som i
-`O3`. Ingen tröskel: `O3` har redan visat att en täckningstränad arm vinner inom datamängden,
-och att mäta om det ger ingen ny information. Det rapporteras för fullständighet.
+On the held-out windows (`chr4`/`chr19`), each arm is reported against **both** ground truths, as in `O3`. No threshold: `O3` already showed that a coverage-trained arm wins within the dataset, and re-measuring it adds no new information. Reported for completeness.
 
-## 5. Vad som inte ändras
+## 5. What Does Not Change
 
-- **`orakel_300` står kvar som `NO-GO`.**
-- **`chr6`/`chr18` är orörda** och budgeten står på två användningar efter den här körningen.
-- **De 30 kandidaterna ompoängsätts inte**, oavsett utfall. Byter oraklet krävs en egen
-  förregistrering för `designref`, `D1`–`D11` och urvalet.
-- Ingenting sägs om vuxna celler.
-- **`chr4`/`chr19` är förbrukade som undanhållen mängd efter den här körningen** och får inte
-  återanvändas som sådan.
+- **`orakel_300` remains `NO-GO`.**
+- **`chr6`/`chr18` are untouched** and the budget remains at two uses after this run.
+- **The 30 candidates are not rescored**, regardless of outcome. Changing the oracle requires its own pre-registration for `designref`, `D1`–`D11`, and selection.
+- Nothing is said about adult cells.
+- **`chr4`/`chr19` are spent as a held-out set after this run** and may not be reused as such.
 
-Ett negativt utfall på alla tre primärkriterierna är ett giltigt utfall: det betyder att `O1`:s
-fall varken beror på mitt ingrepp eller på labbspecifik bakgrund, och att den enda kvarvarande
-namngivna kandidaten är toppankringen.
+A negative outcome on all three primary criteria is a valid outcome: it means that `O1`'s failure stems neither from my intervention nor from lab-specific background, and that the only remaining named candidate is peak anchoring.

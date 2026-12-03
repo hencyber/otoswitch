@@ -1,212 +1,159 @@
-# Förregistrering: hänger modellens SC-selektivitet på SOX-motiv?
+# Pre-registration: Does the Model's SC Selectivity Depend on SOX Motifs?
 
-**Skriven:** 2026-11-25, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
----
-
-## 1. Varför detta är nästa steg mot målet
-
-Målet är att få hårceller att växa tillbaka, via en syntetisk enhancer som är aktiv i skadad
-vuxen stödjecell och avstängd i hårcell.
-
-Två förutsättningar är nu uppfyllda:
-
-- **Modellen slår AlphaGenome 2** på kokleär celltypsspecificitet (+0,198, validerad i annat
-  labb)
-- **Modellen skiljer öppet från stängt** vid AUROC 0,9594 trots att den aldrig tränats på en
-  stängd region (`docs/bakgrundstest_resultat.md`)
-
-En tredje saknas, och den är avgörande: **vet vi vad modellens SC-selektivitet beror på?**
-
-Litteraturen säger SOX. PNAS 2024 rapporterar SOX som topprankat motiv i mus klass 2-toppar
-(Sox3 p = 1e-631) och SOX-motiv i över 60 % av dem. Vi har själva verifierat SOX2-anrikning i
-vår klass 2-mängd: 37,6 % mot bakgrundens 28,9 %, p = 0,001.
-
-**Men vi har aldrig frågat om vår modells prediktion hänger på de motiven.** Det är skillnaden
-mellan att modellen är träffsäker och att den går att designa med. Hänger prediktionen på något
-annat — GC-halt, repetitiv struktur, positionsartefakter — vore varje designrunda en gissning
-mot en okänd regel, och kandidaterna oförklarliga.
-
-Detta test måste därför komma före all design, inte efter.
+**Written:** 2026-11-25, prior to measurement. **Committed before the first run.**
 
 ---
 
-## 2. Designen
+## 1. Why This Is the Next Step Toward the Goal
 
-**Regioner.** De fyra *Atoh1*-enhancers där vi har oberoende uppmätt polaritet:
+The goal is to regenerate hair cells via a synthetic enhancer that is active in damaged adult supporting cells and shut off in hair cells.
 
-| element | klass | ATOH1 CUT&RUN | log2(P1SC/P1HC) H3K27ac |
+Two prerequisites are now met:
+
+- **The model beats AlphaGenome 2** on cochlear cell-type specificity (+0.198, validated in another lab)
+- **The model separates open from closed** at AUROC 0.9594 despite never having been trained on a closed region (`docs/bakgrundstest_resultat.md`)
+
+A third is missing, and it is decisive: **do we know what the model's SC selectivity depends on?**
+
+The literature says SOX. PNAS 2024 reports SOX as the top-ranked motif in mouse class 2 peaks (Sox3 p = 1e-631) and SOX motifs in over 60% of them. We have verified SOX2 enrichment ourselves in our class 2 set: 37.6% vs. background 28.9%, p = 0.001.
+
+**Yet we have never asked whether our model's prediction depends on those motifs.** That is the difference between a model being accurate and being usable for design. If the prediction depends on something else — GC content, repetitive structure, positional artifacts — every design round would be guessing against an unknown rule, and candidates would be unexplainable.
+
+This test must therefore come before any design, not after.
+
+---
+
+## 2. The Design
+
+**Regions.** The four *Atoh1* enhancers for which we have independently measured polarity:
+
+| element | class | ATOH1 CUT&RUN | log2(P1SC/P1HC) H3K27ac |
 |---|---|---|---|
-| Eh5 | 2 | 0,0 | **+3,55** |
-| Eh7 | 2 | 0,0 | **+4,14** |
-| Eh1 | 1 | 43,2 | −4,09 |
-| Eh3 | 1 | 67,4 | −8,84 |
+| Eh5 | 2 | 0.0 | **+3.55** |
+| Eh7 | 2 | 0.0 | **+4.14** |
+| Eh1 | 1 | 43.2 | −4.09 |
+| Eh3 | 1 | 67.4 | −8.84 |
 
-Klass 2 är SC-selektivt, klass 1 HC-selektivt. Det ger en inbyggd polaritetskontroll: ett
-SOX-beroende ska finnas där SC-selektiviteten finns, inte där den är omvänd.
+Class 2 is SC-selective, class 1 HC-selective. This provides a built-in polarity control: SOX dependence should appear where SC selectivity exists, not where it is reversed.
 
-**Mått.** Modellens `log2(P1SC/P1HC)` på sekvensen, via `metrics.log_ratio` som i
-referenskörningarna. Förändringen vid störning är det som mäts.
+**Metric.** The model's `log2(P1SC/P1HC)` on the sequence, via `metrics.log_ratio` as in the reference runs. The change upon perturbation is what is measured.
 
-**Störningar.**
+**Perturbations.**
 
-1. **ΔSOX** — varje träff för SOX2 `MA0143.5` (log-odds ≥ 80 % av max, båda strängar) ersätts
-   med dinukleotidbevarande slumpsekvens.
-2. **Δslump** — exakt lika många baser ersätts, på slumpmässiga positioner utanför
-   SOX-träffarna, med samma metod. **Detta är nollan.**
-3. **Dinukleotidblandning** — hela sekvensen blandas med bevarad dinukleotidfrekvens. Golv.
+1. **ΔSOX** — every hit for SOX2 `MA0143.5` (log-odds ≥ 80% of max, both strands) is replaced with a dinucleotide-preserving random sequence.
+2. **Δslump** — the exact same number of bases are replaced, at random positions outside the SOX hits, using the same method. **This is the null.**
+3. **Dinucleotide shuffle** — the entire sequence is shuffled preserving dinucleotide frequency. Floor.
 
-**Nollan är det som gör testet meningsfullt.** Att förstöra baser i en sekvens sänker nästan
-alltid en modells poäng. Frågan är inte om ΔSOX sänker, utan om den sänker **mer än att förstöra
-lika många baser någon annanstans**. Δslump körs därför 200 gånger per element, med olika
-positioner, och ger en fördelning att jämföra mot.
+**The null is what makes the test meaningful.** Disrupting bases in a sequence almost always lowers a model's score. The question is not whether ΔSOX lowers the score, but whether it lowers it **more than disrupting the same number of bases elsewhere**. Δslump is therefore run 200 times per element, at different positions, providing a distribution to compare against.
 
 ---
 
-## 3. Kriterier
+## 3. Criteria
 
-### S1 — SOX-beroende vid klass 2
+### S1 — SOX dependence at class 2
 
-För både `Eh5` och `Eh7` ska ΔSOX sänka `log2(P1SC/P1HC)` mer än **95:e percentilen** av
-Δslump-fördelningen (200 omdragningar, matchat antal baser).
+For both `Eh5` and `Eh7`, ΔSOX must lower `log2(P1SC/P1HC)` by more than the **95th percentile** of the Δslump distribution (200 draws, matched number of bases).
 
-*Detta kriterium misslyckas om* ΔSOX sänker ungefär som slumpmässig förstörelse av lika många
-baser. Då är modellens SC-selektivitet inte SOX-driven, och den validerade motivanrikningen i
-vår klass 2-mängd säger inget om vad modellen faktiskt läser. Designregler byggda på SOX skulle
-då vara regler modellen inte följer — och kandidater som ser bra ut i modellen skulle vara bra
-av fel skäl.
+*This criterion fails if* ΔSOX lowers the score about as much as random disruption of the same number of bases. Then the model's SC selectivity is not SOX-driven, and the validated motif enrichment in our class 2 set says nothing about what the model actually reads. Design rules built on SOX would then be rules the model does not follow — and candidates that look good in the model would be good for the wrong reasons.
 
-### S2 — polaritet: svagare beroende vid klass 1
+### S2 — polarity: weaker dependence at class 1
 
-Vid `Eh1` och `Eh3` ska ΔSOX-effekten vara **mindre** än vid Eh5/Eh7, mätt som percentil i
-respektive elements egen Δslump-fördelning.
+At `Eh1` and `Eh3`, the ΔSOX effect must be **smaller** than at Eh5/Eh7, measured as percentile in each element's own Δslump distribution.
 
-*Detta kriterium misslyckas om* SOX-ablation slår lika hårt vid de ATOH1-bundna
-hårcellsenhancerna. Då är effekten inte kopplad till SC-selektivitet utan en generell
-känslighet för SOX-liknande sekvens var den än sitter. Kontrollkriterium, inte hypotes.
+*This criterion fails if* SOX ablation hits just as hard at the ATOH1-bound hair-cell enhancers. Then the effect is not tied to SC selectivity but is a generic sensitivity to SOX-like sequence wherever it occurs. Control criterion, not hypothesis.
 
-### S3 — golvet fungerar
+### S3 — the floor works
 
-Dinukleotidblandning ska sänka `log2(P1SC/P1HC)` minst lika mycket som ΔSOX vid Eh5 och Eh7.
+Dinucleotide shuffling must lower `log2(P1SC/P1HC)` at least as much as ΔSOX at Eh5 and Eh7.
 
-*Detta kriterium misslyckas om* en fullständigt omblandad sekvens behåller sin SC-selektivitet.
-Då läser modellen inte sekvensordning utan bassammansättning, och inget motivbaserat resonemang
-är meningsfullt. Det vore samma besked som om bakgrundstestet fallit på GC-armen.
+*This criterion fails if* a completely shuffled sequence retains its SC selectivity. Then the model reads base composition rather than sequence order, and no motif-based reasoning is meaningful. That would be the same verdict as if the background test had failed on the GC arm.
 
-### Utfall
+### Outcomes
 
-- **Designregeln håller:** S1, S2 och S3 passerar. Modellens SC-selektivitet är SOX-driven och
-  polariserad som biologin. Design kan utgå från SOX-grammatik, och kandidater blir förklarliga.
-- **Delvis:** S1 passerar men S2 faller → beroendet finns men är inte selektivt. Design kan
-  fortsätta men kan inte motiveras med klass 2-specificitet.
-- **No-Go för motivbaserad design:** S1 faller → modellen läser något annat än SOX. Då måste
-  det identifieras innan design, exempelvis med positionsvis mutagenes, och ingen SOX-baserad
-  regel får användas.
+- **Design rule holds:** S1, S2, and S3 pass. The model's SC selectivity is SOX-driven and polarized like the biology. Design can build on SOX grammar, and candidates become explainable.
+- **Partial:** S1 passes but S2 fails → dependence exists but is not selective. Design can proceed but cannot be justified by class 2 specificity.
+- **No-Go for motif-based design:** S1 fails → the model reads something other than SOX. That must then be identified before design, e.g., via positional mutagenesis, and no SOX-based rule may be used.
 
-Inga trösklar justeras efter körning.
+No thresholds are adjusted after the run.
 
 ---
 
-## 4. Vad jag redan vet
+## 4. What I Already Know
 
-Flotoswitch rapporterar att SOX2-ablation i deras kandidat sänkte predikterad P1SC från 3,4833
-till 0,3891 — alltså ett starkt beroende. **Men det gäller deras `SmallCNN v2/v3`, deras
-konstruerade sekvens, och deras kod bygger numera delvis på vår** (se
-`docs/granskning_flotoswitch_v050.md`). Det är ingen referens, och det prövar inte vår modell
-på verkliga enhancers.
+Flotoswitch reports that SOX2 ablation in their candidate lowered predicted P1SC from 3.4833 to 0.3891 — i.e., strong dependence. **However, that concerns their `SmallCNN v2/v3`, their engineered sequence, and their code now partially builds on ours** (see `docs/granskning_flotoswitch_v050.md`). It is not a reference, and it does not test our model on real enhancers.
 
-Jag har inte kört någon ablation, på någon sekvens, med vår modell.
+I have not run any ablation, on any sequence, with our model.
 
-**Förväntningen är att S1 passerar.** Det ska stå, och det är skälet att S2 och S3 finns: ett
-positivt S1 utan polaritet och utan golv skulle inte betyda något.
+**The expectation is that S1 passes.** That should be stated, and it is why S2 and S3 exist: a positive S1 without polarity and without a floor would mean nothing.
 
 ---
 
-## 5. Vad testet inte avgör
+## 5. What the Test Does Not Decide
 
-1. **Det prövar modellen, inte biologin.** Ett SOX-beroende i modellen betyder att modellen
-   lärt sig läsa SOX — inte att SOX är nödvändigt i cellen. Det senare är visat i zebrafisk för
-   `eh7` (PNAS 2024, mutation av alla SOX-ställen slog ut GFP-uttryck), men inte av oss.
-2. **Det prövar inte om en designad sekvens fungerar.** Det kräver MPRA eller reporter, som inte
-   finns. Testet avgör om design kan utgå från en **förklarlig** regel, inte om regeln räcker.
-3. **Ett motiv, en matris.** SOX2 `MA0143.5`. Artikelns topprankade motiv är Sox3, som vi inte
-   har lokalt. SOX-familjen delar kärnmotiv (`CCWTTGT`), men en familjeomfattande ablation
-   skulle vara starkare.
-4. **En modell, ett frö.** `model_best.pt`. Spridningen mellan frön på detta mått är omätt.
+1. **It tests the model, not the biology.** SOX dependence in the model means the model learned to read SOX — not that SOX is necessary in the cell. The latter has been shown in zebrafish for `eh7` (PNAS 2024, mutation of all SOX sites abolished GFP expression), but not by us.
+2. **It does not test whether a designed sequence works.** That requires an MPRA or reporter, which does not exist. The test decides whether design can rest on an **explainable** rule, not whether the rule is sufficient.
+3. **One motif, one matrix.** SOX2 `MA0143.5`. The paper's top-ranked motif is Sox3, which we do not have locally. The SOX family shares a core motif (`CCWTTGT`), but a family-wide ablation would be stronger.
+4. **One model, one seed.** `model_best.pt`. Seed variance on this metric is unmeasured.
 
-## 6. Rapportering
+## 6. Reporting
 
-JSON till `results/`: per element och störning — ändring i log2(P1SC/P1HC), antal utbytta baser,
-percentil i Δslump-fördelningen, antal SOX-träffar; S1–S3 med utfall; sha256 för modellvikter och
-motivmatris; genombygge; git-commit; tidsstämpel. Plus `docs/motivberoende_resultat.md`.
+JSON to `results/`: per element and perturbation — change in log2(P1SC/P1HC), number of replaced bases, percentile in Δslump distribution, number of SOX hits; S1–S3 with outcomes; sha256 for model weights and motif matrix; genome build; git commit; timestamp. Plus `docs/motivberoende_resultat.md`.
 
 ---
 
-# Tillägg 2026-11-25: originaldesignen är inte utvärderingsbar
+# Addendum 2026-11-25: The Original Design Is Not Evaluable
 
-Den förregistrerade designen ovan — ablation på fyra enskilda enhancers — **kan inte avgöra
-frågan**, och det upptäcktes vid första körningen.
+The pre-registered design above — ablation on four individual enhancers — **cannot decide the question**, which was discovered on the first run.
 
-## Varför
+## Why
 
-SOX2-träffar per element, 1 kb centrerat, `MA0143.5` vid 80 % av maxpoäng:
+SOX2 hits per element, 1 kb centered, `MA0143.5` at 80% of maximum score:
 
-| element | SOX2-träffar |
+| element | SOX2 hits |
 |---|---|
 | Eh5 | **1** |
 | Eh7 | **0** |
 | Eh1 | 0 |
 | Eh3 | 1 |
 
-**Man kan inte ablatera ett motiv som inte finns.** Vid Eh7 är ΔSOX identiskt med WT per
-konstruktion, och percentilen 0 % är ett artefakt av det — inte ett besked om modellen.
+**You cannot ablate a motif that is not there.** At Eh7, ΔSOX is identical to WT by construction, and the 0% percentile is an artifact of that — not a verdict on the model.
 
-Förstakörningen gav därför `NO-GO FOR MOTIVBASERAD DESIGN`. **Det utfallet är ogiltigt** och
-rapporteras som *ej utvärderingsbart*, precis som skillnaden mellan saknat och fallet kriterium
-är inbyggd i `criteria.verdict()` sedan i dag.
+The first run therefore gave `NO-GO FOR MOTIVBASERAD DESIGN`. **That outcome is invalid** and is reported as *not evaluable*, just as the distinction between missing and failed criteria is built into `criteria.verdict()` as of today.
 
-Orsaken är statistisk, inte biologisk: ett stickprov på 600 klass 2-toppar ger **0,64 SOX2-träffar
-per topp** i snitt, och 46,2 % har minst en. Att då välja fyra element och förvänta sig
-ablaterbara motiv i alla var ett designfel. Den tidigare SOX2-anrikningen (37,6 % mot 28,9 %,
-p = 0,001) kunde mätas just för att den aggregerade över 4 378 toppar.
+The cause is statistical, not biological: a sample of 600 class 2 peaks gives **0.64 SOX2 hits per peak** on average, and 46.2% have at least one. Picking four elements and expecting ablatable motifs in all of them was therefore a design error. The earlier SOX2 enrichment (37.6% vs. 28.9%, p = 0.001) could be measured precisely because it aggregated across 4,378 peaks.
 
-## Amenderad design
+## Amended Design
 
-**Analysenheten ändras från enskilt element till hela mängden.** Trösklarna är oförändrade.
+**The unit of analysis changes from individual element to the full set.** Thresholds are unchanged.
 
-**Mängd A:** klass 2-lika toppar med ≥ 1 SOX2-träff (ca 2 021 av 4 378).
-**Mängd B:** kalibermatchade icke-klass-2-toppar med ≥ 1 SOX2-träff — polaritetskontroll.
+**Set A:** class 2-like peaks with ≥ 1 SOX2 hit (approx. 2,021 of 4,378).
+**Set B:** caliber-matched non-class-2 peaks with ≥ 1 SOX2 hit — polarity control.
 
-**Parad design.** För varje topp beräknas två sänkningar av `log2(P1SC/P1HC)`:
+**Paired design.** For each peak, two reductions in `log2(P1SC/P1HC)` are computed:
 
-- `d_sox` — alla SOX2-träffar ersatta med dinukleotidbevarande slumpsekvens
-- `d_rand` — lika många spann av samma längd ersatta, på positioner **utanför** träffarna
+- `d_sox` — all SOX2 hits replaced with dinucleotide-preserving random sequence
+- `d_rand` — the same number of spans of identical length replaced, at positions **outside** the hits
 
-Varje topp är därmed sin egen kontroll, vilket är starkare än att jämföra två fördelningar.
+Each peak is thus its own control, which is stronger than comparing two distributions.
 
-### Amenderade kriterier
+### Amended Criteria
 
-**S1′** — median av `d_sox − d_rand` över mängd A ska vara **> 0**, med 95 %-bootstrap-CI
-(1 000 omdragningar) som **utesluter noll**.
+**S1′** — median of `d_sox − d_rand` across Set A must be **> 0**, with 95% bootstrap CI (1,000 resamples) **excluding zero**.
 
-*Misslyckas om* SOX-ablation sänker lika mycket som att förstöra lika många baser någon
-annanstans. Då läser modellen inte SOX, och SOX-baserade designregler är regler modellen inte
-följer.
+*Fails if* SOX ablation lowers the score by the same amount as disrupting the same number of bases elsewhere. Then the model does not read SOX, and SOX-based design rules are rules the model does not follow.
 
-**S2′** — medianen av `d_sox − d_rand` ska vara **större i mängd A än i mängd B**.
+**S2′** — median of `d_sox − d_rand` must be **larger in Set A than in Set B**.
 
-*Misslyckas om* effekten är lika stor i icke-SC-selektiva toppar. Då är känsligheten för
-SOX-sekvens generell och inte kopplad till den selektivitet designen ska utnyttja.
+*Fails if* the effect is equally large in non-SC-selective peaks. Then sensitivity to SOX sequence is generic and not tied to the selectivity design intends to exploit.
 
-**S3′** — oförändrat: dinukleotidblandning ska sänka minst lika mycket som ΔSOX i mängd A
-(median).
+**S3′** — unchanged: dinucleotide shuffling must lower at least as much as ΔSOX in Set A (median).
 
-*Misslyckas om* en helt omblandad sekvens behåller sin selektivitet — då läser modellen
-bassammansättning, inte ordning.
+*Fails if* a completely shuffled sequence retains its selectivity — then the model reads base composition, not order.
 
-### Utfall
+### Outcomes
 
-Samma tre som ovan: designregeln håller / delvis / No-Go. **Ingen tröskel är ändrad** — bara
-enheten, från fyra element till ~2 000 toppar, av dokumenterat skäl.
+Same three as above: design rule holds / partial / No-Go. **No threshold is changed** — only the unit, from four elements to ~2,000 peaks, for a documented reason.
 
-De fyra kanoniska elementen rapporteras fortfarande, men som **illustration**, inte som test.
+The four canonical elements are still reported, but as **illustration**, not as a test.
