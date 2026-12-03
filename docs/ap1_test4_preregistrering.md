@@ -1,76 +1,79 @@
-# Test 4 — förregistrering
+# Test 4 — Pre-Registration
 
-**Låses av commiten som inför denna fil. Skriven innan någon siffra beräknats.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-## Bakgrund
+**Locked by the commit that introduces this file. Written before any number was computed.**
 
-Omkörningen av Test 1 (docs/ap1_resultat_v2.md) gav ρ = 0,239 — under tröskeln 0,30, alltså
-NO-GO. Men en efterhandsarm vid de nio kartlagda Atoh1-enhancerna gav ρ = 0,737 på 70 bins.
+## Background
 
-Det är en hypotes, inte ett resultat: efterhandsvald, ett enda lokus, litet n. Test 4 gör den
-till en riktig fråga.
+The re-run of Test 1 (`docs/ap1_resultat_v2.md`) yielded ρ = 0.239 — below the threshold of 0.30,
+hence NO-GO. However, a post-hoc arm at the nine mapped Atoh1 enhancers yielded ρ = 0.737 across
+70 bins.
 
-## Frågan
+That is a hypothesis, not a result: chosen post-hoc, a single locus, small n. Test 4 turns it into
+a proper question.
 
-> Predikterar AlphaGenome 2 celltypsskillnaden (stödjecell mot hårcell) **bättre vid
-> regulatoriska element** än över genomet i stort — och är den förbättringen celltypsspecifik
-> eller bara en effekt av att regulatoriska element är lättare att förutsäga?
+## The Question
 
-## Regionindelning
+> Does AlphaGenome 2 predict the cell-type difference (supporting cell vs hair cell) **better at
+> regulatory elements** than across the genome at large — and is that improvement cell-type
+> specific, or merely an effect of regulatory elements being easier to predict?
 
-ENCODE cCREs för mm10, hämtade från UCSC-spåret `encodeCcreCombined`. Oberoende av vårt facit
-(GSE150010) och framtagna ur andra vävnader än innerörat.
+## Region Stratification
 
-Bins delas i två grupper inom samma tolv fönster som Test 1:
-- **cCRE-bins:** överlappar någon cCRE
-- **övriga bins:** gör det inte
+ENCODE cCREs for mm10, retrieved from the UCSC track `encodeCcreCombined`. Independent of our
+ground truth (GSE150010) and derived from tissues other than the inner ear.
 
-Undergrupper redovisas separat: `enhD` + `enhP` (enhancerliknande) respektive `prom` + `K4m3`
-(promotorliknande). Enhancerarmen är den som betyder något för OtoSwitch — promotorer är
-kända för att vara lätta att förutsäga.
+Bins are split into two groups within the same twelve windows as Test 1:
+- **cCRE bins:** overlap any cCRE
+- **other bins:** do not
 
-## Det avgörande konfundet
+Subgroups are reported separately: `enhD` + `enhP` (enhancer-like) and `prom` + `K4m3`
+(promoter-like). The enhancer arm is the one that matters for OtoSwitch — promoters are known to be
+easy to predict.
 
-**AlphaGenome 2 är tränad på ENCODE-data.** cCREs härleds ur samma sorts mätningar. En högre
-korrelation vid cCREs kan därför helt enkelt betyda att modellen känner igen regioner som är
-reproducerbart öppna i många celltyper — inte att den förstår *vilken* celltyp.
+## The Decisive Confound
 
-Därför är det **inte tillräckligt** att ρ stiger vid cCREs. Den naiva armen
-(medelaktivitet, utan celltypsinformation) måste beräknas på exakt samma bins, och
-huvudsignalen måste slå den där. Annars mäter vi bara "regulatoriska element är lätta".
+**AlphaGenome 2 is trained on ENCODE data.** cCREs are derived from the same kind of measurements.
+A higher correlation at cCREs could therefore simply mean that the model recognizes regions that
+are reproducibly open across many cell types — not that it understands *which* cell type.
 
-Detta är testets kärna. Utan det är Test 4 meningslöst.
+Therefore it is **not sufficient** for ρ to rise at cCREs. The naive arm (mean activity, without
+cell-type information) must be computed on the exact same bins, and the primary signal must beat it
+there. Otherwise we are only measuring "regulatory elements are easy."
 
-## Mått
+This is the core of the test. Without it, Test 4 is meaningless.
 
-Primärt: Spearman ρ mellan predikterad log2(SC/HC) och uppmätt log2(P1SC/P1HC), beräknat
-separat per bin-grupp. Δρ = ρ_cCRE − ρ_övriga, med bootstrap-CI (n = 1000) över bins.
+## Metric
 
-## Kriterier — fastlagda i förväg
+Primary: Spearman ρ between predicted log2(SC/HC) and measured log2(P1SC/P1HC), computed
+separately per bin group. Δρ = ρ_cCRE − ρ_other, with bootstrap CI (n = 1,000) across bins.
 
-**Bekräftad** kräver samtliga fyra:
+## Criteria — Fixed in Advance
 
-1. ρ vid **enhancer-cCREs** (enhD + enhP) ≥ **0,40**.
-2. Δρ (cCRE mot övriga) > 0 med 95 %-CI som utesluter noll.
-3. Vid enhancer-cCREs slår huvudsignalen den **naiva armen beräknad på samma bins**, med
-   icke-överlappande 95 %-CI. *(Konfundkontrollen. Faller denna är de andra tre värdelösa.)*
-4. Kontrollarmen fel celltyp (lever/hjärna) stiger **inte** lika mycket vid cCREs — dess Δρ
-   ska vara klart mindre än huvudsignalens.
+**Confirmed** requires all four:
 
-Minst 100 bins krävs i enhancergruppen. Färre än så: testet rapporteras som ej genomförbart,
-inte som negativt.
+1. ρ at **enhancer cCREs** (enhD + enhP) ≥ **0.40**.
+2. Δρ (cCRE vs other) > 0 with 95% CI excluding zero.
+3. At enhancer cCREs, the primary signal beats the **naive arm computed on the same bins**, with
+   non-overlapping 95% CIs. *(The confound control. If this fails, the other three are worthless.)*
+4. The wrong-cell-type control arm (liver/brain) does **not** rise as much at cCREs — its Δρ must
+   be clearly smaller than that of the primary signal.
 
-**Ej bekräftad** → efterhandsfyndet ρ = 0,737 avskrivs som lokusspecifikt brus, och Plan B
-fortsätter utan ändring.
+At least 100 bins are required in the enhancer group. Fewer than that: the test is reported as
+infeasible, not as negative.
 
-## Vad Test 4 inte avgör
+**Not confirmed** → the post-hoc finding ρ = 0.737 is written off as locus-specific noise, and
+Plan B continues unchanged.
 
-Test 4 ändrar **inte** Go/No-Go för AP2. Det beslutet togs på Test 1:s förregistrerade
-kriterier och står fast oavsett utfall här. Test 4 besvarar en avgränsad fråga om *var* i
-genomet modellen fungerar, vilket är användbart för Plan B:s utvärdering — inte en andra
-chans för AG2-spåret.
+## What Test 4 Does Not Decide
 
-## Bekräftande sidoarm (ej del av kriterierna)
+Test 4 does **not** change Go/No-Go for AP2. That decision was made on Test 1's pre-registered
+criteria and stands regardless of the outcome here. Test 4 answers a bounded question about *where*
+in the genome the model works, which is useful for evaluating Plan B — not a second chance for the
+AG2 track.
 
-ρ vid de nio PNAS-kartlagda Atoh1-enhancerna, med n redovisat. Ett enda lokus; redovisas för
-jämförbarhet med efterhandsfyndet, aldrig som belägg.
+## Confirmatory Side Arm (Not Part of Criteria)
+
+ρ at the nine PNAS-mapped Atoh1 enhancers, with n reported. A single locus; reported for
+comparability with the post-hoc finding, never as evidence.

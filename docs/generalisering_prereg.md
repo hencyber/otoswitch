@@ -1,117 +1,119 @@
-# Förregistrering: generaliserar finjusteringens vinst till andra negativa klasser?
+# Pre-Registration: Does the Fine-Tuning Gain Generalize to Other Negative Classes?
 
-Skriven 2026-12-02, **före** varje körning. Genombygge **mm10**. `chr6` och `chr18` rörs
-**inte** — det är en del av poängen (avsnitt 1).
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+Written 2026-12-02, **prior to** any run. Genome build **mm10**. `chr6` and `chr18` are **not**
+touched — that is part of the point (Section 1).
 
 ---
 
-## 1. Varför just denna fråga, och varför inte testmängden
+## 1. Why This Specific Question, and Why Not the Test Set
 
-`docs/mal_vs_komposition_resultat.md` visade att uppgiftsspecifik finjustering lyfter
-`AUROC` från `0,7819` till `0,8548` out-of-fold på träningskromosomerna — över `O3`:s krav.
-Den uppenbara frestelsen är att genast pröva en finjusterad modell på `chr6`/`chr18`.
+`docs/mal_vs_komposition_resultat.md` showed that task-specific fine-tuning lifts `AUROC` from
+`0.7819` to `0.8548` out-of-fold on the training chromosomes — above `O3`'s requirement. The
+obvious temptation is to immediately test a fine-tuned model on `chr6`/`chr18`.
 
-**Det vore fel steg, av två skäl.**
+**That would be the wrong step, for two reasons.**
 
-*Först:* `chr6`/`chr18` har redan burit `AP1`-utvärderingen och `orakel_300`-grinden. En
-tredje prövning urholkar mängdens status som oberoende, och den kostnaden ska inte betalas
-för en modell vars egenskaper vi ännu inte känner.
+*First:* `chr6`/`chr18` has already carried the `AP1` evaluation and the `orakel_300` gate. A
+third test erodes the set's status as independent, and that cost should not be paid for a model
+whose properties we do not yet know.
 
-*Sedan, och viktigare:* finjusteringen lärde modellen skilja `M_PERSIST` från **GC-matchad
-stängd DNA**. Det är en kontrast. AP3:s generator optimerar mot oraklet och exploaterar
-systematiskt vad oraklet råkar ha lärt sig — det är exakt vad `A2_SOX_SMUGGLING` visade när
-den fann dolda `[0,65; 0,80)`-träffar under `D9a`:s tak. Ett orakel som bara lärt sig
-"öppet mot stängt" är en öppenhetsdetektor, och en generator som optimerar mot den kommer
-att producera öppna sekvenser utan mognadsspecificitet.
+*Second, and more importantly:* fine-tuning taught the model to separate `M_PERSIST` from
+**GC-matched closed DNA**. That is one contrast. AP3's generator optimizes against the oracle and
+systematically exploits whatever the oracle happened to learn — that is precisely what
+`A2_SOX_SMUGGLING` showed when it found hidden `[0.65; 0.80)` hits beneath `D9a`'s ceiling. An
+oracle that has only learned "open vs closed" is an openness detector, and a generator optimizing
+against it will produce open sequences without maturation specificity.
 
-Frågan som avgör användbarheten är därför **inte** om vinsten håller på nya kromosomer, utan
-om den håller mot **andra negativa klasser än den tränades mot**. Den frågan kan besvaras
-helt inom träningskromosomerna.
+The question that decides usability is therefore **not** whether the gain holds on new
+chromosomes, but whether it holds against **negative classes other than the one it was trained
+against**. That question can be answered entirely within the training chromosomes.
 
-## 2. Uppställning
+## 2. Setup
 
-Armarna `A` (fryst förtränad ensemble) och `A′` (samma vikter finjusterade på
-`M_PERSIST` mot `K_slump`) återskapas exakt som i `mal_vs_komposition.py`: samma folds, samma
-frön, samma steg, samma förstärkning. `A′` finjusteras **enbart** mot `K_slump` — ingen av de
-andra negativa klasserna ingår i någon träning.
+Arms `A` (frozen pre-trained ensemble) and `A′` (same weights fine-tuned on `M_PERSIST` vs
+`K_slump`) are reconstructed exactly as in `mal_vs_komposition.py`: same folds, same seeds, same
+steps, same augmentation. `A′` is fine-tuned **solely** against `K_slump` — none of the other
+negative classes enters any training.
 
-Båda armarna poängsätter sedan, out-of-fold, samma `530` positiva mot fyra negativa klasser:
+Both arms then score, out-of-fold, the same `530` positives against four negative classes:
 
-| negativ klass | n | sedd i finjusteringen | vad den prövar |
+| negative class | n | seen in fine-tuning | what it tests |
 |---|---:|---|---|
-| `K_slump` GC-matchad stängd | 2 646 | **ja** | referens: vinsten som redan är uppmätt |
-| **`M_TRANSIENT`** GC-matchad, neonatalt öppen / moget stängd | 483 | nej | **den biologiskt avgörande förväxlingen** |
-| `K_blandad` dinukleotidblandade kopior | 2 650 | nej | är vinsten arrangemang eller sammansättning |
-| `BRAIN_open` CNS-öppna fönster | 36 375 | nej | CNS-exklusivitet (`O3`:s fjärde delkrav föll här) |
+| `K_slump` GC-matched closed | 2,646 | **yes** | reference: the gain already measured |
+| **`M_TRANSIENT`** GC-matched, neonatally open / closed when mature | 483 | no | **the biologically decisive confound** |
+| `K_blandad` dinucleotide-shuffled copies | 2,650 | no | is the gain arrangement or composition |
+| `BRAIN_open` CNS-open windows | 36,375 | no | CNS exclusivity (`O3`'s fourth sub-requirement failed here) |
 
-Negativ tilldelas folds per kromosom på samma sätt som positiva; `K_blandad` ärver sin
-förälders fold. En sekvens poängsätts alltid av en modell som inte tränats på dess kromosom.
+Negatives are assigned to folds by chromosome in the same way as positives; `K_blandad` inherits
+its parent's fold. A sequence is always scored by a model that was not trained on its chromosome.
 
-**Kontroll:** vinsten mot `K_slump` ska reproducera `+0,0729 ± 0,01`. Gör den inte det är
-återskapandet trasigt och ingenting annat i körningen gäller.
+**Check:** the gain against `K_slump` must reproduce `+0.0729 ± 0.01`. If it does not, the
+reconstruction is broken and nothing else in the run holds.
 
-## 3. Upplösning — uträknad före trösklarna
+## 3. Resolution — Calculated Before the Thresholds
 
-Hanley-McNeils `SE` vid `AUROC ≈ 0,82`, `n_pos = 530`:
+Hanley-McNeil `SE` at `AUROC ≈ 0.82`, `n_pos = 530`:
 
-| negativ klass | n neg | `SE(AUROC)` | 80 % styrka, `r = 0` | 80 % styrka, `r = 0,8` |
+| negative class | n neg | `SE(AUROC)` | 80% power, `r = 0` | 80% power, `r = 0.8` |
 |---|---:|---:|---:|---:|
-| `K_slump` | 2 646 | 0,0116 | 0,0459 | 0,0205 |
-| `M_TRANSIENT` | 483 | 0,0131 | 0,0520 | 0,0233 |
-| `K_blandad` | 2 650 | 0,0116 | 0,0459 | 0,0205 |
-| `BRAIN_open` | 36 375 | 0,0112 | 0,0445 | 0,0199 |
+| `K_slump` | 2,646 | 0.0116 | 0.0459 | 0.0205 |
+| `M_TRANSIENT` | 483 | 0.0131 | 0.0520 | 0.0233 |
+| `K_blandad` | 2,650 | 0.0116 | 0.0459 | 0.0205 |
+| `BRAIN_open` | 36,375 | 0.0112 | 0.0445 | 0.0199 |
 
-`A` och `A′` delar kropp och förträning, så korrelationen mellan deras prediktioner är hög
-(`A′` mot `B` uppmättes till `0,86`). Den parade bootstrappen hanterar korrelationen själv;
-tabellen anger var gränsen ligger i de två ytterfallen.
+`A` and `A′` share body and pre-training, so the correlation between their predictions is high
+(`A′` vs `B` was measured at `0.86`). The paired bootstrap handles the correlation itself; the
+table indicates where the boundary lies in the two limiting cases.
 
-## 4. Kriterier
+## 4. Criteria
 
-### `G1` — håller vinsten mot den biologiskt avgörande förväxlingen? *(primärt)*
+### `G1` — Does the Gain Hold Against the Biologically Decisive Confound? *(primary)*
 
-**Krav:** parad vinst `AUROC(A′) − AUROC(A)` mot `M_TRANSIENT` ska ha 95 %-CI som utesluter
-noll **och** punktskattning `≥ +0,0365`.
+**Requirement:** paired gain `AUROC(A′) − AUROC(A)` against `M_TRANSIENT` must have 95% CI
+excluding zero **and** point estimate `≥ +0.0365`.
 
-> *Detta kriterium misslyckas om* finjusteringen i allt väsentligt lärde modellen att skilja
-> öppet från stängt. `M_TRANSIENT` är **öppet** — i neonatal stödjecell — men **stängt vid
-> mognad**. En öppenhetsdetektor får ingen hjälp där. Då är den finjusterade modellen inte
-> ett bättre orakel för AP3, hur bra den än ser ut mot stängd DNA.
+> *This criterion fails if* fine-tuning essentially taught the model to separate open from closed.
+> `M_TRANSIENT` is **open** — in neonatal supporting cells — yet **closed upon maturation**. An
+> openness detector gets no help there. Then the fine-tuned model is not a better oracle for AP3,
+> however good it looks against closed DNA.
 
-Tröskeln `+0,0365` är hälften av den uppmätta vinsten mot den tränade klassen (`+0,0729`).
-Motiveringen är inte matematisk utan praktisk: en vinst som till mer än hälften försvinner så
-snart den negativa klassen byts är per definition kontrastspecifik, och en generator som
-optimerar mot ett sådant orakel optimerar mot kontrasten, inte mot biologin.
+The threshold `+0.0365` is half of the measured gain against the trained class (`+0.0729`). The
+rationale is not mathematical but practical: a gain that loses more than half its value the moment
+the negative class is switched is by definition contrast-specific, and a generator optimizing
+against such an oracle optimizes against the contrast, not against the biology.
 
-Vid `r = 0,8` ligger 80 %-gränsen på `0,0233`, alltså under tröskeln; vid `r = 0` på `0,0520`,
-alltså över. Kriteriet är därmed prövbart om korrelationen är så hög som den uppmätta `0,86`,
-och det redovisas uttryckligen om den visar sig vara lägre.
+At `r = 0.8`, the 80% power threshold lies at `0.0233`, i.e., below the threshold; at `r = 0`, at
+`0.0520`, i.e., above. The criterion is therefore testable if the correlation is as high as the
+measured `0.86`, and it will be reported explicitly if it turns out lower.
 
-### `G2` — blir CNS-exklusiviteten inte sämre *(sekundärt)*
+### `G2` — Does CNS Exclusivity Not Degrade *(secondary)*
 
-**Krav:** parad vinst mot `BRAIN_open` ska ha 95 %-CI som utesluter noll **positivt**.
+**Requirement:** paired gain against `BRAIN_open` must have 95% CI excluding zero **positively**.
 
-> *Detta kriterium misslyckas om* finjustering mot stängd DNA gör modellen sämre på att
-> skilja mogna kokleära enhancers från CNS-öppna regioner. Det vore ett direkt hot mot AP3:s
-> krav på noll aktivitet i CNS, och skulle betyda att vinsten mot `K_slump` köpts på
-> exklusivitetens bekostnad.
+> *This criterion fails if* fine-tuning against closed DNA makes the model worse at distinguishing
+> mature cochlear enhancers from CNS-open regions. That would be a direct threat to AP3's
+> requirement of zero activity in CNS, and would mean the gain against `K_slump` was bought at the
+> expense of exclusivity.
 
-### `G3` — arrangemang eller sammansättning *(deskriptivt, ingen tröskel)*
+### `G3` — Arrangement or Composition *(descriptive, no threshold)*
 
-Vinsten mot `K_blandad` rapporteras med CI, utan pass/fail. `K_blandad` bevarar
-dinukleotidsammansättning men förstör ordning; en stor vinst där talar för att finjusteringen
-skärpt sammansättningskänslighet snarare än arrangemangskänslighet. Deklareras som
-deskriptivt eftersom ingen tröskel går att motivera biologiskt i förväg.
+The gain against `K_blandad` is reported with CI, without pass/fail. `K_blandad` preserves
+dinucleotide composition while destroying order; a large gain there argues that fine-tuning
+sharpened composition sensitivity rather than arrangement sensitivity. Declared descriptive
+because no threshold can be biologically justified in advance.
 
-## 5. Tolkning, bestämd i förväg
+## 5. Interpretation, Fixed in Advance
 
-| `G1` | `G2` | slutsats |
+| `G1` | `G2` | conclusion |
 |---|---|---|
-| PASS | PASS | Finjusteringen lärde något som generaliserar över negativa klasser. **Då**, och först då, är en förregistrerad prövning på `chr6`/`chr18` motiverad — med redovisning av att det är tredje användningen. |
-| PASS | FAIL | Vinsten är reell mot mognadsförväxlingen men köpt på CNS-exklusivitetens bekostnad. Oanvändbart för AP3 utan en separat CNS-spärr. |
-| FAIL | — | Finjusteringen är kontrastspecifik: en öppenhetsdetektor. `0,8548` är då inte ett framsteg mot ett designorakel, och testmängden ska **inte** spenderas på den. |
+| PASS | PASS | Fine-tuning learned something that generalizes across negative classes. **Then**, and only then, is a pre-registered test on `chr6`/`chr18` justified — with disclosure that it is the third use. |
+| PASS | FAIL | The gain is real against the maturation confound but bought at the expense of CNS exclusivity. Unusable for AP3 without a separate CNS barrier. |
+| FAIL | — | Fine-tuning is contrast-specific: an openness detector. `0.8548` is then not progress toward a design oracle, and the test set must **not** be spent on it. |
 
-`orakel_300` står kvar som **NO-GO** oavsett utfall. Ingen kandidatgenerering startas
-(projektregel 1). Ett negativt `G1` är det mest informativa utfallet: det skulle visa att
-vägen framåt inte går via mer finjustering av samma orakel.
+`orakel_300` remains **NO-GO** regardless of outcome. No candidate generation is started (Project
+Rule 1). A negative `G1` is the most informative outcome: it would show that the path forward does
+not go through further fine-tuning of the same oracle.
 
-**En körning.** Folds, frön, steg och trösklar låses i koden och committas före körning.
+**One run.** Folds, seeds, steps, and thresholds are locked in code and committed prior to running.

@@ -1,72 +1,74 @@
-# Test 4 — resultat
+# Test 4 — Results
 
-**Körning:** `results/ap1_test4_20261122-204031.json`
-**Förregistrering:** commit `577d6f8`, skriven före beräkning.
-**Utfall: EJ BEKRÄFTAD.**
+**Run:** `results/ap1_test4_20261122-204031.json`
+**Pre-registration:** commit `577d6f8`, written before computation.
+**Outcome: NOT CONFIRMED.**
 
-## Hypotesen
+## Hypothesis
 
-Att AlphaGenome 2 skulle vara bättre på celltypsskillnaden vid regulatoriska element än över
-genomet i stort. Grunden var efterhandsfyndet ρ = 0,737 vid de nio PNAS-kartlagda
-Atoh1-enhancerna.
+That AlphaGenome 2 would perform better on the cell-type difference at regulatory elements than
+across the genome at large. The basis was the post-hoc finding ρ = 0.737 at the nine PNAS-mapped
+Atoh1 enhancers.
 
-## Resultat
+## Results
 
-n = 5 899 bins över elva fönster. cCRE-indelning ur ENCODE (`encodeCcreCombined`, mm10).
+n = 5,899 bins across eleven windows. cCRE stratification from ENCODE (`encodeCcreCombined`, mm10).
 
-| grupp | n | huvudsignal | naiv | fel celltyp |
+| group | n | primary signal | naive | wrong cell type |
 |---|---|---|---|---|
-| cCRE enhancer | 1 460 | **+0,206** [0,153–0,255] | +0,065 | −0,064 |
-| cCRE promotor | 286 | +0,091 | **+0,297** | +0,269 |
-| cCRE (alla) | 1 842 | +0,193 | +0,078 | −0,036 |
-| **övriga bins** | 4 057 | **+0,260** [0,229–0,290] | +0,276 | −0,147 |
-| PNAS-enhancers | 70 | +0,737 | −0,138 | **+0,416** |
+| cCRE enhancer | 1,460 | **+0.206** [0.153–0.255] | +0.065 | −0.064 |
+| cCRE promoter | 286 | +0.091 | **+0.297** | +0.269 |
+| cCRE (all) | 1,842 | +0.193 | +0.078 | −0.036 |
+| **other bins** | 4,057 | **+0.260** [0.229–0.290] | +0.276 | −0.147 |
+| PNAS enhancers | 70 | +0.737 | −0.138 | **+0.416** |
 
-Δρ (enhancer − övriga) = **−0,054**, CI [−0,115, +0,004].
+Δρ (enhancer − other) = **−0.054**, CI [−0.115, +0.004].
 
-| kriterium | utfall |
+| criterion | outcome |
 |---|---|
-| 1. ρ vid enhancer-cCREs ≥ 0,40 | **FAIL** (0,206) |
-| 2. Δρ > 0, CI utesluter noll | **FAIL** (−0,054) |
-| 3. Slår naiva armen på samma bins | PASS |
-| 4. Fel celltyp stiger mindre | PASS |
+| 1. ρ at enhancer cCREs ≥ 0.40 | **FAIL** (0.206) |
+| 2. Δρ > 0, CI excludes zero | **FAIL** (−0.054) |
+| 3. Beats naive arm on same bins | PASS |
+| 4. Wrong cell type rises less | PASS |
 | 5. n ≥ 100 | PASS |
 
-## Vad det betyder
+## What It Means
 
-**Hypotesen är falsifierad, inte bara obekräftad.** Modellen är inte bättre vid regulatoriska
-element — den är marginellt *sämre* (0,206 mot 0,260). Riktningen är fel, inte bara svag.
+**The hypothesis is falsified, not merely unconfirmed.** The model is not better at regulatory
+elements — it is marginally *worse* (0.206 vs 0.260). The direction is wrong, not just weak.
 
-Vid enhancer-cCREs slår huvudsignalen visserligen den naiva armen tydligt (0,206 mot 0,065),
-så den lilla signal som finns där *är* celltypsspecifik. Men nivån är låg.
+At enhancer cCREs, the primary signal does clearly beat the naive arm (0.206 vs 0.065), so the
+small signal present there *is* cell-type specific. But the level is low.
 
-Promotorarmen visar motsatsen: där är den naiva armen (0,297) nästan tre gånger starkare än
-huvudsignalen (0,091), och fel celltyp (0,269) nästan lika stark. Promotorer förutsägs alltså
-av generell aktivitet, inte av celltyp — precis som förregistreringen förutsåg och skälet till
-att enhancerarmen var den som räknades.
+The promoter arm shows the opposite: there, the naive arm (0.297) is nearly three times stronger
+than the primary signal (0.091), and wrong cell type (0.269) is nearly as strong. Promoters are
+thus predicted by general activity, not cell type — exactly as the pre-registration anticipated and
+the reason the enhancer arm was the one that counted.
 
-## Efterhandsfyndet är avfärdat — och vi vet varför
+## The Post-Hoc Finding Is Dismissed — and We Know Why
 
-ρ = 0,737 vid de 70 PNAS-enhancerbinsen reproducerades. Men den fjärde kontrollarmen avgör
-saken: vid **exakt samma bins** ger lever/hjärna-prediktionen ρ = **+0,416**.
+ρ = 0.737 at the 70 PNAS enhancer bins was reproduced. But the fourth control arm settles the
+matter: at the **exact same bins**, the liver/brain prediction gives ρ = **+0.416**.
 
-En prediktion för helt fel vävnad korrelerar alltså starkt med uppmätt stödjecell-mot-hårcell
-vid de binsen. Det är inte celltypsförståelse. Det är ett lokus där allt korrelerar — troligen
-för att signalen där domineras av om regionen är öppen överhuvudtaget.
+A prediction for completely the wrong tissue thus correlates strongly with measured
+supporting-cell-vs-hair-cell at those bins. That is not cell-type understanding. It is a locus
+where everything correlates — likely because the signal there is dominated by whether the region
+is open at all.
 
-Hade vi rapporterat 0,737 som fyndet hade vi publicerat en siffra vars kontrollarm låg på
-0,416. Kriterium 4 fanns i förregistreringen just för detta.
+Had we reported 0.737 as the finding, we would have published a number whose control arm was at
+0.416. Criterion 4 was in the pre-registration precisely for this.
 
-## Konsekvens
+## Consequence
 
-Ingen. Test 4 var konstruerat att **inte** kunna ändra Go/No-Go för AP2 — det beslutet togs på
-Test 1:s kriterier och står fast.
+None. Test 4 was designed to be **unable** to alter Go/No-Go for AP2 — that decision was made on
+Test 1's criteria and stands.
 
-Det Test 4 ger är att en lockande hypotes är stängd med data i stället för att bli hängande
-som "intressant, borde följas upp". Plan B fortsätter oförändrat.
+What Test 4 gives is that a tempting hypothesis is closed with data instead of lingering as
+"interesting, should be followed up." Plan B continues unchanged.
 
-## Ett vunnet metodfynd
+## A Methodological Finding Gained
 
-Per-bin-korrelation inom öppna regioner är ett svårt mått: både naiva armen och fel-celltyp
-armen kan nå 0,3–0,4 där. Utvärderingen av Plan B:s CREsted-modell måste använda samma fyra
-kontrollarmar — annars kommer samma lockande siffror tillbaka, då för vår egen modell.
+Per-bin correlation within open regions is a treacherous metric: both the naive arm and the
+wrong-cell-type arm can reach 0.3–0.4 there. Evaluation of Plan B's CREsted model must use the
+same four control arms — otherwise the same tempting numbers will return, this time for our own
+model.
