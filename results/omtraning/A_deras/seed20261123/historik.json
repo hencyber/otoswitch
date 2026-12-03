@@ -1,0 +1,75 @@
+{
+  "arm": "A_deras",
+  "seed": 20261123,
+  "best_val_loss": 0.23957,
+  "sekunder": 1335.5,
+  "historik": [
+    {
+      "epok": 1,
+      "train": 0.28472,
+      "val": 0.27454
+    },
+    {
+      "epok": 2,
+      "train": 0.26505,
+      "val": 0.25548
+    },
+    {
+      "epok": 3,
+      "train": 0.25504,
+      "val": 0.2508
+    },
+    {
+      "epok": 4,
+      "train": 0.24775,
+      "val": 0.2466
+    },
+    {
+      "epok": 5,
+      "train": 0.24173,
+      "val": 0.24528
+    },
+    {
+      "epok": 6,
+      "train": 0.23501,
+      "val": 0.24091
+    },
+    {
+      "epok": 7,
+      "train": 0.22858,
+      "val": 0.24183
+    },
+    {
+      "epok": 8,
+      "train": 0.22151,
+      "val": 0.23957
+    },
+    {
+      "epok": 9,
+      "train": 0.21435,
+      "val": 0.24009
+    },
+    {
+      "epok": 10,
+      "train": 0.20794,
+      "val": 0.24055
+    },
+    {
+      "epok": 11,
+      "train": 0.20302,
+      "val": 0.24289
+    },
+    {
+      "epok": 12,
+      "train": 0.20052,
+      "val": 0.24357
+    }
+  ],
+  "n_train": 363110,
+  "n_val": 49575,
+  "malparametrar": {
+    "arm": "A_deras",
+    "n_train_for_granser": 363110,
+    "ingrepp": "inga - facitet anvands som det ar"
+  }
+}

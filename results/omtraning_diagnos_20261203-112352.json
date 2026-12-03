@@ -1,0 +1,92 @@
+{
+  "test": "Post hoc-diagnos av O1:s fall",
+  "post_hoc": true,
+  "kriterium": false,
+  "git_commit": "ab7e59e",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "timestamp_utc": "2026-12-03T10:23:50+00:00",
+  "n_toppar": 8714,
+  "skikt": {
+    "alla toppar": {
+      "n": 8714,
+      "A_deras": 0.4697,
+      "B_vart": 0.4472,
+      "B_minus_A": -0.0225,
+      "ci": [
+        -0.0325,
+        -0.0123
+      ]
+    },
+    "promotornara (<= 2 kb)": {
+      "n": 1433,
+      "A_deras": 0.2123,
+      "B_vart": 0.1738,
+      "B_minus_A": -0.0379,
+      "ci": [
+        -0.0788,
+        0.0006
+      ]
+    },
+    "distala (> 10 kb)": {
+      "n": 5874,
+      "A_deras": 0.5002,
+      "B_vart": 0.4825,
+      "B_minus_A": -0.0176,
+      "ci": [
+        -0.0294,
+        -0.0059
+      ]
+    },
+    "GC lag (nedre tredjedel)": {
+      "n": 2917,
+      "A_deras": 0.5729,
+      "B_vart": 0.5497,
+      "B_minus_A": -0.0232,
+      "ci": [
+        -0.0375,
+        -0.0077
+      ]
+    },
+    "GC hog (ovre tredjedel)": {
+      "n": 2895,
+      "A_deras": 0.2734,
+      "B_vart": 0.2404,
+      "B_minus_A": -0.0333,
+      "ci": [
+        -0.0575,
+        -0.0104
+      ]
+    },
+    "svag kontrast (|facit| < median)": {
+      "n": 4357,
+      "A_deras": 0.1273,
+      "B_vart": 0.1329,
+      "B_minus_A": 0.0064,
+      "ci": [
+        -0.0135,
+        0.0242
+      ]
+    },
+    "stark kontrast (|facit| >= median)": {
+      "n": 4357,
+      "A_deras": 0.5372,
+      "B_vart": 0.5057,
+      "B_minus_A": -0.0316,
+      "ci": [
+        -0.0434,
+        -0.0205
+      ]
+    }
+  },
+  "generell_tillganglighet": {
+    "A_deras": {
+      "rho_mot_GC": -0.3579,
+      "rho_mot_TSS_narhet": -0.2478
+    },
+    "B_vart": {
+      "rho_mot_GC": -0.2587,
+      "rho_mot_TSS_narhet": -0.2441
+    }
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "test": "Omtraning mot kontinuerligt facit",
+  "prereg_commit": "6e162e2",
+  "git_commit": "9ecd208",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "timestamp_utc": "2026-12-03T10:19:03+00:00",
+  "undanhallna": [
+    "chr3",
+    "chr16"
+  ],
+  "forbjudna": [
+    "chr6",
+    "chr18"
+  ],
+  "hyperparametrar": {
+    "epoker": 12,
+    "batch": 128,
+    "lr": 0.001,
+    "wd": 0.01
+  },
+  "korningar": [
+    {
+      "arm": "A_deras",
+      "seed": 20261122,
+      "best_val_loss": 0.23805,
+      "sekunder": 1185.8,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.28472,
+          "val": 0.27517
+        },
+        {
+          "epok": 2,
+          "train": 0.26521,
+          "val": 0.25403
+        },
+        {
+          "epok": 3,
+          "train": 0.25465,
+          "val": 0.25279
+        },
+        {
+          "epok": 4,
+          "train": 0.2476,
+          "val": 0.24868
+        },
+        {
+          "epok": 5,
+          "train": 0.24138,
+          "val": 0.24751
+        },
+        {
+          "epok": 6,
+          "train": 0.23482,
+          "val": 0.23919
+        },
+        {
+          "epok": 7,
+          "train": 0.22802,
+          "val": 0.23805
+        },
+        {
+          "epok": 8,
+          "train": 0.22103,
+          "val": 0.23984
+        },
+        {
+          "epok": 9,
+          "train": 0.21392,
+          "val": 0.24184
+        },
+        {
+          "epok": 10,
+          "train": 0.2079,
+          "val": 0.24343
+        },
+        {
+          "epok": 11,
+          "train": 0.20275,
+          "val": 0.24376
+        },
+        {
+          "epok": 12,
+          "train": 0.2005,
+          "val": 0.24571
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "A_deras",
+        "n_train_for_granser": 363110,
+        "ingrepp": "inga - facitet anvands som det ar"
+      }
+    },
+    {
+      "arm": "A_deras",
+      "seed": 20261123,
+      "best_val_loss": 0.23957,
+      "sekunder": 1335.5,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.28472,
+          "val": 0.27454
+        },
+        {
+          "epok": 2,
+          "train": 0.26505,
+          "val": 0.25548
+        },
+        {
+          "epok": 3,
+          "train": 0.25504,
+          "val": 0.2508
+        },
+        {
+          "epok": 4,
+          "train": 0.24775,
+          "val": 0.2466
+        },
+        {
+          "epok": 5,
+          "train": 0.24173,
+          "val": 0.24528
+        },
+        {
+          "epok": 6,
+          "train": 0.23501,
+          "val": 0.24091
+        },
+        {
+          "epok": 7,
+          "train": 0.22858,
+          "val": 0.24183
+        },
+        {
+          "epok": 8,
+          "train": 0.22151,
+          "val": 0.23957
+        },
+        {
+          "epok": 9,
+          "train": 0.21435,
+          "val": 0.24009
+        },
+        {
+          "epok": 10,
+          "train": 0.20794,
+          "val": 0.24055
+        },
+        {
+          "epok": 11,
+          "train": 0.20302,
+          "val": 0.24289
+        },
+        {
+          "epok": 12,
+          "train": 0.20052,
+          "val": 0.24357
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "A_deras",
+        "n_train_for_granser": 363110,
+        "ingrepp": "inga - facitet anvands som det ar"
+      }
+    },
+    {
+      "arm": "A_deras",
+      "seed": 20261124,
+      "best_val_loss": 0.23721,
+      "sekunder": 957.5,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.28569,
+          "val": 0.29693
+        },
+        {
+          "epok": 2,
+          "train": 0.26771,
+          "val": 0.26527
+        },
+        {
+          "epok": 3,
+          "train": 0.25567,
+          "val": 0.24783
+        },
+        {
+          "epok": 4,
+          "train": 0.24824,
+          "val": 0.24661
+        },
+        {
+          "epok": 5,
+          "train": 0.24114,
+          "val": 0.24191
+        },
+        {
+          "epok": 6,
+          "train": 0.23515,
+          "val": 0.24138
+        },
+        {
+          "epok": 7,
+          "train": 0.2285,
+          "val": 0.23721
+        },
+        {
+          "epok": 8,
+          "train": 0.22121,
+          "val": 0.23837
+        },
+        {
+          "epok": 9,
+          "train": 0.21424,
+          "val": 0.23908
+        },
+        {
+          "epok": 10,
+          "train": 0.20789,
+          "val": 0.24106
+        },
+        {
+          "epok": 11,
+          "train": 0.20319,
+          "val": 0.24304
+        },
+        {
+          "epok": 12,
+          "train": 0.20034,
+          "val": 0.2433
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "A_deras",
+        "n_train_for_granser": 363110,
+        "ingrepp": "inga - facitet anvands som det ar"
+      }
+    },
+    {
+      "arm": "B_vart",
+      "seed": 20261122,
+      "best_val_loss": 0.09609,
+      "sekunder": 959.4,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.13011,
+          "val": 0.12831
+        },
+        {
+          "epok": 2,
+          "train": 0.11562,
+          "val": 0.11341
+        },
+        {
+          "epok": 3,
+          "train": 0.10785,
+          "val": 0.10246
+        },
+        {
+          "epok": 4,
+          "train": 0.1024,
+          "val": 0.10157
+        },
+        {
+          "epok": 5,
+          "train": 0.09826,
+          "val": 0.1041
+        },
+        {
+          "epok": 6,
+          "train": 0.09429,
+          "val": 0.0975
+        },
+        {
+          "epok": 7,
+          "train": 0.09047,
+          "val": 0.09609
+        },
+        {
+          "epok": 8,
+          "train": 0.08663,
+          "val": 0.09609
+        },
+        {
+          "epok": 9,
+          "train": 0.08286,
+          "val": 0.09706
+        },
+        {
+          "epok": 10,
+          "train": 0.0797,
+          "val": 0.0972
+        },
+        {
+          "epok": 11,
+          "train": 0.07732,
+          "val": 0.09772
+        },
+        {
+          "epok": 12,
+          "train": 0.07581,
+          "val": 0.09811
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "B_vart",
+        "n_train_for_granser": 363110,
+        "skalfaktor_k": 0.06254934419129878,
+        "winsor_percentil": 99.9,
+        "winsorgranser": {
+          "P1SC": 773.8980678131345,
+          "P1HC": 365.0670356697317,
+          "P21cSC": 234.92831825295372,
+          "P21uSC": 373.0659475887624
+        },
+        "n_winsoriserade": {
+          "P1SC": 552,
+          "P1HC": 489,
+          "P21cSC": 480,
+          "P21uSC": 501
+        }
+      }
+    },
+    {
+      "arm": "B_vart",
+      "seed": 20261123,
+      "best_val_loss": 0.09619,
+      "sekunder": 967.0,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.12912,
+          "val": 0.13348
+        },
+        {
+          "epok": 2,
+          "train": 0.11604,
+          "val": 0.11269
+        },
+        {
+          "epok": 3,
+          "train": 0.10826,
+          "val": 0.10551
+        },
+        {
+          "epok": 4,
+          "train": 0.1027,
+          "val": 0.10906
+        },
+        {
+          "epok": 5,
+          "train": 0.09854,
+          "val": 0.09973
+        },
+        {
+          "epok": 6,
+          "train": 0.09448,
+          "val": 0.09966
+        },
+        {
+          "epok": 7,
+          "train": 0.09061,
+          "val": 0.09766
+        },
+        {
+          "epok": 8,
+          "train": 0.0869,
+          "val": 0.09659
+        },
+        {
+          "epok": 9,
+          "train": 0.08336,
+          "val": 0.09627
+        },
+        {
+          "epok": 10,
+          "train": 0.08015,
+          "val": 0.09619
+        },
+        {
+          "epok": 11,
+          "train": 0.07783,
+          "val": 0.09675
+        },
+        {
+          "epok": 12,
+          "train": 0.07649,
+          "val": 0.0963
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "B_vart",
+        "n_train_for_granser": 363110,
+        "skalfaktor_k": 0.06254934419129878,
+        "winsor_percentil": 99.9,
+        "winsorgranser": {
+          "P1SC": 773.8980678131345,
+          "P1HC": 365.0670356697317,
+          "P21cSC": 234.92831825295372,
+          "P21uSC": 373.0659475887624
+        },
+        "n_winsoriserade": {
+          "P1SC": 552,
+          "P1HC": 489,
+          "P21cSC": 480,
+          "P21uSC": 501
+        }
+      }
+    },
+    {
+      "arm": "B_vart",
+      "seed": 20261124,
+      "best_val_loss": 0.09599,
+      "sekunder": 964.2,
+      "historik": [
+        {
+          "epok": 1,
+          "train": 0.13126,
+          "val": 0.12385
+        },
+        {
+          "epok": 2,
+          "train": 0.11707,
+          "val": 0.1199
+        },
+        {
+          "epok": 3,
+          "train": 0.10869,
+          "val": 0.10633
+        },
+        {
+          "epok": 4,
+          "train": 0.10285,
+          "val": 0.10497
+        },
+        {
+          "epok": 5,
+          "train": 0.09818,
+          "val": 0.10289
+        },
+        {
+          "epok": 6,
+          "train": 0.09424,
+          "val": 0.09956
+        },
+        {
+          "epok": 7,
+          "train": 0.09034,
+          "val": 0.10145
+        },
+        {
+          "epok": 8,
+          "train": 0.08655,
+          "val": 0.09671
+        },
+        {
+          "epok": 9,
+          "train": 0.08296,
+          "val": 0.09604
+        },
+        {
+          "epok": 10,
+          "train": 0.07972,
+          "val": 0.09599
+        },
+        {
+          "epok": 11,
+          "train": 0.07737,
+          "val": 0.09627
+        },
+        {
+          "epok": 12,
+          "train": 0.0759,
+          "val": 0.09676
+        }
+      ],
+      "n_train": 363110,
+      "n_val": 49575,
+      "malparametrar": {
+        "arm": "B_vart",
+        "n_train_for_granser": 363110,
+        "skalfaktor_k": 0.06254934419129878,
+        "winsor_percentil": 99.9,
+        "winsorgranser": {
+          "P1SC": 773.8980678131345,
+          "P1HC": 365.0670356697317,
+          "P21cSC": 234.92831825295372,
+          "P21uSC": 373.0659475887624
+        },
+        "n_winsoriserade": {
+          "P1SC": 552,
+          "P1HC": 489,
+          "P21cSC": 480,
+          "P21uSC": 501
+        }
+      }
+    }
+  ]
+}
