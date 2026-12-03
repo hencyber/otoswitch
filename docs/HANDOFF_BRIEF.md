@@ -35,7 +35,7 @@
 | 2 SOX sites | 10 | +0.0723 | +5.0133 |
 | 3 SOX sites | 12 | +0.0826 | +5.0160 |
 
-- **Purpose:** A **dose-response series** (MPRA or reporter panel) testing whether wet-lab activity tracks SOX copy number — informative even if absolute activity is miscalibrated.
+- **Purpose & explicit limitation:** A **SOX dose-response test panel** (MPRA or reporter assay) to check whether wet-lab activity tracks SOX copy number — informative even if absolute activity is miscalibrated. **Important:** all 30 sequences have `n_gfi1 = 0` and failed `A1_P21_KOLLAPS`, so they test the 1 kb oracle's SOX grammar rather than representing finished self-silencing adult constructs.
 - **Critical caveat (`A2_SOX_SMUGGLING` PASS):** The oracle causally uses sub-threshold SOX2 sites (`[0.65; 0.80) × max`; ablating them drops `78.3%` of remaining activity, `4.3×` random, `p = 1.54 × 10⁻¹⁶`). A nominal "1 SOX site" candidate averages **2.0** causally active sites; interpret dose-response curves accordingly.
 
 ## 4. Two Proposed Wet-Lab Experiments
