@@ -1,80 +1,81 @@
-# AP1 Test 1 — omkörning med korrigerat fönster
+# AP1 Test 1 — Re-Run with Corrected Window
 
-**Körning:** `results/ap1_test1_20261122-203552.json`
-**Utfall mot de förregistrerade kriterierna: fortfarande NO-GO.**
+**Run:** `results/ap1_test1_20261122-203552.json`
+**Outcome against the pre-registered criteria: still NO-GO.**
 
-## Vad som ändrades — och vad som inte gjorde det
+## What Changed — and What Did Not
 
-Endast en sak: fönsterbredden gick från 131 072 bp (±65,5 kb) till 524 288 bp (±262 kb).
+Only one thing: window width went from 131,072 bp (±65.5 kb) to 524,288 bp (±262 kb).
 
-Det är **inte** en justering efter utfall. Analysplanen har hela tiden sagt "±500 kb runt
-Atoh1"; koden körde ±65,5 kb. PNAS-bilagorna visade att åtta av nio kartlagda Atoh1-enhancers
-låg utanför det fönster koden faktiskt använde, båda klass 2-enhancerna inräknade. Koden
-rättades till planen. **Inga trösklar har rörts.**
+This is **not** a post-hoc adjustment. The analysis plan had always stated "±500 kb around Atoh1";
+the code ran ±65.5 kb. The PNAS supplements showed that eight of nine mapped Atoh1 enhancers lay
+outside the window the code actually used, including both Class 2 enhancers. The code was corrected
+to match the plan. **No thresholds have been touched.**
 
-Slumpfönstrens centrum hålls nu fasta via `RANDOM_MARGIN`, oberoende av fönsterbredd.
+The centers of the random windows are now held fixed via `RANDOM_MARGIN`, independent of window
+width.
 
-## Resultat, sida vid sida
+## Results, Side by Side
 
-| arm | ±65,5 kb | ±262 kb |
+| arm | ±65.5 kb | ±262 kb |
 |---|---|---|
-| **Huvudsignal SC vs HC** | +0,190 | **+0,239** |
-| Kontroll: naiv medelaktivitet | +0,163 | +0,175 |
-| Kontroll: fel celltyp | −0,066 | −0,116 |
-| Kontroll: sekvens-GC | +0,104 | +0,064 |
-| Kontroll: permuterade etiketter | +0,010 | +0,010 |
+| **Primary signal SC vs HC** | +0.190 | **+0.239** |
+| Control: naive mean activity | +0.163 | +0.175 |
+| Control: wrong cell type | −0.066 | −0.116 |
+| Control: sequence GC | +0.104 | +0.064 |
+| Control: permuted labels | +0.010 | +0.010 |
 
-n = 5 899 bins (mot 2 052).
+n = 5,899 bins (vs 2,052).
 
-| kriterium | ±65,5 kb | ±262 kb |
+| criterion | ±65.5 kb | ±262 kb |
 |---|---|---|
-| ρ ≥ 0,30 | FAIL (0,190) | **FAIL (0,239)** |
-| CI utesluter noll | PASS | PASS |
-| Slår alla kontrollarmar | FAIL | **PASS** |
+| ρ ≥ 0.30 | FAIL (0.190) | **FAIL (0.239)** |
+| CI excludes zero | PASS | PASS |
+| Beats all control arms | FAIL | **PASS** |
 
-**Utfall: NO-GO.** Huvudmåttet ligger under den förregistrerade tröskeln. Två av tre kriterier
-räcker inte — det var hela poängen med att sätta tre.
+**Outcome: NO-GO.** The primary metric lies below the pre-registered threshold. Two of three
+criteria are not enough — that was the entire point of setting three.
 
-## Det som faktiskt förbättrades
+## What Actually Improved
 
-Per fönster, körning 1 mot körning 2:
+Per window, run 1 vs run 2:
 
-| | ±65,5 kb | ±262 kb |
+| | ±65.5 kb | ±262 kb |
 |---|---|---|
-| median ρ | **+0,016** | **+0,192** |
-| spann | −0,350 … +0,414 | **+0,023 … +0,454** |
-| negativa fönster | 5 av 11 | **0 av 11** |
+| median ρ | **+0.016** | **+0.192** |
+| range | −0.350 … +0.414 | **+0.023 … +0.454** |
+| negative windows | 5 of 11 | **0 of 11** |
 
-I den första körningen spred slumpfönstren symmetriskt kring noll, och den poolade signalen
-kom mest från skillnader *mellan* fönster. Nu är **samtliga elva fönster positiva**. Det
-tidigare mönstret var alltså till stor del ett artefakt av för smala fönster och för få bins
-per fönster — inte enbart frånvaro av signal.
+In the first run, the random windows scattered symmetrically around zero, and the pooled signal
+came mostly from differences *between* windows. Now **all eleven windows are positive**. The
+earlier pattern was therefore largely an artifact of windows that were too narrow and too few bins
+per window — not solely an absence of signal.
 
-Modellen bär alltså en svag men konsekvent celltypsignal som nu går att skilja från den naiva
-baslinjen (CI 0,213–0,264 mot 0,150–0,201, icke-överlappande). Den är fortfarande för svag för
-att bygga AP2 på.
+The model thus carries a weak but consistent cell-type signal that is now distinguishable from the
+naive baseline (CI 0.213–0.264 vs 0.150–0.201, non-overlapping). It is still too weak to build AP2
+on.
 
-## Efterhandsfynd — hypotes, inte resultat
+## Post-Hoc Finding — Hypothesis, Not Result
 
-Vid de 70 bins som överlappar de kartlagda Atoh1-enhancerna är ρ = **+0,737** [0,607, 0,806].
+At the 70 bins overlapping the mapped Atoh1 enhancers, ρ = **+0.737** [0.607, 0.806].
 
-Det är den starkaste signalen vi sett, och det är frestande att rubricera den. Den duger inte
-som resultat, av tre skäl:
+That is the strongest signal we have seen, and it is tempting to make it the headline. It does not
+qualify as a result, for three reasons:
 
-1. **Efterhandsanalys.** Armen fanns inte i den förregistrerade planen. Den lades till efter att
-   enhancerkoordinaterna blivit kända.
-2. **Ett enda lokus.** Endast Atoh1-fönstret innehåller kartlagda enhancers. Atoh1 var redan
-   uteliggaren i körning 1 (+0,414 mot median +0,016).
-3. **n = 70 bins.** Litet, och alla från samma region.
+1. **Post-hoc analysis.** The arm was not in the pre-registered plan. It was added after the
+   enhancer coordinates became known.
+2. **A single locus.** Only the Atoh1 window contains mapped enhancers. Atoh1 was already the
+   outlier in run 1 (+0.414 vs median +0.016).
+3. **n = 70 bins.** Small, and all from the same region.
 
-Den är däremot en bra **hypotes**: att modellen är avsevärt bättre vid verkliga regulatoriska
-element än över genomet i stort. Det är testbart — men måste förregistreras och köras över
-många loci innan det får kallas något.
+It is, however, a good **hypothesis**: that the model is substantially better at genuine regulatory
+elements than across the genome at large. That is testable — but must be pre-registered and run
+across many loci before it can be called anything.
 
-## Beslut
+## Decision
 
-Oförändrat: **No-Go för AP2 på AG2-spåret.** Plan B står fast.
+Unchanged: **No-Go for AP2 on the AG2 track.** Plan B stands.
 
-Två körningar, samma kriterier, samma slutsats. Den andra körningen rättade ett verkligt
-implementationsfel och gav ett tydligt bättre resultat — men inte tillräckligt bra. Att
-0,239 < 0,30 är hela skillnaden mellan ett förregistrerat beslut och ett efterhandsnarrativ.
+Two runs, same criteria, same conclusion. The second run fixed a genuine implementation bug and
+yielded a clearly better result — but not good enough. That 0.239 < 0.30 is the entire difference
+between a pre-registered decision and a post-hoc narrative.

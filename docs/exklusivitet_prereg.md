@@ -1,149 +1,152 @@
-# Förregistrering: går vävnadsexklusivitet att förutsäga ur sekvens?
+# Pre-Registration: Is Tissue Exclusivity Predictable from Sequence?
 
-**Skriven:** 2026-11-25, före mätning. **Committas före första körningen.**
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
+
+**Written:** 2026-11-25, prior to measurement. **Committed before the first run.**
 
 ---
 
-## 1. Diagnosen som ändrade frågan
+## 1. The Diagnosis That Changed the Question
 
-CNS-kanalen föll på C3: Eh5 och Eh7 mäter exakt noll i P0-hjärna men predikteras på 65,8:e och
-75,9:e percentilen. Förregistreringen angav nästa steg som *"negativ vävnad som delar epitelial
-kontext med koklean"*.
+The CNS channel failed on C3: Eh5 and Eh7 measure exact zero in P0 brain yet are predicted at the
+65.8th and 75.9th percentiles. The pre-registration stated the next step as *"negative tissue
+sharing epithelial context with the cochlea."*
 
-**Den diagnosen var fel, och det visade sig vid kontroll.** Uppmätt data på chr6/chr18:
+**That diagnosis was wrong, and that became clear upon inspection.** Measured data on chr6/chr18:
 
-| P1SC-styrka | n | andel med hjärna = 0 |
+| P1SC strength | n | fraction with brain = 0 |
 |---|---|---|
-| p50–p75 | 7 545 | 85,1 % |
-| p75–p90 | 7 509 | 75,0 % |
-| p90–p95 | 2 467 | 53,6 % |
-| p95–p99 | 1 966 | **32,3 %** |
-| p99–p100 | 490 | **21,0 %** |
+| p50–p75 | 7,545 | 85.1% |
+| p75–p90 | 7,509 | 75.0% |
+| p90–p95 | 2,467 | 53.6% |
+| p95–p99 | 1,966 | **32.3%** |
+| p99–p100 | 490 | **21.0%** |
 
-**Ju starkare en kokleär topp är, desto mer sannolikt är den öppen också i hjärnan.** Bland de
-starkaste 5 % är bara 30,1 % hjärnstängda.
+**The stronger a cochlear peak is, the more likely it is to also be open in the brain.** Among the
+strongest 5%, only 30.1% are brain-closed.
 
-Modellen underanpassar alltså inte. Den har lärt sig ett **verkligt statistiskt samband**:
-styrka förutsäger promiskuitet. Att den ger Eh5/Eh7 höga hjärnvärden är den regeln tillämpad —
-och Eh5/Eh7 (P1SC-percentil 99,4 och 99,6, hjärna = 0) tillhör undantaget.
+The model is therefore not underfitting. It has learned a **real statistical relationship**:
+strength predicts promiscuity. That it assigns Eh5/Eh7 high brain values is that rule applied —
+and Eh5/Eh7 (P1SC percentile 99.4 and 99.6, brain = 0) belong to the exception.
 
-Mer negativ vävnad av samma slag fixar inte det. Problemet är inte att hjärnan är ett dåligt
-negativ, utan att **vävnadsexklusivitet är det sällsynta fallet bland starka enhancers.**
-
----
-
-## 2. Frågan, rätt ställd
-
-> Bland **starka** kokleära enhancers — går det att ur sekvensen skilja dem som är
-> hjärnstängda från dem som är hjärnöppna?
-
-Det är CNS-certifieringsproblemet korrekt formulerat. Tidigare frågade vi modellen något den
-aldrig tränats på: att säga nej för ett enskilt starkt element. Nu ställs frågan direkt, som en
-klassificering.
-
-**Varför det avgör AP3.** En designad enhancer optimeras för hög SC-aktivitet och kommer därmed
-att likna den starka majoriteten — som alltså oftast är promiskuös. Går exklusivitet inte att
-förutsäga ur sekvens kan säkerhetsarmen i regel 11 inte byggas från den här datan alls, oavsett
-hur många negativa vävnader vi lägger till. Går den att förutsäga finns en konkret väg: designa
-mot exklusivitet, inte bara mot aktivitet.
+More negative tissue of the same kind will not fix that. The problem is not that brain is a poor
+negative, but that **tissue exclusivity is the rare case among strong enhancers.**
 
 ---
 
-## 3. Mängderna
+## 2. The Question, Properly Posed
 
-Alla fönster i `peak_matrix_v2.parquet` med **P1SC över 95:e percentilen** — de starka kokleära
-topparna, där frågan är skarp.
+> Among **strong** cochlear enhancers — can sequence distinguish those that are brain-closed from
+> those that are brain-open?
 
-- **Exklusiva (positiva):** uppmätt `BRAIN_P0_ATAC == 0` **och** `BRAIN_P0_H3K27ac == 0`
-- **Promiskuösa (negativa):** uppmätt `BRAIN_P0_ATAC > 0`
+That is the CNS certification problem properly formulated. Previously we asked the model something
+it was never trained for: to say no for a single strong element. Now the question is posed
+directly, as a classification.
 
-Båda klasserna kräver samma P1SC-styrka, så styrkan är kontrollerad bort — det är exakt den
-förväxling som fällde C3.
-
-**Kromosomuppdelningen är oförändrad:** träning på `train`, utvärdering enbart på `test`
-(chr6, chr18). Eh5 och Eh7 ligger i testmängden och ingår aldrig i träningen.
+**Why this decides AP3.** A designed enhancer is optimized for high SC activity and will therefore
+resemble the strong majority — which is mostly promiscuous. If exclusivity cannot be predicted
+from sequence, the safety arm in Rule 11 cannot be built from these data at all, regardless of how
+many negative tissues we add. If it can be predicted, a concrete path exists: design for
+exclusivity, not just for activity.
 
 ---
 
-## 4. Metod
+## 3. The Sets
 
-En klassificerare på enbart sekvens, samma arkitektur som Plan B (dilaterad CNN, 1 kb in) men
-med en utgång och binär korsentropi. Samma frö `20261122`, högst 12 epoker, bästa
-valideringsförlust sparas.
+All windows in `peak_matrix_v2.parquet` with **P1SC above the 95th percentile** — the strong
+cochlear peaks, where the question is sharp.
 
-**Jämförelsearmar**, obligatoriska enligt regel 2:
+- **Exclusive (positives):** measured `BRAIN_P0_ATAC == 0` **and** `BRAIN_P0_H3K27ac == 0`
+- **Promiscuous (negatives):** measured `BRAIN_P0_ATAC > 0`
 
-| arm | vad den testar |
+Both classes require the same P1SC strength, so strength is controlled out — that is the exact
+confound that felled C3.
+
+**Chromosome split is unchanged:** training on `train`, evaluation solely on `test` (chr6, chr18).
+Eh5 and Eh7 lie in the test set and never enter training.
+
+---
+
+## 4. Method
+
+A sequence-only classifier, same architecture as Plan B (dilated CNN, 1 kb input) but with one
+output and binary cross-entropy. Same seed `20261122`, at most 12 epochs, best validation loss
+saved.
+
+**Comparison arms**, mandatory per Rule 2:
+
+| arm | what it tests |
 |---|---|
-| sekvensklassificeraren | huvudsignalen |
-| GC-halt | slår vi trivial sekvensstatistik? |
-| P1SC-styrka | slår vi "starkare topp = mer promiskuös", alltså den regel som fällde C3? |
-| permuterade etiketter | ren bakgrund |
+| sequence classifier | primary signal |
+| GC content | do we beat trivial sequence statistics? |
+| P1SC strength | do we beat "stronger peak = more promiscuous," i.e., the rule that felled C3? |
+| permuted labels | pure background |
 
-**P1SC-armen är den viktiga.** Den är den regel modellen redan kan. Slår sekvensen inte den har
-vi inget nytt.
-
----
-
-## 5. Kriterier
-
-### E1 — sekvensen bär signalen
-
-AUROC på testmängden ska vara **≥ 0,65**, med 95 %-bootstrap-CI (1 000 omdragningar) som
-**inte överlappar** GC-armens eller P1SC-armens.
-
-*Detta kriterium misslyckas om* exklusivitet inte går att läsa ur sekvens bättre än ur
-bassammansättning eller ur toppens styrka. Då är CNS-tystnad inte en sekvensegenskap i den här
-datan, och AP3:s säkerhetsarm kan inte byggas från den — oavsett hur mycket negativ vävnad som
-läggs till. Gränsen 0,65 är satt lågt med avsikt: frågan är om signalen **finns**, inte om den
-är stark.
-
-### E2 — Eh5 och Eh7 klassas rätt
-
-Båda ska få en exklusivitetspoäng **över medianen** i testmängden.
-
-*Detta kriterium misslyckas om* de två kanoniska elementen missas. De är verifierat
-hjärnstängda (0,0000 i både ATAC och H3K27ac), extremt starka (percentil 99,4 och 99,6) och
-därmed precis den sorts sekvens en design skulle sikta på. En klassificerare som inte hittar dem
-duger inte till ändamålet, hur bra AUROC den än har i stort.
-
-### E3 — styrkan är bortkontrollerad
-
-Korrelationen mellan exklusivitetspoängen och P1SC-styrkan i testmängden ska vara **svagare än
-0,30 i absolutbelopp**.
-
-*Detta kriterium misslyckas om* klassificeraren bara lärt sig förutsäga styrka igen. Då är den
-inte en exklusivitetsdetektor utan en omskrivning av det samband som orsakade C3-felet.
-
-### Utfall
-
-- **Exklusivitet är förutsägbar:** E1, E2 och E3 passerar. Det finns en sekvenssignal för
-  vävnadsexklusivitet, den hittar de kanoniska elementen och den är inte styrka i förklädnad.
-  Då finns en konkret väg till AP3:s säkerhetsarm.
-- **Delvis:** E1 passerar men E2 eller E3 faller → signal finns men duger inte till ändamålet.
-- **No-Go:** E1 faller → CNS-tystnad är inte en sekvensegenskap i denna data. **Då ska AP3:s
-  säkerhetsarm inte byggas på sekvensprediktion**, och projektet måste antingen hitta data av
-  annat slag eller acceptera att CNS-risk måste mätas experimentellt.
-
-Inga trösklar justeras efter körning.
+**The P1SC arm is the important one.** It is the rule the model already knows. If sequence does
+not beat it, we have nothing new.
 
 ---
 
-## 6. Vad jag redan vet
+## 5. Criteria
 
-Diagnosen i avsnitt 1 är mätt och känd: styrka förutsäger promiskuitet, och exklusivitet är
-minoriteten. Jag vet **inte** om sekvens bär någon exklusivitetssignal utöver styrka — ingen
-klassificerare är tränad, ingen AUROC beräknad.
+### E1 — Sequence Carries the Signal
 
-Flotoswitch har inget motsvarande test, så här finns ingen extern förväntan.
+AUROC on the test set must be **≥ 0.65**, with 95% bootstrap CI (1,000 resamples) that **does not
+overlap** the GC arm's or the P1SC arm's.
+
+*This criterion fails if* exclusivity cannot be read from sequence better than from base
+composition or peak strength. Then CNS silence is not a sequence property in these data, and AP3's
+safety arm cannot be built from them — regardless of how much negative tissue is added. The 0.65
+threshold is deliberately set low: the question is whether the signal **exists**, not whether it
+is strong.
+
+### E2 — Eh5 and Eh7 Are Classified Correctly
+
+Both must receive an exclusivity score **above the median** of the test set.
+
+*This criterion fails if* the two canonical elements are missed. They are verified brain-closed
+(0.0000 in both ATAC and H3K27ac), extremely strong (percentiles 99.4 and 99.6), and therefore
+precisely the kind of sequence a design would aim for. A classifier that misses them is unfit for
+purpose, however good its overall AUROC may be.
+
+### E3 — Strength Is Controlled Out
+
+The correlation between the exclusivity score and P1SC strength in the test set must be **weaker
+than 0.30 in absolute value**.
+
+*This criterion fails if* the classifier has merely learned to predict strength again. Then it is
+not an exclusivity detector but a rewrite of the relationship that caused the C3 failure.
+
+### Outcomes
+
+- **Exclusivity is predictable:** E1, E2, and E3 pass. A sequence signal for tissue exclusivity
+  exists, it finds the canonical elements, and it is not strength in disguise. Then a concrete
+  path to AP3's safety arm exists.
+- **Partial:** E1 passes, but E2 or E3 fails → signal exists but is unfit for purpose.
+- **No-Go:** E1 fails → CNS silence is not a sequence property in these data. **Then AP3's safety
+  arm must not be built on sequence prediction**, and the project must either find data of another
+  kind or accept that CNS risk must be measured experimentally.
+
+No thresholds are adjusted after the run.
 
 ---
 
-## 7. Vad testet inte avgör
+## 6. What I Already Know
 
-1. **En negativ vävnad.** Hel framhjärna. Exklusivitet mot hjärna är inte exklusivitet mot allt,
-   och regel 11 kräver även *stria vascularis*.
-2. **Korrelation, inte mekanism.** Hittar klassificeraren en signal vet vi inte vilken.
-3. **Det prövar inte en designad sekvens.** Som allt annat i projektet kräver det MPRA.
-4. **Klassobalans.** Omkring 30 % positiva. AUROC är robust mot det, men precision vid hög
-   känslighet rapporteras separat eftersom det är det som betyder något för screening.
+The diagnosis in Section 1 is measured and known: strength predicts promiscuity, and exclusivity
+is the minority. I do **not** know whether sequence carries any exclusivity signal beyond strength
+— no classifier has been trained, no AUROC computed.
+
+Flotoswitch has no corresponding test, so there is no external expectation here.
+
+---
+
+## 7. What the Test Does Not Decide
+
+1. **One negative tissue.** Whole forebrain. Exclusivity against brain is not exclusivity against
+   everything, and Rule 11 also requires *stria vascularis*.
+2. **Correlation, not mechanism.** If the classifier finds a signal, we do not know which one.
+3. **It does not test a designed sequence.** Like everything else in the project, that requires
+   MPRA.
+4. **Class imbalance.** Around 30% positives. AUROC is robust to it, but precision at high
+   sensitivity is reported separately because that is what matters for screening.

@@ -1,140 +1,144 @@
-# AP1 — förregistrerad analysplan (v2)
+# AP1 — Pre-Registered Analysis Plan (v2)
 
-**Status:** utkast. Låses genom commit innan första prediktionen körs.
-**Regel:** trösklarna nedan får inte ändras efter att resultat setts. Git-historiken är beviset.
+> *English translation of the original Swedish pre-registration (original timestamped commit preserved in git history). No thresholds, numbers, or criteria were modified.*
 
-Version 1 byggde på att konditionera AG2 på mus-scRNA (P1 vs P21). Den planen är ogiltig:
-`cell_conditioning` är spärrat till människa, och AG2:s enda koklea-condition saknar
-åldersparameter. Se `docs/decisions.md`. Denna version testar det modellen faktiskt kan göra.
+**Status:** draft. Locked by commit prior to running the first prediction.
+**Rule:** the thresholds below may not be changed after results have been viewed. The git history is the proof.
+
+Version 1 was based on conditioning AG2 on mouse scRNA (P1 vs P21). That plan is invalid:
+`cell_conditioning` is restricted to human, and AG2's only cochlear condition lacks an
+age parameter. See `docs/decisions.md`. This version tests what the model can actually do.
 
 ---
 
-## Vad vi vet innan vi börjar
+## What We Know Before Starting
 
-**AG2 har tre koklea-conditions för mus**, alla med `imputed_exploratory` för varje
-epigenomiskt spår (modellens svagaste tillitsnivå; endast CAGE är `observed`):
+**AG2 has three cochlear conditions for mouse**, all marked `imputed_exploratory` for every
+epigenomic track (the model's weakest confidence tier; only CAGE is `observed`):
 
-| condition | celltyp |
+| condition | cell type |
 |---|---|
 | `UBERON:0002227_CL:0002490` | organ of Corti **supporting cell** |
 | `UBERON:0002227_CL:0000589` | cochlear **inner hair cell** |
-| `UBERON:0000395` | cochlear ganglion (vävnad) |
+| `UBERON:0000395` | cochlear ganglion (tissue) |
 
-**Facit finns i GSE150010** (mm10, sorterade populationer, 2 replikat per assay):
-P1SC, P1HC, P21cSC, P21uSC. Samma genombygge som AG2 använder.
+**Ground truth is in GSE150010** (mm10, sorted populations, 2 replicates per assay):
+P1SC, P1HC, P21cSC, P21uSC. Same genome build as used by AG2.
 
-**Människa har noll inneröre-conditions** av 2799. Det är luckan AP2 ska fylla — och skälet
-till att valideringen måste ske i mus.
-
----
-
-## Den vetenskapliga frågan
-
-> Kan AlphaGenome 2, vars koklea-prediktioner är märkta `imputed_exploratory`, skilja
-> **stödjecell** från **hårcell** i vuxen-relevant kokleär kromatin på ett sätt som matchar
-> uppmätt ATAC — och är den skillnaden specifik för koklea?
-
-Ingen har publikt besvarat detta. Svaret styr om AP2 är meningsfull.
+**Human has zero inner-ear conditions** out of 2,799. That is the gap AP2 is meant to fill — and
+the reason validation must take place in mouse.
 
 ---
 
-## Test 1 (primärt): celltypsaxeln SC vs HC
+## The Scientific Question
 
-**Prediktion:** `predict_interval(organism=MUS_MUSCULUS, condition=<SC|HC>,
-requested_outputs=[ATAC, CHIP_HISTONE], interval=1 Mb)`. Ingen mätdata matas in.
+> Can AlphaGenome 2, whose cochlear predictions are marked `imputed_exploratory`, distinguish
+> **supporting cell** from **hair cell** in adult-relevant cochlear chromatin in a way that matches
+> measured ATAC — and is that difference specific to the cochlea?
 
-**Facit:** uppmätt ATAC, P1SC mot P1HC (GSE150010).
+No one has publicly answered this. The answer determines whether AP2 is meaningful.
 
-**Primärmått — delta mot delta:**
+---
 
-> Spearman ρ mellan *predikterad* log-kvot (SC/HC) och *uppmätt* log-kvot (P1SC/P1HC),
-> över förhandsdefinierade regioner.
+## Test 1 (Primary): Cell-Type Axis SC vs HC
 
-Nivåkorrelation (predikterad mot uppmätt absolut signal) rapporteras som sekundärmått. Den är
-uppblåst av promotorer och CpG-öar och får aldrig vara rubriken.
+**Prediction:** `predict_interval(organism=MUS_MUSCULUS, condition=<SC|HC>,
+requested_outputs=[ATAC, CHIP_HISTONE], interval=1 Mb)`. No measured data are fed in.
 
-**Sekundärmått:** AUROC för att klassificera SC-specifika mot HC-specifika toppar.
+**Ground truth:** measured ATAC, P1SC vs P1HC (GSE150010).
 
-### Tre regionmängder, rapporterade var för sig
+**Primary metric — delta vs delta:**
 
-| mängd | definition | partiskhet |
+> Spearman ρ between *predicted* log-ratio (SC/HC) and *measured* log-ratio (P1SC/P1HC),
+> across pre-defined regions.
+
+Level correlation (predicted vs measured absolute signal) is reported as a secondary metric. It is
+inflated by promoters and CpG islands and may never be the headline.
+
+**Secondary metric:** AUROC for classifying SC-specific vs HC-specific peaks.
+
+### Three Region Sets, Reported Separately
+
+| set | definition | bias |
 |---|---|---|
-| **A. Oberoende** | unionen av alla ATAC-toppar i båda populationerna, kaklad i 2 kb-fönster | ingen |
-| **B. Förspecificerad** | ±500 kb runt *Atoh1*, *Pou4f3*, *Gfi1*, *Lfng* ur `data/regions.json` | vald ur litteratur, före resultat |
-| **C. Facitdefinierad** | de 1000 mest differentiella topparna mellan P1SC och P1HC | **urvalet använder facit** — redovisas alltid som sådant |
+| **A. Independent** | union of all ATAC peaks in both populations, tiled into 2 kb windows | none |
+| **B. Pre-specified** | ±500 kb around *Atoh1*, *Pou4f3*, *Gfi1*, *Lfng* from `data/regions.json` | selected from literature, prior to results |
+| **C. Ground-truth-defined** | the 1,000 most differential peaks between P1SC and P1HC | **selection uses ground truth** — always reported as such |
 
-Mängd A är huvudresultatet. C får aldrig presenteras utan A bredvid.
+Set A is the primary result. C may never be presented without A alongside it.
 
-## Test 2: vävnadsspecificitet (koklea mot utrikel)
+## Test 2: Tissue Specificity (Cochlea vs Utricle)
 
-AG2 har en condition för *kokleär* stödjecell, ingen för utrikulär. Facit finns för båda
-(P21cSC och P21uSC, samma ålder, samma assay).
+AG2 has a condition for *cochlear* supporting cell, none for utricular. Ground truth exists for
+both (P21cSC and P21uSC, same age, same assay).
 
-**Hypotes:** prediktionen för kokleär stödjecell ska korrelera **bättre** med P21cSC än med
-P21uSC.
+**Hypothesis:** the prediction for cochlear supporting cell should correlate **better** with P21cSC
+than with P21uSC.
 
-Detta är projektets skarpaste specificitetstest. En modell som bara lärt sig "generisk
-sinnesepitel-kromatin" klarar det inte. Rapporteras som skillnad i ρ med bootstrap-CI över
-regioner.
+This is the project's sharpest specificity test. A model that has only learned "generic
+sensory-epithelium chromatin" will not pass it. Reported as the difference in ρ with bootstrap CI
+across regions.
 
-## Test 3 (beskrivande, ej kontrollerat): ålder
+## Test 3 (Descriptive, Uncontrolled): Age
 
-AG2 kan inte betingas på ålder. Vi kan bara fråga: liknar modellens enda koklea-SC-prediktion
-mer P1SC eller P21cSC? Rapporteras som observation, aldrig som ett test av om modellen
-"förstår mognad". Får inte ingå i Go/No-Go.
+AG2 cannot be conditioned on age. We can only ask: does the model's single cochlear-SC prediction
+resemble P1SC or P21cSC more? Reported as an observation, never as a test of whether the model
+"understands maturation." May not be included in Go/No-Go.
 
 ---
 
-## Obligatoriska kontrollarmar
+## Mandatory Control Arms
 
-Ingen siffra rapporteras utan alla fyra. Kontrollerna körs på exakt samma regioner och mått.
+No figure is reported without all four. Controls are run on the exact same regions and metrics.
 
-| arm | vad den utesluter | förväntan |
+| arm | what it rules out | expectation |
 |---|---|---|
-| **Fel celltyp:** condition = lever + hjärna | att prediktionen är celltypsgenerisk | klart sämre än koklea |
-| **Permuterade etiketter:** facitetiketter blandade | bakgrundsnivå från regionstruktur | ρ ≈ 0 |
-| **Naiv baslinje:** medel-ATAC över alla conditions | att vi slår "gissa genomsnittet" | klart sämre |
-| **Sekvensbaslinje:** GC-halt + avstånd till TSS | att vi slår trivial sekvensstatistik | klart sämre |
+| **Wrong cell type:** condition = liver + brain | that the prediction is cell-type generic | clearly worse than cochlea |
+| **Permuted labels:** ground-truth labels shuffled | background level from region structure | ρ ≈ 0 |
+| **Naive baseline:** mean ATAC across all conditions | that we beat "guess the average" | clearly worse |
+| **Sequence baseline:** GC content + distance to TSS | that we beat trivial sequence statistics | clearly worse |
 
-Konfidensintervall genom bootstrap över regioner, n = 1000.
-
----
-
-## Go / No-Go — fastställt före körning
-
-**Go till AP2** kräver samtliga fyra:
-
-1. **Test 1, mängd A:** delta-ρ ≥ **0,30**, nedre 95 %-CI > 0.
-2. **Test 1:** huvudsignalen slår alla fyra kontrollarmar med icke-överlappande 95 %-CI.
-3. **Test 2:** ρ(koklea) > ρ(utrikel), skillnadens 95 %-CI utesluter 0.
-4. **Riktning:** tecknet stämmer vid de förspecificerade generna i mängd B. Ett mått som pekar
-   åt fel håll ogiltigförklarar resultatet oavsett storlek.
-
-Tröskeln 0,30 är satt lägre än v1:s 0,40 av ett uttalat skäl: samtliga koklea-spår är
-`imputed_exploratory`, och vi jämför över en åldersskillnad (modellens condition är ålderslös,
-facit är P1). Tröskeln är förhandlad **innan** data setts och ändras inte efteråt.
-
-**No-Go → Plan B:** lokal CREsted-modell tränad **enbart på uppmätt ATAC** (aldrig på AG2:s
-output — se licensvillkoren i `decisions.md`). Publiceras som negativt fynd: första publika
-kvantifieringen av AG2:s domängräns mot innerörat.
-
-Ingen tredje kategori. Inget "nästan". Inga justerade trösklar.
+Confidence intervals via bootstrap over regions, n = 1,000.
 
 ---
 
-## Reproducerbarhet
+## Go / No-Go — Fixed Before Execution
 
-Varje körning skriver `results/ap1_<tidsstämpel>.json` med: git-commit, `alphagenome.__version__`,
-genombygge, condition-strängar, dataset-ID och filchecksummor, regionmängd och dess storlek,
-slumpfrön, samtliga mått per arm med CI, samt körtid. En körning som inte kan återskapas ur den
-filen räknas inte som ett resultat.
+**Go to AP2** requires all four:
 
-## Kvarstående innan planen låses
+1. **Test 1, set A:** delta-ρ ≥ **0.30**, lower 95% CI > 0.
+2. **Test 1:** primary signal beats all four control arms with non-overlapping 95% CIs.
+3. **Test 2:** ρ(cochlea) > ρ(utricle), 95% CI of the difference excludes 0.
+4. **Direction:** sign is correct at the pre-specified genes in set B. A metric pointing in the
+   wrong direction invalidates the result regardless of magnitude.
 
-1. ~~Bekräfta att `predict_interval` returnerar ATAC för dessa conditions.~~ **Klart 2026-11-22:**
-   anropet lyckas. 100 kb-fönstret är 131 072 bp, ATAC returneras i **1 bp-upplösning** med två
-   spår (ENCODE paired-ended och single-ended). Metadatan bär `imputation_mode:
-   imputed_exploratory`, så tillitsnivån följer med i varje resultat och kan loggas automatiskt.
-2. Klass 2-enhancerkoordinater ur PNAS 2024, lästa ur primärkällan. Tills dess används mängd B
-   som ±500 kb-fönster runt genkroppar, inte som "enhancers".
-3. Granska de två misstänkta koordinaterna (Sox2 mm10, POU4F3 hg38).
+The threshold 0.30 is set lower than v1's 0.40 for an explicit reason: all cochlear tracks are
+`imputed_exploratory`, and we compare across an age gap (the model's condition is ageless,
+ground truth is P1). The threshold is fixed **before** data are viewed and will not be changed
+afterward.
+
+**No-Go → Plan B:** local CREsted model trained **solely on measured ATAC** (never on AG2's
+output — see licensing terms in `decisions.md`). Published as a negative finding: the first public
+quantification of AG2's domain boundary for the inner ear.
+
+No third category. No "almost." No adjusted thresholds.
+
+---
+
+## Reproducibility
+
+Every run writes `results/ap1_<timestamp>.json` containing: git commit, `alphagenome.__version__`,
+genome build, condition strings, dataset ID and file checksums, region set and its size,
+random seeds, all metrics per arm with CIs, and runtime. A run that cannot be reconstructed from
+that file does not count as a result.
+
+## Remaining Before Locking the Plan
+
+1. ~~Confirm that `predict_interval` returns ATAC for these conditions.~~ **Done 2026-11-22:**
+   the call succeeds. The 100 kb window is 131,072 bp, ATAC is returned at **1 bp resolution** with
+   two tracks (ENCODE paired-ended and single-ended). The metadata carries `imputation_mode:
+   imputed_exploratory`, so the confidence tier accompanies every result and can be logged
+   automatically.
+2. Class 2 enhancer coordinates from PNAS 2024, read from the primary source. Until then, set B is
+   used as ±500 kb windows around gene bodies, not as "enhancers."
+3. Review the two suspect coordinates (Sox2 mm10, POU4F3 hg38).

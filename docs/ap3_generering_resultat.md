@@ -1,170 +1,174 @@
-# Resultat: AP3, generering och filtrering av 300 bp kandidater
+# Results: AP3, Generation and Filtering of 300 bp Candidates
 
-**Förregistreringar:** `docs/designspec_prereg.md` (`29c09c8`, kriterier D0–D8),
-`docs/generator_prereg.md` (`b892f27`, sökningen). D8 tillagt i `6698758` efter torrkörningen,
-före den riktiga körningen.
+**Pre-registrations:** `docs/designspec_prereg.md` (`29c09c8`, criteria D0–D8),
+`docs/generator_prereg.md` (`b892f27`, the search). D8 added in `6698758` after the dry run,
+prior to the actual run.
 
-**Körd:** 2026-11-30, en gång, med den låsta budgeten 400 startpunkter × 250 steg × 8 varianter.
+**Run:** 2026-11-30, once, with the locked budget of 400 starting points × 250 steps × 8 variants.
 
-**Förregistrerat utfall: GO.** 173 kandidater godkända, D6 passerar.
+**Pre-registered outcome: GO.** 173 candidates approved, D6 passes.
 
-**Min bedömning: topplistan ska inte skickas till våtlabb.** Kriterierna passerade. Kriterierna
-var ofullständiga. Nionde gången i projektet.
+**My assessment: the shortlist must not be sent to the wet lab.** The criteria passed. The criteria
+were incomplete. Ninth time in this project.
 
 ---
 
-## 1. Det förregistrerade utfallet
+## 1. The Pre-Registered Outcome
 
-| arm | n | D1 | D2′ | D3 | D4 | D5 | D8 | passerar | flaggade | **godkända** |
+| arm | n | D1 | D2′ | D3 | D4 | D5 | D8 | pass | flagged | **approved** |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **kandidat** | 400 | 400 | 396 | 388 | 399 | 400 | 214 | 205 | 181 | **173** |
+| **candidate** | 400 | 400 | 396 | 388 | 399 | 400 | 214 | 205 | 181 | **173** |
 | K-blandad | 400 | 18 | 13 | 124 | 273 | 394 | 400 | 0 | 0 | **0** |
 | K-slump | 400 | 0 | 1 | 0 | 327 | 227 | 400 | 0 | 0 | **0** |
 
-**D6 passerar med marginal:** kontrollarmarnas godkännandeandel är **0,0000** mot kravet
-< 0,0043. Dinukleotidblandning av en godkänd kandidat förstör den — 18 av 400 klarar ens D1.
-Slumpsekvenser vid samma GC-halt klarar noll. Filtret mäter något som sitter i
-sekvensordningen, inte i kompositionen.
+**D6 passes with margin:** the control arms' approval rate is **0.0000** against the requirement
+< 0.0043. Dinucleotide shuffling of an approved candidate destroys it — only 18 of 400 even clear
+D1. Random sequences at the same GC content clear zero. The filter measures something residing in
+sequence order, not composition.
 
-**Flaggade: 181 av 400.** Specifikationens regel att ett kriterium vars utfall skiljer sig
-mellan undanhållen och genomtäckande referens underkänner kandidaten gjorde verkligt arbete —
-den tog bort 32 kandidater som annars passerat. Att andelen är så hög beror på att sökningen
-pressar flera armar mot sina gränsvärden, där de två referensernas små skillnader avgör.
+**Flagged: 181 of 400.** The specification's rule that any criterion whose outcome differs between
+the held-out and genome-wide reference disqualifies the candidate did real work — it removed 32
+candidates that would otherwise have passed. That the proportion is so high reflects the search
+pushing several arms against their boundary values, where small differences between the two
+references become decisive.
 
-**Topplistan är 50 oberoende sekvenser.** Parvis identitet: median **0,2500**, max 0,3600 — exakt
-vad oberoende 300 bp-sekvenser ger. Inget par över 0,80. 50 av 50 unika. Den giriga sökningen
-konvergerade alltså inte till en lösning i 50 exemplar.
+**The shortlist is 50 independent sequences.** Pairwise identity: median **0.2500**, max 0.3600 —
+exactly what independent 300 bp sequences yield. No pair above 0.80. 50 of 50 unique. The greedy
+search thus did not converge to a single solution in 50 copies.
 
 ---
 
-## 2. Varför listan ändå inte duger
+## 2. Why the List Still Does Not Hold Up
 
-### Kandidaterna bär fem SOX-säten. Ingen naturlig klass 2-kärna bär fler än tre.
+### Candidates carry five SOX sites. No natural Class 2 core carries more than three.
 
-| | kandidater (topp 50) | naturliga klass 2-kärnor |
+| | candidates (top 50) | natural Class 2 cores |
 |---|---|---|
-| SOX2-säten per kärna, median | **5,0** | 0,0 |
+| SOX2 sites per core, median | **5.0** | 0.0 |
 | maximum | **13** | **3** |
-| medel | 5,30 | 0,27 |
-| p95 bland de som har ≥ 1 | — | 2,0 |
+| mean | 5.30 | 0.27 |
+| p95 among those with ≥ 1 | — | 2.0 |
 
-Tretton säten är 91 av 300 baser ren konsensussekvens. **Det är en motivstapel, inte en
-enhancer.** D2′ krävde SOX-beroende över de naturligas betingade median; den sade ingenting om
-hur många kopior som fick användas, och en girig sökning mot hög selektivitet hittar förstås att
-fler kopior ger mer.
+Thirteen sites is 91 out of 300 bases of pure consensus sequence. **That is a motif stack, not an
+enhancer.** D2′ required SOX dependence above the conditional median of natural cores; it said
+nothing about how many copies could be used, and a greedy search optimizing high selectivity
+naturally discovers that more copies yield more.
 
-### Kontrollen som ändrade min första slutsats
+### The Control That Changed My First Conclusion
 
-Min första misstanke var att ΔSOX var ett artefaktmått: att ablera fem säten ändrar 35 bp, att
-ablera ett ändrar 7, och mer ändrad sekvens ger större skillnad oavsett vad som ändras. Om det
-vore förklaringen skulle D2′ vara passerat av fel skäl.
+My first suspicion was that ΔSOX was an artifact metric: ablating five sites alters 35 bp, ablating
+one alters 7, and more altered sequence produces a larger difference regardless of what is altered.
+If that were the explanation, D2′ would have passed for the wrong reason.
 
-`motivberoende.py` hade redan rätt kontroll — en delta-slump-arm som ändrar **lika många baser
-på positioner utanför sätena**. Jag utelämnade den i generatorn. Körd i efterhand
+`motivberoende.py` already had the right control — a delta-random arm altering **the same number of
+bases at positions outside the sites**. I omitted it in the generator. Run post-hoc
 (`scripts/dsox_kontroll.py`):
 
-| | ΔSOX | Δ-slump | skillnad | **ΔSOX / Δ-slump** |
+| | ΔSOX | Δ-random | difference | **ΔSOX / Δ-random** |
 |---|---|---|---|---|
-| kandidater (5 säten, 35 bp) | +4,674 | +1,147 | +3,587 | **4,1×** |
-| naturliga (1 säte, 7 bp) | +0,896 | +0,216 | +0,669 | **4,2×** |
+| candidates (5 sites, 35 bp) | +4.674 | +1.147 | +3.587 | **4.1×** |
+| natural (1 site, 7 bp) | +0.896 | +0.216 | +0.669 | **4.2×** |
 
-**Per säte beter kandidaterna sig som naturliga enhancers.** Kvoten mot delta-slump är 4,1
-respektive 4,2 — praktiskt taget identisk. Base-antalet förklarar alltså *en del* av ΔSOX
-(1,147 av 4,674) men inte överskottet. Min misstanke höll inte.
+**Per site, candidates behave like natural enhancers.** The ratio against delta-random is 4.1 and
+4.2 respectively — virtually identical. Base count thus explains *part* of ΔSOX (1.147 of 4.674)
+but not the excess. My suspicion did not hold.
 
-Det gör kritiken skarpare, inte svagare: problemet är inte att mätningen är falsk, utan att
-kandidaterna ligger **utanför den naturliga fördelningen i kopietal**. Och det är ett krav som
-aldrig förregistrerades.
+That makes the critique sharper, not weaker: the problem is not that the measurement is spurious,
+but that the candidates lie **outside the natural distribution in copy number**. And that is a
+requirement that was never pre-registered.
 
-### A1 är mättad och bär ingen information
+### A1 Is Saturated and Carries No Information
 
-| arm | median över topp 50 | sd | spann |
+| arm | median across top 50 | sd | range |
 |---|---|---|---|
-| **A1** | **+5,0620** | **0,0004** | 0,0015 |
-| A3 | +0,8161 | 0,0121 | 0,0508 |
-| A4 (GC) | +0,4867 | 0,0203 | 0,0667 |
-| A5 | +0,2487 | 0,1688 | 0,5906 |
-| ΔSOX | +4,6407 | 1,1355 | 5,0309 |
+| **A1** | **+5.0620** | **0.0004** | 0.0015 |
+| A3 | +0.8161 | 0.0121 | 0.0508 |
+| A4 (GC) | +0.4867 | 0.0203 | 0.0667 |
+| A5 | +0.2487 | 0.1688 | 0.5906 |
+| ΔSOX | +4.6407 | 1.1355 | 5.0309 |
 
-D8:s tak är +5,062. Alla 400 kandidater ligger på det, med fyra decimalers precision. Sökningen
-nådde gränsen inom 25 av 250 steg och satt kvar.
+D8's ceiling is +5.062. All 400 candidates sit on it, to four decimal places. The search reached
+the bound within 25 of 250 steps and stayed there.
 
-Det var avsikten med D8 — men följden är att **A1 inte längre skiljer kandidater åt**.
-Rangordningen vilar därför helt på exklusivitetsmarginalen (A3 minus GC-grannarnas median), som
-spänner 0,05 enheter. En topplista rangordnad över ett så smalt intervall är en svag ordning,
-även om varje kandidat i den uppfyller kriterierna.
+That was the intent of D8 — but the consequence is that **A1 no longer differentiates candidates**.
+Ranking therefore rests entirely on the exclusivity margin (A3 minus the median of GC neighbors),
+which spans 0.05 units. A shortlist ranked across such a narrow interval is a weak ordering, even
+if every candidate in it satisfies the criteria.
 
-### D8 höll inte som styrning, bara som filter
+### D8 Did Not Hold as Steering, Only as a Filter
 
-Endast **214 av 400** kandidater hamnade under taket. Straffvikten `w_hi = 2` var för svag för
-att hålla sökningen innanför; den höll den bara *nära*. Som filter fungerade D8 (de 186 över
-taket är uteslutna), men som styrning borde taket ha varit en hård projektion, inte ett straff.
+Only **214 of 400** candidates landed below the ceiling. The penalty weight `w_hi = 2` was too weak
+to keep the search inside; it only kept it *near*. As a filter, D8 worked (the 186 above the
+ceiling are excluded), but as steering the ceiling should have been a hard projection, not a
+penalty.
 
 ---
 
-## 3. GFI1-armen visar ingenting, och det är väntat
+## 3. The GFI1 Arm Shows Nothing, and That Is Expected
 
 | | A1 median |
 |---|---|
-| topp 50 utan säte | +5,062 |
-| samma 50 med GFI1-säte insatt | +5,061 |
+| top 50 without site | +5.062 |
+| same 50 with GFI1 site inserted | +5.061 |
 
-Kostnaden är **0,001**. Men insättningspositionen valdes som den av 29 prövade som ligger
-närmast ursprunglig A1 — alltså den mest neutrala. Att resultatet blev neutralt är därmed en
-konsekvens av urvalsregeln, inte ett fynd.
+The cost is **0.001**. However, the insertion position was chosen as the one out of 29 tested that
+lay closest to the original A1 — i.e., the most neutral. That the result was neutral is therefore a
+consequence of the selection rule, not a finding.
 
-**Den vetenskapliga frågan — predikterar modellen hårcellsspecifik avstängning från ett
-GFI1-säte? — är fortfarande obesvarad**, och kan inte besvaras med denna modell: dess
-hårcellskanal är P1HC-*tillgänglighet*, inte repression. Säten finns dessutom i 0,66 % av
-naturliga klass 2-kärnor, så det finns ingen jämförelsefördelning.
+**The scientific question — does the model predict hair-cell-specific silencing from a GFI1 site?
+— remains unanswered**, and cannot be answered with this model: its hair-cell channel is
+P1HC *accessibility*, not repression. Moreover, sites occur in only 0.66% of natural Class 2 cores,
+so there is no comparison distribution.
 
-Armen visar att ett säte kan sättas in utan att störa A1. Inget mer. Paret "med och utan" finns
-för att våtlabbet ska kunna testa mekanismen, inte för att vi påstår att den fungerar.
+The arm shows that a site can be inserted without disrupting A1. Nothing more. The "with and
+without" pair exists so the wet lab can test the mechanism, not because we claim it works.
 
 ---
 
-## 4. Vad som saknas i kriterieuppsättningen
+## 4. What Is Missing from the Criterion Set
 
-D1–D8 kontrollerar poäng, komposition och vävnadskontraster. De kontrollerar **inte** att
-kandidaten ser ut som en enhancer. Två krav behövs, och ingetdera kan läggas till i den här
-körningen — budgeten är låst till en körning, och nya trösklar kräver ny förregistrering:
+D1–D8 check scores, composition, and tissue contrasts. They do **not** check that the candidate
+looks like an enhancer. Two requirements are needed, and neither can be added to this run — the
+budget is locked to one run, and new thresholds require a new pre-registration:
 
-| | krav | motiv |
+| | requirement | rationale |
 |---|---|---|
-| **D9** motivkopietal | antal SOX2-säten inom naturligt intervall (≤ 3, p95 = 2 bland de som har ≥ 1) | fem till tretton kopior är en motivstapel; ingen uppmätt klass 2-enhancer ser ut så |
-| **D10** hård gräns i stället för straff | A1-taket som projektion, inte straffterm | 186 av 400 passerade taket under sökning; A1 blev mättat och förlorade sin särskiljande förmåga |
+| **D9** motif copy number | number of SOX2 sites within the natural interval (≤ 3, p95 = 2 among those with ≥ 1) | five to thirteen copies is a motif stack; no measured Class 2 enhancer looks like that |
+| **D10** hard bound instead of penalty | A1 ceiling as a projection, not a penalty term | 186 of 400 exceeded the ceiling during search; A1 became saturated and lost its discriminating power |
 
-*D9 misslyckas om* en kandidat behöver fler kopior än någon naturlig enhancer har för att nå
-tröskeln — då är designen beroende av en konstruktion biologin inte uppvisar, och
-modellprediktionen extrapolerar i grammatik även när poängen ligger inom intervallet.
+*D9 fails if* a candidate needs more copies than any natural enhancer has to reach the threshold —
+then the design depends on a construct biology does not exhibit, and the model prediction
+extrapolates in grammar even when the score lies within the interval.
 
-**Lärdomen är densamma som åtta gånger tidigare, men på en ny nivå:** D8 stoppade
-extrapolation i *poäng*. Den stoppade inte extrapolation i *sekvens*. Ett tak på utfallet hindrar
-inte en modell från att nås via en väg ingen biologi tar.
+**The lesson is the same as eight times before, but at a new level:** D8 stopped extrapolation in
+*score*. It did not stop extrapolation in *sequence*. A ceiling on the output does not prevent a
+model from being reached via a path no biology takes.
 
 ---
 
-## 5. Vad som faktiskt står fast efter körningen
+## 5. What Actually Stands After the Run
 
-1. **Filtret diskriminerar.** D6 passerar så tydligt som den kan: 0 av 800 kontrollsekvenser
-   godkända mot 173 av 400 kandidater.
-2. **Pipelinen fungerar mekaniskt.** Trösklar läses ur referensen, flanken verifieras mot
-   referensens sha256 före poängsättning, båda referenserna utvärderas, flaggregeln biter.
-3. **Sökningen hittar inte en lösning utan många.** 50 oberoende sekvenser vid 0,25 parvis
-   identitet.
-4. **Per säte är kandidaternas SOX-beroende naturlikt** (4,1× mot delta-slump, naturliga 4,2×).
+1. **The filter discriminates.** D6 passes as cleanly as it can: 0 of 800 control sequences
+   approved vs 173 of 400 candidates.
+2. **The pipeline works mechanically.** Thresholds are read from the reference, the flank is
+   verified against the reference's sha256 before scoring, both references are evaluated, and the
+   flag rule bites.
+3. **The search finds many solutions, not one.** 50 independent sequences at 0.25 pairwise
+   identity.
+4. **Per site, the candidates' SOX dependence is natural-like** (4.1× vs delta-random, natural
+   4.2×).
 
-Det är en fungerande designpipeline med en ofullständig kravspecifikation. Det är inte 50
-hypoteser för våtlabb.
+This is a working design pipeline with an incomplete specification. It is not 50 hypotheses for the
+wet lab.
 
-## 6. Begränsningar som gäller oavsett
+## 6. Limitations That Apply Regardless
 
-Avsnitt 1.2 i `designspec_prereg.md` i sin helhet: ingen kanal för skadad vuxen stödjecell,
-ingen mätning av *stria vascularis*, ingen avstängning i hårcell, ingen funktionell aktivitet,
-ingen vektorkontext, mm10 enbart. Kandidaterna är poängsatta av en modell tränad på **neonatala**
-sorterade kokleaceller.
+Section 1.2 of `designspec_prereg.md` in full: no channel for damaged adult supporting cell, no
+measurement of *stria vascularis*, no silencing in hair cell, no functional activity, no vector
+context, mm10 only. The candidates are scored by a model trained on **neonatal** sorted cochlear
+cells.
 
-## Filer
+## Files
 
 - `results/ap3_generering_20261130-131410.json`
 - `results/ap3/topplista_20261130-131410.csv`, `topplista_gfi1_20261130-131410.csv`,

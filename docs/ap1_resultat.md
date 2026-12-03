@@ -1,117 +1,121 @@
-# AP1 Test 1 — resultat
+# AP1 Test 1 — Results
 
-**Körning:** `results/ap1_test1_20261122-194216.json`
-**Utfall mot förregistrerade kriterier: NO-GO.**
+**Run:** `results/ap1_test1_20261122-194216.json`
+**Outcome against pre-registered criteria: NO-GO.**
 
-Kriterierna låstes i commit 9105a04, före körningen. Ingenting nedan har justerats efteråt.
+The criteria were locked in commit 9105a04, prior to the run. Nothing below has been adjusted
+afterward.
 
-## Resultat
+## Results
 
-12 fönster à 131 072 bp (4 förspecificerade gener + 8 slumpade med fast frö), 2052 bins med
-uppmätt signal, 44 API-anrop. Primärmått: Spearman ρ mellan predikterad log2(SC/HC) och
-uppmätt log2(P1SC/P1HC).
+12 windows of 131,072 bp each (4 pre-specified genes + 8 random with fixed seed), 2,052 bins with
+measured signal, 44 API calls. Primary metric: Spearman ρ between predicted log2(SC/HC) and
+measured log2(P1SC/P1HC).
 
-| arm | ρ | 95 % CI |
+| arm | ρ | 95% CI |
 |---|---|---|
-| **Huvudsignal SC vs HC** | **+0,190** | [+0,145, +0,234] |
-| Kontroll: naiv medelaktivitet | +0,163 | [+0,119, +0,208] |
-| Kontroll: sekvens-GC | +0,104 | [+0,057, +0,149] |
-| Kontroll: fel celltyp (lever/hjärna) | −0,066 | [−0,107, −0,027] |
-| Kontroll: permuterade etiketter | +0,010 | — |
+| **Primary signal SC vs HC** | **+0.190** | [+0.145, +0.234] |
+| Control: naive mean activity | +0.163 | [+0.119, +0.208] |
+| Control: sequence GC | +0.104 | [+0.057, +0.149] |
+| Control: wrong cell type (liver/brain) | −0.066 | [−0.107, −0.027] |
+| Control: permuted labels | +0.010 | — |
 
-| kriterium | utfall |
+| criterion | outcome |
 |---|---|
-| ρ ≥ 0,30 | **FAIL** (0,190) |
-| CI utesluter noll | PASS |
-| Slår alla kontrollarmar | **FAIL** |
+| ρ ≥ 0.30 | **FAIL** (0.190) |
+| CI excludes zero | PASS |
+| Beats all control arms | **FAIL** |
 
-## Tolkning
+## Interpretation
 
-**Den naiva kontrollen förklarar nästan hela signalen.** "Medelaktivitet" — summan av de två
-predikterade profilerna, utan någon celltypsinformation alls — ger ρ = 0,163 mot huvudsignalens
-0,190. Konfidensintervallen överlappar kraftigt. Modellen vet alltså *var kromatin är öppet i
-koklea i allmänhet*, men skiljer i praktiken inte stödjecell från hårcell.
+**The naive control explains nearly the entire signal.** "Mean activity" — the sum of the two
+predicted profiles, without any cell-type information at all — yields ρ = 0.163 against the
+primary signal's 0.190. The confidence intervals overlap heavily. The model thus knows *where
+chromatin is open in the cochlea in general*, but in practice does not distinguish supporting cell
+from hair cell.
 
-GC-halt ensam ger 0,104. Drygt halva den rapporterade signalen är trivial sekvensstatistik.
+GC content alone yields 0.104. Just over half of the reported signal is trivial sequence statistics.
 
-Permutationsarmen ligger på 0,010, vilket visar att pipelinen inte genererar falsk korrelation
-av sig själv.
+The permutation arm sits at 0.010, showing that the pipeline does not generate spurious correlation
+on its own.
 
-## Det som hade blivit ett falskt genombrott
+## What Would Have Become a False Breakthrough
 
-Torrkörningen använde **enbart Atoh1-fönstret**. Där är ρ = **+0,414** — över tröskeln, med CI
-som utesluter noll. Hade vi stannat där, eller valt locus efter att ha tittat, hade resultatet
-blivit "AlphaGenome 2 förutsäger stödjecellskromatin vid Atoh1" med en snygg figur.
+The dry run used **only the Atoh1 window**. There, ρ = **+0.414** — above threshold, with a CI
+excluding zero. Had we stopped there, or chosen the locus after looking, the result would have been
+"AlphaGenome 2 predicts supporting-cell chromatin at Atoh1" with a nice figure.
 
-Per fönster ser det ut så här:
+Per window, the results look like this:
 
-| fönster | mängd | ρ |
+| window | set | ρ |
 |---|---|---|
-| Atoh1 | B | **+0,414** |
-| Gfi1 | B | +0,119 |
-| Pou4f3 | B | +0,063 |
-| Lfng | B | +0,016 |
-| random:2 | A | +0,328 |
-| random:6 | A | +0,024 |
-| random:5 | A | −0,027 |
-| random:1 | A | −0,052 |
-| random:7 | A | −0,086 |
-| random:3 | A | −0,152 |
-| random:4 | A | −0,350 |
+| Atoh1 | B | **+0.414** |
+| Gfi1 | B | +0.119 |
+| Pou4f3 | B | +0.063 |
+| Lfng | B | +0.016 |
+| random:2 | A | +0.328 |
+| random:6 | A | +0.024 |
+| random:5 | A | −0.027 |
+| random:1 | A | −0.052 |
+| random:7 | A | −0.086 |
+| random:3 | A | −0.152 |
+| random:4 | A | −0.350 |
 
-**Median per fönster: +0,016.** Slumpfönstren sprider symmetriskt kring noll. Atoh1 är en
-uteliggare, inte ett representativt fönster.
+**Per-window median: +0.016.** The random windows scatter symmetrically around zero. Atoh1 is an
+outlier, not a representative window.
 
-Det sammanslagna ρ på 0,190 kommer därmed till stor del från skillnader *mellan* fönster, inte
-från förutsägelseförmåga *inom* fönster. (Per-fönster-medianen är en efterhandsdiagnostik, inte
-ett förregistrerat mått, och redovisas som sådan — men den pekar åt samma håll som
-primärmåttet.)
+The pooled ρ of 0.190 therefore comes largely from differences *between* windows, not from
+predictive ability *within* windows. (The per-window median is a post-hoc diagnostic, not a
+pre-registered metric, and is reported as such — but it points in the same direction as the primary
+metric.)
 
-## Vad resultatet inte säger
+## What the Result Does Not Say
 
-- Det säger **inte** att AlphaGenome 2 är en dålig modell. Det säger att dess
-  `imputed_exploratory`-prediktioner för koklea inte bär celltypsupplösning — vilket är precis
-  vad DeepMinds egen märkning varnar för.
-- Det säger **inte** att enhancer-designidén är fel. Det säger att den inte kan vila på AG2:s
-  zero-shot-imputering av innerörat.
-- Det testar inte mognad. AG2:s koklea-condition saknar ålder, och facit är P1.
+- It does **not** say that AlphaGenome 2 is a bad model. It says that its `imputed_exploratory`
+  predictions for cochlea do not carry cell-type resolution — which is precisely what DeepMind's
+  own label warns about.
+- It does **not** say that the enhancer design idea is wrong. It says that it cannot rest on AG2's
+  zero-shot imputation of the inner ear.
+- It does not test maturation. AG2's cochlear condition lacks age, and ground truth is P1.
 
-### Kända svagheter i testet
+### Known Weaknesses in the Test
 
-1. 12 fönster är få. Fler skulle strama åt CI, men per-fönster-spridningen tyder inte på att
-   riktningen skulle ändras.
-2. Facit är bulk-narrowPeak binnat till 128 bp — grovt mot modellens 1 bp-upplösning.
-3. Åldersglappet (ålderslös condition mot P1-facit) missgynnar modellen. Det var känt och
-   dokumenterat före körningen, och är ett skäl till att tröskeln sattes till 0,30 och inte 0,40.
+1. 12 windows are few. More would tighten the CI, but the per-window spread does not suggest the
+   direction would change.
+2. Ground truth is bulk narrowPeak binned to 128 bp — coarse relative to the model's 1 bp
+   resolution.
+3. The age gap (ageless condition vs P1 ground truth) disadvantages the model. This was known and
+   documented prior to the run, and is one reason the threshold was set to 0.30 rather than 0.40.
 
+## Post-Run Check Against Primary Source (2026-11-22, evening)
 
-## Efterkontroll mot primarkallan (2026-11-22, kvall)
+After the run, AlphaGenome's official documentation was read. It does not change the numbers, but
+changes how they should be interpreted.
 
-Efter korningen lastes AlphaGenomes officiella dokumentation. Den forandrar inte siffrorna men
-andrar hur de ska tolkas.
-
-`imputed_exploratory` definieras av DeepMind som: *"Not measured here, and the condition's
+`imputed_exploratory` is defined by DeepMind as: *"Not measured here, and the condition's
 measured assays do not reliably constrain this readout. Performance in this regime is not
 benchmarked and can be poor or systematically misleading."*
 (<https://www.alphagenomedocs.com/user_guides/imputation.html>)
 
-Dokumentationens eget exempelfilter utesluter exploratory-spar helt. Vara kokleaconditions har
-inget uppmatt accessibility- eller uttrycksspar - endast CAGE ar `observed` - och CAGE stodjer
-inte accessibility-imputering enligt regeltabellen. Darfor ar ATAC exploratory.
+The documentation's own example filter excludes exploratory tracks entirely. Our cochlear
+conditions have no measured accessibility or expression track — only CAGE is `observed` — and CAGE
+does not support accessibility imputation according to the rule table. Therefore ATAC is
+exploratory.
 
-**Resultatet ar alltsa precis vad leverantoren forutsager.** Det gor bidraget tydligare, inte
-svagare: vi har kvantifierat vad "can be poor" betyder i en konkret vavnad dar ingen matning
-finns, med kontrollarmar som visar att den apparenta signalen inte overlever en naiv baslinje.
+**The result is therefore precisely what the provider predicts.** That makes the contribution
+clearer, not weaker: we have quantified what "can be poor" means in a concrete tissue where no
+measurement exists, with control arms showing that the apparent signal does not survive a naive
+baseline.
 
-En rattelse som rot analysplanen men inte detta resultat: klass 1/2-enhancers ar definierade i
-**zebrafisk**, inte mus, och i mus stanger Class 2 mellan P1 och P6 - inte P1 till P21. Se
-docs/decisions.md. Test 1 jamforde celltyp vid P1 och berors inte.
+One correction affecting the analysis plan but not this result: Class 1/2 enhancers are defined in
+**zebrafish**, not mouse, and in mouse Class 2 closes between P1 and P6 — not P1 to P21. See
+`docs/decisions.md`. Test 1 compared cell type at P1 and is unaffected.
 
-## Beslut
+## Decision
 
-Förregistrerat utfall: **No-Go för AP2 på AG2-spåret.** Plan B aktiveras — lokal CREsted-modell
-tränad enbart på uppmätt ATAC (aldrig på AG2-output, se licensvillkoren).
+Pre-registered outcome: **No-Go for AP2 on the AG2 track.** Plan B is activated — a local CREsted
+model trained solely on measured ATAC (never on AG2 output, see licensing terms).
 
-Detta är ett användbart fynd, inte ett misslyckande: såvitt vi kunnat se är det den första
-publika kvantifieringen av AlphaGenome 2:s domängräns mot innerörat, med kontrollarmar som
-visar *varför* den apparenta signalen inte håller.
+This is a useful finding, not a failure: as far as we have been able to determine, it is the first
+public quantification of AlphaGenome 2's domain boundary for the inner ear, with control arms
+showing *why* the apparent signal does not hold up.

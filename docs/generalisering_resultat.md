@@ -1,90 +1,88 @@
-# Resultat: finjusteringen är kontrastspecifik — och förstör den avgörande skillnaden
+# Results: Fine-Tuning Is Contrast-Specific — and Destroys the Decisive Distinction
 
-Förregistrering `7328a9a` (`docs/generalisering_prereg.md`), skript committat `176317f`
-före körning, resultat `results/generalisering_20261202-164748.json`. Genombygge mm10.
-**`chr6`/`chr18` rördes inte**, vilket var hela poängen.
+Pre-registration `7328a9a` (`docs/generalisering_prereg.md`), script committed `176317f` prior to
+execution, result `results/generalisering_20261202-164748.json`. Genome build mm10.
+**`chr6`/`chr18` were not touched**, which was the entire point.
 
-## 1. Utfall
+## 1. Outcome
 
-`A` = fryst förtränad ensemble. `A′` = samma vikter finjusterade på `M_PERSIST` mot
-`K_slump`, och ingenting annat. Båda poängsätter `pred_P21cSC`, out-of-fold, på samma
-`530` positiva.
+`A` = frozen pre-trained ensemble. `A′` = same weights fine-tuned on `M_PERSIST` vs `K_slump`, and
+nothing else. Both score `pred_P21cSC`, out-of-fold, on the same `530` positives.
 
-| negativ klass | sedd i finjusteringen | `A` fryst | `A′` | **vinst** | 95 %-CI | r |
+| negative class | seen in fine-tuning | `A` frozen | `A′` | **gain** | 95% CI | r |
 |---|---|---:|---:|---:|---|---:|
-| `K_slump` GC-matchad stängd | **ja** | 0,7819 | 0,8548 | **+0,0728** | [+0,0543; +0,0921] | 0,586 |
-| **`M_TRANSIENT`** neonatalt öppen, moget stängd | nej | 0,6856 | **0,5063** | **−0,1793** | [−0,2147; −0,1451] | 0,452 |
-| `K_blandad` dinukleotidblandad | nej | 0,8084 | 0,8142 | +0,0058 | [−0,0139; +0,0248] | 0,619 |
-| `BRAIN_open` CNS-öppna | nej | **0,2644** | 0,6683 | +0,4039 | [+0,3836; +0,4235] | 0,231 |
+| `K_slump` GC-matched closed | **yes** | 0.7819 | 0.8548 | **+0.0728** | [+0.0543; +0.0921] | 0.586 |
+| **`M_TRANSIENT`** neonatally open, closed when mature | no | 0.6856 | **0.5063** | **−0.1793** | [−0.2147; −0.1451] | 0.452 |
+| `K_blandad` dinucleotide-shuffled | no | 0.8084 | 0.8142 | +0.0058 | [−0.0139; +0.0248] | 0.619 |
+| `BRAIN_open` CNS-open | no | **0.2644** | 0.6683 | +0.4039 | [+0.3836; +0.4235] | 0.231 |
 
-**Kontroll av återskapandet:** vinsten mot `K_slump` blev `+0,0728` mot väntat `+0,0729`
-(tolerans `0,01`). Uppställningen återger alltså exakt den tidigare mätningen, så
-jämförelserna nedan vilar på samma modell.
+**Reconstruction check:** the gain against `K_slump` was `+0.0728` vs expected `+0.0729`
+(tolerance `0.01`). The setup thus reproduces the earlier measurement exactly, so the comparisons
+below rest on the same model.
 
-| kriterium | krav | utfall | status |
+| criterion | requirement | outcome | status |
 |---|---|---|---|
-| `G1` håller mot `M_TRANSIENT` | `≥ +0,0365`, CI utesluter noll | **`−0,1793`** [−0,2147; −0,1451] | **FAIL** |
-| `G2` CNS-exklusivitet inte sämre | CI utesluter noll positivt | `+0,4039` [+0,3836; +0,4235] | **PASS** |
-| `G3` arrangemang mot sammansättning | deskriptivt | `+0,0058` [−0,0139; +0,0248] | — |
+| `G1` holds against `M_TRANSIENT` | `≥ +0.0365`, CI excludes zero | **`−0.1793`** [−0.2147; −0.1451] | **FAIL** |
+| `G2` CNS exclusivity not worse | CI excludes zero positively | `+0.4039` [+0.3836; +0.4235] | **PASS** |
+| `G3` arrangement vs composition | descriptive | `+0.0058` [−0.0139; +0.0248] | — |
 
-## 2. `G1` föll värre än misslyckandescenariot förutsåg
+## 2. `G1` Failed Worse Than the Failure Scenario Predicted
 
-Förregistreringen räknade med att vinsten kunde **utebli** mot `M_TRANSIENT`. Den uteblev
-inte — den **vändes**. Den frysta modellen skiljer mogna persistenta från neonatalt
-transienta enhancers med `AUROC = 0,6856`. Efter finjustering är samma förmåga
-`0,5063`, alltså slantsingling.
+The pre-registration anticipated that the gain might **fail to appear** against `M_TRANSIENT`. It
+did not fail to appear — it **inverted**. The frozen model separates mature persistent from
+neonatally transient enhancers at `AUROC = 0.6856`. After fine-tuning, the same capability is
+`0.5063`, i.e., a coin flip.
 
-Det är den enda skillnad som betyder något för projektet. `M_TRANSIENT`-sekvenserna **är**
-öppna — i neonatal stödjecell — men stängda vid mognad. Det är exakt den förväxling ett
-designorakel måste klara, och finjusteringen raderade förmågan att göra den.
+That is the only distinction that matters for the project. `M_TRANSIENT` sequences **are** open —
+in neonatal supporting cells — yet closed upon maturation. That is precisely the confound a design
+oracle must resolve, and fine-tuning erased the ability to make it.
 
-Samtidigt tillför finjusteringen ingenting mot dinukleotidblandade kopior (`+0,0058`, CI
-innehåller noll). Vinsten mot `K_slump` är alltså varken arrangemangskänslighet eller
-mognadsspecificitet. Den ligger på en grövre axel — "sekvens som liknar öppet kromatin" mot
-"stängd genomisk bakgrund" — och den axeln dränkte mognadsaxeln.
+At the same time, fine-tuning adds nothing against dinucleotide-shuffled copies (`+0.0058`, CI
+includes zero). The gain against `K_slump` is therefore neither arrangement sensitivity nor
+maturation specificity. It lies along a coarser axis — "sequence resembling open chromatin" vs
+"closed genomic background" — and that axis drowned out the maturation axis.
 
-**`0,8548` var inget framsteg mot ett designorakel.** Det var en bättre öppenhetsdetektor.
+**`0.8548` was not progress toward a design oracle.** It was a better openness detector.
 
-## 3. Ett nytt fynd om den frysta modellen: `AUROC = 0,2644` mot CNS
+## 3. A New Finding About the Frozen Model: `AUROC = 0.2644` Against CNS
 
-Den frysta sexkanalsmodellen rangordnar `BRAIN_open`-fönster **högre** på `pred_P21cSC` än
-äkta mogna kokleära enhancers, i `73,6 %` av paren. Det är inte en svaghet — det är fel
-riktning.
+The frozen six-channel model ranks `BRAIN_open` windows **higher** on `pred_P21cSC` than genuine
+mature cochlear enhancers, in `73.6%` of pairs. That is not a weakness — it is the wrong direction.
 
-**Detta motsäger inte `O3`:s fjärde delkrav** (`AUROC = 0,6343` på test), och de två talen
-får inte ställas mot varandra: `O3` mätte kontrasten
-`log2((pred_P21cSC + 0,01) / (pred_BRAIN_P0_ATAC + 0,01))`, medan tabellen ovan mäter
-`pred_P21cSC` ensamt. Olika statistikor på olika mängder. Att `BRAIN`-kanalen räddar
-rangordningen betyder dock att `P21cSC`-kanalen **på egen hand** inte bär någon
-CNS-exklusivitet alls — och en generator som optimerar en funktion av `pred_P21cSC` måste
-därför bära en explicit CNS-spärr, inte förlita sig på kanalen.
+**This does not contradict `O3`'s fourth sub-requirement** (`AUROC = 0.6343` on test), and the two
+numbers must not be pitted against each other: `O3` measured the contrast
+`log2((pred_P21cSC + 0.01) / (pred_BRAIN_P0_ATAC + 0.01))`, whereas the table above measures
+`pred_P21cSC` alone. Different statistics on different sets. That the `BRAIN` channel rescues the
+ranking, however, means that the `P21cSC` channel **on its own** carries no CNS exclusivity at
+all — and a generator optimizing a function of `pred_P21cSC` must therefore carry an explicit CNS
+barrier rather than relying on the channel.
 
-Finjusteringen lyfte den siffran till `0,6683` (`G2` PASS), men från ett utgångsläge som var
-sämre än slumpen.
+Fine-tuning lifted that number to `0.6683` (`G2` PASS), but from a starting point worse than
+chance.
 
-## 4. Vad detta sparade
+## 4. What This Saved
 
-Förregistreringens avsnitt 5 sade i förväg: vid `G1` FAIL ska testmängden **inte** spenderas.
-Det är nu den bindande följden.
+Section 5 of the pre-registration stated in advance: on `G1` FAIL, the test set must **not** be
+spent. That is now the binding consequence.
 
-Hade nästa steg i stället varit det uppenbara — att pröva den finjusterade modellen på
-`chr6`/`chr18` — hade vi med stor sannolikhet fått en siffra nära eller över `0,85` på
-`K_slump`-kontrasten, kallat det framsteg, och förbrukat tredje användningen av den
-undanhållna mängden på en modell som är **sämre** på projektets egentliga fråga. Den
-felslutsatsen kostade ingenting, därför att den billigare frågan ställdes först.
+Had the next step instead been the obvious one — testing the fine-tuned model on `chr6`/`chr18` —
+we would very likely have obtained a number near or above `0.85` on the `K_slump` contrast, called
+it progress, and expended the third use of the held-out set on a model that is **worse** on the
+project's actual question. That false conclusion cost nothing, because the cheaper question was
+asked first.
 
-## 5. Vad som nu är känt
+## 5. What Is Now Known
 
-- Finjustering mot stängd DNA ger `+0,073` på den tränade kontrasten, `+0,006` mot
-  blandade kopior, och `−0,179` på mognadsförväxlingen. Vinsten är kontrastspecifik.
-- Den frysta modellens `pred_P21cSC` bär **negativ** CNS-exklusivitet (`0,2644`), vilket bara
-  döljs av `BRAIN`-kanalen i `O3`:s kontrastmått.
-- Den frysta modellen är, mot `M_TRANSIENT`, **bättre** (`0,6856`) än den finjusterade
-  (`0,5063`). Det är första gången en mätning i projektet talar för att **mindre** träning på
-  en närliggande uppgift är bättre.
-- `orakel_300` står kvar som `NO-GO`. Ingen kandidatgenerering startas (projektregel 1).
+- Fine-tuning against closed DNA yields `+0.073` on the trained contrast, `+0.006` against
+  shuffled copies, and `−0.179` on the maturation confound. The gain is contrast-specific.
+- The frozen model's `pred_P21cSC` carries **negative** CNS exclusivity (`0.2644`), which is only
+  masked by the `BRAIN` channel in `O3`'s contrast metric.
+- Against `M_TRANSIENT`, the frozen model is **better** (`0.6856`) than the fine-tuned one
+  (`0.5063`). This is the first time a measurement in the project argues that **less** training on
+  an adjacent task is better.
+- `orakel_300` remains `NO-GO`. No candidate generation is started (Project Rule 1).
 
-**Vägen framåt går inte via mer finjustering av detta orakel.** Varje försök att lyfta
-`K_slump`-separationen har hittills kostat mognadsspecificitet. Det som fattas är inte en
-bättre förlustfunktion eller fler negativ, utan mätdata som skiljer mogna från neonatala
-tillstånd i samma celltyp — vilket är precis vad `docs/experiment_som_saknas.md` specificerar.
+**The path forward does not go through further fine-tuning of this oracle.** Every attempt to lift
+`K_slump` separation has so far cost maturation specificity. What is missing is not a better loss
+function or more negatives, but measurement data distinguishing mature from neonatal states in the
+same cell type — which is precisely what `docs/experiment_som_saknas.md` specifies.

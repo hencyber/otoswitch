@@ -1,93 +1,92 @@
-# Extern validering — resultat
+# External Validation — Results
 
-**Förregistrering:** commit `4a7f2ba`, skriven före all analys av GSE157398.
-**Utfall: GODKÄND** (återställd 2026-11-22 efter permutationstest).
+**Pre-registration:** commit `4a7f2ba`, written prior to any analysis of GSE157398.
+**Outcome: APPROVED** (reinstated 2026-11-22 after permutation test).
 
-> **OMTOLKNINGEN DRAGEN TILLBAKA 2026-11-22:** med författarnas egna hårcellsmarkörer
-> (Otof, Slc26a5, Myo15, Ocm) är HC-gruppen anrikad 2–3,5×, och cellerna var FACS-sorterade
-> för just hårceller och stödjeceller. Detta mäter stödjecell mot hårcell som avsett. Se
-> `extern_validering_revidering.md`.
+> **REINTERPRETATION RETRACTED 2026-11-22:** with the authors' own hair-cell markers (Otof,
+> Slc26a5, Myo15, Ocm), the HC group is enriched 2–3.5×, and the cells were FACS-sorted
+> specifically for hair cells and supporting cells. This measures supporting cell vs hair cell as
+> intended. See `extern_validering_revidering.md`.
 
-> Statusen har växlat två gånger. Godkänd mot sina egna kriterier, sedan omklassad till
-> *ej avgjord* när robusthetsanalysen föll på ett illa konstruerat kriterium, och nu
-> återställd efter ett korrekt specificerat permutationstest
-> (`extern_permutationstest_resultat.md`, p = 0,005 mot båda nollhypoteserna).
+> Status has flipped twice. Approved against its own criteria, then reclassified to *undecided*
+> when the robustness analysis failed on a poorly constructed criterion, and now reinstated after
+> a properly specified permutation test (`extern_permutationstest_resultat.md`, p = 0.005 against
+> both null hypotheses).
 >
-> **Förbehåll som ska följa med siffran:** den skarpaste nollhypotesens högsta värde av 200
-> var +0,460 mot observerat +0,471 — en marginal på 0,011. Markörbaserad celltypning ur
-> glest scATAC är ett skört verktyg.
+> **Caveat to accompany the figure:** the sharpest null hypothesis's maximum of 200 was +0.460 vs
+> observed +0.471 — a margin of 0.011. Marker-based cell typing from sparse scATAC is a fragile
+> tool.
 
-## Datamängden
+## The Dataset
 
-GSE157398: Waldhaus/Wang, Mass General Brigham. scATAC-seq, P2 muskoklea, 1 367 celler,
-106 254 toppar, mm10. Träningsdatan kom från Segil, USC — **annat labb, annan institution,
-annan metod.**
+GSE157398: Waldhaus/Wang, Mass General Brigham. scATAC-seq, P2 mouse cochlea, 1,367 cells,
+106,254 peaks, mm10. Training data came from Segil, USC — **different lab, different institution,
+different method.**
 
-Modellen är oförändrad: ingen omträning, ingen finjustering. Alla tre frön utvärderade.
+The model is unchanged: no retraining, no fine-tuning. All three seeds evaluated.
 
-## Resultat (n = 105 254 toppar)
+## Results (n = 105,254 peaks)
 
-| arm | medel över 3 frön | sd |
+| arm | mean across 3 seeds | sd |
 |---|---|---|
-| **Huvudsignal SC vs HC** | **+0,459** | 0,010 |
-| Kontroll: naiv medelaktivitet | −0,004 | 0,028 |
-| Kontroll: fel kontrast | −0,008 | 0,028 |
-| Kontroll: sekvens-GC | −0,129 | 0,000 |
-| Kontroll: permuterade etiketter | −0,006 | — |
+| **Primary signal SC vs HC** | **+0.459** | 0.010 |
+| Control: naive mean activity | −0.004 | 0.028 |
+| Control: wrong contrast | −0.008 | 0.028 |
+| Control: sequence GC | −0.129 | 0.000 |
+| Control: permuted labels | −0.006 | — |
 
-| kriterium | utfall |
+| criterion | outcome |
 |---|---|
-| 1. Celltypningen validerad | PASS |
-| 2. ρ ≥ 0,25 | **PASS** (0,459) |
-| 3. Slår alla kontrollarmar | PASS |
-| 4. Alla tre frön positiva | PASS |
+| 1. Cell typing validated | PASS |
+| 2. ρ ≥ 0.25 | **PASS** (0.459) |
+| 3. Beats all control arms | PASS |
+| 4. All three seeds positive | PASS |
 
-## Varför resultatet är starkare än det interna testet
+## Why the Result Is Stronger Than the Internal Test
 
-ρ = 0,459 externt mot 0,416 internt — modellen presterar **bättre** på data den aldrig sett,
-från ett annat labb. Och kontrollarmarna kollapsar till noll.
+ρ = 0.459 externally vs 0.416 internally — the model performs **better** on data it has never
+seen, from another lab. And the control arms collapse to zero.
 
-Förklaringen ligger i måttets konstruktion. Internt jämfördes två separat sorterade
-bulkprover med olika sekvensdjup, så generell tillgänglighet bidrog till korrelationen —
-därav den naiva armen på 0,335. Här kommer SC- och HC-signalen från **samma celler i samma
-experiment**, så allt som inte är celltypsspecifikt tar ut sig självt. Den naiva armen faller
-till −0,004.
+The explanation lies in the metric's construction. Internally, two separately sorted bulk samples
+with different sequencing depths were compared, so general accessibility contributed to the
+correlation — hence the naive arm at 0.335. Here, the SC and HC signals come from **the same cells
+in the same experiment**, so anything that is not cell-type-specific cancels out. The naive arm
+drops to −0.004.
 
-Det gör det externa testet både **renare och hårdare**: nästan ingenting utom celltypsspecifik
-sekvenssignal kan ge en hög korrelation här. Att modellen ändå når 0,459 är det starkaste
-belägget vi har för att den lärt sig biologi och inte protokoll.
+That makes the external test both **cleaner and harder**: almost nothing except cell-type-specific
+sequence signal can produce a high correlation here. That the model still reaches 0.459 is the
+strongest evidence we have that it learned biology and not protocol.
 
-## Förbehållet: HC-valideringen är tunn
+## The Caveat: HC Validation Is Thin
 
-Valideringssteget krävde att celltypningen bekräftas på markörer som inte användes för att
-dela cellerna:
+The validation step required cell typing to be confirmed on markers not used to split the cells:
 
-| markörer | HC-grupp | SC-grupp | marginal |
+| markers | HC group | SC group | margin |
 |---|---|---|---|
-| SC (Lfng, Hes5) | 0,00018 | **0,00030** | 1,7x — tydlig |
-| **HC (Myo6, Myo7a)** | **0,00014** | 0,00013 | **1,08x — mycket tunn** |
+| SC (Lfng, Hes5) | 0.00018 | **0.00030** | 1.7x — clear |
+| **HC (Myo6, Myo7a)** | **0.00014** | 0.00013 | **1.08x — very thin** |
 
-SC-riktningen är övertygande. **HC-riktningen är det inte.** Åtta procents marginal på två
-markörer är nära brus, och kriteriet passerade på riktningen snarare än på styrkan.
+The SC direction is convincing. **The HC direction is not.** An eight percent margin on two
+markers is near noise, and the criterion passed on direction rather than strength.
 
-Troliga skäl: vid P2 i apex är hårcellerna få och omogna, *Myo6* och *Myo7a* slås på sent i
-mognaden, och scATAC per cell är glest. Men det är förklaringar, inte belägg.
+Plausible reasons: at P2 in the apex, hair cells are few and immature, *Myo6* and *Myo7a* turn on
+late in maturation, and scATAC per cell is sparse. But those are explanations, not evidence.
 
-**Vad det betyder.** HC-gruppen är sannolikt anrikad på hårceller men inte ren. Det
-försvagar sannolikt korrelationen snarare än blåser upp den — en orenare kontrast borde ge
-lägre ρ, inte högre. Men vi kan inte utesluta att delningen fångar något annat än celltyp.
+**What it means.** The HC group is probably enriched for hair cells but not pure. That likely
+weakens the correlation rather than inflates it — a less pure contrast ought to give lower ρ, not
+higher. Still, we cannot rule out that the split captures something other than cell type.
 
-Kriteriet var förregistrerat som en riktningstest och passerade som skrivet. Jag flyttar inte
-stolpen i efterhand. Men den som läser 0,459 ska läsa denna tabell bredvid.
+The criterion was pre-registered as a directional test and passed as written. I am not moving the
+goalpost afterward. But anyone reading 0.459 should read this table beside it.
 
-## Vad som skulle avgöra saken
+## What Would Settle the Matter
 
-Datasetet kommer från möss med `Fgfr3-iCre; Ai14; Atoh1-GFP` — alltså genetisk märkning av
-stödje- och hårceller. Den informationen finns i experimentet men följer inte med GEO-filerna.
-Finns den i artikeln (PMID 33837132) eller på förfrågan från författarna ersätter den vår
-härledda delning helt, och förbehållet försvinner.
+The dataset comes from mice carrying `Fgfr3-iCre; Ai14; Atoh1-GFP` — i.e., genetic labeling of
+supporting and hair cells. That information exists in the experiment but is not included in the
+GEO files. If it is available in the paper (PMID 33837132) or upon request from the authors, it
+completely replaces our inferred split, and the caveat disappears.
 
-## Status i självgranskningen
+## Status in the Self-Audit
 
-Punkt 4 (ingen oberoende datamängd) är åtgärdad. Kvar: IDR mellan replikat, omräkning från
-rådata, slumpregionsarm.
+Item 4 (no independent dataset) is addressed. Remaining: IDR between replicates, recomputation
+from raw data, random-region arm.
