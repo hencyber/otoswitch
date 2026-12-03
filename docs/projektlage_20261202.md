@@ -340,3 +340,68 @@ bigWig eller rå-FASTQ. Det är tungt och inte gjort.
 Punkt 6 (utvärderingsregionerna är valda med hjälp av facit) är mätt: degraderingen utanför
 toppar är `ρ`-fall på `0,1057`. Den gäller ovanpå allt som mäts på toppankrade fönster, inklusive
 `P1` ovan.
+
+---
+
+# Uppdatering 2026-12-03
+
+Tillagd dagen efter. Ingenting ovan dras tillbaka; nedan är vad som tillkommit och vad som
+ändrat status.
+
+## Självgranskningens punkt 1 är åtgärdad
+
+`docs/radata_resultat.md`. `231 259 538` rå-läsningar hämtade från AWS SRA Open Data,
+`vdb-validate` godkänd på alla åtta körningarna, egen `bowtie2`-inriktning ur projektets egen
+`mm10.fa`, och egen täckningsmatris över de befintliga `505 637` konsensusfönstren.
+Överlappningsgrad `82–98 %`, TSS-anrikning `3,38×`.
+
+| kriterium | utfall |
+|---|---|
+| `R1` signalen per population | **PASS**, `73,2`–`91,0 %` av det uträknade taket |
+| `R2` kontrasten | **PASS**, `ρ = +0,6750`, `68,2 %` av taket |
+| `R3` modellen mot oberoende facit | **PASS**, `+0,4442` mot vårt mot `+0,3973` mot deras |
+| `R0` pipelinegrinden | **FAIL** — mitt val av promotorer som markörer (regel 2) |
+
+`R0`:s fall är diagnostiserat: promotorer är öppna i båda celltyperna (`3,09×` genomsnittet),
+så ett råt täckningsmått trycker kvoten mot noll just där. Pipelinefel är uteslutet med
+mätning. Följden står utskriven: `R1`–`R3` skyddas av efterhandsdiagnostik, inte av sin grind.
+
+**Två saker visade sig sämre än projektet trodde.** Replikatöverensstämmelsen ur läsningarna är
+bara `0,38`–`0,61` — toppanropen döljde spridning. Och deras `P1HC_2` har `419 011` toppar från
+`12,1` miljoner läspar, seriens minsta bibliotek med flest toppar.
+
+## Det nya facitet duger att mäta med, inte att träna på
+
+`docs/omtraning_resultat.md` och `docs/malvarianter_resultat.md`. Fem armar prövade över två
+förregistrerade körningar, utvärderade på GSE157398 (annat labb):
+
+| mål | ensemble ρ, extern |
+|---|---:|
+| `signalValue` (deras) | **+0,4696** |
+| egen täckning, winsoriserad | +0,4282 |
+| egen täckning, rå | +0,4275 |
+| bakgrundskorrigerad täckning | +0,4097 |
+
+Varje täckningsvariant är **bättre inom datamängden** (mot båda facit) och **sämre över
+labbgränsen**. Fyra kandidatförklaringar prövades; alla fyra motbevisades: generell
+tillgänglighet, målbrus, min egen asymmetriska winsorisering (`−0,0008` [−0,0074; +0,0048]),
+och labbspecifik bakgrund (`−0,0181`).
+
+**Kvar som enda namngivna, oprövade förklaring:** toppankringen (punkt 6 nedan i avsnitt 9).
+
+**Följd för läsaren:** `planb` står kvar som projektets orakel, de 30 kandidaterna är
+oförändrade, och `orakel_300` är fortfarande `NO-GO`.
+
+## Vad detta ändrar för ett våtlabb: ingenting, och det är poängen
+
+Avsnitt 6 ovan — mätningen som saknas — står oförändrat. Två dagars arbete har gjort
+beräkningssidan mer rigorös och uteslutit sex förklaringar, men det har inte flyttat den
+bindande begränsningen en millimeter.
+
+`P21_SC_CUTAC` ger replikat-`ρ = 0,2667`. Vårt eget bästa, ur läsningar vi själva riktat in, är
+`0,3832`. Det finns ingen tillgänglighetsmätning i mogna kokleära stödjeceller som bär vikten
+av projektets fråga, och ingen modellarkitektur, inget träningsmål och ingen statistik löser
+det.
+
+Testmängden `chr6`/`chr18` står fortfarande orörd på två användningar. `chr3`/`chr16` och
+`chr4`/`chr19` är nu förbrukade som undanhållna mängder.

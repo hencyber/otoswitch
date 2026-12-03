@@ -24,7 +24,14 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from .bakgrund import korrigera
+
 WINSOR_PERCENTIL = 99.9
+
+# docs/malvarianter_prereg.md avsnitt 2. B_vart ar forra omgangens namn pa B_winsor och
+# behalls sa att den korningens skript fortsatter fungera oforandrat.
+ARMAR = ("A_deras", "B_vart", "B_winsor", "C_rat", "D_bgkorr")
+WINSORISERAS = {"B_vart", "B_winsor"}
 
 
 def skalfaktor(deras: np.ndarray, vart: np.ndarray) -> float:
@@ -57,8 +64,8 @@ def bygg_mal(
     `m` ska vara den sammanslagna ramen med kolumnerna `<pop>_d` och `<pop>_v`.
     `train_mask` avgor var granserna raknas - aldrig pa val eller test.
     """
-    if arm not in ("A_deras", "B_vart"):
-        raise ValueError(f"okand arm {arm!r}")
+    if arm not in ARMAR:
+        raise ValueError(f"okand arm {arm!r}, valj bland {ARMAR}")
     ut = m[["chrom", "start", "end"]].copy()
     param: dict = {"arm": arm, "n_train_for_granser": int(train_mask.sum())}
 
@@ -68,17 +75,32 @@ def bygg_mal(
         param["ingrepp"] = "inga - facitet anvands som det ar"
         return ut, param
 
+    # D_bgkorr arbetar pa lokalt bakgrundskorrigerad tackning; ovriga pa den raa.
+    if arm == "D_bgkorr":
+        raa_per_pop = {p: korrigera(m[f"{p}_v"].to_numpy(dtype=float),
+                                    m["chrom"].to_numpy()) for p in pops}
+        param["bakgrundskorrigerad"] = True
+    else:
+        raa_per_pop = {p: m[f"{p}_v"].to_numpy(dtype=float) for p in pops}
+        param["bakgrundskorrigerad"] = False
+
     alla_d = np.concatenate([m[f"{p}_d"].to_numpy(float)[train_mask] for p in pops])
-    alla_v = np.concatenate([m[f"{p}_v"].to_numpy(float)[train_mask] for p in pops])
+    alla_v = np.concatenate([raa_per_pop[p][train_mask] for p in pops])
     k = skalfaktor(alla_d, alla_v)
     param["skalfaktor_k"] = k
-    param["winsor_percentil"] = WINSOR_PERCENTIL
-    param["winsorgranser"] = {}
-    param["n_winsoriserade"] = {}
-    for p in pops:
-        raa = m[f"{p}_v"].to_numpy(dtype=float)
-        g = winsorgrans(raa[train_mask])
-        ut[p] = winsorisera(raa, g) * k
-        param["winsorgranser"][p] = g
-        param["n_winsoriserade"][p] = int((raa > g).sum())
+
+    if arm in WINSORISERAS:
+        param["winsor_percentil"] = WINSOR_PERCENTIL
+        param["winsorgranser"] = {}
+        param["n_winsoriserade"] = {}
+        for p in pops:
+            raa = raa_per_pop[p]
+            g = winsorgrans(raa[train_mask])
+            ut[p] = winsorisera(raa, g) * k
+            param["winsorgranser"][p] = g
+            param["n_winsoriserade"][p] = int((raa > g).sum())
+    else:
+        param["winsor_percentil"] = None
+        for p in pops:
+            ut[p] = raa_per_pop[p] * k
     return ut, param

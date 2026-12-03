@@ -127,3 +127,69 @@ def test_malen_skiljer_sig_mellan_armarna():
     b, _ = bygg_mal(m, "B_vart", POPS, tr)
     for p in POPS:
         assert not np.allclose(a[p].to_numpy(), b[p].to_numpy())
+
+
+# ---- Fyra armar (docs/malvarianter_prereg.md). B mot C isolerar winsoriseringen,
+# ---- C mot D isolerar bakgrundskorrigeringen.
+
+def test_C_rat_winsoriseras_inte():
+    m = ram(n=300, fro=11)
+    tr = np.ones(len(m), dtype=bool)
+    ut, par = bygg_mal(m, "C_rat", POPS, tr)
+    assert par["winsor_percentil"] is None
+    assert par["bakgrundskorrigerad"] is False
+    k = par["skalfaktor_k"]
+    for p in POPS:
+        assert np.allclose(ut[p].to_numpy(), m[f"{p}_v"].to_numpy() * k)
+
+
+def test_B_och_C_skiljer_sig_bara_i_svansen():
+    """Hela poangen med C: identisk med B utom dar winsoriseringen biter."""
+    m = ram(n=2000, fro=12)
+    tr = np.ones(len(m), dtype=bool)
+    b, pb = bygg_mal(m, "B_winsor", POPS, tr)
+    c, _ = bygg_mal(m, "C_rat", POPS, tr)
+    for p in POPS:
+        g = pb["winsorgranser"][p]
+        under = m[f"{p}_v"].to_numpy() <= g
+        # Skalfaktorn ar densamma (samma raa varden), sa under gransen ska de vara lika.
+        assert np.allclose(b[p].to_numpy()[under], c[p].to_numpy()[under])
+        assert (c[p].to_numpy()[~under] > b[p].to_numpy()[~under]).all()
+
+
+def test_D_bgkorr_anvander_bakgrundskorrigering():
+    m = ram(n=300, fro=13)
+    tr = np.ones(len(m), dtype=bool)
+    d, par = bygg_mal(m, "D_bgkorr", POPS, tr)
+    assert par["bakgrundskorrigerad"] is True
+    assert par["winsor_percentil"] is None
+    c, _ = bygg_mal(m, "C_rat", POPS, tr)
+    for p in POPS:
+        assert not np.allclose(d[p].to_numpy(), c[p].to_numpy())
+
+
+def test_alla_fyra_armar_ger_olika_mal():
+    m = ram(n=500, fro=14)
+    tr = np.ones(len(m), dtype=bool)
+    mal = {a: bygg_mal(m, a, POPS, tr)[0] for a in
+           ("A_deras", "B_winsor", "C_rat", "D_bgkorr")}
+    namn = list(mal)
+    for i, a in enumerate(namn):
+        for b in namn[i + 1:]:
+            olika = any(not np.allclose(mal[a][p].to_numpy(), mal[b][p].to_numpy())
+                        for p in POPS)
+            assert olika, f"{a} och {b} gav identiska mal"
+
+
+def test_D_granserna_raknas_ocksa_bara_pa_train():
+    m = ram(n=400, fro=15)
+    tr = np.zeros(len(m), dtype=bool)
+    tr[:200] = True
+    _, p1 = bygg_mal(m, "D_bgkorr", POPS, tr)
+    m2 = m.copy()
+    for p in POPS:
+        v = m2[f"{p}_v"].to_numpy().copy()
+        v[340:] = 1e9          # langt fran train-fonstren, utanfor bakgrundsfonstret
+        m2[f"{p}_v"] = v
+    _, p2 = bygg_mal(m2, "D_bgkorr", POPS, tr)
+    assert p1["skalfaktor_k"] == pytest.approx(p2["skalfaktor_k"])

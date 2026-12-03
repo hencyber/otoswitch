@@ -2162,3 +2162,50 @@ dess värde som träningsmål. Nästa prov, med egen förregistrering.
 **Beslut:** den befintliga `planb`-modellen står kvar som orakel. `radata_matrix.parquet`
 används enbart som utvärderingsfacit. De 30 kandidaterna ompoängsätts inte. `orakel_300` står
 kvar som `NO-GO`. `chr3`/`chr16` är nu förbrukade som undanhållen mängd.
+
+## 2026-12-03 — `O1`:s fall var inte min winsorisering, och inte labbspecifik bakgrund
+
+`docs/malvarianter_resultat.md`. Förregistrering `df0f12d`, skript `883f8ab` och `e31c58c`,
+resultat `results/malvarianter_eval_20261203-144818.json`. Undanhållet `chr4`/`chr19`;
+`chr6`/`chr18` orörda.
+
+Fyra armar, tre frön var, identiska i allt utom målet. GSE157398, `10 228` toppar:
+`A_deras +0,4696`, `B_winsor +0,4282`, `C_rat +0,4275`, `D_bgkorr +0,4097`.
+
+**`P2` FAIL — och det var frågan.** `ρ(C_rat) − ρ(B_winsor) = −0,0008` [−0,0074; +0,0048].
+Winsoriseringen hade ingen mätbar effekt. `O1`:s slutsats är alltså **inte** en artefakt av den
+asymmetri jag själv införde. Det förregistrerade felscenariot beskrev exakt detta utfall, så
+tolkningen är inte efterhandskonstruerad.
+
+**`P1` FAIL, starkare än `O1`.** Den rena facitjämförelsen utan ingrepp någonstans:
+`ρ(C_rat) − ρ(A_deras) = −0,0421` [−0,0504; −0,0328], mot `O1`:s `−0,0226`. Utan winsorisering
+blir underskottet större. Frönas intervall överlappar inte.
+
+**`P3` FAIL i båda leden.** `D_bgkorr − C_rat = −0,0181` [−0,0258; −0,0107] och
+`D_bgkorr − A_deras = −0,0598`. Bakgrundskorrigeringen gör det **sämre** och `D_bgkorr` är sämst
+av alla fyra. Hypotesen som `O1` motiverade är motbevisad.
+
+**`P4` PASS** för alla fyra armarna mot alla fyra kontroller. **`P5`:** fröspridning
+`sd 0,005`–`0,012`, mindre än varje avgjord effekt.
+
+**Sekundärt, och det är det mest generella fyndet:** på de undanhållna fönstren slår **varje**
+täckningstränad arm `A_deras` mot **båda** facit (`B +0,4248/+0,4753`, `C +0,4266/+0,4740`,
+`D +0,4151/+0,4683` mot `A +0,4067/+0,4392`). Mönstret "bättre inom datamängden, sämre över
+labbgränsen" är alltså en egenskap hos täckningsmålet som sådant, uppmätt i tre oberoende
+varianter — inte en följd av någon behandling.
+
+**Två av tre kandidater uteslutna.** Kvar som enda namngivna, oprövade: **toppankringen**
+(självgranskningens punkt 6, `ρ`-fall `0,1057`).
+
+**Ny hypotes, namngiven som obeprövad:** om det inte är bakgrundsnormaliseringen som ger
+`signalValue` sin överförbarhet är närmast liggande kandidat dess **tröskling** — MACS2 kastar
+signal under `p < 0,01` helt, medan vår täckning behåller allt inklusive vad som i ett annat
+labb är brus. Prövbart med ett tröskelsatt täckningsmål, egen förregistrering.
+
+**Beslut:** `planb` står kvar som orakel. `radata_matrix.parquet` är utvärderingsfacit.
+Kandidaterna ompoängsätts inte. `orakel_300` `NO-GO`. `chr3`/`chr16` och `chr4`/`chr19`
+förbrukade som undanhållna mängder.
+
+**Avgränsning:** tre körningar i rad har gett mer precisa svar om varför ett träningsmål
+fungerar sämre, utan att göra oraklet bättre. Det som binder projektet är frånvaron av en
+tillgänglighetsmätning i mogna stödjeceller, inte beräkning.
