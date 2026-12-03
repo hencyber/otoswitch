@@ -128,6 +128,45 @@ def main() -> int:
         print(f"  {arm:9} rho(huvudsignal, GC) {rg:+.4f}   "
               f"rho(huvudsignal, TSS-narhet) {rt:+.4f}")
 
+    # ---- Kandidat 2: bar vart mal for mycket brus? R4 matte replikat-rho till
+    # 0,38-0,61. Dampning fran malbrus slar hardast dar signalen ar stor, vilket
+    # passar att underskottet ar storst vid stark kontrast. Provet: strata de
+    # externa topparna efter hur mycket VARA replikat ar oense i samma region.
+    print("\n=== Kandidat 2: foljer B:s underskott vart eget replikatbrus? ===")
+    v = pd.read_parquet(ROOT / "data" / "processed" / "radata_matrix.parquet")
+    v = v[v.chrom.isin(UNDANHALLNA)].sort_values(["chrom", "start"]).reset_index(drop=True)
+    oenighet = np.zeros(len(sel))
+    traff = np.zeros(len(sel), dtype=bool)
+    for ch in UNDANHALLNA:
+        mv = (v.chrom == ch).to_numpy()
+        ms = (sel.chrom == ch).to_numpy()
+        if not mv.any() or not ms.any():
+            continue
+        ws = v.start.to_numpy()[mv]
+        mitt = ((sel.start.to_numpy()[ms] + sel.end.to_numpy()[ms]) // 2)
+        i = np.searchsorted(ws, mitt, "right") - 1
+        inom = (i >= 0) & (i < len(ws))
+        i = np.clip(i, 0, len(ws) - 1)
+        inom &= (mitt >= ws[i]) & (mitt < ws[i] + 1000)
+        d = np.zeros(ms.sum())
+        for pop in ("P1SC", "P1HC"):
+            a = v[f"{pop}_1"].to_numpy()[mv][i]
+            b = v[f"{pop}_2"].to_numpy()[mv][i]
+            d += np.abs(np.log2((a + 1e-3) / (b + 1e-3)))
+        tmp = np.zeros(ms.sum())
+        tmp[inom] = d[inom]
+        oenighet[ms] = tmp
+        t = np.zeros(ms.sum(), dtype=bool)
+        t[inom] = True
+        traff[ms] = t
+    print(f"  externa toppar med overlappande konsensusfonster: {traff.sum()}")
+    if traff.sum() > 1000:
+        med = np.median(oenighet[traff])
+        skikt("replikat ENIGA (traff, under median)", traff & (oenighet < med))
+        skikt("replikat OENIGA (traff, over median)", traff & (oenighet >= med))
+        rap["replikatbrus"] = {"n_traff": int(traff.sum()),
+                               "median_oenighet": round(float(med), 4)}
+
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     sti = C.RESULTS / f"omtraning_diagnos_{stamp}.json"
     sti.write_text(json.dumps(rap, indent=2) + "\n")
