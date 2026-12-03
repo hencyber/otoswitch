@@ -161,3 +161,28 @@ fast att ett frö inte räcker; tre är minimum och spridningen ska stå vid sid
 
 Ett negativt utfall är ett giltigt utfall. Faller `O1` är beskedet att det kontinuerliga
 facitet duger att **mäta** med men inte att **träna** på, och det är värt att veta.
+
+---
+
+## Rättelse 2026-12-03, före första träningskörningen
+
+Avsnitt 3.2 anger `k = 0,062725` och `410` winsoriserade fönster per population. Båda talen
+beräknades innan den undanhållna mängden var vald, alltså på hela `train`-splitten.
+
+Det som binder är **regeln** — "beräknad på `train`" — och `train` för det här experimentet är
+`train` **minus** `chr3`/`chr16`, `363 110` fönster. Att räkna gränserna på de undanhållna
+fönstren vore projektregel 5:s läcka i maltransformen, och ett test i
+`tests/test_traningsmal.py` låser fast att det inte sker.
+
+Talen som faktiskt används, beräknade på de `363 110` träningsfönstren:
+
+| | värde |
+|---|---|
+| `k` | **0,062549** |
+| winsorgräns `P1SC` | 773,9 (`552` fönster över) |
+| winsorgräns `P1HC` | 365,1 (`489`) |
+| winsorgräns `P21cSC` | 234,9 (`480`) |
+| winsorgräns `P21uSC` | 373,1 (`501`) |
+
+Ingen tröskel och inget kriterium ändras. Fönstermängder: `train 363 110`,
+`val 49 575` (`chr13`/`chr9`), undanhållet `46 570` (`chr3`/`chr16`).
