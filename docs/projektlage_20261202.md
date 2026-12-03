@@ -405,3 +405,68 @@ det.
 
 Testmängden `chr6`/`chr18` står fortfarande orörd på två användningar. `chr3`/`chr16` och
 `chr4`/`chr19` är nu förbrukade som undanhållna mängder.
+
+---
+
+# Uppdatering 2026-12-03 (del 2): vad som öppnar i den konverterande cellen
+
+Två parallella, förregistrerade analyser på `GSE310785` (P0-explantat, `139` `tDC_CompE`-celler
+mot `1 632` `SC_CompE` och `671` `HC_CompE`; `chr6`/`chr18` uteslutna i kromatinanalysen).
+
+## Kromatinöppnande i `tDC_CompE`: `K1`–`K3` FAIL, `K4` PASS
+
+`docs/konvertering_oppnar_resultat.md` (förregistrering `d8fc72b`, JSON
+`results/konvertering_oppnar_20261203-172355.json`). Identiskt utfall i primärläget `max` och
+känslighetsläget `alla`:
+
+| kriterium | utfall | nyckeltal (`max`) |
+|---|---|---|
+| `K1_OVER_SLUMP` | **FAIL** | `4 705` öppnande mot perm `p95 = 3 914,55` (`1,20×`, krav `≥ 2,0×`; `p_emp = 0,00498`) |
+| `K2_REPLIKAT` | **FAIL** | `ρ = +0,0942` [+0,0869; +0,1013] över perm `p99 = +0,0167`, men `Fisher OR = 1,8245 < 2,0` (`p = 3,56e-90`) |
+| `K3_TRANSIENT_KLASS` | **FAIL** | `tDC_UNIK = 3 534` mot perm `p95 = 3 301,80` (`1,07×`), `FDR_median = 87,0 %` (`FDR_p95 = 93,4 %`) |
+| `K4_RNA_KOPPLING` | **PASS** | `OPPNAR_ALLA` RNA-median `0,0000` mot kontrollens `−0,1288` (`p = 9,48e-12`) |
+
+- **Ingen stark, reproducerbar transient klass vid `log2 ≥ +1,0`.** Med `139` celler genererar
+  celletikettpermutation (`N = 200`) i median `3 076,0` falska `tDC_UNIK`-fönster — cirka
+  `87–93 %` av mängden är samplingsbrus. Först i den extrema svansen (`log2 ≥ +2,0`) ligger
+  öppnandet tydligt över slump (`313` mot perm `p95 = 132,05`, `2,37×`).
+- **Tidig ATOH1-aktivering dominerar den reproducerbara öppningen.** `tDC_TILL_HC` (`1 171`
+  fönster mot perm-median `589,5`) är kraftigt anrikad för ATOH1 CUT&RUN-bindning: `47,48 %`
+  union mot `5,81 %` i GC- och baslinjematchad kontroll (`OR = 14,66`, `p = 1,22e-126`;
+  replikatsnitt `36,98 %` mot `2,90 %`, `OR = 19,62`, `p = 9,42e-108`).
+- **Klass 2 öppnar inte vid konvertering:** `OPPNAR_ALLA` visar ingen anrikning av klass 2-kärnor
+  (`2,15 %` mot `2,17 %`, `OR = 0,99`, `p = 1,0`).
+
+## Transkriptionsfaktorer i `tDC_CompE`: `T1`–`T4` PASS
+
+`docs/konvertering_tf_resultat.md` (förregistrering `0a24bec`, JSON
+`results/konvertering_tf_20261203-172329.json`, `3 566` celler med `100 %` streckkodsträff).
+Replikatöverensstämmelsen är stark (`ρ = 0,7483` över 33 projekt-TF:er; `ρ = 0,8817` genomvidt
+med `97,22 %` teckenkonsistens), och permutation (`N = 500`) ger `0,064` falskt signifikanta
+panelgener i snitt mot `18` observerade.
+
+- **Hårcellsprogrammet stiger monotont (`TF_TILL_HC`):** `Pou4f3` (`+3,96`), `Atoh1` (`+2,72`),
+  `Gfi1` (`+2,14`, tydligt högre i `HC_CompE` med `tDC/HC = −2,20`) och bZIP-repressorn `Bach2`
+  (`+1,35`).
+- **Mognads- och AP-1/NR-faktorer stänger vid konvertering (`TF_STANG`):** `12` av `25`
+  mognadskandidater är signifikanta (`10` konverteringsspecifika), dominerade av nedreglering:
+  `Rora` (`−2,30`), `Atf3` (`−1,82`), `Nr4a1` (`−1,75`), `Rorb` (`−1,58`), `Sox9` (`−1,52`),
+  `Thra` (`−0,81`), `Junb` (`−0,68`) och `Jun` (`−0,50`), samt `Ikzf2` (`−1,70`).
+- **Svag transient signal i projektpanelen:** `T3` klaras formellt via `Nfib` (`+0,53` mot SC,
+  `+2,36` mot HC) och `Nr2f2` (`+0,44` mot SC, `+0,77` mot HC, men svagare än läkemedelseffekten
+  `+0,72` i `SC_CompE vs SC_DMSO`).
+
+## Designkonsekvens och stage-gate
+
+Resultaten ger en samstämmig bild över både kromatin och RNA: i P0-konvertering finns ingen
+stark, naturligt självavstängande `tDC_UNIK`-enhancerklass vid `log2 ≥ +1,0`. Öppnandet drivs av
+tidig ATOH1-bindning mot hårcellstillståndet, samtidigt som mogna AP-1/NR-faktorer stänger av och
+repressorerna `Gfi1`/`Bach2` slås på mot hårcell. En självavstängande enhancer kan därför inte
+skördas som färdig transient klass ur P0-konvertering, utan behöver aktiv HC-repression ovanpå
+SC-aktivatorer.
+
+**Våg 2 (`konv-grammatik`) körs inte (projektregel 1).** Eftersom `K1_OVER_SLUMP`, `K2_REPLIKAT`
+och `K3_TRANSIENT_KLASS` föll och `tDC_UNIK` vid `log2 ≥ +1,0` till `87,0 %` består av
+samplingsbrus, saknas en godkänd regionmängd för motivgrammatisk karakterisering. Förbehållet
+från avsnitt 8 kvarstår: allt detta är mätt i neonatala P0-explantat, inte vuxna stödjeceller.
+`chr6`/`chr18` är fortsatt orörda på två användningar.
