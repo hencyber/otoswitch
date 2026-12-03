@@ -8,7 +8,7 @@ Ordnat efter hur allvarligt, inte efter hur lätt det är att åtgärda.
 
 ---
 
-## 1. Vi har aldrig sett rådata
+## 1. Vi har aldrig sett rådata — ÅTGÄRDAD 2026-12-03
 
 **Problemet.** Allt facit kommer från `narrowPeak`-filer som artikelförfattarna producerat.
 Vi har inte sett en enda sekvenseringsläsning. Peak-calls gjordes med okända parametrar, och
@@ -22,6 +22,29 @@ partisk mot en celltyp är vår "celltypsignal" delvis deras artefakt.
 
 **Åtgärd.** Hämta bigWig- eller rå-FASTQ-data och räkna om täckning själva. Tungt men det är
 skillnaden mellan att analysera data och att analysera någon annans sammanfattning av data.
+
+**ÅTGÄRDAD 2026-12-03** (`docs/radata_resultat.md`, förregistrering `f94120b`,
+resultat `results/radata_jamfor_20261203-074024.json`).
+
+bigWig och BAM finns inte — GEO FTP-listningen av `GSM4519366/suppl/` har endast
+`narrowPeak.gz`. Rå-FASTQ hämtades därför: `231 259 538` läspar, `vdb-validate` godkänd,
+egen `bowtie2`-inriktning ur projektets egen `mm10.fa`, täckning över de befintliga
+`505 637` konsensusfönstren.
+
+- **`R1` PASS:** `73,2`–`91,0 %` av det uträknade taket per population.
+- **`R2` PASS:** kontrasten `ρ = +0,6750`, `68,2 %` av taket. En tredjedel av rangvariansen
+  är pipelineberoende — tidigare okänt.
+- **`R3` PASS, med vinst:** modellen ger `+0,4442` mot vårt facit mot `+0,3973` mot deras
+  (parat `−0,0470`). Modellen hade alltså **inte** lärt sig `narrowPeak`-signaturen.
+- **`R0` FAIL:** pipelinegrinden föll på mitt eget val av promotorer som markörer (regel 2:
+  promotorer är öppna i alla celltyper). Pipelinefel uteslutet med TSS-anrikning `3,38×`,
+  överlappningsgrad `82–98 %` och kontrastens återkomst distalt (`−0,9591`, `n = 137 386`).
+  `R1`–`R3` skyddas därför av efterhandsdiagnostik, inte av sin grind.
+- **`R4`, ny begränsning:** replikat-Spearman ur läsningarna är bara `0,38`–`0,61`.
+  Toppanropen döljer spridning.
+
+**Kvar av punkt 1:** att två pipelines håller med varandra visar inte att någon har rätt, och
+`var` vi mäter ärver fortfarande deras toppanrop (punkt 6).
 
 ## 2. Replikatöverensstämmelsen är aldrig mätt — MÄTT 2026-12-02
 

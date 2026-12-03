@@ -1,0 +1,108 @@
+{
+  "test": "Post hoc-diagnos av R0a",
+  "post_hoc": true,
+  "git_commit": "f26e432",
+  "genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "timestamp_utc": "2026-12-03T06:43:28+00:00",
+  "D1": {
+    "promotornara": {
+      "n": 37703,
+      "median_P1SC": 65.4181,
+      "median_P1HC": 42.8643,
+      "kvot_mot_genomsnittet": 3.092
+    },
+    "distala": {
+      "n": 301165,
+      "median_P1SC": 19.3623,
+      "median_P1HC": 16.0459,
+      "kvot_mot_genomsnittet": 0.915
+    }
+  },
+  "D2_tss_anrikning": 3.379,
+  "D3": {
+    "HC-specifika (deras log2 <= -1)|promotornara": {
+      "n": 12050,
+      "var_median_log2": -0.8811,
+      "deras_median_log2": -8.9502,
+      "tecken_ratt": true
+    },
+    "HC-specifika (deras log2 <= -1)|distala": {
+      "n": 137386,
+      "var_median_log2": -0.9591,
+      "deras_median_log2": -9.3645,
+      "tecken_ratt": true
+    },
+    "SC-specifika (deras log2 >= +1)|promotornara": {
+      "n": 6025,
+      "var_median_log2": 0.5614,
+      "deras_median_log2": 2.6259,
+      "tecken_ratt": true
+    },
+    "SC-specifika (deras log2 >= +1)|distala": {
+      "n": 66029,
+      "var_median_log2": 0.9056,
+      "deras_median_log2": 9.7635,
+      "tecken_ratt": true
+    }
+  },
+  "D4": {
+    "Sox2": {
+      "roll": "SC",
+      "n": 22,
+      "var_median_log2": 0.6689,
+      "deras_median_log2": 0.125,
+      "tecken_ratt": true
+    },
+    "Fabp7": {
+      "roll": "SC",
+      "n": 12,
+      "var_median_log2": -0.917,
+      "deras_median_log2": -8.9502,
+      "tecken_ratt": false
+    },
+    "Lfng": {
+      "roll": "SC",
+      "n": 36,
+      "var_median_log2": 3.201,
+      "deras_median_log2": 6.2205,
+      "tecken_ratt": true
+    },
+    "Hes5": {
+      "roll": "SC",
+      "n": 26,
+      "var_median_log2": 0.3619,
+      "deras_median_log2": -0.2012,
+      "tecken_ratt": true
+    },
+    "Myo7a": {
+      "roll": "HC",
+      "n": 13,
+      "var_median_log2": -0.7068,
+      "deras_median_log2": -9.3645,
+      "tecken_ratt": true
+    },
+    "Gfi1": {
+      "roll": "HC",
+      "n": 9,
+      "var_median_log2": -0.4538,
+      "deras_median_log2": -0.8793,
+      "tecken_ratt": true
+    },
+    "Otof": {
+      "roll": "HC",
+      "n": 28,
+      "var_median_log2": -0.4555,
+      "deras_median_log2": -1.4015,
+      "tecken_ratt": true
+    },
+    "Ocm": {
+      "roll": "HC",
+      "n": 12,
+      "var_median_log2": -0.6125,
+      "deras_median_log2": 0.0,
+      "tecken_ratt": true
+    }
+  },
+  "D4_tecken_ratt": "7/8"
+}
