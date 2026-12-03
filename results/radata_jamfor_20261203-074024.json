@@ -1,0 +1,277 @@
+{
+  "test": "R0-R5: facitet omraknat ur radata",
+  "prereg_commit": "623c041",
+  "git_commit": "9813490",
+  "genome_build": "mm10",
+  "timestamp_utc": "2026-12-03T06:39:56+00:00",
+  "contains_alphagenome_output": false,
+  "bootstrap_enhet": "cuda",
+  "n_fonster": 505637,
+  "uteslutna_chroms": [
+    "chr6",
+    "chr18"
+  ],
+  "R0": {
+    "a_markorer": {
+      "Sox2": {
+        "roll": "SC",
+        "n_fonster": 4,
+        "vart_log2": 1.5966,
+        "deras_log2": 0.9332,
+        "tecken_ratt": true
+      },
+      "Fabp7": {
+        "roll": "SC",
+        "n_fonster": 2,
+        "vart_log2": 2.1648,
+        "deras_log2": 11.4221,
+        "tecken_ratt": true
+      },
+      "Lfng": {
+        "roll": "SC",
+        "n_fonster": 4,
+        "vart_log2": 4.0014,
+        "deras_log2": 3.899,
+        "tecken_ratt": true
+      },
+      "Hes5": {
+        "roll": "SC",
+        "n_fonster": 4,
+        "vart_log2": 1.9955,
+        "deras_log2": 1.371,
+        "tecken_ratt": true
+      },
+      "Myo7a": {
+        "roll": "HC",
+        "n_fonster": 4,
+        "vart_log2": 0.5066,
+        "deras_log2": -0.9439,
+        "tecken_ratt": false
+      },
+      "Gfi1": {
+        "roll": "HC",
+        "n_fonster": 4,
+        "vart_log2": 0.0957,
+        "deras_log2": -1.4562,
+        "tecken_ratt": false
+      },
+      "Otof": {
+        "roll": "HC",
+        "n_fonster": 3,
+        "vart_log2": -0.0303,
+        "deras_log2": -1.3341,
+        "tecken_ratt": true
+      },
+      "Ocm": {
+        "roll": "HC",
+        "n_fonster": 3,
+        "vart_log2": -0.8544,
+        "deras_log2": -2.1943,
+        "tecken_ratt": true
+      }
+    },
+    "a_medel_SC": 2.4396,
+    "a_medel_HC": -0.0706,
+    "a_tecken_ratt": 6,
+    "a_pass": false,
+    "b_klass2_median": 0.05,
+    "b_n": 4170,
+    "b_pass": true,
+    "pass": false
+  },
+  "R1": {
+    "P1SC": {
+      "rho": 0.7961,
+      "ci": [
+        0.7949,
+        0.7973
+      ],
+      "tak": 0.875,
+      "grans": 0.4375,
+      "andel_av_tak": 0.9098,
+      "nollandel": 0.6165,
+      "pass": true
+    },
+    "P1HC": {
+      "rho": 0.7064,
+      "ci": [
+        0.7044,
+        0.7082
+      ],
+      "tak": 0.9654,
+      "grans": 0.4827,
+      "andel_av_tak": 0.7317,
+      "nollandel": 0.3637,
+      "pass": true
+    },
+    "P21cSC": {
+      "rho": 0.585,
+      "ci": [
+        0.5829,
+        0.587
+      ],
+      "tak": 0.6971,
+      "grans": 0.3486,
+      "andel_av_tak": 0.8392,
+      "nollandel": 0.801,
+      "pass": true
+    },
+    "P21uSC": {
+      "rho": 0.7467,
+      "ci": [
+        0.7451,
+        0.7483
+      ],
+      "tak": 0.8928,
+      "grans": 0.4464,
+      "andel_av_tak": 0.8364,
+      "nollandel": 0.5869,
+      "pass": true
+    },
+    "pass": true
+  },
+  "R2": {
+    "rho": 0.675,
+    "ci": [
+      0.6732,
+      0.6767
+    ],
+    "tak": 0.9897,
+    "grans": 0.5938,
+    "andel_av_tak": 0.682,
+    "n": 409680,
+    "pass": true
+  },
+  "R3": {
+    "n": 38234,
+    "chroms": [
+      "chr13",
+      "chr9"
+    ],
+    "rho_mot_deras": 0.3973,
+    "ci_deras": [
+      0.3877,
+      0.4062
+    ],
+    "rho_mot_vart": 0.4442,
+    "ci_vart": [
+      0.435,
+      0.4527
+    ],
+    "parat_fall": -0.047,
+    "fall_ci": [
+      -0.0541,
+      -0.04
+    ],
+    "max_fall": 0.1057,
+    "pass": true
+  },
+  "R4": {
+    "P1SC": {
+      "spearman": 0.5837,
+      "andel_bada_over_noll": 0.9822
+    },
+    "P1HC": {
+      "spearman": 0.5115,
+      "andel_bada_over_noll": 0.9735
+    },
+    "P21cSC": {
+      "spearman": 0.3832,
+      "andel_bada_over_noll": 0.9843
+    },
+    "P21uSC": {
+      "spearman": 0.606,
+      "andel_bada_over_noll": 0.9993
+    }
+  },
+  "R5": {
+    "P1SC_1": {
+      "vara_toppar": 98540,
+      "deras_toppar": 174997,
+      "jaccard": 0.5868
+    },
+    "P1SC_2": {
+      "vara_toppar": 70851,
+      "deras_toppar": 141370,
+      "jaccard": 0.5
+    },
+    "P1HC_1": {
+      "vara_toppar": 42466,
+      "deras_toppar": 112658,
+      "jaccard": 0.4231
+    },
+    "P1HC_2": {
+      "vara_toppar": 55138,
+      "deras_toppar": 419011,
+      "jaccard": 0.2616
+    },
+    "P21cSC_1": {
+      "vara_toppar": 20950,
+      "deras_toppar": 78738,
+      "jaccard": 0.3331
+    },
+    "P21cSC_2": {
+      "vara_toppar": 36180,
+      "deras_toppar": 83001,
+      "jaccard": 0.3479
+    },
+    "P21uSC_1": {
+      "vara_toppar": 84181,
+      "deras_toppar": 130838,
+      "jaccard": 0.4538
+    },
+    "P21uSC_2": {
+      "vara_toppar": 55443,
+      "deras_toppar": 211151,
+      "jaccard": 0.3302
+    }
+  },
+  "Eh_beskrivande": {
+    "Eh1": {
+      "vart_log2": 0.487,
+      "deras_log2": 0.5482,
+      "n_fonster": 3
+    },
+    "Eh2": {
+      "vart_log2": 1.4067,
+      "deras_log2": 0.6751,
+      "n_fonster": 2
+    },
+    "Eh3": {
+      "vart_log2": -0.142,
+      "deras_log2": -0.6672,
+      "n_fonster": 2
+    },
+    "Eh4(pt1)": {
+      "vart_log2": 4.7728,
+      "deras_log2": 13.2858,
+      "n_fonster": 2
+    },
+    "Eh4(pt2)": {
+      "vart_log2": 5.9327,
+      "deras_log2": 13.9057,
+      "n_fonster": 1
+    },
+    "Eh5": {
+      "vart_log2": 4.1139,
+      "deras_log2": 4.4257,
+      "n_fonster": 1
+    },
+    "Eh6": {
+      "vart_log2": 3.8635,
+      "deras_log2": 12.703,
+      "n_fonster": 1
+    },
+    "Eh7": {
+      "vart_log2": 4.6525,
+      "deras_log2": 5.0765,
+      "n_fonster": 1
+    }
+  },
+  "samlat_utfall": {
+    "R0": false,
+    "R1": true,
+    "R2": true,
+    "R3": true
+  }
+}

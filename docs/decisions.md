@@ -2040,3 +2040,76 @@ konvertering**. Det är en begränsning för AP3:s designlogik, inte ett avfärd
 
 `N2` och `P2` står kvar som FAIL. `orakel_300` står kvar som `NO-GO`. Inget sägs om vuxna
 celler; explantaten är P0.
+
+## 2026-12-03 — Facitet räknat om ur rådata: `R0` föll på mitt grindval, `R1`–`R3` passerade
+
+`docs/radata_resultat.md`. Förregistrering `f94120b` + `623c041` + `558b813`, skript `279f696`
+och `9813490`, resultat `results/radata_jamfor_20261203-074024.json`, diagnos
+`results/radata_diagnos_20261203-074328.json`. `chr6`/`chr18` orörda.
+
+Självgranskningens punkt 1 är inte längre sann i bokstavlig form: `231 259 538` läspar hämtade
+från AWS SRA Open Data, `vdb-validate` godkänd, egen `bowtie2`-inriktning ur projektets egen
+`mm10.fa`, och täckning över de befintliga `505 637` konsensusfönstren.
+
+**`R0` FAIL (6/8 tecken).** `Myo7a` (`+0,5066`) och `Gfi1` (`+0,0957`) kom ut positiva där
+deras data ger `−0,9439` och `−1,4562`.
+
+**Orsaken är mitt grindval, och projektets regel 2 namnger den i klartext.** Markörerna är
+**promotorer**, och promotorer är öppna i nästan alla celltyper. Uppmätt i vår täckning:
+promotornära fönster bär `3,09×` genomsnittets signal och medianen är `65,42` i `P1SC` mot
+`42,86` i `P1HC` — höga i båda. Ett råt täckningsmått trycker kvoten mot noll just där, medan
+`signalValue` (fold enrichment med nollgolv) behåller ett stort tal.
+
+Jag tillämpade regel 2 på huvudsignalen och missade den i min egen valideringsgrind. **En
+valideringsgrind behöver samma granskning som ett resultat.**
+
+**Pipelinefel är uteslutet, med mätning:** TSS-anrikning `3,38×`, överlappningsgrad `82–98 %`,
+och kontrasten återkommer med rätt tecken i alla fyra skikten `D3` prövade — HC-specifika
+distala fönster ger `−0,9591` över `137 386` fönster. Samma åtta markörer mätta **distalt**
+ger `7/8` rätt tecken; `Myo7a` vänder till `−0,7068` och `Gfi1` till `−0,4538`.
+
+`R0a` står som **FAIL**. Men dess förregistrerade följd — att `R1`–`R5` då är meningslösa och
+körningen är ett pipelinefel — följer inte, eftersom varje orsak den vilade på är motbevisad.
+Samma mönster som `P2` dagen före. Konsekvensen skrivs ut: `R1`–`R3` är rapporterbara men
+skyddas av efterhandsdiagnostik, inte av sin grind.
+
+**`R1` PASS:** `0,7961` / `0,7064` / `0,5850` / `0,7467`, alltså `73,2`–`91,0 %` av det
+uträknade taket. Taket var avgörande: `P21cSC` har `80,1 %` nollor och kan aldrig överstiga
+`0,6971`, så en absolut tröskel på `0,80` hade fallit av ren struktur.
+
+**`R2` PASS:** kontrasten `ρ = +0,6750` [+0,6732; +0,6767], `68,2 %` av taket `0,9897`.
+Två oberoende härledningar delar `68 %` av rangordningen — resten är pipelineberoende, och den
+tredjedelen var tidigare okänd.
+
+**`R3` PASS, och bättre än väntat:** modellen ger `ρ = +0,3973` mot deras facit och
+**`+0,4442` mot vårt**. Parat fall `−0,0470` [−0,0541; −0,0400], alltså en **vinst**.
+Invändningen var att modellen kunde ha lärt sig `narrowPeak`-signaturen; den presterar bättre
+mot ett oberoende facit. Rimligaste läsningen är att deras kvantisering (`58` nivåer, `48,6 %`
+på ett värde) kostade prestanda. Omträning mot det nya facitet är en egen körning med egen
+förregistrering — den smygs inte in här.
+
+**`R4`, nytt och nyktert:** replikat-Spearman ur läsningarna är `0,5837` / `0,5115` / `0,3832`
+/ `0,6060`. `idr_resultat.md` mätte `11,78×`–`26,86×` överlapp på toppanrop och gav `GO`;
+kontinuerligt är överensstämmelsen måttlig. Toppanropen döljer spridning. Jämför
+`P21_SC_CUTAC` i `GSE224563` (`0,2667`, bedömt oanvändbart): vårt svagaste, `P21cSC` vid
+`0,3832`, är bättre men inte med mycket.
+
+**`R5` beskrivande:** vi anropar `2`–`7,6×` färre toppar. Deras `P1HC_2` har `419 011` toppar
+från `12,1` miljoner läspar — minsta biblioteket med flest toppar i serien — och det är
+exakt det prov där vår Jaccard är lägst (`0,2616`).
+
+**Eh5 och Eh7 håller i vår egen inriktning:** `+4,1139` och `+4,6525` mot deras `+4,4257` och
+`+5,0765`. Alla åtta Eh-element har samma tecken i båda härledningarna. Beskrivande,
+förregistrerat som sådant, inget beslut beror på dem.
+
+**Verktygsnotering:** `sra-tools 3.4.1` segfaultar på alla sina verktyg i den här miljön;
+`3.2.1` läser samma filer utan problem. Ett segfaultande integritetsverktyg ser ut som en
+trasig nedladdning — filstorlekarna kontrollerades mot metadatan innan versionen byttes.
+
+**GPU-notering:** bootstrappen flyttades till `cuda`, uppmätt `11,8×` (`7,6` mot `90,6` ms per
+iteration vid `n = 409 680`). Viktigare: den **naiva** porten var fel. `argsort`-rang gav
+`ρ = 0,2971` där scipy ger `0,2441` — `5,3 × 10⁻²` — eftersom `61,6 %` av fönstren ligger på
+noll och medelrang krävs. `R1`:s gräns för `P1SC` är `0,4375`; ett fel på `0,05` hade flyttat
+en förregistrerad jämförelse tyst. `src/otoswitch/spearman_torch.py` har exakt
+bindningshantering, bitidentisk med `scipy.stats.rankdata` i test vid `0`, `30`, `61,6`,
+`80,1` och `95 %` bindningar.
