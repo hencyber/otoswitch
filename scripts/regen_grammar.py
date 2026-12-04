@@ -38,6 +38,7 @@ from scipy.stats import false_discovery_control, fisher_exact, spearmanr
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from otoswitch import config as C  # noqa: E402
 from otoswitch import kmers as otokmers  # noqa: E402
 from otoswitch import motifscan  # noqa: E402
 
@@ -911,8 +912,8 @@ def load_mouse_cohorts(
     klass2_bed = mouse_data_root / "processed" / "klass2_lika_toppar.bed"
     peak_matrix_v2 = mouse_data_root / "processed" / "peak_matrix_v2.parquet"
     refseq_gz = mouse_data_root / "raw" / "ucsc_mm10" / "ncbiRefSeqCurated.txt.gz"
-    p21_r1_path = mouse_data_root / "raw" / "GSE150010" / "GSM4519352_P21cSC_ATAC_1.narrowPeak.gz"
-    p21_r2_path = mouse_data_root / "raw" / "GSE150010" / "GSM4519353_P21cSC_ATAC_2.narrowPeak.gz"
+    p21_r1_path = mouse_data_root / "raw" / "GSE150010" / C.MEASURED["P21cSC"][0]
+    p21_r2_path = mouse_data_root / "raw" / "GSE150010" / C.MEASURED["P21cSC"][1]
 
     for p in (mm10_fa_path, klass2_bed, peak_matrix_v2, refseq_gz, p21_r1_path, p21_r2_path):
         if not p.exists():
