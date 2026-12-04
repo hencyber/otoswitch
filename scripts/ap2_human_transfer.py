@@ -41,8 +41,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from train_planb import POPS, SEQ_LEN, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch.metrics import bootstrap_ci, log_ratio, norm, spearman  # noqa: E402
-from otoswitch.motifscan import scan as motif_scan  # noqa: E402
+from otoswitch import spearman_torch as ST  # noqa: E402
+from otoswitch.metrics import log_ratio, norm, spearman  # noqa: E402
+from otoswitch.motifscan import reverse_complement_pwm  # noqa: E402
 
 PREREG_COMMIT = "983a758"
 STUDY_ACCESSION = "E-MTAB-16331"
@@ -533,21 +534,25 @@ def paired_bootstrap_delta_ci(
     y: np.ndarray,
     rng: np.random.Generator,
     n_boot: int = C.N_BOOTSTRAP,
+    device: str | None = None,
 ) -> dict[str, object]:
-    """Paired bootstrap CI for delta_rho = rho(main, y) - |rho(ctrl, y)|."""
-    main_x = np.asarray(main_x, dtype=float)
-    ctrl_x = np.asarray(ctrl_x, dtype=float)
-    y = np.asarray(y, dtype=float)
-    n = len(y)
+    """Paired bootstrap CI for delta_rho = rho(main, y) - |rho(ctrl, y)| on GPU/CPU."""
+    dev = ST.valj_enhet(device)
+    m_t = torch.as_tensor(np.ascontiguousarray(main_x, dtype=np.float64), device=dev)
+    c_t = torch.as_tensor(np.ascontiguousarray(ctrl_x, dtype=np.float64), device=dev)
+    y_t = torch.as_tensor(np.ascontiguousarray(y, dtype=np.float64), device=dev)
+    n = y_t.numel()
+
     point_main = spearman(main_x, y)
     point_ctrl = spearman(ctrl_x, y)
     point_delta = point_main - abs(point_ctrl)
 
-    deltas = np.empty(n_boot, dtype=float)
+    deltas = np.empty(n_boot, dtype=np.float64)
     for i in range(n_boot):
-        idx = rng.integers(0, n, n)
-        r_m = stats.spearmanr(main_x[idx], y[idx]).statistic
-        r_c = stats.spearmanr(ctrl_x[idx], y[idx]).statistic
+        idx = torch.as_tensor(rng.integers(0, n, n), device=dev)
+        ry = ST.rangordna(y_t[idx])
+        r_m = ST._pearson(ST.rangordna(m_t[idx]), ry).item()
+        r_c = ST._pearson(ST.rangordna(c_t[idx]), ry).item()
         deltas[i] = r_m - abs(r_c)
     lo, hi = float(np.nanpercentile(deltas, 2.5)), float(np.nanpercentile(deltas, 97.5))
     return {
@@ -564,8 +569,10 @@ def evaluate_transfer(
     seqs: list[str],
     seed: int = C.RANDOM_SEED,
     n_boot: int = C.N_BOOTSTRAP,
+    device: str | None = None,
 ) -> dict[str, object]:
-    """Compute H1_TRANSFER and H2_CONTROLS on a peak set."""
+    """Compute H1_TRANSFER and H2_CONTROLS on a peak set (exact tie-aware GPU bootstrap)."""
+    dev = ST.valj_enhet(device)
     p = {pop: pred_linear[:, i] for i, pop in enumerate(POPS)}
     meas = log_ratio(meas_sc_cpm, meas_hc_cpm)
     main_x = log_ratio(p["P1SC"], p["P1HC"])
@@ -584,14 +591,17 @@ def evaluate_transfer(
     arm_stats: dict[str, dict[str, object]] = {}
     for name, x in arms.items():
         rho = spearman(x, meas)
-        lo, hi = bootstrap_ci(x, meas, rng, n_boot=n_boot)
+        vals = ST.bootstrap(x, meas, rng, n_boot=n_boot, enhet=dev)
+        lo, hi = float(np.nanpercentile(vals, 2.5)), float(np.nanpercentile(vals, 97.5))
         arm_stats[name] = {
             "spearman_rho": round(rho, 4),
             "ci95": [round(lo, 4), round(hi, 4)],
         }
 
     perm_rho = spearman(main_x, perm_meas)
-    perm_lo, perm_hi = bootstrap_ci(main_x, perm_meas, rng, n_boot=n_boot)
+    perm_vals = ST.bootstrap(main_x, perm_meas, rng, n_boot=n_boot, enhet=dev)
+    perm_lo = float(np.nanpercentile(perm_vals, 2.5))
+    perm_hi = float(np.nanpercentile(perm_vals, 97.5))
     arm_stats["control_permuted_labels"] = {
         "spearman_rho": round(perm_rho, 4),
         "ci95": [round(perm_lo, 4), round(perm_hi, 4)],
@@ -604,16 +614,20 @@ def evaluate_transfer(
         "control_gc_content",
     ):
         paired[ctrl_name] = paired_bootstrap_delta_ci(
-            main_x, arms[ctrl_name], meas, rng, n_boot=n_boot
+            main_x, arms[ctrl_name], meas, rng, n_boot=n_boot, device=dev
         )
 
     # Paired bootstrap against permuted labels (same resampled peak indices)
-    n = len(meas)
-    perm_deltas = np.empty(n_boot, dtype=float)
+    m_t = torch.as_tensor(np.ascontiguousarray(main_x, dtype=np.float64), device=dev)
+    y_t = torch.as_tensor(np.ascontiguousarray(meas, dtype=np.float64), device=dev)
+    py_t = torch.as_tensor(np.ascontiguousarray(perm_meas, dtype=np.float64), device=dev)
+    n = y_t.numel()
+    perm_deltas = np.empty(n_boot, dtype=np.float64)
     for i in range(n_boot):
-        idx = rng.integers(0, n, n)
-        r_m = stats.spearmanr(main_x[idx], meas[idx]).statistic
-        r_p = stats.spearmanr(main_x[idx], perm_meas[idx]).statistic
+        idx = torch.as_tensor(rng.integers(0, n, n), device=dev)
+        rm = ST.rangordna(m_t[idx])
+        r_m = ST._pearson(rm, ST.rangordna(y_t[idx])).item()
+        r_p = ST._pearson(rm, ST.rangordna(py_t[idx])).item()
         perm_deltas[i] = r_m - abs(r_p)
     p_lo = float(np.nanpercentile(perm_deltas, 2.5))
     p_hi = float(np.nanpercentile(perm_deltas, 97.5))
@@ -637,6 +651,49 @@ def evaluate_transfer(
     }
 
 
+def count_motif_hits_batched(
+    seqs: list[str],
+    lo: np.ndarray,
+    thr: float,
+    device: str | None = None,
+    batch_size: int = 4096,
+) -> np.ndarray:
+    """Vectorized batched GPU PWM hit counter, exact match to otoswitch.motifscan.scan."""
+    n = len(seqs)
+    if n == 0:
+        return np.zeros(0, dtype=np.int32)
+    w = lo.shape[1]
+    seq_len = len(seqs[0])
+    if seq_len < w:
+        return np.zeros(n, dtype=np.int32)
+    dev = ST.valj_enhet(device)
+    weights = torch.from_numpy(
+        np.stack([lo, reverse_complement_pwm(lo)]).astype(np.float32)
+    ).to(dev)
+    out = np.zeros(n, dtype=np.int32)
+
+    with torch.no_grad():
+        for start in range(0, n, batch_size):
+            chunk = seqs[start:start + batch_size]
+            x = encode_sequences_one_hot(chunk, seq_len=seq_len)
+            # A position is invalid (non-ACGT) iff sum across 4 bases == 0
+            bad = (x.sum(axis=1) == 0).astype(np.int32)
+            cs = np.concatenate(
+                [np.zeros((bad.shape[0], 1), dtype=np.int32), np.cumsum(bad, axis=1)],
+                axis=1,
+            )
+            n_pos = seq_len - w + 1
+            invalid = (cs[:, w:w + n_pos] - cs[:, :n_pos]) > 0
+
+            scores = torch.nn.functional.conv1d(
+                torch.from_numpy(x).to(dev, non_blocking=True), weights
+            ).cpu().numpy()
+            # Same coordinate hit on both strands counts once (matches motifscan.scan)
+            hit_any = ((scores[:, 0, :] >= thr) | (scores[:, 1, :] >= thr)) & ~invalid
+            out[start:start + len(chunk)] = hit_any.sum(axis=1).astype(np.int32)
+    return out
+
+
 def evaluate_motif_conservation(
     seqs: list[str],
     meas_sc_vs_hc: np.ndarray,
@@ -657,8 +714,7 @@ def evaluate_motif_conservation(
         pfm = json.loads(path.read_text())["pfm"]
         lo = pwm_logodds(pfm)
         thr = MOTIF_FRAC_OF_MAX * float(lo.max(axis=0).sum())
-        hits = motif_scan(seqs, lo, thr, device=device)
-        counts = np.array([len(h) for h in hits], dtype=np.int32)
+        counts = count_motif_hits_batched(seqs, lo, thr, device=device)
         present = counts > 0
 
         sc_pos = int(present[sc_idx].sum())
@@ -844,10 +900,11 @@ def main() -> int:
     cons, cons_seqs = extract_windows(cons_raw, args.genome)
     print(f"  Consensus windows retained: {len(cons)} (from {len(cons_raw)} pre-sequence filter)")
 
-    print("Running 3-seed Plan B CNN ensemble (forward + reverse complement) ...")
+    print("Running 3-seed Plan B CNN ensemble (forward + reverse complement) ...", flush=True)
     pred_cons, val_losses = predict_planb_ensemble(
         cons_seqs, CHECKPOINTS, device=device, batch_size=args.batch_size
     )
+    print("Evaluating H1_TRANSFER and H2_CONTROLS on GPU ...", flush=True)
     primary_eval = evaluate_transfer(
         pred_cons,
         cons["sc_cpm"].to_numpy(),
@@ -855,13 +912,14 @@ def main() -> int:
         cons_seqs,
         seed=C.RANDOM_SEED,
         n_boot=args.n_boot,
+        device=device,
     )
 
     meas_cons = log_ratio(cons["sc_cpm"].to_numpy(), cons["hc_cpm"].to_numpy())
     p_cons = {pop: pred_cons[:, i] for i, pop in enumerate(POPS)}
     pred_cons_contrast = log_ratio(p_cons["P1SC"], p_cons["P1HC"])
 
-    print("Running H3_MOTIF_CONSERVATION PWM scan ...")
+    print("Running H3_MOTIF_CONSERVATION batched GPU PWM scan ...", flush=True)
     motif_eval = evaluate_motif_conservation(
         cons_seqs,
         meas_cons,
@@ -873,6 +931,7 @@ def main() -> int:
     # Secondary: per-timepoint native peak replication
     per_tp_eval: dict[str, dict[str, object]] = {}
     for tp, tbl in per_tp_tables.items():
+        print(f"Running per-timepoint replication [{tp}] ...", flush=True)
         sub = tbl[(tbl["sc_count"] + tbl["hc_count"]) >= TIMEPOINT_MIN_TOTAL_COUNTS].copy()
         sub["mid"] = (sub["start"] + sub["end"]) // 2
         sub["win_start"] = sub["mid"] - SEQ_LEN // 2
@@ -888,11 +947,13 @@ def main() -> int:
             sub_seqs,
             seed=C.RANDOM_SEED,
             n_boot=args.n_boot,
+            device=device,
         )
 
     # Sensitivity: cluster-free marker-gated consensus
     marker_sensitivity: dict[str, object] | None = None
     if per_tp_marker_tables:
+        print("Running cluster-free marker-gated sensitivity check ...", flush=True)
         mcons_raw = build_consensus_peaks(
             per_tp_marker_tables, min_total_counts=CONSENSUS_MIN_TOTAL_COUNTS
         )
@@ -907,6 +968,7 @@ def main() -> int:
             mcons_seqs,
             seed=C.RANDOM_SEED,
             n_boot=args.n_boot,
+            device=device,
         )
 
     h1 = bool(primary_eval["H1_TRANSFER"])

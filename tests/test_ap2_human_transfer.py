@@ -229,3 +229,19 @@ def test_write_sha256_manifest(tmp_path: Path) -> None:
     assert "dummy.h5" in manifest
     assert "missing.h5" not in manifest
     assert (tmp_path / "SHA256SUMS.json").exists()
+
+
+def test_batched_motif_counts_exact_match_to_reference() -> None:
+    """Rule 14.3: batched GPU/CPU hit counter must match otoswitch.motifscan.scan exactly."""
+    from otoswitch.motifscan import scan as ref_scan
+
+    pfm = json.loads((ROOT / "data" / "motifs" / "SOX2_MA0143.5.json").read_text())["pfm"]
+    lo = ap2.pwm_logodds(pfm)
+    thr = ap2.MOTIF_FRAC_OF_MAX * float(lo.max(axis=0).sum())
+
+    rng = np.random.default_rng(123)
+    alphabet = np.array(list("ACGTACGTACGTN"))
+    seqs = ["".join(alphabet[rng.integers(0, len(alphabet), size=120)]) for _ in range(30)]
+    ref_counts = np.array([len(h) for h in ref_scan(seqs, lo, thr, device="cpu")], dtype=np.int32)
+    fast_counts = ap2.count_motif_hits_batched(seqs, lo, thr, device="cpu", batch_size=7)
+    assert np.array_equal(fast_counts, ref_counts)
