@@ -470,3 +470,36 @@ and `K3_TRANSIENT_KLASS` failed and `tDC_UNIK` at `log2 ≥ +1.0` consists of `8
 sampling noise, there is no approved region set for motif-grammar characterization. The caveat
 from section 8 remains: all of this is measured in neonatal P0 explants, not adult supporting cells.
 `chr6`/`chr18` remain untouched at two uses.
+
+---
+
+# Update 2026-12-04: Cross-Species Regenerative Grammar (GSE273764) and Human Fetal Benchmark (E-MTAB-16331)
+
+Two additional pre-registered cross-species analyses were executed and merged into `develop` and `main`, extending the computational synthesis to adult regenerative zebrafish supporting cells (`danRer11`) and human fetal cochlea (`GRCh38`). `planb`, the 30-candidate shortlist, `orakel_300` (`NO-GO`), and `chr6`/`chr18` (two uses) remain unchanged.
+
+## Cross-species regenerative SC cis-grammar (`GSE273764`): `RG0`–`RG3` PASS
+
+`docs/regen_grammar_resultat.md` (pre-registration `868702f`, JSON `results/regen_grammar_20261204-013936.json`, `danRer11` vs `mm10`, 33 non-redundant JASPAR CORE PWMs, `contains_alphagenome_output: false`):
+
+| criterion | outcome | key metric |
+|---|---|---|
+| `RG0_DATA_QC` | **PASS** | `SC_SEL = 4,995`, `HC_SEL = 4,996`; `max \|ΔGC\| = 0.00196`; `POU4F3` HC/SC `OR = 43.38` (`FDR = 1.43e-145`), `ATOH1` `OR = 1.39` (`FDR = 2.03e-04`) |
+| `RG1_SC_ENRICHMENT` | **PASS** | 6 PWMs pass vs `GC_BG`, `DINUC_SHUF`, and `HC_SEL` at `0.80× max`: `SOX2`, `SOX9`, `RORA`, `RORB`, `FOS::JUN`, `GFI1` |
+| `RG2_CROSS_SPECIES_CONCORDANCE` | **PASS** | `ZF_12MPF_SC_SEL` vs `MM_KLASS2`: `ρ = +0.5474` (`p = 9.78e-04`, `perm_p = 0.0050`), vs `HC_SEL` control `ρ = −0.0705` (`Δρ = +0.6179`); vs `MM_MPERSIST` `ρ = +0.4004` (`0.80×` sensitivity `+0.2173` NS) |
+| `RG3_MATURE_GAP_MOTIFS` | **PASS** | 3 divergent module hits vs `MM_MPERSIST`: `SOX2` (`Δlog2OR = +0.922`), `SOX9` (`+0.858`), `RORB` (`−1.369`) |
+
+- **Regenerative adult zebrafish SCs mirror neonatal mouse Class 2 enhancers:** Across ~450 Myr of divergence, `12 mpf` zebrafish SCs preserve a `SOX2`/`SOX9` + `ROR` + `AP-1 (CRE)` + `GFI1`-silenced grammar matching neonatal mouse `MM_KLASS2` (`ρ = +0.5474`; within-species `12 mpf` vs `14 dpf` `ρ = +0.7579`, `p = 3.26e-07`).
+- **Divergence at maturity:** While adult zebrafish SCs retain `SOX2`/`SOX9` (`OR = 2.38`/`2.21` vs `1.26`/`1.22` in mouse `MM_MPERSIST`), non-regenerative mature mouse `MM_MPERSIST` concentrates `RORB`/`AGGTCA` (`OR = 4.36`/`1.64` vs `1.64`/`1.04` in zebrafish). `RORA`/`RORB` activation paired with `GFI1` HC-silencing (`OR_SC_vs_HC = 3.24`) is conserved across both species.
+
+## AP2 human fetal cochlear cross-species transfer (`E-MTAB-16331`): PARTIAL (`H1` & `H3` PASS, `H2` FAIL)
+
+`docs/ap2_human_resultat.md` (pre-registration `983a758`, JSON `results/ap2_human_transfer_20261204-025240.json`, `GRCh38` consensus `n = 142,524` peaks across PCW 14–16, zero-leakage RNA-only cell typing, `contains_alphagenome_output: false`):
+
+| criterion | outcome | key metric |
+|---|---|---|
+| `H1_TRANSFER` | **PASS** | 3-seed mouse `planb` consensus Spearman `ρ = +0.2382` `[+0.2332, +0.2432]` (`n = 142,524`) |
+| `H2_CONTROLS` | **FAIL** | Beats wrong contrast (`Δρ = +0.0522`) and permuted labels (`Δρ = +0.2366`), but fails against GC content (`ρ = −0.3492`, `Δρ = −0.1110`) and naive mean openness (`ρ = −0.3292`, `Δρ = −0.0910`) |
+| `H3_MOTIF_CONSERVATION` | **PASS** | Top 10% SC vs HC peaks: `SOX2` `OR = 1.4656` (`FDR = 6.34e-53`), `SOX9` `OR = 1.5079` (`FDR = 1.81e-46`), `ATOH1` `OR = 0.6347` (`FDR = 3.90e-52`), `POU4F3` `OR = 0.6390` (`FDR = 1.82e-07`); AP-1 depleted (`FOS::JUN` `0.6874`, `JUNB` `0.2550`) |
+
+- **Why `H2` failed (Rule 2 working as intended):** PCW11 was automatically excluded by the pre-registered cell gate (`0` HC clusters). On balanced PCW14 (`334 SC : 113 HC`), `planb` beats all four controls (`H2` PASS, `ρ = +0.1080`), whereas on sparse, imbalanced PCW16 (`2,078 SC : 113 HC`, `18.4:1`), constitutive high-GC promoters persist in the small HC pool while low-GC distal enhancers drop out, making GC content and naive openness correlate more strongly in magnitude with `log2(SC/HC)` than the CNN. Zero-shot mouse-to-human CNN specificity cannot be claimed from pooled correlation alone.
+- **Binding developmental caveat:** `E-MTAB-16331` profiles **fetal** human cochlea (PCW 11–16), not adult human cochlea. The depletion of AP-1 (`FOS::JUN`, `JUNB`) and strong `SOX2`/`SOX9` vs `ATOH1`/`POU4F3` axis reflect permissive fetal development rather than mature adult cochlear lock-in. The wet-lab bottleneck in section 6 stands unchanged.
