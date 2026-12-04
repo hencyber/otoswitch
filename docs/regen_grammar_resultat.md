@@ -52,8 +52,14 @@ Six of the 33 non-redundant JASPAR CORE PWMs pass all three pre-registered gates
 | **`SOX9_MA0077.2`** | **2.21** (`9.91e-31`) | **1.74** (`1.20e-16`) | **1.61** | 2.42 | **2.29** | 1.22 |
 | **`RORA_MA0072.2`** | **2.96** (`3.68e-04`) | **2.36** (`4.16e-03`) | **1.35** | 2.01 | 1.90 | **20.67** |
 | **`RORB_MA1150.2`** | **1.64** (`2.11e-04`) | **1.51** (`2.24e-03`) | **1.05** | 1.86 | 1.14 | **4.36** |
-| **`FOS__JUN_MA1126.2`** | **2.04** (`6.63e-05`) | **4.34** (`8.02e-13`) | **1.49** | 1.61 | **2.05** | `inf` |
-| **`GFI1_MA0038.3`** | **2.35** (`1.23e-04`) | **2.10** (`9.85e-04`) | **3.24** | 1.87 | **1.60** | `inf` |
+| **`FOS__JUN_MA1126.2`** | **2.04** (`6.63e-05`) | **4.34** (`8.02e-13`) | **1.49** | 1.61 | **2.05** | undefined<sup>†</sup> |
+| **`GFI1_MA0038.3`** | **2.35** (`1.23e-04`) | **2.10** (`9.85e-04`) | **3.24** | 1.87 | **1.60** | undefined<sup>†</sup> |
+
+<sup>†</sup> The odds ratio is undefined because the GC-matched background has zero hits
+(`FOS::JUN` `4/591` foreground vs `0/591` background; `GFI1` `7/591` vs `0/591`). It is
+stored as `null` in the provenance JSON, not as a large finite number, and it must not be
+read as a strong enrichment: with zero background hits the ratio is unbounded regardless of
+how small the foreground count is.
 
 **Notable controls and negative-control diagnostics:**
 - **Why `GFI1_MA0038.3` is enriched in SC-selective chromatin:** `GFI1` is a hair-cell-expressed transcriptional repressor that actively closes supporting-cell enhancers upon hair-cell differentiation. SC-selective peaks (`SC > HC`) therefore carry `GFI1` repressor motifs (`OR_SC_vs_HC = 3.24` in adult zebrafish; `OR_GC = 1.60` in mouse `MM_KLASS2`), matching the conserved SC-on / HC-off silencing architecture targeted in OtoSwitch (Rule 11).

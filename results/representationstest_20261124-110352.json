@@ -43,15 +43,15 @@
   },
   "arm_A_continuous": {
     "klass2_median": 0.00486051434365618,
-    "background_median": NaN,
-    "difference": NaN,
-    "ci_lower_99": NaN
+    "background_median": null,
+    "difference": null,
+    "ci_lower_99": null
   },
   "arm_B_peaklike": {
     "klass2_median": 0.08837430790759582,
-    "background_median": NaN,
-    "difference": NaN,
-    "ci_lower_99": NaN
+    "background_median": null,
+    "difference": null,
+    "ci_lower_99": null
   },
   "gse150010_reference": -0.248,
   "fraction_of_gap_explained": null,
