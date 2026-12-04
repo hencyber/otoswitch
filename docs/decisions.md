@@ -2267,3 +2267,19 @@ follow-up motif analysis on that set would be interpreting noise. The design con
 self-shutdown cannot be obtained as a ready-made `tDC_UNIK` class from P0 conversion and must instead
 be built with active HC repression (`Gfi1`/`Bach2`) layered on top of SC activators. `orakel_300` remains
 `NO-GO`, `planb` and the 30 candidates are unchanged, and `chr6`/`chr18` remain untouched.
+
+## 2026-12-04 — Phase 4 Integration: Cross-Species Regenerative Grammar (`GSE273764`) and Human Fetal AP2 Transfer (`E-MTAB-16331`)
+
+Two pre-registered Phase 4 analyses were audited (`@granskare-5`) and merged into `develop` and `main`:
+
+1. **Zebrafish regenerative SC cis-grammar (`docs/regen_grammar_resultat.md`, prereg `868702f`, JSON `results/regen_grammar_20261204-013936.json`, `danRer11` vs `mm10`):**
+   - All four pre-registered criteria **PASS** (`RG0_DATA_QC`, `RG1_SC_ENRICHMENT` with 6 passing PWMs, `RG2_CROSS_SPECIES_CONCORDANCE`, `RG3_MATURE_GAP_MOTIFS`).
+   - Adult regenerative zebrafish SCs (`12 mpf`, `n = 4,995`) correlate most strongly with neonatal mouse `MM_KLASS2` (`ρ = +0.5474`, `p = 9.78e-04`, `perm_p = 0.0050`, `Δρ = +0.6179` over HC control) rather than mature mouse `MM_MPERSIST` (`ρ = +0.4004`; `0.80×` sensitivity `+0.2173` NS).
+   - `RG3` identifies the mammalian mature gap: zebrafish retains `SOX2`/`SOX9` (`OR = 2.38`/`2.21`, `Δlog2OR = +0.922`/`+0.858` vs `MM_MPERSIST`), while mature mouse `MM_MPERSIST` expands `RORB`/`AGGTCA` (`OR = 4.36`/`1.64`, `RORB` `Δlog2OR = −1.369`). `RORA`/`RORB` + `GFI1` HC-repression (`OR_SC_vs_HC = 3.24`) remain conserved across species.
+
+2. **AP2 human fetal cochlear transfer (`docs/ap2_human_resultat.md`, prereg `983a758`, JSON `results/ap2_human_transfer_20261204-025240.json`, `GRCh38`):**
+   - Verdict: **PARTIAL** (`H1_TRANSFER` **PASS**, `H2_CONTROLS` **FAIL**, `H3_MOTIF_CONSERVATION` **PASS**).
+   - Zero-leakage RNA-only annotation automatically excluded PCW11 (`0` HC clusters) and yielded `142,524` consensus `GRCh38` peaks across PCW 14–16. Mouse 3-seed `planb` achieves `ρ = +0.2382` `[+0.2332, +0.2432]` (`H1` PASS) but fails `H2` because GC content (`ρ = −0.3492`) and naive mean openness (`ρ = −0.3292`) exceed main correlation in magnitude on sparse, imbalanced PCW16 (`2,078 SC : 113 HC`; `H2` passes on balanced PCW14 at `ρ = +0.1080`).
+   - `H3` confirms conserved human fetal SC-vs-HC TF grammar: `SOX2` (`OR = 1.4656`), `SOX9` (`1.5079`) SC-enriched; `ATOH1` (`0.6347`), `POU4F3` (`0.6390`) HC-enriched; AP-1 (`FOS::JUN` `0.6874`, `JUNB` `0.2550`) depleted.
+
+**Decision:** AP2 status updates from "Not started" to **PARTIAL (fetal PCW 14–16, `E-MTAB-16331`)** with the binding caveat that PCW 11–16 is fetal/permissive and **not** adult human cochlea, and that zero-shot CNN specificity on pooled human peaks is not established without GC/depth-matched controls. `planb`, `results/ap3/*`, `orakel_300` (`NO-GO`), and `chr6`/`chr18` remain untouched.
