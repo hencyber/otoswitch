@@ -1,0 +1,1436 @@
+{
+  "experiment": "AP2_human_fetal_cochlear_cross_species_transfer",
+  "study_accession": "E-MTAB-16331",
+  "developmental_stage_caveat": "PCW 11-16 is fetal/permissive human cochlea, NOT adult human. Tests cross-species sequence-grammar transfer, not adult epigenetic lock-in.",
+  "prereg_commit": "983a758",
+  "timestamp_utc": "2026-12-04T01:52:40+00:00",
+  "git_commit": "b6d2f356dfbcaba8f502df48220891128f00b7b6",
+  "genome_build": "GRCh38",
+  "training_genome_build": "mm10",
+  "contains_alphagenome_output": false,
+  "device": "cuda",
+  "ensemble_checkpoints": [
+    {
+      "seed": "seed20261122",
+      "path": "results/planb/model_best.pt",
+      "val_loss": 0.2376739296321609
+    },
+    {
+      "seed": "seed20261123",
+      "path": "results/planb/seed20261123/model_best.pt",
+      "val_loss": 0.23856667030056017
+    },
+    {
+      "seed": "seed20261124",
+      "path": "results/planb/seed20261124/model_best.pt",
+      "val_loss": 0.23813228407173043
+    }
+  ],
+  "data_sha256_manifest": {
+    "PCW11_matrix.h5": {
+      "size_bytes": 164336150,
+      "sha256": "a22186f1b928fbce977964eeba87f12ba0d99265b1e589254601f34f20566b40"
+    },
+    "PCW14_matrix.h5": {
+      "size_bytes": 55724378,
+      "sha256": "d442f36e244fb467c9fa996cb30a74d24dc96a819deb1e84c0520a88c23a7343"
+    },
+    "PCW16_matrix.h5": {
+      "size_bytes": 130744024,
+      "sha256": "4e8eccad4270e31310329b3b1d3cbb7f1521ee79771d1d69aceaf0b75e0d038b"
+    }
+  },
+  "timepoints": {
+    "PCW11": {
+      "file": "PCW11_matrix.h5",
+      "genomes": [
+        "GRCh38"
+      ],
+      "n_cells_total": 20000,
+      "n_cells_qc": 19990,
+      "n_peaks_raw": 121271,
+      "n_hc": 0,
+      "n_sc": 1447,
+      "hc_clusters": [],
+      "sc_clusters": [
+        "11",
+        "23"
+      ],
+      "passes_cell_gate": false,
+      "n_marker_hc": 6,
+      "n_marker_sc": 987,
+      "clusters": [
+        {
+          "cluster": "0",
+          "n_cells": 735,
+          "role": "other",
+          "hc_score": 0.0,
+          "sc_score": 0.0418,
+          "epcam_mean": 0.0983,
+          "sox2_mean": 0.038,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "1",
+          "n_cells": 1369,
+          "role": "other",
+          "hc_score": 0.0009,
+          "sc_score": 0.0449,
+          "epcam_mean": 0.0806,
+          "sox2_mean": 0.0353,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "2",
+          "n_cells": 947,
+          "role": "other",
+          "hc_score": 0.0012,
+          "sc_score": 0.0421,
+          "epcam_mean": 0.0671,
+          "sox2_mean": 0.0395,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "3",
+          "n_cells": 998,
+          "role": "other",
+          "hc_score": 0.0017,
+          "sc_score": 0.1219,
+          "epcam_mean": 0.1051,
+          "sox2_mean": 0.7261,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "4",
+          "n_cells": 550,
+          "role": "other",
+          "hc_score": 0.002,
+          "sc_score": 0.062,
+          "epcam_mean": 0.4119,
+          "sox2_mean": 0.0394,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "5",
+          "n_cells": 512,
+          "role": "other",
+          "hc_score": 0.0019,
+          "sc_score": 0.155,
+          "epcam_mean": 0.518,
+          "sox2_mean": 0.0716,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "6",
+          "n_cells": 279,
+          "role": "other",
+          "hc_score": 0.0031,
+          "sc_score": 0.3387,
+          "epcam_mean": 0.5113,
+          "sox2_mean": 0.2964,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "7",
+          "n_cells": 1156,
+          "role": "other",
+          "hc_score": 0.001,
+          "sc_score": 0.0279,
+          "epcam_mean": 0.2186,
+          "sox2_mean": 0.0274,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "8",
+          "n_cells": 719,
+          "role": "other",
+          "hc_score": 0.0021,
+          "sc_score": 0.107,
+          "epcam_mean": 0.2622,
+          "sox2_mean": 0.1416,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "9",
+          "n_cells": 773,
+          "role": "other",
+          "hc_score": 0.0015,
+          "sc_score": 0.3629,
+          "epcam_mean": 0.3915,
+          "sox2_mean": 0.1858,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "10",
+          "n_cells": 623,
+          "role": "other",
+          "hc_score": 0.0021,
+          "sc_score": 0.0627,
+          "epcam_mean": 0.4789,
+          "sox2_mean": 0.0613,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "11",
+          "n_cells": 630,
+          "role": "SC",
+          "hc_score": 0.0027,
+          "sc_score": 0.6142,
+          "epcam_mean": 0.4584,
+          "sox2_mean": 0.5068,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "12",
+          "n_cells": 810,
+          "role": "other",
+          "hc_score": 0.0009,
+          "sc_score": 0.5531,
+          "epcam_mean": 0.4714,
+          "sox2_mean": 0.1412,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "13",
+          "n_cells": 170,
+          "role": "other",
+          "hc_score": 0.0018,
+          "sc_score": 0.4757,
+          "epcam_mean": 0.5606,
+          "sox2_mean": 0.2372,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "14",
+          "n_cells": 1003,
+          "role": "other",
+          "hc_score": 0.001,
+          "sc_score": 0.3057,
+          "epcam_mean": 0.5167,
+          "sox2_mean": 0.123,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "15",
+          "n_cells": 735,
+          "role": "other",
+          "hc_score": 0.0014,
+          "sc_score": 0.1887,
+          "epcam_mean": 0.2181,
+          "sox2_mean": 0.565,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "16",
+          "n_cells": 1065,
+          "role": "other",
+          "hc_score": 0.0013,
+          "sc_score": 0.0316,
+          "epcam_mean": 0.0811,
+          "sox2_mean": 0.0377,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "17",
+          "n_cells": 335,
+          "role": "other",
+          "hc_score": 0.0005,
+          "sc_score": 0.053,
+          "epcam_mean": 0.0628,
+          "sox2_mean": 0.0416,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "18",
+          "n_cells": 871,
+          "role": "other",
+          "hc_score": 0.0007,
+          "sc_score": 0.0454,
+          "epcam_mean": 0.0594,
+          "sox2_mean": 0.0302,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "19",
+          "n_cells": 983,
+          "role": "other",
+          "hc_score": 0.0006,
+          "sc_score": 0.0264,
+          "epcam_mean": 0.0803,
+          "sox2_mean": 0.0393,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "20",
+          "n_cells": 70,
+          "role": "other",
+          "hc_score": 0.0,
+          "sc_score": 0.0631,
+          "epcam_mean": 0.0621,
+          "sox2_mean": 0.0952,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "21",
+          "n_cells": 683,
+          "role": "other",
+          "hc_score": 0.0038,
+          "sc_score": 0.06,
+          "epcam_mean": 0.3073,
+          "sox2_mean": 0.0585,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "22",
+          "n_cells": 738,
+          "role": "other",
+          "hc_score": 0.0026,
+          "sc_score": 0.0406,
+          "epcam_mean": 0.377,
+          "sox2_mean": 0.0476,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "23",
+          "n_cells": 817,
+          "role": "SC",
+          "hc_score": 0.0186,
+          "sc_score": 0.496,
+          "epcam_mean": 0.4878,
+          "sox2_mean": 1.3027,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "24",
+          "n_cells": 1010,
+          "role": "other",
+          "hc_score": 0.0025,
+          "sc_score": 0.1464,
+          "epcam_mean": 0.5209,
+          "sox2_mean": 0.0832,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "25",
+          "n_cells": 541,
+          "role": "other",
+          "hc_score": 0.0061,
+          "sc_score": 0.1985,
+          "epcam_mean": 0.403,
+          "sox2_mean": 0.3596,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "26",
+          "n_cells": 395,
+          "role": "other",
+          "hc_score": 0.0,
+          "sc_score": 0.0356,
+          "epcam_mean": 0.0544,
+          "sox2_mean": 0.0407,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "27",
+          "n_cells": 239,
+          "role": "other",
+          "hc_score": 0.0255,
+          "sc_score": 0.111,
+          "epcam_mean": 0.2252,
+          "sox2_mean": 0.1705,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "28",
+          "n_cells": 164,
+          "role": "other",
+          "hc_score": 0.0013,
+          "sc_score": 0.1162,
+          "epcam_mean": 0.1065,
+          "sox2_mean": 0.0821,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "29",
+          "n_cells": 70,
+          "role": "other",
+          "hc_score": 0.0,
+          "sc_score": 0.0594,
+          "epcam_mean": 0.1448,
+          "sox2_mean": 0.0575,
+          "n_hc_markers_ge_020": 0
+        }
+      ]
+    },
+    "PCW14": {
+      "file": "PCW14_matrix.h5",
+      "genomes": [
+        "GRCh38"
+      ],
+      "n_cells_total": 10081,
+      "n_cells_qc": 9273,
+      "n_peaks_raw": 47791,
+      "n_hc": 113,
+      "n_sc": 334,
+      "hc_clusters": [
+        "23"
+      ],
+      "sc_clusters": [
+        "9"
+      ],
+      "passes_cell_gate": true,
+      "n_marker_hc": 34,
+      "n_marker_sc": 489,
+      "clusters": [
+        {
+          "cluster": "0",
+          "n_cells": 292,
+          "role": "other",
+          "hc_score": 0.0085,
+          "sc_score": 0.0808,
+          "epcam_mean": 0.1171,
+          "sox2_mean": 0.1535,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "1",
+          "n_cells": 455,
+          "role": "other",
+          "hc_score": 0.0044,
+          "sc_score": 0.0573,
+          "epcam_mean": 0.1084,
+          "sox2_mean": 0.1151,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "2",
+          "n_cells": 538,
+          "role": "other",
+          "hc_score": 0.0065,
+          "sc_score": 0.0594,
+          "epcam_mean": 0.0916,
+          "sox2_mean": 0.1104,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "3",
+          "n_cells": 396,
+          "role": "other",
+          "hc_score": 0.0063,
+          "sc_score": 0.0698,
+          "epcam_mean": 0.1083,
+          "sox2_mean": 0.0876,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "4",
+          "n_cells": 244,
+          "role": "other",
+          "hc_score": 0.0016,
+          "sc_score": 0.044,
+          "epcam_mean": 0.1138,
+          "sox2_mean": 0.0711,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "5",
+          "n_cells": 462,
+          "role": "other",
+          "hc_score": 0.0069,
+          "sc_score": 0.6302,
+          "epcam_mean": 0.7067,
+          "sox2_mean": 0.2933,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "6",
+          "n_cells": 370,
+          "role": "other",
+          "hc_score": 0.0056,
+          "sc_score": 0.1523,
+          "epcam_mean": 0.8414,
+          "sox2_mean": 0.1379,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "7",
+          "n_cells": 786,
+          "role": "other",
+          "hc_score": 0.0041,
+          "sc_score": 0.0649,
+          "epcam_mean": 0.1006,
+          "sox2_mean": 0.113,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "8",
+          "n_cells": 954,
+          "role": "other",
+          "hc_score": 0.0061,
+          "sc_score": 0.0702,
+          "epcam_mean": 0.0991,
+          "sox2_mean": 0.1063,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "9",
+          "n_cells": 334,
+          "role": "SC",
+          "hc_score": 0.0385,
+          "sc_score": 0.8918,
+          "epcam_mean": 1.0056,
+          "sox2_mean": 1.4755,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "10",
+          "n_cells": 1000,
+          "role": "other",
+          "hc_score": 0.0078,
+          "sc_score": 0.0867,
+          "epcam_mean": 0.1755,
+          "sox2_mean": 0.1404,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "11",
+          "n_cells": 285,
+          "role": "other",
+          "hc_score": 0.0056,
+          "sc_score": 0.3324,
+          "epcam_mean": 0.9675,
+          "sox2_mean": 0.4026,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "12",
+          "n_cells": 182,
+          "role": "other",
+          "hc_score": 0.0235,
+          "sc_score": 0.0715,
+          "epcam_mean": 0.1563,
+          "sox2_mean": 0.1038,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "13",
+          "n_cells": 615,
+          "role": "other",
+          "hc_score": 0.0055,
+          "sc_score": 0.0647,
+          "epcam_mean": 0.1121,
+          "sox2_mean": 0.1267,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "14",
+          "n_cells": 56,
+          "role": "other",
+          "hc_score": 0.0068,
+          "sc_score": 0.0558,
+          "epcam_mean": 0.8918,
+          "sox2_mean": 0.059,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "15",
+          "n_cells": 172,
+          "role": "other",
+          "hc_score": 0.0099,
+          "sc_score": 0.1542,
+          "epcam_mean": 0.1524,
+          "sox2_mean": 0.8325,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "16",
+          "n_cells": 328,
+          "role": "other",
+          "hc_score": 0.0068,
+          "sc_score": 0.0756,
+          "epcam_mean": 0.6755,
+          "sox2_mean": 0.086,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "17",
+          "n_cells": 500,
+          "role": "other",
+          "hc_score": 0.0038,
+          "sc_score": 0.0732,
+          "epcam_mean": 0.0981,
+          "sox2_mean": 0.1078,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "18",
+          "n_cells": 213,
+          "role": "other",
+          "hc_score": 0.0053,
+          "sc_score": 0.0575,
+          "epcam_mean": 0.1265,
+          "sox2_mean": 0.0683,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "19",
+          "n_cells": 459,
+          "role": "other",
+          "hc_score": 0.0034,
+          "sc_score": 0.0681,
+          "epcam_mean": 0.1043,
+          "sox2_mean": 0.0936,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "20",
+          "n_cells": 192,
+          "role": "other",
+          "hc_score": 0.0065,
+          "sc_score": 0.0952,
+          "epcam_mean": 0.1434,
+          "sox2_mean": 0.2386,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "21",
+          "n_cells": 133,
+          "role": "other",
+          "hc_score": 0.0082,
+          "sc_score": 0.0654,
+          "epcam_mean": 0.0679,
+          "sox2_mean": 0.0863,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "22",
+          "n_cells": 112,
+          "role": "other",
+          "hc_score": 0.0034,
+          "sc_score": 0.0639,
+          "epcam_mean": 0.3069,
+          "sox2_mean": 0.1759,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "23",
+          "n_cells": 113,
+          "role": "HC",
+          "hc_score": 0.5035,
+          "sc_score": 0.3701,
+          "epcam_mean": 0.5555,
+          "sox2_mean": 1.422,
+          "n_hc_markers_ge_020": 5
+        },
+        {
+          "cluster": "24",
+          "n_cells": 41,
+          "role": "other",
+          "hc_score": 0.0056,
+          "sc_score": 0.1037,
+          "epcam_mean": 0.0277,
+          "sox2_mean": 0.037,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "25",
+          "n_cells": 41,
+          "role": "other",
+          "hc_score": 0.0039,
+          "sc_score": 0.0572,
+          "epcam_mean": 0.0352,
+          "sox2_mean": 0.0772,
+          "n_hc_markers_ge_020": 0
+        }
+      ]
+    },
+    "PCW16": {
+      "file": "PCW16_matrix.h5",
+      "genomes": [
+        "GRCh38"
+      ],
+      "n_cells_total": 16935,
+      "n_cells_qc": 16072,
+      "n_peaks_raw": 145025,
+      "n_hc": 113,
+      "n_sc": 2078,
+      "hc_clusters": [
+        "22"
+      ],
+      "sc_clusters": [
+        "14",
+        "23",
+        "25",
+        "5"
+      ],
+      "passes_cell_gate": true,
+      "n_marker_hc": 50,
+      "n_marker_sc": 724,
+      "clusters": [
+        {
+          "cluster": "0",
+          "n_cells": 1608,
+          "role": "other",
+          "hc_score": 0.0101,
+          "sc_score": 0.1477,
+          "epcam_mean": 0.2166,
+          "sox2_mean": 0.1417,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "1",
+          "n_cells": 700,
+          "role": "other",
+          "hc_score": 0.0033,
+          "sc_score": 0.4011,
+          "epcam_mean": 0.3057,
+          "sox2_mean": 0.0342,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "2",
+          "n_cells": 670,
+          "role": "other",
+          "hc_score": 0.0076,
+          "sc_score": 0.0652,
+          "epcam_mean": 0.351,
+          "sox2_mean": 0.0524,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "3",
+          "n_cells": 141,
+          "role": "other",
+          "hc_score": 0.0414,
+          "sc_score": 0.0599,
+          "epcam_mean": 0.095,
+          "sox2_mean": 0.0941,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "4",
+          "n_cells": 222,
+          "role": "other",
+          "hc_score": 0.0048,
+          "sc_score": 0.3763,
+          "epcam_mean": 0.357,
+          "sox2_mean": 0.2534,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "5",
+          "n_cells": 490,
+          "role": "SC",
+          "hc_score": 0.0078,
+          "sc_score": 0.8303,
+          "epcam_mean": 0.5423,
+          "sox2_mean": 0.9958,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "6",
+          "n_cells": 635,
+          "role": "other",
+          "hc_score": 0.0026,
+          "sc_score": 0.124,
+          "epcam_mean": 0.1115,
+          "sox2_mean": 0.6724,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "7",
+          "n_cells": 819,
+          "role": "other",
+          "hc_score": 0.0014,
+          "sc_score": 0.0633,
+          "epcam_mean": 0.0995,
+          "sox2_mean": 0.0478,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "8",
+          "n_cells": 877,
+          "role": "other",
+          "hc_score": 0.001,
+          "sc_score": 0.0527,
+          "epcam_mean": 0.0912,
+          "sox2_mean": 0.0593,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "9",
+          "n_cells": 1024,
+          "role": "other",
+          "hc_score": 0.0028,
+          "sc_score": 0.0504,
+          "epcam_mean": 0.1007,
+          "sox2_mean": 0.0493,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "10",
+          "n_cells": 560,
+          "role": "other",
+          "hc_score": 0.0137,
+          "sc_score": 0.0422,
+          "epcam_mean": 0.3783,
+          "sox2_mean": 0.0545,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "11",
+          "n_cells": 1080,
+          "role": "other",
+          "hc_score": 0.0066,
+          "sc_score": 0.1618,
+          "epcam_mean": 0.3558,
+          "sox2_mean": 0.0682,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "12",
+          "n_cells": 544,
+          "role": "other",
+          "hc_score": 0.0019,
+          "sc_score": 0.0473,
+          "epcam_mean": 0.1303,
+          "sox2_mean": 0.0512,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "13",
+          "n_cells": 1697,
+          "role": "other",
+          "hc_score": 0.0037,
+          "sc_score": 0.078,
+          "epcam_mean": 0.0786,
+          "sox2_mean": 0.0596,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "14",
+          "n_cells": 1079,
+          "role": "SC",
+          "hc_score": 0.0031,
+          "sc_score": 0.6813,
+          "epcam_mean": 0.5115,
+          "sox2_mean": 0.3843,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "15",
+          "n_cells": 244,
+          "role": "other",
+          "hc_score": 0.0058,
+          "sc_score": 0.2266,
+          "epcam_mean": 0.8215,
+          "sox2_mean": 0.0636,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "16",
+          "n_cells": 75,
+          "role": "other",
+          "hc_score": 0.0032,
+          "sc_score": 0.0843,
+          "epcam_mean": 0.2234,
+          "sox2_mean": 0.1192,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "17",
+          "n_cells": 202,
+          "role": "other",
+          "hc_score": 0.002,
+          "sc_score": 0.3683,
+          "epcam_mean": 0.3286,
+          "sox2_mean": 0.1453,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "18",
+          "n_cells": 475,
+          "role": "other",
+          "hc_score": 0.0026,
+          "sc_score": 0.0674,
+          "epcam_mean": 0.0811,
+          "sox2_mean": 0.0516,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "19",
+          "n_cells": 219,
+          "role": "other",
+          "hc_score": 0.0073,
+          "sc_score": 0.0746,
+          "epcam_mean": 0.4198,
+          "sox2_mean": 0.0355,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "20",
+          "n_cells": 134,
+          "role": "other",
+          "hc_score": 0.0,
+          "sc_score": 0.0799,
+          "epcam_mean": 0.0917,
+          "sox2_mean": 0.0825,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "21",
+          "n_cells": 1118,
+          "role": "other",
+          "hc_score": 0.0011,
+          "sc_score": 0.0679,
+          "epcam_mean": 0.1083,
+          "sox2_mean": 0.0418,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "22",
+          "n_cells": 113,
+          "role": "HC",
+          "hc_score": 0.8149,
+          "sc_score": 0.2718,
+          "epcam_mean": 0.4397,
+          "sox2_mean": 1.0989,
+          "n_hc_markers_ge_020": 5
+        },
+        {
+          "cluster": "23",
+          "n_cells": 239,
+          "role": "SC",
+          "hc_score": 0.0222,
+          "sc_score": 1.0252,
+          "epcam_mean": 0.7671,
+          "sox2_mean": 1.7932,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "24",
+          "n_cells": 237,
+          "role": "other",
+          "hc_score": 0.0029,
+          "sc_score": 0.0766,
+          "epcam_mean": 0.1345,
+          "sox2_mean": 0.0697,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "25",
+          "n_cells": 270,
+          "role": "SC",
+          "hc_score": 0.0091,
+          "sc_score": 0.4018,
+          "epcam_mean": 0.8151,
+          "sox2_mean": 0.4533,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "26",
+          "n_cells": 196,
+          "role": "other",
+          "hc_score": 0.0052,
+          "sc_score": 0.0696,
+          "epcam_mean": 0.2623,
+          "sox2_mean": 0.0934,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "27",
+          "n_cells": 126,
+          "role": "other",
+          "hc_score": 0.0025,
+          "sc_score": 0.0562,
+          "epcam_mean": 0.097,
+          "sox2_mean": 0.0063,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "28",
+          "n_cells": 135,
+          "role": "other",
+          "hc_score": 0.0054,
+          "sc_score": 0.1062,
+          "epcam_mean": 0.0816,
+          "sox2_mean": 0.0431,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "29",
+          "n_cells": 101,
+          "role": "other",
+          "hc_score": 0.0037,
+          "sc_score": 0.1011,
+          "epcam_mean": 0.1446,
+          "sox2_mean": 0.4717,
+          "n_hc_markers_ge_020": 0
+        },
+        {
+          "cluster": "30",
+          "n_cells": 42,
+          "role": "other",
+          "hc_score": 0.0037,
+          "sc_score": 0.509,
+          "epcam_mean": 0.4308,
+          "sox2_mean": 0.2421,
+          "n_hc_markers_ge_020": 0
+        }
+      ]
+    }
+  },
+  "passing_timepoints": [
+    "PCW14",
+    "PCW16"
+  ],
+  "primary_consensus": {
+    "n_peaks": 142524,
+    "arms": {
+      "main_SC_vs_HC": {
+        "spearman_rho": 0.2382,
+        "ci95": [
+          0.2332,
+          0.2432
+        ]
+      },
+      "control_naive_mean": {
+        "spearman_rho": -0.3292,
+        "ci95": [
+          -0.334,
+          -0.3244
+        ]
+      },
+      "control_wrong_contrast_P21c_vs_P21u": {
+        "spearman_rho": -0.186,
+        "ci95": [
+          -0.1909,
+          -0.181
+        ]
+      },
+      "control_gc_content": {
+        "spearman_rho": -0.3492,
+        "ci95": [
+          -0.3533,
+          -0.345
+        ]
+      },
+      "control_permuted_labels": {
+        "spearman_rho": -0.0016,
+        "ci95": [
+          -0.0066,
+          0.0035
+        ]
+      }
+    },
+    "paired_bootstrap_vs_controls": {
+      "control_naive_mean": {
+        "delta_rho": -0.091,
+        "ci95": [
+          -0.0984,
+          -0.0838
+        ],
+        "beats_control": false
+      },
+      "control_wrong_contrast_P21c_vs_P21u": {
+        "delta_rho": 0.0522,
+        "ci95": [
+          0.0469,
+          0.0583
+        ],
+        "beats_control": true
+      },
+      "control_gc_content": {
+        "delta_rho": -0.111,
+        "ci95": [
+          -0.1168,
+          -0.1057
+        ],
+        "beats_control": false
+      },
+      "control_permuted_labels": {
+        "delta_rho": 0.2366,
+        "ci95": [
+          0.229,
+          0.2416
+        ],
+        "beats_control": true
+      }
+    },
+    "H1_TRANSFER": true,
+    "H2_CONTROLS": false
+  },
+  "motif_conservation": {
+    "n_sc_top10": 14482,
+    "n_hc_top10": 14264,
+    "p90_threshold": 8.6378,
+    "p10_threshold": -1.191,
+    "motifs": {
+      "SOX2": {
+        "motif": "SOX2",
+        "family": "SOX",
+        "sc_frac": 0.3988,
+        "hc_frac": 0.3116,
+        "sc_mean_hits": 0.5197,
+        "hc_mean_hits": 0.3909,
+        "odds_ratio_sc_vs_hc": 1.4656,
+        "fisher_p": 7.047864399467506e-54,
+        "mwu_p": 1.964252975503948e-57,
+        "spearman_vs_pred_sc_hc": 0.1847,
+        "spearman_vs_meas_sc_hc": 0.1006,
+        "fisher_fdr": 6.343077959520755e-53
+      },
+      "SOX9": {
+        "motif": "SOX9",
+        "family": "SOX",
+        "sc_frac": 0.2575,
+        "hc_frac": 0.187,
+        "sc_mean_hits": 0.3027,
+        "hc_mean_hits": 0.2159,
+        "odds_ratio_sc_vs_hc": 1.5079,
+        "fisher_p": 6.037922774946387e-47,
+        "mwu_p": 1.2104816702867187e-47,
+        "spearman_vs_pred_sc_hc": 0.169,
+        "spearman_vs_meas_sc_hc": 0.0825,
+        "fisher_fdr": 1.811376832483916e-46
+      },
+      "NR2F1": {
+        "motif": "NR2F1",
+        "family": "NR",
+        "sc_frac": 0.0003,
+        "hc_frac": 0.0003,
+        "sc_mean_hits": 0.0003,
+        "hc_mean_hits": 0.0003,
+        "odds_ratio_sc_vs_hc": 0.9849,
+        "fisher_p": 1.0,
+        "mwu_p": 0.9829038650574098,
+        "spearman_vs_pred_sc_hc": 0.0008,
+        "spearman_vs_meas_sc_hc": 0.0032,
+        "fisher_fdr": 1.0
+      },
+      "NR2F2": {
+        "motif": "NR2F2",
+        "family": "NR",
+        "sc_frac": 0.1803,
+        "hc_frac": 0.1582,
+        "sc_mean_hits": 0.1992,
+        "hc_mean_hits": 0.1767,
+        "odds_ratio_sc_vs_hc": 1.1701,
+        "fisher_p": 6.158426965655517e-07,
+        "mwu_p": 7.695087564015006e-07,
+        "spearman_vs_pred_sc_hc": -0.0023,
+        "spearman_vs_meas_sc_hc": 0.029,
+        "fisher_fdr": 1.1085168538179932e-06
+      },
+      "ESRRB": {
+        "motif": "ESRRB",
+        "family": "NR",
+        "sc_frac": 0.0278,
+        "hc_frac": 0.0224,
+        "sc_mean_hits": 0.0284,
+        "hc_mean_hits": 0.0234,
+        "odds_ratio_sc_vs_hc": 1.2513,
+        "fisher_p": 0.0032596483146075488,
+        "mwu_p": 0.0031712630589503035,
+        "spearman_vs_pred_sc_hc": -0.008,
+        "spearman_vs_meas_sc_hc": 0.0133,
+        "fisher_fdr": 0.0036671043539334923
+      },
+      "FOS::JUN": {
+        "motif": "FOS::JUN",
+        "family": "AP-1",
+        "sc_frac": 0.0148,
+        "hc_frac": 0.0215,
+        "sc_mean_hits": 0.0149,
+        "hc_mean_hits": 0.0233,
+        "odds_ratio_sc_vs_hc": 0.6874,
+        "fisher_p": 3.090472728712503e-05,
+        "mwu_p": 2.6092229888078494e-05,
+        "spearman_vs_pred_sc_hc": -0.0057,
+        "spearman_vs_meas_sc_hc": -0.0178,
+        "fisher_fdr": 4.635709093068755e-05
+      },
+      "JUNB": {
+        "motif": "JUNB",
+        "family": "AP-1",
+        "sc_frac": 0.0005,
+        "hc_frac": 0.0019,
+        "sc_mean_hits": 0.0008,
+        "hc_mean_hits": 0.003,
+        "odds_ratio_sc_vs_hc": 0.255,
+        "fisher_p": 0.00046321351435640813,
+        "mwu_p": 0.0005091100677774593,
+        "spearman_vs_pred_sc_hc": -0.0042,
+        "spearman_vs_meas_sc_hc": -0.0247,
+        "fisher_fdr": 0.0005955602327439533
+      },
+      "ATOH1": {
+        "motif": "ATOH1",
+        "family": "ATOH1",
+        "sc_frac": 0.1634,
+        "hc_frac": 0.2353,
+        "sc_mean_hits": 0.1797,
+        "hc_mean_hits": 0.2767,
+        "odds_ratio_sc_vs_hc": 0.6347,
+        "fisher_p": 8.670606051696737e-53,
+        "mwu_p": 8.358102159635263e-56,
+        "spearman_vs_pred_sc_hc": -0.0518,
+        "spearman_vs_meas_sc_hc": -0.0391,
+        "fisher_fdr": 3.9017727232635314e-52
+      },
+      "POU4F3": {
+        "motif": "POU4F3",
+        "family": "HC_secondary",
+        "sc_frac": 0.0165,
+        "hc_frac": 0.0256,
+        "sc_mean_hits": 0.0175,
+        "hc_mean_hits": 0.0274,
+        "odds_ratio_sc_vs_hc": 0.639,
+        "fisher_p": 8.09490568807597e-08,
+        "mwu_p": 7.766887954343465e-08,
+        "spearman_vs_pred_sc_hc": -0.0253,
+        "spearman_vs_meas_sc_hc": -0.0071,
+        "fisher_fdr": 1.8213537798170933e-07
+      }
+    },
+    "sox_conserved_sc": true,
+    "atoh1_conserved_hc": true,
+    "H3_MOTIF_CONSERVATION": true
+  },
+  "per_timepoint_replication": {
+    "PCW14": {
+      "n_peaks": 43495,
+      "arms": {
+        "main_SC_vs_HC": {
+          "spearman_rho": 0.108,
+          "ci95": [
+            0.0985,
+            0.1177
+          ]
+        },
+        "control_naive_mean": {
+          "spearman_rho": -0.0125,
+          "ci95": [
+            -0.0221,
+            -0.003
+          ]
+        },
+        "control_wrong_contrast_P21c_vs_P21u": {
+          "spearman_rho": -0.0435,
+          "ci95": [
+            -0.0537,
+            -0.0333
+          ]
+        },
+        "control_gc_content": {
+          "spearman_rho": -0.0465,
+          "ci95": [
+            -0.0554,
+            -0.0365
+          ]
+        },
+        "control_permuted_labels": {
+          "spearman_rho": -0.0013,
+          "ci95": [
+            -0.0109,
+            0.0075
+          ]
+        }
+      },
+      "paired_bootstrap_vs_controls": {
+        "control_naive_mean": {
+          "delta_rho": 0.0955,
+          "ci95": [
+            0.0801,
+            0.1095
+          ],
+          "beats_control": true
+        },
+        "control_wrong_contrast_P21c_vs_P21u": {
+          "delta_rho": 0.0645,
+          "ci95": [
+            0.0511,
+            0.0767
+          ],
+          "beats_control": true
+        },
+        "control_gc_content": {
+          "delta_rho": 0.0614,
+          "ci95": [
+            0.0488,
+            0.0732
+          ],
+          "beats_control": true
+        },
+        "control_permuted_labels": {
+          "delta_rho": 0.1067,
+          "ci95": [
+            0.0915,
+            0.115
+          ],
+          "beats_control": true
+        }
+      },
+      "H1_TRANSFER": false,
+      "H2_CONTROLS": true
+    },
+    "PCW16": {
+      "n_peaks": 143664,
+      "arms": {
+        "main_SC_vs_HC": {
+          "spearman_rho": 0.1926,
+          "ci95": [
+            0.1868,
+            0.1974
+          ]
+        },
+        "control_naive_mean": {
+          "spearman_rho": -0.2536,
+          "ci95": [
+            -0.2579,
+            -0.2488
+          ]
+        },
+        "control_wrong_contrast_P21c_vs_P21u": {
+          "spearman_rho": -0.0977,
+          "ci95": [
+            -0.1025,
+            -0.0927
+          ]
+        },
+        "control_gc_content": {
+          "spearman_rho": -0.2656,
+          "ci95": [
+            -0.2704,
+            -0.2604
+          ]
+        },
+        "control_permuted_labels": {
+          "spearman_rho": -0.0005,
+          "ci95": [
+            -0.0056,
+            0.0042
+          ]
+        }
+      },
+      "paired_bootstrap_vs_controls": {
+        "control_naive_mean": {
+          "delta_rho": -0.061,
+          "ci95": [
+            -0.0679,
+            -0.0532
+          ],
+          "beats_control": false
+        },
+        "control_wrong_contrast_P21c_vs_P21u": {
+          "delta_rho": 0.0949,
+          "ci95": [
+            0.0889,
+            0.1009
+          ],
+          "beats_control": true
+        },
+        "control_gc_content": {
+          "delta_rho": -0.073,
+          "ci95": [
+            -0.0792,
+            -0.067
+          ],
+          "beats_control": false
+        },
+        "control_permuted_labels": {
+          "delta_rho": 0.1921,
+          "ci95": [
+            0.1842,
+            0.1965
+          ],
+          "beats_control": true
+        }
+      },
+      "H1_TRANSFER": false,
+      "H2_CONTROLS": false
+    }
+  },
+  "marker_gated_sensitivity": {
+    "n_peaks": 131382,
+    "arms": {
+      "main_SC_vs_HC": {
+        "spearman_rho": 0.2008,
+        "ci95": [
+          0.1954,
+          0.2059
+        ]
+      },
+      "control_naive_mean": {
+        "spearman_rho": -0.2147,
+        "ci95": [
+          -0.2193,
+          -0.2097
+        ]
+      },
+      "control_wrong_contrast_P21c_vs_P21u": {
+        "spearman_rho": -0.1151,
+        "ci95": [
+          -0.1206,
+          -0.1098
+        ]
+      },
+      "control_gc_content": {
+        "spearman_rho": -0.2337,
+        "ci95": [
+          -0.2388,
+          -0.2287
+        ]
+      },
+      "control_permuted_labels": {
+        "spearman_rho": -0.0032,
+        "ci95": [
+          -0.0084,
+          0.0024
+        ]
+      }
+    },
+    "paired_bootstrap_vs_controls": {
+      "control_naive_mean": {
+        "delta_rho": -0.014,
+        "ci95": [
+          -0.0214,
+          -0.0067
+        ],
+        "beats_control": false
+      },
+      "control_wrong_contrast_P21c_vs_P21u": {
+        "delta_rho": 0.0857,
+        "ci95": [
+          0.0797,
+          0.0913
+        ],
+        "beats_control": true
+      },
+      "control_gc_content": {
+        "delta_rho": -0.0329,
+        "ci95": [
+          -0.039,
+          -0.0273
+        ],
+        "beats_control": false
+      },
+      "control_permuted_labels": {
+        "delta_rho": 0.1976,
+        "ci95": [
+          0.1904,
+          0.2036
+        ],
+        "beats_control": true
+      }
+    },
+    "H1_TRANSFER": true,
+    "H2_CONTROLS": false
+  },
+  "prereg_criteria": {
+    "H1_TRANSFER": true,
+    "H2_CONTROLS": false,
+    "H3_MOTIF_CONSERVATION": true
+  },
+  "verdict": "PARTIAL"
+}
