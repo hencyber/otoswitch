@@ -3137,7 +3137,7 @@
           "transient_all_frac": 0.001962066710268149,
           "random_gc_hits": 4,
           "random_gc_frac": 0.00676818950930626,
-          "or_vs_transient_gc": Infinity,
+          "or_vs_transient_gc": null,
           "fisher_p_greater_vs_transient_gc": 0.2502116850127011,
           "or_vs_random_gc": 0.49830220713073003,
           "fisher_p_greater_vs_random_gc": 0.891220868356954
@@ -3167,7 +3167,7 @@
           "random_gc_frac": 0.0,
           "or_vs_transient_gc": 0.33163841807909605,
           "fisher_p_greater_vs_transient_gc": 0.9380285392333663,
-          "or_vs_random_gc": Infinity,
+          "or_vs_random_gc": null,
           "fisher_p_greater_vs_random_gc": 0.5
         }
       }

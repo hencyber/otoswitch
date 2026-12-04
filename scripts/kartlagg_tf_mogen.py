@@ -51,7 +51,7 @@ from fetch_motifs_mogen import CANDIDATE_TFS  # noqa: E402
 from motivberoende import pwm_logodds  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch import motifscan  # noqa: E402
+from otoswitch import jsonio, motifscan  # noqa: E402
 from otoswitch.maturity import _load as load_histone_narrowpeak  # noqa: E402
 from otoswitch.maturity import _profile as histone_profile  # noqa: E402
 from otoswitch.maturity import region_score  # noqa: E402
@@ -1034,7 +1034,7 @@ def main() -> int:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     C.RESULTS.mkdir(parents=True, exist_ok=True)
     out_path = C.RESULTS / f"tf_mogen_{stamp}.json"
-    out_path.write_text(json.dumps(out, indent=2) + "\n")
+    out_path.write_text(jsonio.dumps(out))
     print(f"\nSparat: {out_path.relative_to(ROOT)}")
     return 0
 

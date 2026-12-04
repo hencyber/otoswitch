@@ -39,8 +39,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from otoswitch import config as C  # noqa: E402
+from otoswitch import jsonio, motifscan  # noqa: E402
 from otoswitch import kmers as otokmers  # noqa: E402
-from otoswitch import motifscan  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants (locked in docs/regen_grammar_prereg.md)
@@ -848,7 +848,7 @@ def download_gse273764(raw_dir: Path) -> dict[str, dict[str, Any]]:
             shutil.copyfileobj(src, dst, length=1 << 20)
         tmp_fa.rename(fa_path)
 
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(jsonio.dumps(manifest), encoding="utf-8")
     return manifest
 
 
@@ -1351,7 +1351,7 @@ def run_analysis(args: argparse.Namespace) -> Path | None:
     out_dir.mkdir(parents=True, exist_ok=True)
     ts = now.strftime("%Y%m%d-%H%M%S")
     out_path = out_dir / f"regen_grammar_{ts}.json"
-    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    out_path.write_text(jsonio.dumps(report), encoding="utf-8")
     print(f"Wrote provenance report: {out_path}", flush=True)
     return out_path
 

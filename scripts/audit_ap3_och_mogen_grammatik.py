@@ -37,7 +37,12 @@ from motivberoende import dinuc_fill, dinuc_shuffle, pwm_logodds, replace  # noq
 from train_planb import POPS, SmallCNN  # noqa: E402
 
 from otoswitch import config as C  # noqa: E402
-from otoswitch import encoding, motifscan, reflock  # noqa: E402
+from otoswitch import (  # noqa: E402
+    encoding,
+    jsonio,  # noqa: E402
+    motifscan,
+    reflock,
+)
 from otoswitch.maturity import _load as load_histone_narrowpeak  # noqa: E402
 from otoswitch.maturity import _profile as histone_profile  # noqa: E402
 from otoswitch.maturity import region_score  # noqa: E402
@@ -1593,7 +1598,7 @@ def main() -> int:
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     out_path = C.RESULTS / f"ap3_v3_audit_{stamp}.json"
-    out_path.write_text(json.dumps(out, indent=2) + "\n")
+    out_path.write_text(jsonio.dumps(out))
     print(f"\nSparat: {out_path.relative_to(ROOT)}")
     return 0
 

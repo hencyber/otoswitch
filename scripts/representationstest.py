@@ -32,6 +32,7 @@ import pyBigWig
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from otoswitch import config as C  # noqa: E402
+from otoswitch import jsonio  # noqa: E402
 from otoswitch.criteria import bootstrap_diff_ci  # noqa: E402
 from otoswitch.maturity import consensus_reproducible, log_change  # noqa: E402
 
@@ -276,7 +277,7 @@ def main() -> int:
            "prereg_criteria": crit, "verdict": verdict}
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     path = C.RESULTS / f"representationstest_{stamp}.json"
-    path.write_text(json.dumps(out, indent=2) + "\n")
+    path.write_text(jsonio.dumps(out))
     print(f"\nSparat: {path}")
     return 0
 

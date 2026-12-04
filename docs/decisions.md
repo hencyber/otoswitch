@@ -2317,3 +2317,53 @@ were checked field by field and all matched. Three items were corrected.
    `AGENTS.md` being a symlink is a record about the files themselves and is accurate as written.
 
 No thresholds, criteria, verdicts, or result values were changed. `368` tests pass, `ruff` clean.
+
+## 2026-12-04: Provenance JSON Was Not Readable by a Strict Parser
+
+Found during review, not during a run. Python's `json` module writes `NaN`, `Infinity` and
+`-Infinity` as bare literals. Python accepts them on read, and so does `jq`, which is why
+this survived every check so far. They are **not** part of the JSON standard:
+`JSON.parse` rejects the entire file, and so does any other conforming reader. The
+repository is public and aimed at external reviewers, so a provenance report that cannot be
+loaded is not provenance.
+
+**Extent:** `5` of `153` tracked result JSON files
+(`ap3_v3_audit_20261202-022735`, `regen_grammar_20261204-013936`,
+`representationstest_20261124-110227`, `representationstest_20261124-110352`,
+`tf_mogen_20261202-143529`). Confirmed rejected by `node -e "JSON.parse(...)"`.
+
+**Fix, in three parts:**
+
+1. `src/otoswitch/jsonio.py` writes `null` where a value is not finite, with
+   `allow_nan=False` as a guard so a future miss raises instead of writing an unreadable
+   file. Nine tests (`tests/test_jsonio.py`), including one that reproduces the exact
+   defect: Python reads the file back, a strict parser does not.
+2. The four scripts that produced those files now use it: `regen_grammar.py`,
+   `kartlagg_tf_mogen.py`, `audit_ap3_och_mogen_grammatik.py`, `representationstest.py`.
+3. `scripts/migrera_json_giltighet.py` rewrote the five existing files. It verifies the
+   result itself: it reloads each file and asserts that **every finite value is identical**
+   and that the only differences are non-finite to `null`, aborting without writing if any
+   finite number would change.
+
+**Hashes, so the change is auditable rather than silent:**
+
+| file | non-finite | sha256 before | sha256 after |
+|---|---:|---|---|
+| `ap3_v3_audit_20261202-022735.json` | 2 | `42e3133826…` | `20549536d8…` |
+| `regen_grammar_20261204-013936.json` | 98 | `d70153c85e…` | `ff82810a46…` |
+| `representationstest_20261124-110227.json` | 6 | `5d6426eb6d…` | `f075a86700…` |
+| `representationstest_20261124-110352.json` | 6 | `c4b956771b…` | `367e59f134…` |
+| `tf_mogen_20261202-143529.json` | 187 | `f41d7c85af…` | `b06a5cb108…` |
+
+No reported result changed: `RG2 best_rho` is still `0.5473842553902725` and `POU4F3`
+`or_hc_vs_sc` still `43.38460427961888`. All `153` files now parse strictly.
+
+**One document had to follow.** `docs/regen_grammar_resultat.md` printed `inf` for
+`FOS::JUN` and `GFI1` in `MM_MPERSIST`. The provenance now says `null`, so the table says
+`undefined` with the reason: the GC-matched background has **zero** hits (`4/591` vs
+`0/591`, and `7/591` vs `0/591`). An unbounded ratio from a zero denominator must not be
+read as strong enrichment, and printing `inf` next to finite odds ratios invited exactly
+that reading.
+
+**Why this was not caught earlier:** every check in this project used Python or `jq`, and
+both accept the literals. A format defect is invisible to a reader that tolerates it.
