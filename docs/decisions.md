@@ -2283,3 +2283,37 @@ Two pre-registered Phase 4 analyses were audited (`@granskare-5`) and merged int
    - `H3` confirms conserved human fetal SC-vs-HC TF grammar: `SOX2` (`OR = 1.4656`), `SOX9` (`1.5079`) SC-enriched; `ATOH1` (`0.6347`), `POU4F3` (`0.6390`) HC-enriched; AP-1 (`FOS::JUN` `0.6874`, `JUNB` `0.2550`) depleted.
 
 **Decision:** AP2 status updates from "Not started" to **PARTIAL (fetal PCW 14–16, `E-MTAB-16331`)** with the binding caveat that PCW 11–16 is fetal/permissive and **not** adult human cochlea, and that zero-shot CNN specificity on pooled human peaks is not established without GC/depth-matched controls. `planb`, `results/ap3/*`, `orakel_300` (`NO-GO`), and `chr6`/`chr18` remain untouched.
+
+## 2026-12-04: Review Note — `H1` Per-Timepoint Disclosure, ATOH1 Odds Ratio, and the Rules Filename
+
+A read-through of the Phase 4 merges against the stored provenance JSON. Thirteen headline
+numbers across `konvertering_oppnar`, `konvertering_tf`, `regen_grammar`, and `ap2_human_transfer`
+were checked field by field and all matched. Three items were corrected.
+
+1. **`H1_TRANSFER` passed only on the merged consensus.** The pre-registration (`983a758`,
+   section 4, point 4) required secondary per-timepoint replication, and
+   `results/ap2_human_transfer_20261204-025240.json` records
+   `per_timepoint_replication.PCW14.H1_TRANSFER = false` and `PCW16.H1_TRANSFER = false`
+   (`ρ = +0.1080` and `ρ = +0.1926`, both under the required `ρ ≥ 0.20`). The secondary table in
+   `docs/ap2_human_resultat.md` already showed this, but neither the criteria summary row nor
+   `docs/HANDOFF_BRIEF.md` stated it, so a reader of the wet-lab brief would not have learned
+   that the headline `ρ = +0.2382` does not replicate within either timepoint. Both now say so.
+   The verdict is unchanged: `H1` **PASS** as written, overall **PARTIAL**.
+
+2. **A number carried the wrong label.** `docs/konvertering_oppnar_resultat.md` described the
+   `tDC_TILL_HC` ATOH1 enrichment as a "14.7-fold enrichment" alongside `47.48%` vs `5.81%`.
+   `14.66` is the **odds ratio** (`json: atoh1_union.odds_ratio`); the ratio of the two
+   proportions is `8.17×`. The value was right, the name was not, and it sat next to the two
+   percentages that produce the other figure. Now labelled `OR = 14.66`, matching the table in
+   the same document and the handoff brief.
+
+3. **Stale references to the former rules filename.** The rules moved in `07c7eab` as a
+   content-identical rename (`CLAUDE.md => METHODOLOGY.md`, zero diff). Forward-pointing
+   references in `NOTICE.md` and `docs/fas2_mogen_syntes.md` were updated to the current name.
+   References inside **pre-registrations and earlier dated log entries were deliberately left
+   untouched** — editing a pre-registered document after the fact is indistinguishable from
+   moving a goalpost, even when only a filename is involved (Rule 4). Where those documents say
+   `CLAUDE.md`, they mean the file now named `METHODOLOGY.md`; the entry of 2026-11-24 about
+   `AGENTS.md` being a symlink is a record about the files themselves and is accurate as written.
+
+No thresholds, criteria, verdicts, or result values were changed. `368` tests pass, `ruff` clean.
