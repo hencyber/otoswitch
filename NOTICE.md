@@ -76,7 +76,7 @@ applies only to models that function like AlphaGenome, and only if their weights
 by the Model Parameters Terms.
 
 Consequence for Plan B: **CREsted is trained solely on measured ATAC-seq.** The rule was already in
-`CLAUDE.md` for scientific reasons — training on the model's own output would be circular — but it
+`METHODOLOGY.md` for scientific reasons — training on the model's own output would be circular — but it
 is also a licensing requirement, and a stricter one than we thought.
 
 ### 3. Not for clinical purposes
