@@ -13,7 +13,7 @@
 
 | Criterion | Pre-Registered Rule | Observed Outcome | Status |
 |---|---|---|---|
-| **`H1_TRANSFER`** | Consensus Spearman $\rho \ge 0.20$ and 95% CI lower $> 0.15$ | $\rho = +0.2382$, 95% CI $[+0.2332, +0.2432]$ ($n = 142,524$ `GRCh38` peaks) | **PASS** |
+| **`H1_TRANSFER`** | Consensus Spearman $\rho \ge 0.20$ and 95% CI lower $> 0.15$ | $\rho = +0.2382$, 95% CI $[+0.2332, +0.2432]$ ($n = 142,524$ `GRCh38` peaks). Met on the merged consensus only: the secondary per-timepoint replication required by the pre-registration (section 4, point 4) gives $\rho = +0.1080$ at PCW14 and $\rho = +0.1926$ at PCW16, both below $0.20$ (see *Secondary Replication & Sensitivity Checks* under Section 3). | **PASS** |
 | **`H2_CONTROLS`** | Paired-bootstrap 95% CI lower $> 0$ for $\rho_{\text{main}} - |\rho_{\text{ctrl}}|$ against all 4 controls | Beats wrong contrast ($\Delta\rho = +0.0522$) and permuted labels ($\Delta\rho = +0.2366$), but **fails** against GC content ($\Delta\rho = -0.1110$, CI $[-0.1168, -0.1057]$) and naive mean openness ($\Delta\rho = -0.0910$, CI $[-0.0984, -0.0838]$) | **FAIL** |
 | **`H3_MOTIF_CONSERVATION`** | SOX (`SOX2` or `SOX9`) SC-enriched (`OR > 1.2`, FDR $< 0.01$) **and** `ATOH1` HC-enriched (`OR < 0.83`, FDR $< 0.01$) in top 10% SC vs top 10% HC peaks | `SOX2` `OR = 1.4656` (FDR $6.34 \times 10^{-53}$), `SOX9` `OR = 1.5079` (FDR $1.81 \times 10^{-46}$), `ATOH1` `OR = 0.6347` (FDR $3.90 \times 10^{-52}$) | **PASS** |
 | **Overall Verdict** | `PASS` if H1+H2+H3; `PARTIAL` if H3 passes but H1 or H2 fails; `FAIL` otherwise | `H1=PASS`, `H2=FAIL`, `H3=PASS` | **PARTIAL** |
