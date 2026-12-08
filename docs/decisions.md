@@ -2367,3 +2367,29 @@ that reading.
 
 **Why this was not caught earlier:** every check in this project used Python or `jq`, and
 both accept the literals. A format defect is invisible to a reader that tolerates it.
+
+## 2026-12-08: Two Conflated Attributions in the Handoff Brief
+
+Found by auditing the summary against the provenance rather than the numbers against each
+other. Every number was individually correct; two were attached to the wrong measurement.
+
+1. **`ρ = +0.4442` was placed inside the `chr6`/`chr18` bullet.** It is `R3` from
+   `docs/radata_resultat.md`: the frozen model against our own re-derived coverage on the
+   **validation** chromosomes `chr13`/`chr9` (`n = 38,234`), not a second measurement on the
+   test set (`n = 37,210`). Given how carefully this project tracks which held-out set has
+   been spent, putting a validation-set number inside a test-set bullet is the worst
+   possible place for that slip.
+2. **`ρ = 0.459` and `+0.4696` were printed as one result.** `0.459` is the frozen `planb`
+   on GSE157398 across all chromosomes; `+0.4696` is the **retrained** matched arm
+   `A_deras` on GSE157398 peaks restricted to `chr4`/`chr19` (`n = 10,228`). Different
+   models, different region sets.
+
+Both lines are corrected and now state the distinction explicitly. **No result value
+changed**, and every other document already stated these numbers correctly in context: the
+conflation existed only in `docs/HANDOFF_BRIEF.md`, which is the one document written for
+external readers and the one linked in outside correspondence.
+
+**Why the earlier reviews missed it.** Every check so far compared a reported number to its
+source JSON, and both numbers passed that test because both exist and are right. What was
+wrong was the sentence they sat in. A number can be verified and still be making a false
+claim, and only reading the claim rather than the digits catches that.

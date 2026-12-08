@@ -11,8 +11,9 @@
 ## 1. What Held Up
 
 - **Custom 1 kb chromatin oracle (`planb`) transfers across three labs and methods:**
-  - Held-out `chr6`/`chr18` (GSE150010 bulk ATAC): **ρ = 0.408** (`n = 37,210`; all criteria PASS; raw-read re-alignment from `231,259,538` SRA reads gives **ρ = +0.4442** against independent coverage).
-  - External bulk ATAC (GSE157398): **ρ = 0.459** (ensemble **+0.4696**).
+  - Held-out `chr6`/`chr18` (GSE150010 bulk ATAC): **ρ = 0.408** (`n = 37,210`; all criteria PASS).
+  - Re-derived ground truth from our own alignment of `231,259,538` SRA reads: on the validation chromosomes `chr13`/`chr9` (`n = 38,234`) the same frozen model scores **ρ = +0.4442** against our coverage versus **+0.3973** against the published peak calls, a paired gain of `+0.0470` (`R3`). This is a different held-out set from the line above and is not a second measurement on `chr6`/`chr18`.
+  - External bulk ATAC (GSE157398): frozen `planb` **ρ = 0.459** (all chromosomes). A separately **retrained** matched arm (`A_deras`) reaches **+0.4696** on GSE157398 peaks restricted to `chr4`/`chr19` (`n = 10,228`); the two are different models on different region sets and should not be read as one number.
   - Third lab, 10x multiome scATAC in P0 explants (GSE310785, held-out `chr13`/`chr9`): **ρ = 0.3462** `[+0.3263; +0.3659]` (`n = 7,882`), beating all four negative controls (naive mean, wrong contrast, GC, permuted labels) by paired bootstrap.
   - *Binding caveat:* All ρ values are peak-anchored; off-peak, ρ drops by **0.1057** and the margin over the naive baseline halves.
 - **Validated class 2 region set (`data/processed/klass2_lika_toppar.bed`, 4,378 peaks, `mm10`, sha256 `d2c845d1…`):** Includes canonical `Eh5`/`Eh7`, excludes `Eh1`/`Eh3`, enriched for SOX2 (`35.3%` vs `26.3%`, `p = 0.001`), SC-enriched in independent H3K4me1 (`+0.669`), and SC-selective in GSE310785 scATAC (`+1.5856` vs pool `+0.0895`, `p ≈ 4 × 10⁻²⁵³`). Validated for cell-type selectivity only — **not** as a maturation predictor.
