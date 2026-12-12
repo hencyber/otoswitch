@@ -228,3 +228,43 @@ Selection criteria go to Dr Tao before the panel is locked, as he offered.
   outcome.
 - Tests are hermetic against synthetic `tmp_path` fixtures (Rule 15); they test the selection code,
   never the presence of the downloaded data.
+
+---
+
+## 8. Amendment, 2026-12-12 (before any selection code was written)
+
+**Defect found in `DR1` and `DR2` as pre-registered above.** The criteria asked for
+BH-FDR `< 0.05` on a per-timepoint contrast. Every timepoint has 2 replicates and the
+control arm has 2 libraries, so a per-timepoint Welch test carries 2 degrees of freedom.
+Reaching BH significance at rank 200 of 99,300 tests then requires `|t| >= 99.6`, which at
+`log2FC = 1.0` means a within-group standard deviation below `0.01`. For comparison, an
+unrealistically clean `sd = 0.05` yields `p = 2.5e-3`, against the `1.0e-4` required.
+
+**The criteria were therefore unpassable regardless of the biology.** That is the same failure
+class as `R0`, where the gate used promoters as markers and so measured accessibility rather than
+cell identity: the test does not interrogate what it was written to interrogate. Recorded here,
+with the arithmetic, rather than silently retuned after seeing results.
+
+**Amended `DR1_INDUCTION`.** Significance is calibrated by permutation instead of by a parametric
+null, which is the statistically appropriate choice at this replicate count and was already
+pre-registered as control `4.3.1`. It is promoted from control to primary. A region enters the
+`DR1` set when all of:
+1. Pooled NMDA (8 libraries, 4 timepoints) versus `devP60` (2 libraries) gives `log2FC >= 1.0`.
+2. `log2FC >= 1.0` holds in **both replicates separately** of at least one NMDA timepoint, so a
+   single outlier library cannot carry a region.
+3. Baseline `devP60` CPM is below the `DR_CAND` median.
+- **PASS** requires at least **200** such regions **and** an empirical FDR `<= 0.05`, defined as
+  the median region count from the 1,000 label permutations divided by the observed count.
+- **This criterion fails if** fewer than 200 regions qualify, or if permuted labels yield more
+  than 5 % as many, meaning the injury response is not resolvable as discrete distal elements at
+  the deposited depth and no element list is produced.
+
+**Amended `DR2_BOTH_INSULTS`.** Identically restructured: pooled light damage at 10, 16, 24 and
+36 hr (8 libraries; `ldP00` stays a control per §4.3.4) versus `devP60`, `log2FC >= 0.5`, the same
+per-replicate reproducibility requirement, and empirical FDR `<= 0.10`. At least **50** of the
+`DR1` regions must qualify. The thresholds remain looser than `DR1` for the reason already given
+in §2: the measured replicate concordance of that arm, not the result.
+
+**Unchanged:** `DR3`, `DR4`, `DR5`, every cohort definition, all four control arms, the deliverable
+and the slot allocation. Per-timepoint `log2FC` values are still computed and reported; they are
+no longer the basis of the significance call.
