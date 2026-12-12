@@ -2455,3 +2455,36 @@ the retina-to-cochlea premise, is unblocked and has not yet run, so nothing has 
 claimed about transfer in either direction. The lesson recorded for the method: a control
 arm needs its own validity check before its verdict is trusted, and a pre-registration that
 declares a sample unusable must not then be implemented using it.
+
+### Second correction, same day: three figures in the correction above were themselves wrong
+
+Double-checking the corrected verdict found three errors in it. The verdict stands; the
+evidence behind it is weaker than stated and one claim was invented.
+
+1. **The promoter enrichment was inflated by a ceiling effect.** Hit rate falls
+   monotonically with baseline accessibility (82.1 % in the lowest decile to 1.1 % in the
+   highest) and promoters sit far higher than distal peaks (median 11.06 against 3.12 CPM),
+   so a two-fold induction is harder to reach there for arithmetic reasons. The unadjusted
+   `OR = 3.654` becomes **`OR = 1.445`** under Mantel-Haenszel across 20 baseline strata,
+   with distal exceeding promoter in 20 of 20 strata (sign test `p = 1.91e-06`). Real and
+   consistent, about a third of the claimed size. `DR3.3` now gates on the adjusted figure.
+2. **A claim was attributed to the publication that it does not make.** The 99.9 % overlap
+   between insults was explained as "consistent with the published finding of a shared
+   injury programme in this tissue". PubMed `33004674` reports conserved and
+   species-specific networks **across species** and transitions between glial quiescence,
+   reactivity and neurogenesis, not convergence of two mouse insults. Withdrawn; the
+   overlap is an unexplained measurement. The same abstract notes that in mice a dedicated
+   network *suppresses* neurogenic competence and restores quiescence, which is a caveat
+   for any element intended to stay active after injury.
+3. **The paper title was wrong.** *"Comparative transcriptomic and epigenomic analysis
+   identifies key regulators of injury response and neurogenic competence in retinal glia"*
+   is the GEO `!Series_title`. The paper is Hoang et al., *"Gene regulatory networks
+   controlling vertebrate retinal regeneration"*, Science 370(6519):eabb8598, 2020. Both
+   strings are genuine; they were conflated. Fixed in the manifest, which now carries
+   `geo_series_title` and `paper_title` separately, and in the pre-registration.
+
+**New constraint on the deliverable.** The median `DR1` region carries 4.5 raw reads across
+the two `devP60` libraries, with 48.0 % below 1.0 CPM, because the pre-registered baseline
+filter selects low-baseline regions by construction. The set-level verdict is unaffected,
+but individual elements cannot be picked for a 3-to-5 panel on `DR1` membership alone. An
+absolute coverage requirement is to be pre-registered before the panel is assembled.

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Downloads GSE135406: Muller glia injury ATAC in mouse and zebrafish.
 
-Hoang et al., "Comparative transcriptomic and epigenomic analysis identifies key
-regulators of injury response and neurogenic competence in retinal glia"
-(PubMed 33004674). Suggested by Litao Tao as a source of damage-responsive elements,
+GEO series title: "Comparative transcriptomic and epigenomic analysis identifies key
+regulators of injury response and neurogenic competence in retinal glia".
+The paper it links to is Hoang et al., "Gene regulatory networks controlling
+vertebrate retinal regeneration", Science 370(6519):eabb8598, 2020 (PubMed 33004674);
+the two titles differ and are not interchangeable.
+Suggested by Litao Tao as a source of damage-responsive elements,
 on the reasoning that cochlear supporting cells and retinal Muller glia are
 functionally similar.
 
@@ -111,8 +114,12 @@ def main() -> int:
 
     manifest = {
         "series": "GSE135406",
-        "title": ("Comparative transcriptomic and epigenomic analysis identifies key "
-                  "regulators of injury response and neurogenic competence in retinal glia"),
+        "geo_series_title": ("Comparative transcriptomic and epigenomic analysis "
+                             "identifies key regulators of injury response and "
+                             "neurogenic competence in retinal glia"),
+        "paper_title": ("Gene regulatory networks controlling vertebrate retinal "
+                        "regeneration"),
+        "paper_citation": "Science 370(6519):eabb8598, 2020",
         "pubmed": "33004674",
         "genome_builds": {"mouse": "GRCm38/mm10", "zebrafish": "GRCz10/danRer10"},
         "species": ["Mus musculus", "Danio rerio"],

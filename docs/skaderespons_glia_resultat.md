@@ -3,7 +3,7 @@
 **Date:** 2026-12-12
 **Pre-registration:** `docs/skaderespons_glia_prereg.md` (criteria `711206d`, first amendment
 `fe36a38`, second amendment with the corrected controls; all before the code they govern)
-**Result JSON:** `results/skaderespons_glia_20261212-223205.json`
+**Result JSON:** `results/skaderespons_glia_20261212-224125.json`
 **Genome build:** `mm10`/`GRCm38`. **AlphaGenome output:** none.
 
 > **This document replaces an earlier version that reported `DR3` as failed.** That verdict was
@@ -31,7 +31,7 @@ conditional on it.
 | Permutation null | median `< 5 %` of observed | `0.0244` | passes |
 | Abundance trend | `\|rho\| < 0.15` | `-0.0592` | passes |
 | Replicate-split null | `< 5 %` of observed | `0.0015` | passes |
-| Promoter rate | distal enriched, `p < 0.05` | `OR = 3.654` | passes |
+| Promoter rate, baseline-adjusted | `OR > 1`, sign test `p < 0.05` | `MH OR = 1.445`, 20/20 strata | passes |
 
 **The replicate-split null is the decisive one.** The eight NMDA libraries were split into two
 groups of four, each holding one replicate from every timepoint. The groups share timepoint,
@@ -39,12 +39,20 @@ protocol and biology by construction and differ only by replicate, so any region
 purely technical. It returns **4 regions in one direction and 38 in the other**, against 25,023
 for the real contrast. The pipeline is specific, and the 25,023 are not replicate noise.
 
-**The promoter rate settles the remaining batch concern.** `devP60` comes from the developmental
-series rather than from either injury protocol, so a technical difference between it and the
-injured libraries was a live worry. Applying the identical machinery to the 20,281 promoter peaks
-gives **8.44 %**, against **25.20 %** for distal candidates (`OR = 3.654`, `p < 1e-300`). A global
-technical difference would move promoters at least as much as distal regions, since promoters are
-the most robustly accessible class. It does not. The signal is enhancer-like.
+**The promoter rate addresses the remaining batch concern, but is weaker than first reported.**
+`devP60` comes from the developmental series rather than from either injury protocol, so a
+technical difference between it and the injured libraries was a live worry. Applying the identical
+machinery to the 20,281 promoter peaks gives **8.44 %** against **25.20 %** for distal candidates,
+an unadjusted `OR = 3.654`.
+
+That figure is confounded. Hit rate falls monotonically with baseline accessibility, from 82.1 %
+in the lowest baseline decile to 1.1 % in the highest, and promoters sit far higher than distal
+peaks (median baseline 11.06 against 3.12 CPM), so a ceiling effect inflates it. The adjusted
+estimate, Mantel-Haenszel across 20 baseline strata, is **`OR = 1.445`**, with distal exceeding
+promoter in **20 of 20 strata** (sign test `p = 1.91e-06`). The enrichment is real and consistent
+in direction but roughly a third of what the unadjusted number suggested. A global technical
+difference would move promoters at least as much as distal regions, and it does not, so the
+conclusion holds on weaker evidence than first stated.
 
 ## Two defective controls of our own, both recorded
 
@@ -79,13 +87,27 @@ rested entirely on the invalid one.
 
 25,023 distal regions in adult mouse Müller glia respond to NMDA at `log2FC >= 1.0` with both
 replicates of at least one timepoint agreeing, and 24,992 of them corroborate under light damage.
-The high overlap between insults is consistent with the published finding of a shared injury
-programme in this tissue; it was read as a red flag in the superseded version, on the assumption
-that two insults should diverge.
+
+**The 99.9 % overlap between insults is a measurement with no published support attached to it.**
+An earlier version of this document called it "consistent with the published finding of a shared
+injury programme in this tissue". The abstract of PubMed `33004674` does not say that: it reports
+conserved and species-specific networks **across species**, and transitions between glial
+quiescence, reactivity and neurogenesis. That sentence was our inference presented as the
+publication's, and it is withdrawn. The overlap remains unexplained.
+
+**A coverage limitation that bears on the deliverable.** The pre-registered baseline filter selects
+low-baseline regions by construction. The median `DR1` region carries **4.5 raw reads** averaged
+over the two `devP60` libraries, a median baseline of 1.03 CPM against 3.12 for all distal
+candidates, and 48.0 % lie below 1.0 CPM. A two-fold change at that coverage is a shift of a few
+reads, within Poisson noise for any single region. The set-level verdict is unaffected, since the
+replicate-split null establishes specificity independently at `0.0015`, but **individual elements
+cannot be chosen for a 3-to-5 element panel on `DR1` membership alone.** An absolute coverage
+requirement must be pre-registered before the panel is assembled.
 
 Not established: whether any of this transfers to cochlea. `DR4` has not run. Dr Tao's reasoning
 that cochlear supporting cells and Müller glia are functionally similar remains untested here,
-in either direction.
+in either direction. One finding in the paper's own abstract is a caveat for the design: in mice,
+a dedicated network *suppresses* neurogenic competence and restores quiescence after injury.
 
 ## Library correlation structure
 

@@ -12,8 +12,10 @@ first and are reported as recorded facts, not as thresholds chosen to be passed.
 
 ## 1. Data-Gate Verification (`GSE135406`)
 
-`GSE135406` (Hoang et al., *"Comparative transcriptomic and epigenomic analysis identifies key
-regulators of injury response and neurogenic competence in retinal glia"*, PMID `33004674`) was
+`GSE135406`, whose GEO series title is *"Comparative transcriptomic and epigenomic analysis
+identifies key regulators of injury response and neurogenic competence in retinal glia"* and whose
+linked paper is Hoang et al., *"Gene regulatory networks controlling vertebrate retinal
+regeneration"*, Science 370(6519):eabb8598, 2020, PMID `33004674`, was
 proposed by Dr Litao Tao on the reasoning that cochlear supporting cells and retinal Müller glia
 are functionally similar. Downloaded by `scripts/download_gse135406.py` with a SHA256 manifest.
 
@@ -303,3 +305,50 @@ The superseded `ldP00` gate is removed from the criterion and retained only as a
 
 **Consequence:** `DR4_GRAMMAR` and `DR5_ORACLE` are no longer gated shut and are to be run. They
 were never run under the incorrect verdict, so no result from them is being revised.
+
+---
+
+## 10. Third amendment, 2026-12-12: the promoter test is adjusted for baseline
+
+**The promoter comparison in §9 was confounded.** Hit rate falls monotonically with baseline
+accessibility, from 82.1 % in the lowest baseline decile to 1.1 % in the highest, and promoters
+sit far higher than distal peaks (median baseline 11.06 against 3.12 CPM). A two-fold induction is
+harder to reach from a high baseline, so the unadjusted `OR = 3.654` is inflated by a ceiling
+effect rather than measuring enhancer specificity.
+
+**Adjusted estimate:** Mantel-Haenszel across 20 baseline strata of 5 percentile width gives
+**`OR = 1.445`**, with distal exceeding promoter in **20 of 20 strata** (sign test
+`p = 1.91e-06`). The enrichment is real and consistent but roughly a third of what the unadjusted
+figure suggested. `DR3.3` is therefore gated on the Mantel-Haenszel estimate and the sign test,
+not on the unadjusted Fisher test, which is retained as a reported figure only.
+
+`DR3_SPECIFICITY` still passes. The verdict is unchanged; the strength of the evidence behind one
+of its four sub-tests is not.
+
+**Recorded coverage limitation of the `DR1` set.** The pre-registered baseline filter selects
+low-baseline regions by construction, and this records how low: the median `DR1` region carries
+**4.5 raw reads** averaged over the two `devP60` libraries, with a median baseline of 1.03 CPM
+against 3.12 for all distal candidates, and 48.0 % below 1.0 CPM. A two-fold change at that
+coverage is a shift of a few reads and sits within Poisson noise for any single region.
+
+This does not affect the set-level verdict, which the replicate-split null establishes
+independently at `0.0015`. It does bear directly on §6: **individual elements cannot be chosen for
+a 3-to-5 element panel on `DR1` membership alone.** Any element proposed for wet-lab testing must
+additionally clear an absolute coverage requirement in the injured condition, to be pre-registered
+before the panel is assembled rather than chosen once the ranking is visible.
+
+**Attribution correction.** Earlier sections of this document cite
+*"Comparative transcriptomic and epigenomic analysis identifies key regulators of injury response
+and neurogenic competence in retinal glia"* as the paper title alongside PubMed `33004674`. That
+string is the **GEO series title** (`!Series_title`). The paper is Hoang et al., *"Gene regulatory
+networks controlling vertebrate retinal regeneration"*, Science 370(6519):eabb8598, 2020. Both
+strings are genuine and they are not interchangeable.
+
+**Withdrawn claim.** An earlier version of the result document explained the 99.9 % overlap
+between the two insults as "consistent with the published finding of a shared injury programme in
+this tissue". The abstract of PubMed `33004674` does not say that. It reports conserved and
+species-specific networks **across species**, and transitions between glial quiescence,
+reactivity and neurogenesis; in mice specifically it reports a dedicated network that *suppresses*
+neurogenic competence and restores quiescence. The overlap figure stands as a measurement with no
+published support attached to it, and the mouse quiescence-restoration finding is a caveat for any
+element meant to stay active after injury.

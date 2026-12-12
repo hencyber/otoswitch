@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import fisher_exact, spearmanr
+from scipy.stats import binomtest, fisher_exact, spearmanr
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -243,16 +243,56 @@ def main() -> int:
     n_prom_hit = int(((pool_p >= DR1_LOG2FC) & repro_p & und_p & prom_mask).sum())
     orr_pd, pp_pd = fisher_exact([[n_dr1, int(kand.sum()) - n_dr1],
                                   [n_prom_hit, int(prom_mask.sum()) - n_prom_hit]])
+
+    # The unadjusted comparison above is confounded: hit rate falls monotonically with
+    # baseline accessibility, and promoters sit far higher (median 11.1 vs 3.1 CPM), so
+    # a ceiling effect inflates it. Mantel-Haenszel across baseline strata is the
+    # adjusted estimate, and it is the one the result document must quote.
+    traff_alla = (pool_p >= DR1_LOG2FC) & repro_p
+    kant = np.percentile(ctrl_cpm, np.arange(0, 101, 5))
+    mh_num = mh_den = 0.0
+    n_strata = n_riktning = 0
+    for i in range(len(kant) - 1):
+        inom = (ctrl_cpm >= kant[i]) & ((ctrl_cpm < kant[i + 1]) if i < len(kant) - 2
+                                        else (ctrl_cpm <= kant[i + 1]))
+        aa = int((inom & kand & traff_alla).sum())
+        bb = int((inom & kand & ~traff_alla).sum())
+        cc = int((inom & prom_mask & traff_alla).sum())
+        ddd = int((inom & prom_mask & ~traff_alla).sum())
+        n_s = aa + bb + cc + ddd
+        if min(aa + bb, cc + ddd) < 50 or n_s == 0:
+            continue
+        n_strata += 1
+        if aa / (aa + bb) > cc / (cc + ddd):
+            n_riktning += 1
+        mh_num += aa * ddd / n_s
+        mh_den += bb * cc / n_s
+    mh_or = float(mh_num / mh_den) if mh_den else float("nan")
+    tecken_p = float(binomtest(n_riktning, n_strata, 0.5).pvalue) if n_strata else float("nan")
+
+    # Absolute coverage of the DR1 set. The pre-registered baseline filter selects for
+    # low-baseline regions by construction, so this records how low: it bears on whether
+    # individual regions can carry a wet-lab panel, not on the set-level verdict.
+    ra_ctrl = M[:, [kol[p] for p in CTRL]].mean(axis=1)
+    tackning = {
+        "median_raw_reads_ctrl": float(np.median(ra_ctrl[dr1])) if n_dr1 else float("nan"),
+        "median_baseline_cpm": float(np.median(ctrl_cpm[dr1])) if n_dr1 else float("nan"),
+        "median_baseline_cpm_all_candidates": float(np.median(ctrl_cpm[kand])),
+        "fraction_below_1_cpm": float((ctrl_cpm[dr1] < 1.0).mean()) if n_dr1 else float("nan"),
+    }
     perm_frac = float(np.median(perm_n) / n_dr1) if n_dr1 else float("nan")
     dr3_pass = (perm_frac < DR3_MAX_PERM_FRAC
                 and abs(rho_depth) < DR3_MAX_DEPTH_RHO
                 and split_kvot < DR3_MAX_PERM_FRAC
-                and orr_pd > 1.0 and pp_pd < 0.05)
+                and mh_or > 1.0 and tecken_p < 0.05)
     print(f"DR3: permutationsandel={perm_frac:.4f}  abundans rho={rho_depth:+.4f}")
     print(f"     replikatdelning (entydig null): {split_n} -> {split_kvot:.4f} av DR1")
-    print(f"     promotorrat: {n_prom_hit}/{int(prom_mask.sum())} = "
-          f"{100*n_prom_hit/int(prom_mask.sum()):.2f} % mot distalt "
-          f"{100*n_dr1/int(kand.sum()):.2f} %  OR={orr_pd:.3f} p={pp_pd:.3e}")
+    print(f"     promotorrat: {100*n_prom_hit/int(prom_mask.sum()):.2f} % mot distalt "
+          f"{100*n_dr1/int(kand.sum()):.2f} %  ojusterad OR={orr_pd:.3f}")
+    print(f"     baslinjejusterad (Mantel-Haenszel, {n_strata} strata): OR={mh_or:.3f}  "
+          f"riktning {n_riktning}/{n_strata}  teckentest p={tecken_p:.2e}")
+    print(f"     DR1-tackning: median {tackning['median_raw_reads_ctrl']:.1f} ra las i "
+          f"devP60, {100*tackning['fraction_below_1_cpm']:.1f} % under 1.0 CPM")
     print(f"     -> {'PASS' if dr3_pass else 'FAIL'}")
     res["DR3_SPECIFICITY"] = {
         "perm_fraction": perm_frac, "max_allowed": DR3_MAX_PERM_FRAC,
@@ -264,7 +304,13 @@ def main() -> int:
         "promoter_hits": n_prom_hit, "n_promoters": int(prom_mask.sum()),
         "promoter_rate": float(n_prom_hit / int(prom_mask.sum())),
         "distal_rate": float(n_dr1 / int(kand.sum())),
-        "promoter_fisher_or": float(orr_pd), "promoter_fisher_p": float(pp_pd),
+        "promoter_fisher_or_unadjusted": float(orr_pd),
+        "promoter_fisher_p_unadjusted": float(pp_pd),
+        "promoter_mantel_haenszel_or": mh_or,
+        "promoter_mh_strata": n_strata,
+        "promoter_mh_direction_consistent": n_riktning,
+        "promoter_mh_sign_test_p": tecken_p,
+        "dr1_coverage": tackning,
         "note": ("The ldP00 baseline-versus-baseline gate was removed: prereg §1 states "
                  "ldP00 is GEO condition 'Light damage', so that contrast is not a null. "
                  "See prereg §9."),
