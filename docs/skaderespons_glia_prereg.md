@@ -1,0 +1,230 @@
+# Pre-Registration: Damage-Responsive Elements in Retinal Müller Glia (`GSE135406`)
+
+**Date:** 2026-12-12
+**Branch:** `develop`
+**Status:** Pre-registered BEFORE writing selection code and BEFORE measuring any induction,
+specificity or motif enrichment (Rule 4 & Rule 5). The data-gate measurements in §1 were made
+first and are reported as recorded facts, not as thresholds chosen to be passed.
+**Genome build:** `mm10` (GRCm38, *Mus musculus*). Zebrafish arm (`GRCz10`) is out of scope here.
+**AlphaGenome usage:** None (`contains_alphagenome_output: false`).
+
+---
+
+## 1. Data-Gate Verification (`GSE135406`)
+
+`GSE135406` (Hoang et al., *"Comparative transcriptomic and epigenomic analysis identifies key
+regulators of injury response and neurogenic competence in retinal glia"*, PMID `33004674`) was
+proposed by Dr Litao Tao on the reasoning that cochlear supporting cells and retinal Müller glia
+are functionally similar. Downloaded by `scripts/download_gse135406.py` with a SHA256 manifest.
+
+All 40 ATAC libraries are FACS-sorted GFP+ Müller glia. The mouse arm (20 libraries,
+`GlastCreERT2/Sun1-sGFP CD1`) is used here. Sample conditions were read from the GEO SOFT
+`characteristics` fields, not inferred from filenames.
+
+| Arm | n | GEO `condition` | GEO `time` |
+|---|---:|---|---|
+| `devP60` | 2 | Control | P60 |
+| `ldP00` | 2 | Light damage | **Adult** |
+| `ld` | 8 | Light damage | 10, 16, 24, 36 hr |
+| `nmda` | 8 | NMDA treatment | 3, 6, 12, 48 hr |
+
+**Peak set:** 119,718 peaks, every one exactly **500 bp**, with `GRCm38` coordinates and
+peak-type annotation. 119,581 on canonical chromosomes (`chr1`–`chr19`, `chrX`, `chrY`);
+20,281 (16.9 %) annotated `promoter`; 99,300 canonical non-promoter peaks.
+
+**Measured library depth and replicate concordance** (Pearson on `log1p` CPM):
+
+| Arm | Depth (M reads in peaks) | Replicate *r* |
+|---|---:|---:|
+| `devP60` | 4.05 – 4.85 | 0.947 |
+| `nmda` 3–48 hr | 2.41 – 6.34 | 0.832 – 0.950 |
+| `ldP00`, `ld` 10 hr | 1.52 – 2.32 | 0.810 – 0.841 |
+| `ld` 16, 24, 36 hr | 0.96 – 2.15 | **0.510 – 0.584** |
+
+Depth varies 6.61-fold across the 20 libraries. The three shallowest libraries in the series are
+all in the light-damage arm (0.96, 1.16, 1.24 M). Depth does not fully explain the poor
+concordance, however: the 36 hr pair is mid-depth at 1.97 and 2.15 M and still only reaches
+`r = 0.584`, so the light-damage arm is noisy for reasons beyond sequencing depth alone.
+
+**Two ambiguities, recorded rather than resolved by assumption:**
+
+1. `ldP00` is named for hour 0 but GEO labels it `condition: Light damage`, `time: Adult`. It is
+   therefore **not** treated as an uninjured control. The only libraries whose `condition` field
+   reads `Control` are `devP60` R1/R2, and those are the baseline. `ldP00` is instead used as a
+   **baseline-concordance control** (§4.3).
+2. The NMDA arm has no hour-0 library of its own, so every NMDA contrast is against `devP60`,
+   which was collected under the developmental rather than the light-damage protocol.
+
+**Data-Gate Decision: PASS, with a stated asymmetry.** Per-peak raw counts exist for all 20
+libraries, so induction can be measured quantitatively rather than as peak presence or absence.
+The light-damage arm at 16–36 hr is the least reproducible part of the series, and the criteria in
+§5 are written to reflect that rather than to pretend otherwise.
+
+---
+
+## 2. Scientific Question
+
+Which distal, damage-responsive open-chromatin elements in adult mouse Müller glia are
+(a) induced by injury, (b) specific rather than generically accessible, and (c) built from a
+cis-regulatory grammar that resembles mouse cochlear supporting-cell enhancers?
+
+The output is a ranked list from which **3 to 5 elements** are to be selected for wet-lab testing,
+each **500 bp as deposited**, with no trimming. Element length and count follow the AAV budget
+supplied by Dr Tao for a Cre/loxP AND-gate construct: two minimal promoters (2 × 300 bp), a
+loxP-flanked GFP (~1200 bp) and Cre (~1000 bp) total 2800 bp, leaving ~1000 bp for two enhancers
+after ~1000 bp for polyA and nuclear-localization signals. That this matches the deposited peak
+width exactly is a coincidence, and a convenient one: it removes any choice about where a core ends.
+
+**Why NMDA is weighted ahead of light damage.** Dr Tao's cochlear damage model is DTR-mediated
+hair-cell ablation, which kills a specific cell population fairly synchronously rather than
+stressing the whole tissue. On the retinal side, NMDA excitotoxicity is the closer analogue;
+light damage additionally carries an oxidative component that DTR will not reproduce. This
+argument was made before the §1 replicate measurements were taken, and the measurements happen to
+point the same way. **Both reasons are stated so the weighting can be judged on the biology alone
+if the QC is later disputed.**
+
+**Caveat carried forward explicitly (Rule 12, and to avoid the quiet downgrading of a stated
+commitment):** a response in both insults was promised as a requirement, and it remains one in
+`DR2`. It is tested at a threshold matched to the measured noise of the light-damage arm, not at
+the same threshold as NMDA. This is a power limitation of the deposited data, not a biological
+finding, and it is reported as such.
+
+---
+
+## 3. Region Cohorts
+
+All cohorts are the deposited 500 bp peaks, restricted to canonical chromosomes.
+
+- **`DR_CAND` (candidate universe):** 99,300 canonical non-promoter peaks. Promoters are excluded
+  because Rule 2 names promoters and CpG-rich regions as open in almost all cell types, and because
+  the deliverable is a standalone enhancer placed upstream of a minimal promoter, so a
+  promoter-type region is not the wanted object in the first place.
+- **`DR_PROM` (generic-accessibility control):** the 20,281 promoter peaks, scored identically.
+- **`MM_KLASS2`:** `data/processed/klass2_lika_toppar.bed` (`n = 4,378`), neonatal P1 SC-selective
+  / HC-closed cochlear enhancers that decommission by P21.
+- **`MM_MPERSIST`:** distal `M_PERSIST` windows (`n = 591`, `train` split of
+  `data/processed/peak_matrix_v2.parquet`), mature persistent cochlear supporting-cell enhancers,
+  derived exactly as in `docs/regen_grammar_prereg.md`.
+
+**Held-out budget is not touched.** No oracle is evaluated in this analysis, so `chr6`/`chr18`
+(test) and `chr13`/`chr9` (val) remain unspent. The oracle appears only as a secondary annotation
+in `DR5`, where its scores are stratified by overlap with its own training windows.
+
+---
+
+## 4. Normalization, Statistics and Mandatory Negative Controls (Rule 2)
+
+### 4.1 Normalization
+Counts are converted to CPM using each library's total counts in peaks, then `log2(CPM + 1)`.
+Induction is `log2FC = mean(log2(CPM+1), injured) - mean(log2(CPM+1), devP60)`. Because depth
+varies 6.61-fold, `DR3` tests directly whether induction tracks depth.
+
+### 4.2 Statistics
+Per-peak two-sided Welch *t*-tests on `log2(CPM+1)` across replicates, Benjamini-Hochberg FDR
+across the 99,300 candidates, computed separately per insult. Motif work uses the 38 JASPAR PWM
+files in `data/motifs/` and `data/motifs_mogen/`, scanned by `otoswitch.motifscan.scan` at
+`0.80 × max_score` (with `0.70 × max_score` as sensitivity), presence/absence per 500 bp region,
+Fisher's exact test with BH-FDR, and Haldane-Anscombe `+0.5` smoothing for `log2(OR)`.
+
+### 4.3 Four Mandatory Negative Controls
+1. **Permuted condition labels:** condition labels shuffled across libraries (`seed = 42`,
+   1,000 permutations), the entire `DR1` pipeline re-run, counting how many regions clear the same
+   thresholds.
+2. **GC-matched genomic background:** random 500 bp `mm10` windows outside all called peaks,
+   matched 1:1 to foreground GC within caliper `±0.02` (`seed = 42`).
+3. **Promoter arm (`DR_PROM`):** the wrong-region-class control for generic accessibility.
+4. **Baseline-concordance control (`ldP00`):** a region called induced against `devP60` but equally
+   high in `ldP00` is flagged, since `ldP00` is an adult light-damage-protocol library rather than
+   an uninjured control. The fraction of `DR1` hits so flagged is reported.
+
+---
+
+## 5. Pre-Registered Criteria and Failure Scenarios (Rule 13)
+
+### `DR1_INDUCTION` — are there discrete damage-responsive distal elements at all?
+- **Requirement:** at least **200** regions in `DR_CAND` with NMDA `log2FC >= 1.0` at any timepoint
+  versus `devP60`, BH-FDR `< 0.05`, and baseline `devP60` CPM below the `DR_CAND` median (induced,
+  not already open).
+- **This criterion fails if** fewer than 200 such regions exist, meaning the Müller glia injury
+  response is not resolvable as discrete distal elements at the deposited sequencing depth, and no
+  element list should be produced from this dataset.
+
+### `DR2_BOTH_INSULTS` — does the response corroborate across insults?
+- **Requirement:** at least **50** of the `DR1` regions also show light-damage `log2FC >= 0.5` at
+  any timepoint with BH-FDR `< 0.10`. The lower effect and FDR thresholds are set in advance from
+  the measured light-damage replicate concordance (`r = 0.510 – 0.584` at 16–36 hr, §1), not from
+  the result.
+- **This criterion fails if** fewer than 50 regions corroborate, in which case the response is
+  NMDA-specific and must be described to collaborators as such rather than as a general damage
+  programme. A failure here does not void `DR1`; it narrows the claim.
+
+### `DR3_SPECIFICITY` — is it a damage signal or an artefact? (Rule 2)
+- **Requirement:** all three must hold.
+  1. **Permutation:** the 1,000 label permutations yield a median of `< 5 %` as many regions
+     clearing the `DR1` thresholds as the true labels do.
+  2. **Depth:** `|Spearman rho|  < 0.15` between per-region `log2FC` and the per-region
+     difference in mean library depth between the contrasted groups.
+  3. **Promoters:** the `DR1` set is depleted of promoter-type regions relative to all 119,581
+     canonical peaks (Fisher `OR < 1.0`, `p < 0.05`), confirming the signal is not generic
+     accessibility.
+- **This criterion fails if** permuted labels produce a comparable number of hits, if induction
+  tracks sequencing depth, or if the induced set is promoter-enriched. Any of these means the
+  `DR1` list is an artefact and nothing is sent to the wet lab.
+
+### `DR4_GRAMMAR` — does retinal damage grammar resemble cochlear supporting-cell grammar?
+- **Requirement:** across the non-redundant JASPAR PWMs, using smoothed `log2(OR)` versus the
+  GC-matched background, Spearman rank correlation between the `DR1` set and the better-matching
+  cochlear cohort `X ∈ {MM_KLASS2, MM_MPERSIST}` satisfies `rho >= 0.40`, two-sided `p < 0.05`
+  and 1,000-permutation `p < 0.05`, **and** exceeds the same correlation computed for a
+  non-induced, GC-matched and baseline-matched subset of `DR_CAND` by `> 0.10`.
+- **Baseline and directionality note (Rule 13 addendum):** `DR1` is defined by induction, not by
+  motif content, so no TF motif is pre-determined by the cohort definition. The non-induced
+  comparison set is matched on GC and baseline accessibility so that the contrast cannot be
+  produced by accessibility alone.
+- **This criterion fails if** the induced retinal elements do not correlate with either cochlear
+  cohort, or correlate no better than matched non-induced regions. That is the direct test of the
+  retina-to-cochlea transfer premise, and a failure means the premise is unsupported and the
+  element list should not be presented as cochlea-relevant.
+
+### `DR5_ORACLE` — secondary, oracle-dependent annotation
+- **Requirement:** the `results/planb/model_best.pt` oracle (1 kb, channels `P1SC`, `P1HC`,
+  `P21cSC`, `P21uSC`) scores the `DR1` set higher on `P1SC` and `P21cSC` than the matched
+  non-induced set, and this holds **within the stratum of regions that do not overlap any oracle
+  training window**.
+- **This criterion fails if** the difference exists only in the overlapping stratum, which would
+  make it memorisation rather than transfer. `DR5` is explicitly not allowed to change the `DR1`
+  to `DR4` ranking; it is reported alongside it.
+
+---
+
+## 6. Deliverable and Slot Allocation
+
+Conditional on `DR1`, `DR3` and `DR4` passing, the ranked list yields a proposed panel of 3 to 5
+elements, each 500 bp as deposited:
+
+1. **1 slot:** top-ranked natural element, unmodified, as the positive control for whether retinal
+   damage grammar functions in cochlea at all.
+2. **1 to 2 slots:** further natural elements drawn from *different* grammar classes, so that a
+   failure identifies which class failed rather than only that the panel failed.
+3. **1 to 2 slots:** elements composed from verified natural parts (for example a multimerised
+   damage core, or a damage core paired with a silencing module). These require no generative
+   model and are therefore **not** gated by Rule 1.
+
+Model-generated sequences remain behind the Rule 1 stage-gate and are not part of this panel.
+Selection criteria go to Dr Tao before the panel is locked, as he offered.
+
+---
+
+## 7. Compute and Reproducibility (Rules 7, 10, 14, 15)
+
+- Raw downloads live in gitignored `data/raw/GSE135406/` with `MANIFEST.json` (SHA256, git commit,
+  timestamp) and are never committed. The extracted matrix is
+  `data/processed/gse135406_mouse.parquet`.
+- Genome build is `mm10`/`GRCm38` throughout, as deposited. No liftover is performed; if any
+  comparison later requires `mm39`, the liftover is logged separately (Rule 7).
+- Result JSON is written with `otoswitch.jsonio.dumps`, so it is strictly valid for parsers that
+  reject `Infinity` and `NaN`, and contains `git_commit`, `timestamp_utc`, `genome_builds`,
+  `contains_alphagenome_output: false`, input SHA256 hashes, every control arm and every criterion
+  outcome.
+- Tests are hermetic against synthetic `tmp_path` fixtures (Rule 15); they test the selection code,
+  never the presence of the downloaded data.
