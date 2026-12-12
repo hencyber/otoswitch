@@ -416,3 +416,59 @@ made like-for-like. Both are reported; disagreement between them is itself a fin
 The `rho >= 0.40` threshold, the 1,000-permutation test and the requirement that the induced set
 exceed the stratified non-induced comparison by `> 0.10` all stand as written in §5. Only the
 construction of the comparison arm and the length handling are amended.
+
+---
+
+## 12. Fifth amendment, 2026-12-13: the primary PWM threshold is defective, recorded after the fact
+
+**This one was found after the run, not before it, and the verdict is not being changed because
+of it.**
+
+§4.2 fixes `0.80 × max_score` as the primary scanning threshold and `0.70 × max_score` as
+sensitivity. `docs/regen_grammar_prereg.md` made the opposite choice, with `0.70` primary,
+stating the reason: long 15–18 bp dimeric PWMs return zero hits at the stricter threshold. That
+reason was not carried across into this pre-registration, and it should have been.
+
+**Measured degeneracy at `0.80 × max`, over the 33 non-redundant motifs:**
+
+| Cohort | Motifs with zero hits in both foreground and background |
+|---|---:|
+| `MM_MPERSIST` | **10 of 33** |
+| `MM_KLASS2` | 5 of 33 |
+| `MM_MPERSIST` at `0.70` | 2 of 33 |
+| `MM_KLASS2` at `0.70` | 1 of 33 |
+
+When both sides are empty, Haldane-Anscombe smoothing turns the table into `(0.5, 0.5, 0.5, 0.5)`,
+so the odds ratio is exactly 1 and `log2_or_smooth` is exactly `0.0`. Verified directly: all ten
+empty `MM_MPERSIST` motifs carry `0.0`.
+
+The tie burden is larger than the empty count alone. The full 33-motif `MM_MPERSIST` vector at
+`0.80` holds only **19 unique values**, with the largest tied block spanning **12 motifs**, so 14
+of 33 entries share a rank with something else. At `0.70` it holds 24 unique values with 9 tied.
+Spearman over a vector where a third of the entries share one rank is mechanically capped, which
+is the direct explanation for the low cochlear-versus-cochlear ceiling below.
+
+**The threshold exceeds its own positive control.** The two cochlear cohorts, both genuine mouse
+cochlear supporting-cell enhancer sets, correlate with each other at `rho = +0.2816` (`p = 0.112`)
+at `0.80` and `rho = +0.3741` (`p = 0.032`) at `0.70`. The §5 criterion demands `rho >= 0.40` of a
+cross-tissue comparison. At the primary threshold **no pair in this analysis could reach it, the
+positive control included**. That is the third criterion in this pre-registration that could not
+pass whatever the biology did, after the `DR1` FDR gate (§8) and the 1:1 matching control (§11.3).
+
+**The eight motifs lost at `0.80` but present at `0.70`** are `NFIB`, `NR2F1`, `PROX1`, `RFX1`,
+`RFX3`, `RXRA`, `THRA`, `THRB`: nuclear receptors with long `AGGTCA` dimeric sites, and the long
+RFX palindromes. `NFIB` is the central finding of the paper behind this deposit, whose abstract
+reports that disrupting nuclear factor I, which maintains and restores quiescence, makes adult
+mouse Müller glia proliferate. The primary threshold discards the most relevant TF family for this
+biology.
+
+**What is not being done.** The `0.70` arm is not promoted to primary. The defect was established
+only after the numbers were visible, and choosing the threshold now would be selecting the
+threshold that gives the preferred answer, which is the specific failure this whole discipline
+exists to prevent. The pre-registered primary verdict stands as the verdict.
+
+**Resolution, to be pre-registered separately before anything further is claimed.** Fix the
+threshold on an independent, mechanical criterion, namely the fraction of motifs left structurally
+empty, set before any correlation is computed, and re-test on data not used here, for example the
+zebrafish arm of this deposit or an independent cochlear cohort. Until that is done, the `0.70`
+result is a recorded observation and not a finding.

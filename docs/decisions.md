@@ -2488,3 +2488,45 @@ the two `devP60` libraries, with 48.0 % below 1.0 CPM, because the pre-registere
 filter selects low-baseline regions by construction. The set-level verdict is unaffected,
 but individual elements cannot be picked for a 3-to-5 panel on `DR1` membership alone. An
 absolute coverage requirement is to be pre-registered before the panel is assembled.
+
+## 2026-12-13 — `DR4_GRAMMAR` fails: the cross-tissue grammar is real but not damage-specific
+
+`DR4` asked whether retinal damage-responsive elements carry cochlear supporting-cell motif
+grammar. It fails in all eight like-for-like comparisons, across both PWM thresholds, both
+region lengths and both cochlear cohorts: six margins are negative and the two positive ones
+are `+0.031` and `+0.076`, against a required `+0.10`.
+
+The substantive finding is in *why*. There is strong motif-grammar correlation between mouse
+Müller glia distal open chromatin and mouse cochlear supporting-cell enhancers: at 300 bp and
+`0.70 x max`, `rho = +0.5752` against `MM_KLASS2` with permutation `p = 0.0000`, higher than
+the `+0.5474` recorded for regenerative adult zebrafish supporting cells against the same
+cohort. **But baseline-matched non-induced Müller glia regions reach `+0.5446` on the same
+comparison.** The similarity belongs to glial open chromatin generally; damage-responsiveness
+adds `+0.031`.
+
+That separates two claims. Dr Tao's reasoning that cochlear supporting cells and Müller glia
+share regulatory logic is consistent with what is measured here, with a substantial effect
+size. The step from there to selecting *damage-responsive* elements on grammar grounds is not
+supported.
+
+Two further defects of our own, both recorded:
+
+1. **The comparison arm was not length-matched.** The fourth amendment added a 300 bp
+   sensitivity arm for the retinal set and omitted it for the control, so an interim reading
+   compared a 300 bp foreground against a 500 bp control and reported an apparent margin of
+   `+0.247`. With the control at matched length it is `+0.0307`. The interim figure had been
+   explicitly withheld from the verdict because the threshold choice became visible only after
+   the numbers; that caution was right, and the fix showed it would not have survived anyway.
+2. **The primary PWM threshold is mechanically defective** (prereg §12). At `0.80 x max`, ten
+   of 33 `MM_MPERSIST` motifs have zero hits on both sides and the vector holds only 19 unique
+   values with a largest tied block of 12, so a third of it is information-free. Two genuine
+   cochlear cohorts correlate at only `+0.2816` there, below the `0.40` the criterion demands,
+   so the primary threshold could not be met by its own positive control. The eight motifs lost
+   between `0.70` and `0.80` include `NFIB`, the central finding of the paper behind this
+   deposit. This is the fourth criterion in this pre-registration that could not pass whatever
+   the biology did. It no longer changes the verdict, since the margin fails at `0.70` too.
+
+Running total for this pre-registration: of the control arms and gates written into it, the
+`DR1` FDR gate, the depth sub-test, the promoter depletion test, the `ldP00` baseline null, the
+1:1 matching control, the primary PWM threshold and the length matching of the comparison arm
+were all defective. Every defect was on our side; none was in the deposited data.
