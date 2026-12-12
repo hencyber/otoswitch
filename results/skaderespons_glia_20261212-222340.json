@@ -1,0 +1,81 @@
+{
+  "analysis": "skaderespons_glia",
+  "prereg": "docs/skaderespons_glia_prereg.md",
+  "series": "GSE135406",
+  "genome_builds": {
+    "mouse": "mm10/GRCm38"
+  },
+  "contains_alphagenome_output": false,
+  "git_commit": "fe36a38",
+  "timestamp_utc": "2026-12-12T22:23:40+00:00",
+  "seed": 42,
+  "input_sha256": {
+    "parquet": "a47b8fa44f4816fcd4d84404215ac9c8130b936c0d1cebab983ceb9f97d4af3c"
+  },
+  "n_peaks_total": 119718,
+  "n_peaks_canonical": 119581,
+  "n_dr_cand": 99300,
+  "baseline_median_cpm": 3.116554045857824,
+  "criteria": {
+    "DR1_INDUCTION": {
+      "n_regions": 25023,
+      "min_required": 200,
+      "empirical_fdr": 0.02441753586700236,
+      "max_allowed_fdr": 0.05,
+      "perm_median": 611.0,
+      "perm_p99": 16335.629999999997,
+      "perm_max": 32712,
+      "n_permutations": 1000,
+      "per_timepoint_median_log2fc": {
+        "3hr": 1.595565223582966,
+        "6hr": 1.6676321519837947,
+        "12hr": 1.72769127517674,
+        "48hr": 1.3832252268661178
+      },
+      "pass": true
+    },
+    "DR2_BOTH_INSULTS": {
+      "n_regions": 24992,
+      "min_required": 50,
+      "empirical_fdr": 0.08464708706786171,
+      "max_allowed_fdr": 0.1,
+      "perm_median": 2115.5,
+      "n_permutations": 1000,
+      "pass": true
+    },
+    "DR3_SPECIFICITY": {
+      "perm_fraction": 0.02441753586700236,
+      "max_allowed": 0.05,
+      "abundance_rho": -0.0591898581794942,
+      "abundance_p": 9.019545615037606e-78,
+      "max_allowed_abs_rho": 0.15,
+      "baseline_vs_baseline_regions": 14609,
+      "baseline_vs_baseline_fraction_of_dr1": 0.5838228829476881,
+      "mean_depth_nmda": 3992966.0,
+      "mean_depth_ctrl": 4379184.0,
+      "promoters_in_dr1": 0,
+      "promoter_fisher_or": null,
+      "promoter_fisher_p": 0.0,
+      "note": "DR_CAND excludes promoters by construction, so the promoter arm is a reported comparison rather than a gate; see prereg 4.3.3.",
+      "pass": false
+    },
+    "baseline_concordance_ldP00": {
+      "n_flagged": 13760,
+      "n_dr1": 25023,
+      "fraction": 0.5498940974303641,
+      "note": "ldP00 is GEO condition 'Light damage', time 'Adult', so it is not an uninjured control; a high fraction here would mean DR1 partly reflects protocol or batch rather than injury."
+    },
+    "library_correlation_structure": {
+      "control_vs_control": 0.9235364179679044,
+      "control_vs_nmda": 0.44960033067876926,
+      "control_vs_ldP00": 0.6674568419672033,
+      "control_vs_ld": 0.3809211201486049,
+      "nmda_vs_nmda": 0.7535456385215777,
+      "nmda_vs_ldP00": 0.4108231444734679,
+      "nmda_vs_ld": 0.4304731051848435,
+      "ldP00_vs_ldP00": 0.746818503643786,
+      "ldP00_vs_ld": 0.41516448159324976,
+      "ld_vs_ld": 0.3563111035303648
+    }
+  }
+}
