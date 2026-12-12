@@ -2426,3 +2426,32 @@ Two of our own criteria were defective and both are recorded rather than quietly
 `DR4`, which would have tested the retina-to-cochlea grammar premise, never ran. Nothing
 about Dr Tao's underlying reasoning has been tested or refuted. Three untaken options are
 listed in `docs/skaderespons_glia_resultat.md`; each needs its own pre-registration.
+
+### Correction, same day: the `DR3` failure above was wrong
+
+The failure verdict rested on using `ldP00` as a null baseline, which §1 of the same
+pre-registration had already declared invalid: GEO labels it `condition: Light damage`.
+If it is injured tissue, its 14,609 regions against `devP60` are an expected injury
+signal, not artefacts, and the 55 % concordance figure reads the same way. The
+contradiction was between our own documents and our own code.
+
+Two unambiguous controls were then built and both clear it:
+
+- **Replicate-split null.** The eight NMDA libraries split into two groups of four, each
+  holding one replicate per timepoint, so the groups differ only by replicate: **4 and 38
+  regions** against 25,023, i.e. `0.0015`. The pipeline is specific.
+- **Promoter rate.** The identical machinery on the 20,281 promoters gives **8.44 %**
+  against **25.20 %** distal, `OR = 3.654`, `p < 1e-300`. A technical difference between
+  `devP60` and the injured libraries would move promoters at least as much. The signal is
+  enhancer-like, not batch.
+
+Three of the five pre-registered control arms turned out to be defective: the depth test
+(degenerate, then circular), the promoter depletion test (degenerate, since `DR_CAND`
+excludes promoters) and the `ldP00` baseline test (not a null). The permutation arm was
+sound and had already passed at `0.0244` in the very first run.
+
+**Corrected verdict: `DR1`, `DR2`, `DR3` pass.** `DR4_GRAMMAR`, the criterion that tests
+the retina-to-cochlea premise, is unblocked and has not yet run, so nothing has been
+claimed about transfer in either direction. The lesson recorded for the method: a control
+arm needs its own validity check before its verdict is trusted, and a pre-registration that
+declares a sample unusable must not then be implemented using it.

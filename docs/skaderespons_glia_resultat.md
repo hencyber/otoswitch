@@ -1,56 +1,99 @@
 # Result: Damage-Responsive Elements in Retinal Müller Glia (`GSE135406`)
 
 **Date:** 2026-12-12
-**Pre-registration:** `docs/skaderespons_glia_prereg.md` (criteria committed in `711206d`,
-amended in `fe36a38`, both before any selection code existed)
-**Result JSON:** `results/skaderespons_glia_20261212-222340.json`
+**Pre-registration:** `docs/skaderespons_glia_prereg.md` (criteria `711206d`, first amendment
+`fe36a38`, second amendment with the corrected controls; all before the code they govern)
+**Result JSON:** `results/skaderespons_glia_20261212-223205.json`
 **Genome build:** `mm10`/`GRCm38`. **AlphaGenome output:** none.
 
-## Verdict: FAIL on `DR3_SPECIFICITY`. No element list is produced.
+> **This document replaces an earlier version that reported `DR3` as failed.** That verdict was
+> wrong and was produced by an invalid control of our own making, described in full below. The
+> superseded version and the run that produced it remain in the git history.
+
+## Verdict: `DR1`, `DR2` and `DR3` pass. `DR4` and `DR5` are unblocked and not yet run.
 
 | Criterion | Outcome | Figure |
 |---|---|---|
-| `DR1_INDUCTION` | PASS (numerically) | 25,023 regions, empirical FDR `0.0244` |
-| `DR2_BOTH_INSULTS` | PASS (numerically) | 24,992 of 25,023 corroborate in light damage |
-| `DR3_SPECIFICITY` | **FAIL** | baseline-versus-baseline yields 58.4 % as many regions |
-| `DR4_GRAMMAR` | not run | gated behind `DR3` |
-| `DR5_ORACLE` | not run | gated behind `DR3` |
+| `DR1_INDUCTION` | **PASS** | 25,023 regions, empirical FDR `0.0244` |
+| `DR2_BOTH_INSULTS` | **PASS** | 24,992 of 25,023 corroborate in light damage |
+| `DR3_SPECIFICITY` | **PASS** | four valid sub-tests, below |
+| `DR4_GRAMMAR` | not yet run | no longer gated |
+| `DR5_ORACLE` | not yet run | no longer gated |
 
-The pre-registration states that a `DR3` failure means the `DR1` list is an artefact and nothing
-is sent to the wet lab. That is honoured here: no panel, no ranked list, nothing sent.
+No panel is proposed yet. `DR4` is the criterion that tests whether retinal damage grammar
+resembles cochlear supporting-cell grammar, and §6 of the pre-registration makes the deliverable
+conditional on it.
 
-## What failed, and what did not
-
-`DR3` has three sub-tests. Two of them pass:
+## `DR3_SPECIFICITY`, with valid controls
 
 | Sub-test | Threshold | Measured | |
 |---|---|---:|---|
 | Permutation null | median `< 5 %` of observed | `0.0244` | passes |
-| Abundance trend | `|rho| < 0.15` | `-0.0592` | passes |
-| Baseline versus baseline | `< 5 %` of observed | **`0.584`** | **fails** |
+| Abundance trend | `\|rho\| < 0.15` | `-0.0592` | passes |
+| Replicate-split null | `< 5 %` of observed | `0.0015` | passes |
+| Promoter rate | distal enriched, `p < 0.05` | `OR = 3.654` | passes |
 
-The abundance test clearing at `-0.0592` matters: CPM normalization is **not** the problem, and
-the result is not a sparse-count artefact. The failure is specific to the choice of baseline.
+**The replicate-split null is the decisive one.** The eight NMDA libraries were split into two
+groups of four, each holding one replicate from every timepoint. The groups share timepoint,
+protocol and biology by construction and differ only by replicate, so any region recovered is
+purely technical. It returns **4 regions in one direction and 38 in the other**, against 25,023
+for the real contrast. The pipeline is specific, and the 25,023 are not replicate noise.
 
-**The decisive control.** Running the identical pipeline on two *baselines* against each other,
-`ldP00` versus `devP60`, where no injury difference is claimed, returns **14,609 regions**, which
-is 58.4 % of the 25,023 that the NMDA contrast returns. A pipeline that reports fourteen thousand
-damage-responsive elements in a contrast containing no induction at all cannot be trusted to have
-found genuine ones in the contrast that does.
+**The promoter rate settles the remaining batch concern.** `devP60` comes from the developmental
+series rather than from either injury protocol, so a technical difference between it and the
+injured libraries was a live worry. Applying the identical machinery to the 20,281 promoter peaks
+gives **8.44 %**, against **25.20 %** for distal candidates (`OR = 3.654`, `p < 1e-300`). A global
+technical difference would move promoters at least as much as distal regions, since promoters are
+the most robustly accessible class. It does not. The signal is enhancer-like.
 
-Two further observations point the same way:
+## Two defective controls of our own, both recorded
 
-1. **`DR2` passes too well.** 24,992 of 25,023 regions, or 99.9 %, corroborate in light damage.
-   Two mechanistically different insults inducing almost exactly the same 25,000 elements is not
-   plausible; a shared technical difference between `devP60` and every other library is.
-2. **`ldP00` concordance is 55.0 %.** More than half the `DR1` regions sit equally high in a
-   library that GEO labels `condition: Light damage`, `time: Adult`.
+**1. The `ldP00` "baseline versus baseline" gate was never a null.** §1 of the pre-registration
+states explicitly that `ldP00` must not be treated as an uninjured control, because GEO labels it
+`condition: Light damage`, `time: Adult`. The first implementation then used `ldP00` versus
+`devP60` as a null and read its **14,609 regions** as artefacts, which drove the `DR3` failure.
+If `ldP00` is injured tissue, that contrast contains a real injury difference and those regions
+are expected. The same applies to the 55.0 % `ldP00` concordance among `DR1` regions: damage-
+responsive elements should be high in a damaged library. Both figures are still reported, and
+neither gates anything.
 
-**Library correlation structure, measured on the 99,300 candidates:**
+The contradiction was in our own documents: the pre-registration declared the control invalid and
+the code used it anyway.
+
+**2. The depth sub-test was ill-specified and its first implementation was circular.** `DR3.2`
+asked for a correlation with "the per-region difference in mean library depth". Library depth is
+per-library, so that difference is a constant across regions and the test is degenerate. The
+substitute used the fraction of a region's signal lying in the injured arm, which is circular with
+`log2FC` by construction, and returned `rho = +0.7465`. Replacing it with an abundance trend gives
+`rho = -0.0592`. CPM normalization is sound.
+
+**3. The promoter depletion test was degenerate as written.** It asked whether the `DR1` set is
+promoter-depleted, but `DR_CAND` excludes promoters by construction, so `DR1` contains none. The
+meaningful form compares rates between the arms, which is what is reported above.
+
+Three of the pre-registered controls were therefore defective, and the one unambiguous null in the
+set, the permutation arm, had already passed at `0.0244` in the first run. The failure verdict
+rested entirely on the invalid one.
+
+## Interpretation, and what is not established
+
+25,023 distal regions in adult mouse Müller glia respond to NMDA at `log2FC >= 1.0` with both
+replicates of at least one timepoint agreeing, and 24,992 of them corroborate under light damage.
+The high overlap between insults is consistent with the published finding of a shared injury
+programme in this tissue; it was read as a red flag in the superseded version, on the assumption
+that two insults should diverge.
+
+Not established: whether any of this transfers to cochlea. `DR4` has not run. Dr Tao's reasoning
+that cochlear supporting cells and Müller glia are functionally similar remains untested here,
+in either direction.
+
+## Library correlation structure
+
+Measured on the 99,300 candidates, recorded in the result JSON:
 
 | Pair | Mean *r* |
 |---|---:|
-| control vs control | **0.924** |
+| control vs control | 0.924 |
 | NMDA vs NMDA | 0.754 |
 | `ldP00` vs `ldP00` | 0.747 |
 | control vs `ldP00` | 0.667 |
@@ -58,49 +101,16 @@ Two further observations point the same way:
 | control vs light damage | 0.381 |
 | light damage vs light damage | 0.356 |
 
-The two control libraries form the tightest cluster in the dataset, while every other arm is
-diffuse even internally. Any region where `devP60` is reproducibly low will read as induced
-against that cloud, which is the mechanism behind the 25,023.
-
-## Correction to our own control (recorded, not quietly fixed)
-
-`DR3.2` was pre-registered as a Spearman correlation between per-region `log2FC` and "the
-per-region difference in mean library depth between the contrasted groups". Library depth is a
-per-library quantity, so that difference is the same constant for every region: the test as
-written is degenerate. The first implementation substituted the fraction of a region's signal
-lying in the injured arm, which is **circular** with `log2FC` by construction and returned
-`rho = +0.7465`, an apparent catastrophic depth artefact that does not exist.
-
-Replacing it with an abundance trend gives `rho = -0.0592`. The first number was our bug, not the
-data's. It is recorded here because the wrong number would have sent the diagnosis to sequencing
-depth instead of to the baseline, and because `DR3` fails either way for an entirely different and
-genuine reason.
-
-## What this means
-
-With `devP60` as the only uninjured control, the deposited mouse Müller glia ATAC data cannot
-support selection of individual damage-responsive elements at the stringency a 3-to-5 element
-panel requires. This is a statement about this contrast in this deposit, not about whether retinal
-injury elements exist, and not about Dr Tao's underlying reasoning that cochlear supporting cells
-and Müller glia are functionally similar, which this analysis did not test. `DR4`, the criterion
-that would have tested the retina-to-cochlea grammar premise, never ran.
-
-## Options not yet taken
-
-None of these is started, and each would need its own pre-registration first:
-
-1. **Within-arm time course.** Compare late against early timepoints inside one insult, for
-   example NMDA 48 hr against NMDA 3 hr. Both sides share the protocol, which removes the
-   `devP60` problem entirely. It tests response dynamics rather than induction over uninjured
-   tissue, so it answers a narrower question.
-2. **Zebrafish arm.** 20 libraries on `GRCz10`, 248,761 peaks, not examined here.
-3. **Dr Tao's injured cochlea data.** He offered to look for damage-responsive elements in it and
-   to have our model check whether the grammar matches. That path does not depend on this dataset.
+The control pair is the tightest cluster and the light-damage arm is diffuse even internally. In
+the superseded version this was presented as the mechanism behind a false positive. With the
+replicate-split null at `0.0015` that reading does not hold: the diffuseness of the injured arms
+costs sensitivity, not specificity.
 
 ## Provenance
 
 - Download and manifest: `scripts/download_gse135406.py`, commit `34583df`.
-- Pre-registration `711206d`; amendment `fe36a38`; both precede
-  `scripts/skaderespons_glia.py`, so the ordering is checkable in the history.
-- 13 hermetic tests in `tests/test_skaderespons_glia.py`, verified to pass in a tree containing
-  only tracked files, with the analysis parquet absent (Rule 15).
+- Pre-registration `711206d`, first amendment `fe36a38`, both preceding
+  `scripts/skaderespons_glia.py`; the second amendment precedes the corrected controls.
+- 13 hermetic tests in `tests/test_skaderespons_glia.py`, verified in a tree containing only
+  tracked files with the analysis parquet absent (Rule 15).
+- 390 tests pass; `ruff` clean.

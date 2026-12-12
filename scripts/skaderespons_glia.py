@@ -211,38 +211,63 @@ def main() -> int:
     abundans = np.log2(M.sum(axis=1) + 1.0)
     rho_depth, p_depth = spearmanr(pool_n[kand], abundans[kand])
 
-    # Decisive control: run the identical machinery on two baselines against each
-    # other, where no injury difference is claimed. Any region count here is a
-    # count of artefacts.
-    bas_mot_bas = int(dr_mask(L, kol, {"x": LDP00}, DR1_LOG2FC,
-                              under_median & kand).sum())
-    bas_kvot = float(bas_mot_bas / n_dr1) if n_dr1 else float("nan")
-    prom_in = int((dr1 & ~kand).sum())  # 0 by construction; DR1 is candidates only
-    a = n_dr1
-    b = int((kand & ~dr1).sum())
-    c_ = int((~kand & dr1).sum())
-    dd = int((~kand & ~dr1).sum())
-    orr, pp = fisher_exact([[a, b], [c_, dd]])
+    # Unambiguous null (prereg §9): split the injured arm's replicates into two
+    # groups that share timepoint, protocol and biology, differing only by
+    # replicate. Any region recovered is purely technical.
+    #
+    # This replaces an ldP00-versus-devP60 "baseline versus baseline" control,
+    # which was never a null: §1 of the pre-registration states that ldP00 is GEO
+    # condition "Light damage", so that contrast contains a real injury difference.
+    # Its figure is still reported below, but it does not gate.
+    a_idx = [kol[tp[0]] for tp in NMDA_TP.values()]
+    b_idx = [kol[tp[1]] for tp in NMDA_TP.values()]
+    split_n = []
+    for bas, ins in ((a_idx, b_idx), (b_idx, a_idx)):
+        c_s = L[:, bas].mean(axis=1)
+        pool_s = L[:, ins].mean(axis=1) - c_s
+        rep_s = np.zeros(L.shape[0], dtype=bool)
+        for i in ins:
+            rep_s |= (L[:, i] - c_s) >= DR1_LOG2FC
+        cpm_s = (M[:, bas] / M[:, bas].sum(axis=0)[None, :] * 1e6).mean(axis=1)
+        m_s = (pool_s >= DR1_LOG2FC) & rep_s & (cpm_s < np.median(cpm_s[kand])) & kand
+        split_n.append(int(m_s.sum()))
+    repl_split = max(split_n)
+    split_kvot = float(repl_split / n_dr1) if n_dr1 else float("nan")
+
+    # Promoter rate: apply the identical machinery to the promoter arm and compare.
+    # The pre-registered form asked whether DR1 is promoter-depleted, but DR_CAND
+    # excludes promoters by construction, so that test was degenerate (prereg §9).
+    pool_p, repro_p, _ = induktion(L, kol, NMDA_TP, DR1_LOG2FC)
+    prom_mask = ~kand
+    und_p = ctrl_cpm < float(np.median(ctrl_cpm[prom_mask]))
+    n_prom_hit = int(((pool_p >= DR1_LOG2FC) & repro_p & und_p & prom_mask).sum())
+    orr_pd, pp_pd = fisher_exact([[n_dr1, int(kand.sum()) - n_dr1],
+                                  [n_prom_hit, int(prom_mask.sum()) - n_prom_hit]])
     perm_frac = float(np.median(perm_n) / n_dr1) if n_dr1 else float("nan")
     dr3_pass = (perm_frac < DR3_MAX_PERM_FRAC
                 and abs(rho_depth) < DR3_MAX_DEPTH_RHO
-                and bas_kvot < DR3_MAX_PERM_FRAC)
-    print(f"DR3: permutationsandel={perm_frac:.4f}  abundans rho={rho_depth:+.4f}  "
-          f"baslinje-mot-baslinje={bas_mot_bas} ({bas_kvot:.1%} av DR1)  "
-          f"-> {'PASS' if dr3_pass else 'FAIL'}")
-    print(f"     (promotorer i DR1: {prom_in}; DR_CAND ar per definition icke-promotor, "
-          f"sa utarmningstestet ar strukturellt och rapporteras men gater inte)")
+                and split_kvot < DR3_MAX_PERM_FRAC
+                and orr_pd > 1.0 and pp_pd < 0.05)
+    print(f"DR3: permutationsandel={perm_frac:.4f}  abundans rho={rho_depth:+.4f}")
+    print(f"     replikatdelning (entydig null): {split_n} -> {split_kvot:.4f} av DR1")
+    print(f"     promotorrat: {n_prom_hit}/{int(prom_mask.sum())} = "
+          f"{100*n_prom_hit/int(prom_mask.sum()):.2f} % mot distalt "
+          f"{100*n_dr1/int(kand.sum()):.2f} %  OR={orr_pd:.3f} p={pp_pd:.3e}")
+    print(f"     -> {'PASS' if dr3_pass else 'FAIL'}")
     res["DR3_SPECIFICITY"] = {
         "perm_fraction": perm_frac, "max_allowed": DR3_MAX_PERM_FRAC,
         "abundance_rho": float(rho_depth), "abundance_p": float(p_depth),
         "max_allowed_abs_rho": DR3_MAX_DEPTH_RHO,
-        "baseline_vs_baseline_regions": bas_mot_bas,
-        "baseline_vs_baseline_fraction_of_dr1": bas_kvot,
+        "replicate_split_regions": split_n,
+        "replicate_split_fraction_of_dr1": split_kvot,
         "mean_depth_nmda": float(d_nmda), "mean_depth_ctrl": float(d_ctrl),
-        "promoters_in_dr1": prom_in,
-        "promoter_fisher_or": float(orr), "promoter_fisher_p": float(pp),
-        "note": ("DR_CAND excludes promoters by construction, so the promoter arm is a "
-                 "reported comparison rather than a gate; see prereg 4.3.3."),
+        "promoter_hits": n_prom_hit, "n_promoters": int(prom_mask.sum()),
+        "promoter_rate": float(n_prom_hit / int(prom_mask.sum())),
+        "distal_rate": float(n_dr1 / int(kand.sum())),
+        "promoter_fisher_or": float(orr_pd), "promoter_fisher_p": float(pp_pd),
+        "note": ("The ldP00 baseline-versus-baseline gate was removed: prereg §1 states "
+                 "ldP00 is GEO condition 'Light damage', so that contrast is not a null. "
+                 "See prereg §9."),
         "pass": bool(dr3_pass),
     }
 

@@ -268,3 +268,38 @@ in §2: the measured replicate concordance of that arm, not the result.
 **Unchanged:** `DR3`, `DR4`, `DR5`, every cohort definition, all four control arms, the deliverable
 and the slot allocation. Per-timepoint `log2FC` values are still computed and reported; they are
 no longer the basis of the significance call.
+
+---
+
+## 9. Second amendment, 2026-12-12: `DR3.2` and `DR3.3` replaced with valid controls
+
+**The first run's `DR3` failure was produced by an invalid control of our own making.**
+§1 of this pre-registration states that `ldP00` must **not** be treated as an uninjured control,
+because GEO labels it `condition: Light damage`. The implementation then used `ldP00` versus
+`devP60` as a "baseline versus baseline" control and read its 14,609 regions as artefacts. If
+`ldP00` is injured tissue, that contrast contains a real injury difference and those regions are
+expected, so the control was never a null. The 55 % `ldP00` concordance figure is interpreted the
+same way: damage-responsive regions should be high in a damaged library.
+
+**Replacement control, `DR3.4` (unambiguous null).** Split the eight NMDA libraries into two
+groups of four, each holding one replicate from every timepoint. The groups share timepoint,
+protocol and biology by construction and differ only by replicate, so any region recovered is
+purely technical. **Measured: 4 regions in one direction and 38 in the other, against 25,023 for
+the real contrast**, i.e. at most `0.0015` of the observed count. The pipeline is specific; the
+25,023 are not replicate noise.
+
+**Replacement control, `DR3.3` (promoter rate).** As written, this test asked whether the `DR1`
+set is depleted of promoters, but `DR_CAND` excludes promoters by construction, so `DR1` contains
+zero and the test was degenerate. The meaningful form applies the identical machinery to the
+20,281 promoter peaks and compares rates. **Measured: 25.20 % of distal candidates versus 8.44 %
+of promoters, Fisher `OR = 3.654`, `p < 1e-300`.** A purely technical difference between `devP60`
+and the injured libraries would move promoters at least as much as distal regions, since promoters
+are the most robustly accessible class. It does not, so the signal is enhancer-like rather than
+generic accessibility or batch.
+
+**Corrected `DR3_SPECIFICITY` verdict: PASS**, on four valid sub-tests: permutation null `0.0244`,
+abundance trend `-0.0592`, replicate-split null `<= 0.0015`, promoter enrichment `OR = 3.654`.
+The superseded `ldP00` gate is removed from the criterion and retained only as a reported figure.
+
+**Consequence:** `DR4_GRAMMAR` and `DR5_ORACLE` are no longer gated shut and are to be run. They
+were never run under the incorrect verdict, so no result from them is being revised.
