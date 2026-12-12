@@ -352,3 +352,67 @@ reactivity and neurogenesis; in mice specifically it reports a dedicated network
 neurogenic competence and restores quiescence. The overlap figure stands as a measurement with no
 published support attached to it, and the mouse quiescence-restoration finding is a caveat for any
 element meant to stay active after injury.
+
+---
+
+## 11. Fourth amendment, 2026-12-13: `DR4` scope, and §6 withdrawn as unsupportable
+
+Three structural checks were run before pre-registering `DR4`, so that its control arms are not
+discovered to be unbuildable after the fact, as happened twice above.
+
+### 11.1 The §6 deliverable cannot be met from this dataset
+
+A coverage requirement for panel elements was derived from Poisson noise rather than from the
+data's outcome. Simulating two control and two injured replicates with a true `log2FC` of 1.0,
+power plateaus near 28–31 % at every coverage, which is a boundary effect of requiring both
+replicates to exceed the true value, while the **false-alarm rate** falls steeply with coverage:
+`3.50 %` at 5 total control reads, `2.17 %` at 10, `0.55 %` at 20, `0.14 %` at 30, `0.01 %` at 60.
+For picking 3 to 5 elements the governing quantity is the false-alarm rate, so `>= 30` total reads
+in the two `devP60` libraries was the indicated requirement.
+
+**No `DR1` region meets it.** `DR1` requires baseline below the candidate median of `3.117` CPM,
+and at `devP60` depths of 4.00 M and 4.76 M that median corresponds to roughly 28 total reads.
+The maximum total control coverage among regions below the median is **28 reads, verified
+directly**. At `>= 20` reads, 1,970 regions survive, at a `0.55 %` false-alarm rate.
+
+"Induced, not already open" and "enough reads to be individually reliable" are therefore mutually
+exclusive in this control arm. The requirement in §5 is not arbitrary: Dr Tao's construct uses the
+damage enhancer to drive GFP, so an element already open in uninjured tissue would leak.
+
+**§6 is withdrawn.** Individual natural elements cannot be selected for wet-lab testing from this
+deposit's mouse ranking, and no such list will be produced or sent. This supersedes the slot
+allocation in §6 and the panel language in §2.
+
+### 11.2 `DR4` is unaffected and proceeds
+
+Motif enrichment across roughly 25,000 regions is a property of the set, not of any region, so it
+does not require per-element reliability. `DR4` is the criterion that tests Dr Tao's premise that
+cochlear supporting cells and Müller glia share regulatory logic, and it remains answerable.
+
+### 11.3 The `DR4` control arm is stratified, not 1:1 matched
+
+§5 specified "a non-induced, GC-matched and baseline-matched subset of `DR_CAND`". **That control
+cannot be built.** At low baseline almost everything with signal qualifies as induced, leaving few
+non-induced regions: in the lowest `DR1` baseline decile there are 2,056 `DR1` regions against 257
+available partners, a ratio of `0.12`, and deciles 1 through 7 all fall below `1.0`.
+
+Replaced by **baseline-stratified comparison over quintiles**, which is buildable: the five
+quintiles hold 796, 1,504, 2,670, 4,568 and 14,976 non-induced regions against roughly 5,000
+`DR1` regions each. Enrichment is computed within each quintile and combined by Mantel-Haenszel,
+the same adjustment §10 applied to the promoter test. GC matching against genomic background is
+retained per cohort.
+
+### 11.4 Length
+
+Retinal regions are 500 bp as deposited; the cochlear cohorts `MM_KLASS2` and `MM_MPERSIST` are
+300 bp cores as defined in `docs/regen_grammar_prereg.md`. Motif presence depends on length, so
+each cohort's `log2(OR)` is computed against a GC-matched background **of its own length**, which
+makes the per-cohort enrichment length-internal before any cross-cohort ranking. As a sensitivity
+analysis the retinal set is additionally scored at 300 bp centred cores, so the comparison can be
+made like-for-like. Both are reported; disagreement between them is itself a finding.
+
+### 11.5 Unchanged `DR4` criterion
+
+The `rho >= 0.40` threshold, the 1,000-permutation test and the requirement that the induced set
+exceed the stratified non-induced comparison by `> 0.10` all stand as written in §5. Only the
+construction of the comparison arm and the length handling are amended.
