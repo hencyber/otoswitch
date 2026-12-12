@@ -53,7 +53,7 @@ from skaderespons_glia import (  # noqa: E402
     normalisera,
 )
 
-from otoswitch import jsonio  # noqa: E402
+from otoswitch import jamfor, jsonio  # noqa: E402
 
 SEED = 42
 N_PERM = 1_000
@@ -248,11 +248,21 @@ def main() -> int:
                      "margin": marginal}
     sens = korr[f"DR1_300_vs_{basta['cochlear']}_80"]["rho"]
     # Every margin, at both lengths and both thresholds, compared like-for-like.
-    basta["all_margins"] = {
-        f"{w}bp_{f}_{c}": korr[f"DR1_{w}_vs_{c}_{f}"]["rho"] - korr[f"NONIND_{w}_vs_{c}_{f}"]["rho"]
-        for w in (500, 300) for f in (80, 70)
-        for c in ("MM_KLASS2", "MM_MPERSIST")
-    }
+    # The guard refuses to run on a mismatch rather than leaving it to be noticed in the
+    # numbers, which is how a 300 bp foreground once reached a 500 bp control here
+    # (METHODOLOGY rule 16.3).
+    basta["all_margins"] = {}
+    for w in (500, 300):
+        for f in (80, 70):
+            for c in ("MM_KLASS2", "MM_MPERSIST"):
+                jamfor.kontrollera_lika(
+                    {"name": f"DR1_{w}", "width": w, "threshold": f / 100},
+                    {"name": f"NONIND_{w}", "width": w, "threshold": f / 100},
+                )
+                basta["all_margins"][f"{w}bp_{f}_{c}"] = (
+                    korr[f"DR1_{w}_vs_{c}_{f}"]["rho"]
+                    - korr[f"NONIND_{w}_vs_{c}_{f}"]["rho"]
+                )
     dr4_pass = (basta["rho"] >= RHO_MIN and basta["p"] < 0.05
                 and basta["perm_p"] < 0.05 and basta["margin"] > RHO_MARGIN)
     basta["rho_300bp_sensitivity"] = float(sens)

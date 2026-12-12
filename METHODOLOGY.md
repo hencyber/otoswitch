@@ -202,3 +202,57 @@ writes the test almost always has the data.
 
 `ci.yml` already says so, and it holds: the tests must be runnable by anyone who
 clones the repo.
+
+## 16. A control arm is validated before its verdict is believed
+
+On 2026-12-12 and 13, one pre-registration (`docs/skaderespons_glia_prereg.md`) produced four
+reversed verdicts in a single day. The measurements never moved. Across four runs of
+`scripts/skaderespons_glia.py` the induced count stayed at `25,023`, the corroborating count at
+`24,992` and the permutation FDR at `0.0244`; across two runs of `scripts/dr4_grammatik.py` every
+Spearman was identical to four decimals. **Only the verdict column changed**, from FAIL to PASS for
+`DR3` and from an apparent positive to a negative for the `DR4` sensitivity arm.
+
+Seven control arms or gates in that one document were defective, every one of them on our side and
+none in the deposited data:
+
+| Arm | Defect |
+|---|---|
+| `DR1` FDR gate | unpassable: 2 df needed `\|t\| >= 99.6` |
+| Depth sub-test | degenerate as written, then circular as implemented |
+| Promoter depletion | degenerate: the candidate set excludes promoters by construction |
+| `ldP00` baseline null | not a null: the document itself recorded it as injured tissue |
+| 1:1 baseline matching | unbuildable: 257 partners available for 2,056 regions |
+| Primary PWM threshold | a third of the vector tied, so the positive control reached only `0.2816` against a required `0.40` |
+| Comparison-arm length | 300 bp foreground scored against a 500 bp control |
+
+Four of the seven were knowable **before** any data was touched, by reading the criterion against
+itself. Two of the three reversals were triggered by someone else asking whether it had been
+double-checked, not by the process. The data was scrutinised hard and the measuring instrument was
+not scrutinised at all.
+
+**Rule:** a control arm is validated before its verdict is believed, and a verdict is not spoken
+before that validation exists.
+
+1. **Every control arm ships with two demonstrations, run before the verdict.** A *positive*
+   demonstration, that the arm detects the effect where the effect must exist, and a *null*
+   demonstration, that it stays silent where nothing can be happening. Both were available in the
+   case above and both worked: the replicate-split null returned 4 and 38 regions against 25,023,
+   and the cochlear-versus-cochlear positive control returned `0.2816`. They were simply built
+   after the verdict had been announced. Built first, they would have prevented both reversals.
+2. **A criterion whose positive control cannot pass it is void by construction.** Compute the
+   ceiling before locking any threshold, the same way quantisation ceilings are computed before
+   thresholds. If the best possible case fails the gate, the gate measures the method, not the
+   biology.
+3. **Like-for-like is asserted in code, never eyeballed.** Length, threshold, stratum and n must
+   match on both sides of every comparison, and the comparison must refuse to run when they do
+   not. Use `otoswitch.jamfor.kontrollera_lika()`.
+4. **Separate what was measured from what it means, in that order, in writing and out loud.**
+   A measurement is stable the moment it exists and may be stated at once. A verdict depends on
+   the validity of its control arm and waits for point 1. Saying "`DR3` fails" when what exists is
+   "the `ldP00` comparison yields 14,609 regions" is the error that produced every reversal in the
+   case above.
+5. **Read each criterion against itself before the run.** Does the statistic have the degrees of
+   freedom the threshold needs; is the quantity constant across the units being correlated; does
+   the cohort definition already contain or already exclude what the test looks for; can the
+   comparison set be assembled from what exists. Four of the seven defects were visible to this
+   reading alone.
