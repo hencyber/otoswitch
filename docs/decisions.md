@@ -2393,3 +2393,36 @@ external readers and the one linked in outside correspondence.
 source JSON, and both numbers passed that test because both exist and are right. What was
 wrong was the sentence they sat in. A number can be verified and still be making a false
 claim, and only reading the claim rather than the digits catches that.
+
+## 2026-12-12 — GSE135406 Müller glia damage response: DR3 fails, no panel
+
+Dr Tao proposed retinal Müller glia as a source of damage-responsive elements, on the
+reasoning that they are functionally similar to cochlear supporting cells. `GSE135406`
+was downloaded, pre-registered (`711206d`), amended before running (`fe36a38`) and run
+(`25adcd0`). `DR1` and `DR2` pass numerically; `DR3_SPECIFICITY` fails and the panel is
+not produced.
+
+The decisive control was running the identical pipeline on two baselines against each
+other, `ldP00` versus `devP60`, where no injury difference is claimed: 14,609 regions,
+58.4 % of the 25,023 that the NMDA contrast returns. The two control libraries are the
+tightest cluster in the dataset (`r = 0.924`) while every other arm is diffuse even
+internally (`ld` vs `ld`: `r = 0.356`), so any region where `devP60` is reproducibly low
+reads as induced.
+
+Two of our own criteria were defective and both are recorded rather than quietly retuned:
+
+1. `DR1`/`DR2` originally demanded BH-FDR `< 0.05` on a 2-versus-2 per-timepoint contrast.
+   At 2 degrees of freedom, BH significance at rank 200 of 99,300 needs `|t| >= 99.6`,
+   i.e. a within-group sd under `0.01`. The criteria could not pass whatever the biology
+   did. Fixed before running by promoting the already pre-registered permutation null to
+   the primary significance test and adding a per-replicate reproducibility requirement.
+2. `DR3.2` asked for a correlation with "the per-region difference in mean library depth",
+   which is a constant across regions, and its first implementation used the fraction of a
+   region's signal in the injured arm, which is circular with `log2FC`. It returned
+   `rho = +0.7465`, an apparent depth catastrophe that does not exist. The corrected
+   abundance trend is `rho = -0.0592`, so normalisation is sound and the failure is
+   specific to the baseline.
+
+`DR4`, which would have tested the retina-to-cochlea grammar premise, never ran. Nothing
+about Dr Tao's underlying reasoning has been tested or refuted. Three untaken options are
+listed in `docs/skaderespons_glia_resultat.md`; each needs its own pre-registration.
