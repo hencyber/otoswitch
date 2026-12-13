@@ -2879,3 +2879,46 @@ refusing to write if fastp's post-filter count disagrees with bowtie2's input.
 
 This is the first error found in the brief that changes a stated quantity rather than a label,
 and it was in the document already sent outside the project.
+
+### 2026-12-13 — The documents a message to Dr Tao rests on are now accounted for
+
+Scope: the brief he has a link to, the damage-response pre-registration and result, the
+grammar result, and the external validation. Not all 42 result documents; the rest are
+internal analyses no message touches, and the 224-figure residue stays recorded for later.
+
+| document | state |
+|---|---|
+| `dr4_grammatik_resultat.md` | clean |
+| `skaderespons_glia_resultat.md` | clean |
+| `skaderespons_glia_prereg.md` | **clean**, after storing the data-gate figures |
+| `extern_validering_resultat.md` | every figure accounted for |
+| `regen_grammar_resultat.md` | two figures, both explained in the document |
+| `HANDOFF_BRIEF.md` | provenance runs through its cited documents, stated there |
+
+**`extern_validering_resultat.md`: all ten resolved, none wrong.** Six were the mean and sd
+across the three stored seeds, which the source file does not summarise: huvudsignal
+`(0.4709, 0.4527, 0.4532)` → `+0.4589`, sd `0.0104`; naive `(0.0210, -0.0343, 0.0025)` →
+`-0.0036`, sd `0.0282`; wrong contrast `(-0.0043, -0.0375, 0.0174)` → `-0.0081`, sd `0.0277`.
+`scripts/extern_validering_proveniens.py` stores them and refuses to write unless the headline
+is still `+0.459` with sd `0.010`. Three more are in the permutation result, now referenced.
+`0.416` is in `seed_variance`; `0.335` is `kontroll_naiv_medelaktivitet.spearman_rho = 0.3345`
+in `planb_eval`; and `1,367` cells was **counted** from `data/raw/GSE157398/barcodes.tsv`,
+which has exactly 1367 lines.
+
+**`skaderespons_glia_prereg.md` reached zero in all four categories.** Its section 1 depths and
+replicate concordances, and the counts in amendments 10 and 11, were measured in ad-hoc
+commands and never stored. `scripts/skaderespons_datagrind.py` stores them with three
+self-checks. Reproducing them also located a basis question: computed on the canonical-filtered
+subset the figures are `0.92-6.24 M` and lowest `r = 0.4983`, against the recorded `0.96-6.34`
+and `0.510`. Section 1 describes the deposit, so all 119,718 peaks is the right basis, and on
+that basis the stored figures reproduce exactly.
+
+**`regen_grammar_resultat.md`:** `Δρ = +0.8786` is
+`0.40037148733285705 - (-0.47827424239674143)` from the stored full-precision values, and
+`1,000` is the script constant `N_PERMUTATIONS`, which the result file does not record. Both
+are now stated in the document.
+
+**The brief lists no result files on purpose**, the corrected read counts excepted. The screen
+loses power as the referenced set grows — five source files match 71 % of random three-decimal
+values by chance against 2 % with one — so attaching twenty would make it meaningless. Its
+eleven headline figures were each verified against their own analysis instead.
