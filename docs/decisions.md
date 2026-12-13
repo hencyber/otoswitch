@@ -2983,3 +2983,40 @@ deficient would have been noise.
 **Tested before quoting, this time.** 15 hermetic tests pin both exclusions, since getting
 them wrong is exactly what produced the false alarms. The repository now has 473 tests, and
 six of six verification tools have tests.
+
+### 2026-12-13 — Why every check finds something: the defects are in what was just built
+
+Asked a third time, and the two earlier answers — that figures were reported before being
+verified, and that verification was improvised rather than enumerated — were true but
+explained only why checks arrive *late*, not why they keep finding things. The measurable
+answer is different.
+
+**Today added roughly a sixth of the codebase**: 20 new code and test files, `+12,080` lines
+across 25 commits, in a project of 118 Python files.
+
+**The settled parts held.** Thirty figures in older material were checked today:
+`urval_resultat.md`'s six per-stratum values reproduced exactly from a tracked source;
+`extern_validering_resultat.md`'s ten were all accounted for; eleven headline figures in the
+brief verified, one of them only after correcting the tolerance in my own check;
+`regen_grammar_resultat.md`'s two were correct derivations. **Of those thirty, zero numbers
+were wrong.** Two labels were: `GSE157398` called bulk where it is single cell, and
+`231,259,538` called reads where it is read pairs.
+
+**Almost every actual error was in today's own work**, and a large share of it in the checking
+machinery: `granska_siffror.py` alone needed five fixes (a crash outside the project root, a
+self-recursion introduced by a blind text replacement, magnitudes not matching signed values,
+thousand separators split at the second comma, the Unicode minus not read as a sign);
+`klassa_siffror.py` two (a worthless `derived` category, a crash on a thousand separator);
+`granska_prereg.py` two rounds of false positives; `jamfor.py` two (missing `n`, bool compared
+as a number); `urval.py` one silent dict-key collision.
+
+**So the discovery rate tracks the production rate, not the checking rate.** Each new artefact
+carries a defect rate, and a tool built to find defects is itself a new artefact with its own.
+Six verification tools were added today; each needed its own tests, and each had bugs before
+they were written. That is a regress of our own making.
+
+**The practical conclusion is to stop adding mechanisms.** The marginal checker now costs more
+than it catches: seven CI gates, 473 tests and six tested tools already cover the failure modes
+that actually occurred. What remains is not more machinery but finishing the bounded work
+already measured — the 224 untraceable figures — and, when something is to be sent, verifying
+that specific thing rather than building another general check first.
