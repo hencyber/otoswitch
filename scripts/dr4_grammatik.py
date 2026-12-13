@@ -255,10 +255,22 @@ def main() -> int:
     for w in (500, 300):
         for f in (80, 70):
             for c in ("MM_KLASS2", "MM_MPERSIST"):
-                jamfor.kontrollera_lika(
-                    {"name": f"DR1_{w}", "width": w, "threshold": f / 100},
-                    {"name": f"NONIND_{w}", "width": w, "threshold": f / 100},
-                )
+                # The arms match on width and threshold but NOT on n: DR1 holds
+                # 25,023 regions against the control's 3,980, and a subsampling
+                # test showed cohort size dominates this statistic. The margin is
+                # therefore recorded as size-confounded, and the valid one is
+                # computed by scripts/dr4_matchad_n.py (METHODOLOGY rule 16.3).
+                try:
+                    jamfor.kontrollera_lika(
+                        {"name": f"DR1_{w}", "width": w, "threshold": f / 100,
+                         "n": res["cohorts"][f"DR1_{w}"]["n"]},
+                        {"name": f"NONIND_{w}", "width": w, "threshold": f / 100,
+                         "n": res["cohorts"][f"NONIND_{w}"]["n"]},
+                    )
+                    basta["margin_size_confounded"] = False
+                except jamfor.OlikaArmar as e:
+                    basta["margin_size_confounded"] = True
+                    basta["margin_size_note"] = str(e)
                 basta["all_margins"][f"{w}bp_{f}_{c}"] = (
                     korr[f"DR1_{w}_vs_{c}_{f}"]["rho"]
                     - korr[f"NONIND_{w}_vs_{c}_{f}"]["rho"]

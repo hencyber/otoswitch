@@ -15,7 +15,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-STANDARDKRAV: tuple[str, ...] = ("width", "threshold")
+# Rule 16.3 names length, threshold, stratum and n. `n` belongs here: a
+# subsampling test showed cohort size can dominate a rank correlation
+# entirely (rho +0.5752 at n=25,023 against mean -0.0151 at n=591), so a
+# margin measured across unequal n measures size, not the effect.
+STANDARDKRAV: tuple[str, ...] = ("width", "threshold", "n")
 
 
 class OlikaArmar(ValueError):

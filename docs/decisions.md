@@ -2567,3 +2567,38 @@ Notch and conversion work.
 `docs/extern_validering_resultat.md`; `GSE150010` is bulk ATAC as the brief says (16 ATAC
 libraries, no single-cell indication in GEO); `402` tests pass; ten commits on 2026-12-12 and
 13; no correspondence is tracked in the repo.
+
+### Same day, continued: cohort size confounded the `DR4` margins, and our own guard was weaker than its rule
+
+A subsampling test, run because a headline comparison looked suspicious, showed that cohort
+size dominates this rank correlation. The same foreground against `MM_KLASS2` at 300 bp and
+`0.70 x max` gives `+0.5752` at n = 25,023, a mean of `+0.4113` at n = 4,995 and a mean of
+`-0.0151` at n = 591. At the size of `MM_MPERSIST` the statistic reads about zero.
+
+**Consequences.** The `DR4` margins compared a 25,023-region foreground against a
+3,980-region control, a 6.3-fold difference on the axis that drives the number, so every
+margin figure in the first and second versions of `docs/dr4_grammatik_resultat.md` was
+confounded. Recomputed with the foreground subsampled to the control's size over 12
+independent draws, **seven of eight margins are negative**, and the one that is not sits at
+the sensitivity threshold with a CI straddling the `rho >= 0.40` requirement, contradicted by
+the matched-length cell for the same cohort. The verdict was and remains FAIL, and it does not
+rest on the margins: at the pre-registered primary threshold the `rho` requirement fails on
+its own, `+0.1549` and `+0.1611` at full n, `+0.1538` and `+0.3301` at matched n, against
+`>= 0.40`.
+
+**Three claims withdrawn.** That `+0.5752` beats the `+0.5474` recorded for regenerative adult
+zebrafish supporting cells: refuted, since at the zebrafish cohort's own size this foreground
+gives `+0.4113`. That it beats the cochlear cohorts' mutual agreement of `+0.3741`: meaningless,
+since that figure is itself attenuated by `MM_MPERSIST`'s 591 regions. That damage-
+responsiveness "adds `+0.0307`": at matched n the same cell gives `-0.1803`.
+
+**And the guard did not enforce its own rule.** METHODOLOGY 16.3 names "length, threshold,
+stratum and n", but `otoswitch.jamfor.STANDARDKRAV` held only length and threshold. The rule
+was written and then implemented short of what it says, which is the failure class the rule
+exists to describe, one level up. `n` is now required by default, with a test covering the
+actual 25,023-against-3,980 case, and `scripts/dr4_grammatik.py` records the mismatch instead
+of passing over it.
+
+**Also recorded:** the statistic is noisy at this cohort size. Individual draws span `-0.106`
+to `+0.689` within one cell, and standard errors on the means run `0.04` to `0.09`, so single
+figures from this analysis are approximate.
