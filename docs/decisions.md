@@ -2710,3 +2710,36 @@ against itself) are prose. Every conceptual defect this week — the invalid `ld
 ceiling effect, the degenerate tests, the unbuildable matching, the size confound — fell under
 those four. They are the next things to mechanise, and until then they should be named as weak
 points rather than cited as controls. Rule 17 records this.
+
+### 2026-12-13 — Triage of the flagged figures, and the screen's own defects
+
+The screen was run on the whole corpus before it had a single test, which is the mistake it
+exists to catch. Triaging its output found three defects in the screen itself, all by
+inspecting what it flagged:
+
+1. **Magnitudes did not match signed values.** A table printing `0.0041` where the JSON stores
+   `-0.0041`, the sign living in a neighbouring column, was flagged. Verified on
+   `docs/omtraning_resultat.md`, whose `0.0041` is stored as `-0.0041` in a file the document
+   does reference.
+2. **Thousand separators were split at the second comma**, so `1,492,972` was read as `1,492`
+   and `972`.
+3. **The Unicode minus `−` (U+2212) was not recognised as a sign**, so `−0.2527` was read as
+   `0.2527`. The documents use it as often as the ASCII hyphen.
+
+All three are fixed and pinned by 21 tests in `tests/test_granska_siffror.py`, hermetic in a
+data-free tree.
+
+**Triage result.** Of 5,011 figures screened, 1,218 are flagged. The structure matters more
+than the count:
+
+- About 325 are result-like in form (`0.xxx` or `0.xxxx`), which is the category worth reading.
+- **87 % of those exist in some result file, just not one the document references.** That is an
+  incomplete `**Result JSON:**` line, not a missing figure, and it is the bulk of the work.
+- About 41 appear nowhere in `results/` and are the genuine candidates for untraceable figures,
+  spread thinly at 3 to 5 per document across 18 documents.
+- The rest are parameters, prose quantities, percentages and external references.
+
+**The count is not yet a stable measure.** It moved 1,224 → 983 → 1,218 as the tokeniser was
+corrected, so it should not be quoted as a quantity of errors. The structure above is what the
+triage establishes. The next concrete work is completing the source references, which should
+clear most of the 87 %, and then reading the ~41 individually.

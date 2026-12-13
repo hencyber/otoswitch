@@ -40,7 +40,10 @@ TIDSSTAMPEL = re.compile(r"^\d{6}$")
 # list markers rather than claims about data. The screen is deliberately crude; it exists
 # to narrow what a human must look at, not to pass judgement.
 SMATAL = re.compile(r"^\d{1,2}$")
-TAL = re.compile(r"(?<![\w.])([+-]?\d+(?:[.,]\d+)?)(?![\w])")
+# Thousand separators: 1,492,972 must be read whole, not split at the second comma.
+# Signs: documents use the Unicode minus U+2212 as often as the ASCII hyphen.
+TAL = re.compile(r"(?<![\w.])([+\u2212-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?"
+                 r"|[+\u2212-]?\d+(?:[.,]\d+)?)(?![\w])")
 
 
 def platta(o: Any, ut: set[str]) -> None:
@@ -52,6 +55,11 @@ def platta(o: Any, ut: set[str]) -> None:
         for d in range(0, 7):
             ut.add(f"{v:.{d}f}")
             ut.add(f"{v:+.{d}f}")
+            # Documents often print a magnitude where the stored value is signed, the
+            # sign living in a neighbouring column or in the surrounding sentence. The
+            # screen accepts the magnitude: a false match is cheaper than a false alarm
+            # in a tool whose job is to narrow what a human reads.
+            ut.add(f"{abs(v):.{d}f}")
         ut.add(str(o))
         if v == int(v):
             ut.add(f"{int(v):,}")
@@ -104,7 +112,8 @@ def granska(doc: Path, tyst: bool) -> tuple[int, int, int]:
         if (UNDANTAG.match(n.lstrip("+-")) or TIDSSTAMPEL.match(t)
                 or SMATAL.match(t)):
             continue
-        if n in varden or n.lstrip("+") in varden or t in varden:
+        if n in varden or n.lstrip("+") in varden or t in varden \
+                or n.replace(",", "") in varden:
             continue
         okanda.append(t)
 
