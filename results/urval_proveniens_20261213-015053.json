@@ -1,0 +1,40 @@
+{
+  "analysis": "urval_proveniens",
+  "purpose": "give the per-stratum figures in docs/urval_resultat.md a stored provenance; urval.py printed them without storing them",
+  "source_csv": "results/ap3/godkanda_20261130-180317.csv",
+  "source_sha256": "d7ed8619e4f2c444ef62a736e559c0545316cb9ce9be9df7e08d4df45b2ab718",
+  "reproduces_run": "urval_20261130-180404.json",
+  "contains_alphagenome_output": false,
+  "git_commit": "1bb5524",
+  "timestamp_utc": "2026-12-13T01:50:53+00:00",
+  "n_qualified": 290,
+  "strata_sizes": {
+    "1": 6,
+    "2": 55,
+    "3": 229
+  },
+  "per_stratum_figures": {
+    "1": {
+      "n_selected": 6,
+      "median_margin": 0.05385346647323608,
+      "median_a1": 5.06089975
+    },
+    "2": {
+      "n_selected": 10,
+      "median_margin": 0.07461364505760193,
+      "median_a1": 5.056459
+    },
+    "3": {
+      "n_selected": 14,
+      "median_margin": 0.0780869098423767,
+      "median_a1": 5.057805699999999
+    }
+  },
+  "median_margin_selection": 0.07482812647323611,
+  "agrees_with_stored_run": {
+    "strata_sizes": true,
+    "selected_per_stratum": true,
+    "median_margin_selection": true,
+    "n_qualified": true
+  }
+}

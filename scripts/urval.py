@@ -218,6 +218,14 @@ def main() -> int:
            "strata_sizes": sizes, "selected_per_stratum": per,
            "target": TARGET, "per_stratum": PER_STRATUM,
            "reference_lock_sha256": lock["reference_content_sha256"],
+           # Per-stratum figures used to go to stdout only, so the result document's
+           # table could not be reconciled from the stored record. Verified on
+           # 2026-12-13 to reproduce exactly from the tracked source CSV.
+           "per_stratum_figures": {str(k): {
+               "n_selected": int((sel.stratum == k).sum()),
+               "median_margin": float(sel.loc[sel.stratum == k, "margin"].median()),
+               "median_a1": float(sel.loc[sel.stratum == k, "a1"].median()),
+           } for k in STRATA},
            "median_margin_selection": float(sel.margin.median()),
            "median_margin_top30": float(top30.margin.median()),
            "u2_fraction": frac, "prereg_criteria": crit, "verdict": verdict,

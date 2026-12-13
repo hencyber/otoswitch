@@ -1,5 +1,19 @@
 # Results: Wet-Lab Selection — and a Finding That Halts Delivery
 
+**Result JSON:** `results/urval_20261130-180404.json`, `results/urval_proveniens_20261213-015053.json` (per-stratum figures, reproduced)
+**Source, tracked:** `results/ap3/godkanda_20261130-180317.csv` (290 qualified candidates)
+
+> **Figure provenance, verified 2026-12-13.** The per-stratum table below reports medians of the
+> *selected* candidates, which the result JSON did not store; they went to stdout only. All six
+> figures reproduce exactly from the tracked source CSV by replaying the pre-registered ordering
+> (`margin`, `dsox`, `a5`, `seq_sha`), where `margin = a3 - a3_need`: stratum 1 gives `n = 6`,
+> `+0.0539`, `+5.0609`; stratum 2 `n = 10`, `+0.0746`, `+5.0565`; stratum 3 `n = 14`, `+0.0781`,
+> `+5.0578`; and the overall median `0.074828` equals the stored `median_margin_selection` to six
+> decimals. `scripts/urval.py` now stores them for future runs, and
+> `scripts/verifiera_urval_proveniens.py` stores the reproduction of this one, checking it
+> against the original on four fields.
+
+
 **Pre-registration:** `docs/urval_prereg.md`, commit `8f71663`. Selection script committed `54d131a`,
 before any candidate list existed to inspect.
 **Run:** 2026-11-30. **Outcome: NOT DELIVERABLE.** U1 and U2 pass, **U3 fails.**

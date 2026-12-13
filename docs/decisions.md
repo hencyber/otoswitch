@@ -2781,3 +2781,34 @@ will always flag.
 
 **Not done:** resolving the individual figures, which is per-figure archaeology across 42
 documents. It is bounded and real, and it is the remaining work.
+
+### 2026-12-13 — First document resolved: the figures were right, the storage was not
+
+Working down the signal-ranked list, `docs/urval_resultat.md` was the strongest case: 0 %
+random-match rate against its one source file, 7 unmatched result-like figures.
+
+**Resolved by exact reproduction.** The document's per-stratum table reports medians of the
+*selected* candidates, not of each stratum as a whole, and `scripts/urval.py` printed those to
+stdout without storing them. Replaying the pre-registered ordering (`margin`, `dsox`, `a5`,
+`seq_sha`, where `margin = a3 - a3_need`) on the tracked source
+`results/ap3/godkanda_20261130-180317.csv` reproduces all six figures exactly: stratum 1
+`n = 6`, `+0.0539`, `+5.0609`; stratum 2 `n = 10`, `+0.0746`, `+5.0565`; stratum 3 `n = 14`,
+`+0.0781`, `+5.0578`. The overall median `0.074828` equals the stored
+`median_margin_selection` to six decimals, and the stratum sizes `6 / 55 / 229` match
+`strata_sizes` exactly.
+
+So the figures were correct and the record was incomplete. `scripts/urval.py` now stores
+`per_stratum_figures`, and the document carries the reconciliation.
+
+**Two mistakes made while fixing it, both caught.** An initial reconstruction grouped by
+stratum rather than by selection and so matched only stratum 1, which located the error in the
+reconstruction rather than in the document. And the first version of the storage fix reused the
+dict key `per_stratum`, which already held `PER_STRATUM = 10`; in a Python dict literal the
+later key wins, so it would have silently overwritten a stored field. `ruff` caught it as
+`F601`.
+
+**Pattern, and what remains.** The cause here is figures printed but not stored, which is
+likely the dominant category across the remaining 41 documents. An attempt to survey it
+mechanically by matching print-format patterns was too crude to support a claim and no number
+from it is reported. 1 of 42 documents is resolved; the rest is the same archaeology, one
+document at a time.
