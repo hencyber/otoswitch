@@ -181,8 +181,14 @@ def main() -> int:
            "genome_build": C.GENOME_BUILD, "contains_alphagenome_output": False,
            "source_lab": "Waldhaus/Wang (annan an traningsdatan: Segil)",
            "n_cells": {"SC": int(len(sc_cells)), "HC": int(len(hc_cells))},
+           "n_peaks_total": int(len(peaks)),
            "n_peaks_analysed": int(len(sel)),
            "n_peaks_excluded_circularity": int(excl.sum()),
+           # All three filters, so the stored record reconciles without reading the code.
+           "n_peaks_excluded_non_canonical": int(
+               (~peaks.chrom.str.match(r"^chr([0-9]+|X)$")).sum()),
+           "n_peaks_excluded_no_signal": int(
+               ((pseudo_sc <= 0) & (pseudo_hc <= 0)).sum()),
            "cell_typing_validation": checks,
            "per_seed": df.round(4).to_dict("records"),
            "ci_seed1": {k: [round(v[0], 4), round(v[1], 4)] for k, v in ci.items()},

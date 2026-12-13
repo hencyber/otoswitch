@@ -1,5 +1,8 @@
 # Robustness Analysis of Cell Typing — Results
 
+**Result JSON:** `results/robustness_celltyping_20261122-225355.json`
+
+
 **Pre-registration:** commit `ca535b5`.
 **Outcome: NOT ROBUST** against the criteria as written.
 

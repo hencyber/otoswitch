@@ -2645,3 +2645,42 @@ cannot be checked at all: `extern_permutationstest_resultat.md`,
 `extern_validering_resultat.md`, `klustring_resultat.md`, `klustring_resultat_v2.md`,
 `planb_resultat.md`, `qc_mognadsmal_resultat.md`, `robusthet_celltypning_resultat.md`.
 `extern_validering_resultat.md` is the document today's `P1` figures were quoted from.
+
+### 2026-12-13 — The seven documents without a source reference, and what the check found
+
+All seven result documents that `scripts/granska_siffror.py` could not check now carry a
+`**Result JSON:**` line, so the count of uncheckable documents is **0 of 24**, from seven.
+Each mapping was tested rather than assumed, by measuring the unmatched-figure rate with the
+candidate file attached: `klustring_resultat_v2` 2 of 26, `klustring_resultat` 4 of 33,
+`robusthet_celltypning` 6 of 28, `extern_permutationstest` 8 of 30, and two at 56 % that
+needed investigating.
+
+**`docs/extern_validering_resultat.md` checked out.** Its apparent problems were all
+reconcilable:
+
+- It reports both 106,254 and 105,254 peaks. Both are correct: the first is the deposit, the
+  second the analysed set. Verified against `data/raw/GSE157398/peaks.bed`, which has exactly
+  106,254 lines, and the three filters in `scripts/external_validation.py` reconcile the two
+  exactly: `−48` circularity, `−10` for `chrY` which the chromosome filter does not admit, and
+  `−942` for peaks with no signal in either analysed group. For reference, 878 peaks carry no
+  reads in any of the 1,367 cells, and the 942 are those empty across the 910 cells in the two
+  groups, so the larger set contains the smaller. The reconciliation is now in the document,
+  and the script records all three filters instead of only the first.
+- `rho = 0.459` is the mean of three seeds (`0.4709`, `0.4527`, `0.4532` → `0.4589`, sd
+  `0.0104`), reported as `+0.459 ± 0.010`. Correct, and derived rather than stored, which is
+  why the check flagged it.
+- PMID `33837132` verifies as Wang et al., *"Mapping the regulatory landscape of auditory hair
+  cells from single-cell multi-omics data"*, Genome Research 31(10):1885-1899, matching both
+  the document's own citation and the GEO series title.
+
+**A correction to my own reporting, again.** I told the user `P1` gave "`rho = 0.4709` and
+`0.4527` over two seeds". There are three seeds, and the figure that belongs in a summary is
+their mean, `0.459`. `0.4709` is the first seed, used for the permutation test. The handoff
+brief had `0.459` right all along.
+
+**Two bugs in the new checker, found by using it.** It crashed on documents outside the
+project directory (`relative_to`), and the fix for that was applied by a blind text
+replacement that also hit the new function's own body, making it call itself until the
+recursion limit. Both fixed. The second is worth recording: a mechanical replace that rewrote
+the definition it was creating, which is the same class of slip the tool exists to catch in
+documents, one level up in the code.

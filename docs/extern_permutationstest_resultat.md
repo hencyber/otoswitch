@@ -1,5 +1,8 @@
 # Permutation Test of the External Validation — Results
 
+**Result JSON:** `results/permutation_test_20261122-230602.json`
+
+
 **Pre-registration:** commit `fdebca7`.
 **Outcome: APPROVED** against the criteria — but with a caveat that carries weight.
 

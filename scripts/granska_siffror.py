@@ -72,6 +72,14 @@ def kallor(text: str) -> list[Path]:
     return sorted({ROOT / n for n in namn if (ROOT / n).exists()})
 
 
+def visningsnamn(doc: Path) -> str:
+    """Path relative to the project when inside it, absolute otherwise."""
+    try:
+        return str(doc.relative_to(ROOT))
+    except ValueError:
+        return str(doc)
+
+
 def granska(doc: Path, tyst: bool) -> tuple[int, int, int]:
     text = doc.read_text(encoding="utf-8")
     filer = kallor(text)
@@ -102,10 +110,10 @@ def granska(doc: Path, tyst: bool) -> tuple[int, int, int]:
 
     unika = sorted(set(okanda), key=lambda s: (len(s), s))
     if not filer:
-        print(f"{doc.relative_to(ROOT)}: ingen resultatfil refererad — kan inte granskas")
+        print(f"{visningsnamn(doc)}: ingen resultatfil refererad — kan inte granskas")
         return 0, 0, 1
     if not tyst or unika:
-        print(f"{doc.relative_to(ROOT)}: {len(set(tal))} unika tal, "
+        print(f"{visningsnamn(doc)}: {len(set(tal))} unika tal, "
               f"{len(filer)} kallfil(er), {len(unika)} utan traff")
         for t in unika[:40]:
             print(f"    {t}")

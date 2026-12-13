@@ -1,5 +1,8 @@
 # In-House Clustering of the scATAC Data — Results
 
+**Result JSON:** `results/scatac_clustering.json`
+
+
 **Pre-registration:** commit `61397a9`.
 **Outcome: REJECTED** against criteria. The tertile split remains the main analysis.
 

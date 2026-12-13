@@ -1,5 +1,8 @@
 # Plan B — Results
 
+**Result JSON:** `results/planb_eval_20261122-212040.json`, `results/planb_headtohead_20261122-212435.json`
+
+
 **Pre-registration:** commit `008ab04`, written before all training.
 **Outcome: MET.** All three criteria pass. Criterion 3 required an expanded
 comparison — see the section on that and the methodological objection.

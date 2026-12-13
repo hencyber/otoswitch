@@ -1,5 +1,8 @@
 # External Validation — Results
 
+**Result JSON:** `results/external_validation_20261122-223949.json`
+
+
 **Pre-registration:** commit `4a7f2ba`, written prior to any analysis of GSE157398.
 **Outcome: APPROVED** (reinstated 2026-11-22 after permutation test).
 
@@ -24,6 +27,26 @@ GSE157398: Waldhaus/Wang, Mass General Brigham. scATAC-seq, P2 mouse cochlea, 1,
 different method.**
 
 The model is unchanged: no retraining, no fine-tuning. All three seeds evaluated.
+
+## Peak accounting
+
+The dataset's 106,254 peaks and the 105,254 analysed reconcile exactly through the three
+filters in `scripts/external_validation.py`, verified against `data/raw/GSE157398/peaks.bed`
+and `matrix.mtx` on 2026-12-13:
+
+| step | peaks |
+|---|---:|
+| deposited in `peaks.bed` | 106,254 |
+| less circularity exclusion, ±50 kb around split markers | −48 |
+| less `chrY`, which the chromosome filter `^chr([0-9]+\|X)$` does not admit | −10 |
+| less peaks with no signal in either the SC or the HC group | −942 |
+| **analysed** | **105,254** |
+
+For reference, 878 of the 106,254 peaks carry no reads in any of the 1,367 cells; the 942 are
+those without signal in the 910 cells forming the two analysed groups, so the larger figure
+contains the smaller. Earlier result JSONs record only the circularity exclusion, which is why
+the arithmetic could not be followed from the stored record alone; the script now stores all
+three filters.
 
 ## Results (n = 105,254 peaks)
 

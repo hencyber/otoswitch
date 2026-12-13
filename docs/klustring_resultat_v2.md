@@ -1,5 +1,8 @@
 # Clustering Criteria v2 — Results
 
+**Result JSON:** `results/cluster_eval_v2.json`
+
+
 **Pre-registration:** commit `93c812c`.
 **Outcome: REJECTED.** Second failed attempt. No third round, as promised.
 

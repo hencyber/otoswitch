@@ -1,5 +1,8 @@
 # QC: Is GSE224563 Coverage Suitable as a Training Target for Maturation?
 
+**Result JSON:** `results/qc_mognadsmal_20261202-170013.json`
+
+
 Written 2026-12-02. **Premise check, no criterion.** No threshold is tested, no verdict is
 decided. Script: `scripts/qc_mognadsmal.py`. Training chromosomes only. mm10 verified from
 the bigWig header (`chr1 = 195,471,971`).
