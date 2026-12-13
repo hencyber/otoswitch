@@ -2530,3 +2530,40 @@ Running total for this pre-registration: of the control arms and gates written i
 `DR1` FDR gate, the depth sub-test, the promoter depletion test, the `ldP00` baseline null, the
 1:1 matching control, the primary PWM threshold and the length matching of the comparison arm
 were all defective. Every defect was on our side; none was in the deposited data.
+
+## 2026-12-13 — Audit of claims: one error in the handoff brief, one overstatement of mine
+
+Asked to verify everything before anything further goes to Dr Tao, I audited my own recent
+statements and the one document he has a link to.
+
+**Error in `docs/HANDOFF_BRIEF.md`, corrected.** The brief described `GSE157398` as
+"External **bulk** ATAC". It is **scATAC-seq**: GEO gives the series title *"Mapping the
+regulatory landscape of auditory hair cells from single cell multi-omics data"* with four
+samples, `Cochlea-scRNAseq-Apex/Base` and `Cochlea-scATACseq-Apex/Base`, and
+`docs/extern_validering_resultat.md` already said "scATAC-seq, P2 mouse cochlea, 1,367 cells".
+Every other document in the repo had it right; the mislabel existed only in the one document
+written for external readers, which is the second time that has happened to this file.
+
+The corrected line now also carries the caveat the brief omitted: the result was reinstated
+after a pre-registered permutation test (`p = 0.005` against both nulls), but the sharpest
+null's maximum over 200 draws was `+0.4599` against an observed `+0.4709`, a margin of
+`0.011`, and eight cell-typing variants span `+0.404` to `+0.488`.
+
+**Overstatement of mine, withdrawn.** I described that result to the user as "the oracle
+transfers to another lab's data at `rho = 0.47` with controls near zero". The controls I
+quoted (naive `0.021`, wrong contrast `-0.004`, GC `-0.129`) are not the sharpest null. With
+null B the margin is `0.011`, and the project's own documents call marker-based cell typing
+from sparse scATAC a fragile tool. The result is genuine and thin, not clean and strong.
+
+**Two further corrections to figures I gave the user.** I reported "73 PASS against 82 FAIL
+of 155 criteria". That counted `pass` fields, and 35 criterion names occur more than once in
+the same file, so the distinct count is **41 PASS against 46 FAIL over 87 criterion-runs**,
+or 28 always-PASS, 43 always-FAIL and 1 mixed over 72 distinct criterion names. The ratio I
+drew the conclusion from holds at 47 % either way; the count and the word "criteria" did not.
+I also attributed `P1` to `GSE310785`; `P1` is `GSE157398`, and `GSE310785` is the separate
+Notch and conversion work.
+
+**Checked and found correct:** the brief's `rho = 0.459` for `GSE157398` traces to
+`docs/extern_validering_resultat.md`; `GSE150010` is bulk ATAC as the brief says (16 ATAC
+libraries, no single-cell indication in GEO); `402` tests pass; ten commits on 2026-12-12 and
+13; no correspondence is tracked in the repo.
