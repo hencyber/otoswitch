@@ -2951,3 +2951,35 @@ arm), 16.2 (ceiling before threshold), 16.4 (measurement before verdict) and 16.
 criterion against itself). Every conceptual defect this week fell under those four. 16.4 is
 about how results are stated and is not mechanisable; the others are, at least partly, and are
 the next thing to build.
+
+### 2026-12-13 — Rule 13 mechanised, and it passes: 104 criteria, none without a failure scenario
+
+`scripts/granska_prereg.py` checks that every gating criterion in every pre-registration
+states its failure scenario, which rule 13 requires and which was prose until now. It runs in
+CI.
+
+**The result is good news, and it is now verified rather than assumed: 104 gating criteria
+across all pre-registrations, 0 without a stated failure scenario.**
+
+Getting there took three rounds of correcting the checker, each by reading what it flagged
+rather than believing it:
+
+1. Eight criteria flagged. All eight were headings that say outright they are not gates:
+   `(descriptive, no threshold)`, `(diagnostic, no threshold)`, "Is Reported, Does Not Gate".
+   Rule 13 does not apply to a reported quantity with no threshold.
+2. Two remained. One was a second `D7` heading reading "Remains Without Threshold", which the
+   exemption pattern missed because it looked for "no threshold". The other was
+   "### A5 Is an Arm We Did Not Know We Had", a narrative heading the criterion pattern
+   mistook for a criterion because it begins with a capitalised token.
+3. Tightening the criterion pattern to require a separator after the name, and broadening the
+   exemption, takes it to 0 of 104.
+
+**The rule 16.1 check is a note, not a gate.** 23 of 38 pre-registrations name no positive
+control, and `urval_prereg.md` names no control of any kind — but it is a deterministic
+selection procedure, which does not need one. No text check can tell a control arm carrying a
+verdict from a procedure, so absence is reported and never failed. Overstating 23 of 38 as
+deficient would have been noise.
+
+**Tested before quoting, this time.** 15 hermetic tests pin both exclusions, since getting
+them wrong is exactly what produced the false alarms. The repository now has 473 tests, and
+six of six verification tools have tests.
