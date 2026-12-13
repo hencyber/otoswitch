@@ -350,7 +350,7 @@ changed status.
 
 ## Self-audit item 1 is resolved
 
-`docs/radata_resultat.md`. `231,259,538` raw reads fetched from AWS SRA Open Data,
+`docs/radata_resultat.md`. `231,259,538` read pairs fetched from AWS SRA Open Data,
 `vdb-validate` passed on all eight runs, custom `bowtie2` alignment against the project's own
 `mm10.fa`, and custom coverage matrix over the existing `505,637` consensus windows.
 Overlap rate `82–98%`, TSS enrichment `3.38×`.

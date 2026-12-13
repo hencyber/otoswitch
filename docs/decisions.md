@@ -2849,3 +2849,33 @@ printing what they do not store, already fixed in `scripts/urval.py` and
 **Remaining:** re-derivation document by document, as done for `urval_resultat.md`, or an
 explicit note that a figure is unverifiable, as done for `+0.462` in
 `extern_permutationstest_resultat.md`.
+
+### 2026-12-13 — Verifying the brief before contacting Dr Tao: a factual error in it
+
+Scope narrowed to what a message to Dr Tao rests on, rather than all 42 result documents:
+the brief he has a link to, the damage-response and grammar results, and the oracle claims.
+Each headline figure in the brief's section 1 was checked against stored results.
+
+**Eight of eleven verified directly.** `ρ = 0.4442` and `n = 38,234` in `radata_jamfor`,
+`ρ = 0.3462` and `n = 7,882` in `notch_p1p2`, the off-peak drop `0.1057` in `radata_jamfor`,
+class 2 at `0.7702` against pool `0.5028` in `notch_p2_diagnos`, and `n = 37,210` in
+`planb_eval`. `ρ = 0.459` is the mean of three stored seeds, verified earlier.
+
+**`ρ = 0.408` is correct; my check was not.** The stored value is `0.4084` in `planb_eval`,
+`replikat_idr`, `seed_variance` and `mogen_orakel`, and `projektlage_20261202.md` records
+`I0` reproducing it with `Δ = 0.0000`. The ad-hoc verification used a tolerance of `5e-5`
+where a three-decimal figure needs `5e-4`; `scripts/klassa_siffror.py` scales its tolerance
+to the printed precision and would have matched it.
+
+**A real error in the brief, corrected.** It read "our own alignment of `231,259,538` SRA
+reads". The figure appeared in five documents with three different labels — "read pairs",
+"raw reads", "SRA reads" — and in no result file. The pipeline's own fastp records settle it
+exactly: before filtering `462,519,076` reads, i.e. **`231,259,538` read pairs**; after
+filtering `451,558,906` reads, i.e. **`225,779,453` pairs**, which equals the sum over the
+eight bowtie2 logs to the digit. So the figure is pairs, not reads, and the **alignment
+processed `225,779,453`**, not `231,259,538`, which is what was downloaded. Both the brief and
+`projektlage_20261202.md` are corrected, and `scripts/radata_lasrakning.py` stores the counts,
+refusing to write if fastp's post-filter count disagrees with bowtie2's input.
+
+This is the first error found in the brief that changes a stated quantity rather than a label,
+and it was in the document already sent outside the project.

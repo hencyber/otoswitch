@@ -1,0 +1,57 @@
+{
+  "analysis": "radata_lasrakning",
+  "purpose": "give the GSE150010 re-derivation read counts a stored source; the figure 231,259,538 appeared in five documents with three different labels and in no result file",
+  "source": "data/interim/radata/*.fastp.json and *.bowtie2.log",
+  "geo_series": "GSE150010",
+  "contains_alphagenome_output": false,
+  "git_commit": "0877581",
+  "timestamp_utc": "2026-12-13T10:08:43+00:00",
+  "n_samples": 8,
+  "read_pairs_downloaded": 231259538,
+  "total_reads_downloaded": 462519076,
+  "read_pairs_into_alignment": 225779453,
+  "total_reads_into_alignment": 451558906,
+  "pairs_filtered_by_fastp": 5480085,
+  "per_sample": {
+    "P1HC_1": {
+      "reads_before": 27634588,
+      "reads_after": 27166084,
+      "pairs_into_bowtie2": 13583042
+    },
+    "P1HC_2": {
+      "reads_before": 24288816,
+      "reads_after": 23872860,
+      "pairs_into_bowtie2": 11936430
+    },
+    "P1SC_1": {
+      "reads_before": 51454728,
+      "reads_after": 48567516,
+      "pairs_into_bowtie2": 24283758
+    },
+    "P1SC_2": {
+      "reads_before": 80868410,
+      "reads_after": 78836370,
+      "pairs_into_bowtie2": 39418185
+    },
+    "P21cSC_1": {
+      "reads_before": 42096454,
+      "reads_after": 41583698,
+      "pairs_into_bowtie2": 20791849
+    },
+    "P21cSC_2": {
+      "reads_before": 80162150,
+      "reads_after": 78868950,
+      "pairs_into_bowtie2": 39434475
+    },
+    "P21uSC_1": {
+      "reads_before": 88376474,
+      "reads_after": 86383576,
+      "pairs_into_bowtie2": 43191788
+    },
+    "P21uSC_2": {
+      "reads_before": 67637456,
+      "reads_after": 66279852,
+      "pairs_into_bowtie2": 33139926
+    }
+  }
+}
