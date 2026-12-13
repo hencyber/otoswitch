@@ -75,6 +75,21 @@ def platta(o: Any, ut: set[str]) -> None:
         ut.add(o)
 
 
+def slumptraff(varden: set[str], decimaler: int, n: int = 3000,
+               frö: int = 42) -> float:
+    """Share of random values at this precision that the set already contains.
+
+    The screen's power, measured rather than assumed. With 98,536 stored value strings
+    across the corpus, 98.1 % of random three-decimal values occur somewhere, so a
+    document checked against many files is barely checked at all. Reported beside every
+    result so "0 unmatched" is read with its strength (METHODOLOGY rule 17.3).
+    """
+    import random
+    r = random.Random(frö)
+    träffar = sum(1 for _ in range(n) if f"{r.random():.{decimaler}f}" in varden)
+    return träffar / n
+
+
 def kallor(text: str) -> list[Path]:
     namn = set(re.findall(r"results/[\w./-]*\.json", text))
     return sorted({ROOT / n for n in namn if (ROOT / n).exists()})
@@ -122,8 +137,11 @@ def granska(doc: Path, tyst: bool) -> tuple[int, int, int]:
         print(f"{visningsnamn(doc)}: ingen resultatfil refererad — kan inte granskas")
         return 0, 0, 1
     if not tyst or unika:
+        p3 = slumptraff(varden, 3)
+        p4 = slumptraff(varden, 4)
         print(f"{visningsnamn(doc)}: {len(set(tal))} unika tal, "
-              f"{len(filer)} kallfil(er), {len(unika)} utan traff")
+              f"{len(filer)} kallfil(er), {len(unika)} utan traff "
+              f"(slumptraff {p3:.0%} vid 3 dec, {p4:.0%} vid 4 dec)")
         for t in unika[:40]:
             print(f"    {t}")
         if len(unika) > 40:

@@ -2743,3 +2743,41 @@ than the count:
 corrected, so it should not be quoted as a quantity of errors. The structure above is what the
 triage establishes. The next concrete work is completing the source references, which should
 clear most of the 87 %, and then reading the ~41 individually.
+
+### 2026-12-13 — The "87 % are incomplete references" claim is withdrawn; the screen now reports its own power
+
+Asked to complete the missing source references, the first step was a script suggesting
+candidate files by how many of a document's unmatched figures each would explain. Its output
+refuted the method. For `ap1_resultat.md`, four different files each explained 2 of 2,
+including `ap2_human_transfer` and `ap3_v3_audit`, which have nothing to do with AP1; for
+`ap3_generering_v2_resultat.md`, today's retinal-glia `dr4_grammatik` explained 5 of 11
+figures from a generation analysis of 2026-11-30.
+
+**Measured coincidence rate.** With 98,536 stored value strings, a *random* three-decimal
+value occurs somewhere in `results/` **98.1 %** of the time, and a four-decimal value
+**46.8 %**. The earlier finding that "87 % of result-like flags exist in some result file, so
+they are incomplete references" is therefore withdrawn: 87 % is close to what chance alone
+produces. Completing references by numeric matching would have written noise into the record
+as provenance, and was not done.
+
+**The screen's power depends on how much it is checked against, and now says so.** Measured
+per document: `skaderespons_glia_resultat.md` with one source file has a 2 % random-match rate
+at three decimals, `regen_grammar_resultat.md` with one large file 54 %, and
+`dr4_grammatik_resultat.md` with five files **71 %**. So "0 of 110 unmatched" for that document
+is weak evidence at three decimals and moderate at four, not the clean result it appeared to
+be. Worse, **adding source files makes the screen weaker**, so the action approved on the
+strength of the 87 % figure would have degraded the tool. `granska_siffror.py` now prints the
+random-match rate beside every result.
+
+**Triage, re-targeted by signal strength rather than count.** Ranking by low coincidence and
+non-zero unmatched figures gives 42 documents, the strongest being `urval_resultat.md` (0 %
+coincidence, 7 unmatched), `extern_permutationstest_resultat.md` (1 %, 5) and
+`extern_validering_resultat.md` (2 %, 9). Spot-checking the top case: `urval_resultat.md`
+references one of five `urval_*.json` files, and its `+0.0539` occurs nowhere in `results/`,
+while `+5.0609` from the same table row is in `ap3_generering_*.json`. So the table draws on a
+sibling analysis and that one figure is genuinely unstored. Several others are derived
+quantities — `+0.459` is the mean of three stored seeds — which the screen cannot recognise and
+will always flag.
+
+**Not done:** resolving the individual figures, which is per-figure archaeology across 42
+documents. It is bounded and real, and it is the remaining work.
