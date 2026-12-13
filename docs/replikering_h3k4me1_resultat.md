@@ -1,5 +1,7 @@
 # Results: Replication of the H3K4me1 Result in GSE224563
 
+**Result JSON:** `results/replikering_h3k4me1_20261124-104338.json`
+
 **Pre-registration:** `docs/replikering_h3k4me1_prereg.md`, commit `a982bb0`.
 **Run:** 2026-11-24. **Outcome: PARTIALLY REPLICATED.**
 

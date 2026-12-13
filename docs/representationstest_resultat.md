@@ -1,5 +1,7 @@
 # Results: The Representation Test
 
+**Result JSON:** `results/representationstest_20261124-110445.json`, `results/representationstest_20261124-110532.json`, `results/representationstest_20261124-111239.json`
+
 **Pre-registration:** `docs/representationstest_prereg.md`, commit `5ef6bdf`.
 **Run:** 2026-11-24. **Outcome: PARTIAL EXPLANATION.**
 

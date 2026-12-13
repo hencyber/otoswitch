@@ -3,7 +3,7 @@
 **Date:** 2026-12-12
 **Pre-registration:** `docs/skaderespons_glia_prereg.md` (criteria `711206d`, first amendment
 `fe36a38`, second amendment with the corrected controls; all before the code they govern)
-**Result JSON:** `results/skaderespons_glia_20261212-224125.json`
+**Result JSON:** `results/skaderespons_glia_20261212-224125.json`, `results/skaderespons_glia_20261212-222023.json`
 **Genome build:** `mm10`/`GRCm38`. **AlphaGenome output:** none.
 
 > **This document replaces an earlier version that reported `DR3` as failed.** That verdict was

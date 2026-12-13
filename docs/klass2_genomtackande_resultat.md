@@ -1,5 +1,7 @@
 # Results: Genome-Wide Class 2 Definition
 
+**Result JSON:** `results/klass2_genomtackande_20261124-104308.json`
+
 **Pre-registration:** `docs/klass2_genomtackande_prereg.md`, commit `ef05308`.
 **Run:** 2026-11-23, **recomputed 2026-11-24** after code audit.
 **Outcome: NO-GO.** M1 fails — and in the opposite direction to the hypothesis.

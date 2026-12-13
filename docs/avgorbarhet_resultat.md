@@ -1,5 +1,7 @@
 # Decidability: Did `orakel_300`'s NO-GO Carry Information?
 
+**Result JSON:** `results/avgorbarhet_20261202-155026.json`
+
 Written 2026-12-02. **No new run, no model, no GPU** — pure arithmetic on numbers already sitting
 in `results/orakel_300_eval_20261202-150245.json`. Script: `scripts/avgorbarhet.py`, formula
 validated against simulation in `tests/test_avgorbarhet.py`.

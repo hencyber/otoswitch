@@ -2812,3 +2812,40 @@ likely the dominant category across the remaining 41 documents. An attempt to su
 mechanically by matching print-format patterns was too crude to support a claim and no number
 from it is reported. 1 of 42 documents is resolved; the rest is the same archaeology, one
 document at a time.
+
+### 2026-12-13 — The archaeology, quantified: 224 figures have no verifiable stored source
+
+`scripts/klassa_siffror.py` sorts each unmatched result-like figure into `derived`,
+`sibling`, `chance` or `unstored`. Run across all 42 result documents it first reported
+`derived=147, sibling=36, chance=60, unstored=25`.
+
+**The `sibling` category was sound and is cleared.** All 36 came from documents reporting
+figures from several runs of their own analysis while referencing only one. Fifteen sibling
+files were added across eleven documents and the category is now **0**. The cost in screening
+power is modest: the affected documents sit at 2 to 14 % random-match at three decimals and
+0 to 1 % at four, so they remain real checks. One confirmed case: `+0.7465` in
+`skaderespons_glia_resultat.md` is the circular depth proxy from the first run, which the
+document cites as our own bug, and only the later run was referenced.
+
+**The `derived` category was worthless and has been replaced.** Its combinatorial pairwise
+sweep explains **91.7 %** of *random* targets for a document with 191 stored values, against
+16.7 % at 66 and 9.2 % at 55. It now accepts a derivation only when the operands appear on the
+same line as the claim, which the document itself therefore states. That takes `derived` from
+147 to **8**, all of them inspected and plausible, for example `0.0012 = 0.7786 - 0.7798`.
+
+**The honest residue is larger than the first pass suggested.** With the bogus derivations
+removed, the counts are `derived=8, sibling=0, chance=186, unstored=38`. Since a random
+three-decimal value occurs somewhere in `results/` 98.1 % of the time, `chance` means no real
+source, so **224 result-like figures across the corpus cannot be traced to a stored result
+file**. My own first estimate of that residue, 78, was wrong by a factor of three because the
+false `derived` category was absorbing them.
+
+**What this is and is not.** It is not 224 errors: the two figures resolved so far were both
+correct, and `urval_resultat.md`'s six reproduced exactly from a tracked source. It is 224
+figures a reader cannot check without re-deriving them. The structural cause is scripts
+printing what they do not store, already fixed in `scripts/urval.py` and
+`scripts/external_validation.py`.
+
+**Remaining:** re-derivation document by document, as done for `urval_resultat.md`, or an
+explicit note that a figure is unverifiable, as done for `+0.462` in
+`extern_permutationstest_resultat.md`.

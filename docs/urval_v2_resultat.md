@@ -1,5 +1,7 @@
 # Results: Wet-Lab Selection, Second Attempt
 
+**Result JSON:** `results/urval_20261130-194343.json`
+
 **Pre-registrations:** `docs/urval_prereg.md` (`8f71663`, U1–U2; U3′ in section 6),
 `docs/designspec_prereg.md` section 11 (`c028822`, canonical scoring, D11, per-sequence ΔSOX),
 implemented in `c1eabc8`.

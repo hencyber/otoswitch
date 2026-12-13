@@ -1,5 +1,7 @@
 # Results: AP3, Generation and Filtering of 300 bp Candidates
 
+**Result JSON:** `results/ap3_generering_20261130-130643.json`, `results/ap3_generering_20261130-194323.json`
+
 **Pre-registrations:** `docs/designspec_prereg.md` (`29c09c8`, criteria D0–D8),
 `docs/generator_prereg.md` (`b892f27`, the search). D8 added in `6698758` after the dry run,
 prior to the actual run.

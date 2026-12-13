@@ -1,5 +1,7 @@
 # Results: The Objective Was Not the Bottleneck — Fine-Tuning Was
 
+**Result JSON:** `results/mal_vs_komposition_20261202-163035.json`
+
 Pre-registration `d9a6a82` (`docs/mal_vs_komposition_prereg.md`), script committed `bd49288` and `9beb961` before the run, result `results/mal_vs_komposition_20261202-163022.json`. Genome build mm10. `chr6`/`chr18` **untouched**.
 
 ## 1. Outcome

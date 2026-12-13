@@ -1,5 +1,7 @@
 # Results: Reference Distribution for AP3's Design Filter
 
+**Result JSON:** `results/designref_20261130-124156.json`, `results/designref_20261130-130050.json`
+
 **Pre-registration:** `docs/designspec_prereg.md`, commit `29c09c8`.
 **Run:** 2026-11-30. **Outcome: THE THRESHOLDS ARE NUMBERS.** One criterion had to be rewritten, one
 blocking finding turned out to be a misreading, and one zero turned out to be real.

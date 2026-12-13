@@ -68,8 +68,32 @@ def tal_i(fil: Path) -> set[float]:
     return ut
 
 
+def harledd_i_text(mal: float, rad: str, varden: set[float], tol: float) -> str | None:
+    """Is the target derived from operands the document itself names on the same line?
+
+    The combinatorial version of this check was useless: a pairwise sweep over 191 stored
+    values explains 91.7 % of random targets, against 9.2 % over 55. Requiring the operands
+    to appear beside the claim makes the category mean something, at the cost of missing
+    derivations the prose leaves implicit. Those fall to `chance` or `unstored`, which is the
+    safe direction.
+    """
+    i_rad = [float(x.replace("\u2212", "-")) for x in
+             re.findall(r"[+\u2212-]?\d+\.\d+", rad)
+             if abs(float(x.replace("\u2212", "-")) - mal) > tol]
+    for a, b in itertools.permutations(i_rad, 2):
+        if abs(abs(a - b) - abs(mal)) <= tol:
+            return f"{a} - {b} (angivet i texten)"
+        if abs((a + b) - mal) <= tol:
+            return f"{a} + {b} (angivet i texten)"
+        if abs((a + b) / 2 - mal) <= tol:
+            return f"mean({a}, {b}) (angivet i texten)"
+        if b and abs(a / b - mal) <= tol:
+            return f"{a} / {b} (angivet i texten)"
+    return None
+
+
 def harledd(mal: float, varden: set[float], tol: float) -> str | None:
-    """Is the target a difference, sum, mean or ratio of two stored values?"""
+    """Combinatorial version, retained only for the measurement that condemned it."""
     nara = [v for v in varden if abs(v) < 1e6]
     if len(nara) > 600:  # keep the pairwise sweep bounded
         nara = sorted(nara, key=lambda v: abs(abs(v) - abs(mal)))[:600]
@@ -139,7 +163,8 @@ def main() -> int:
                       and p.name.split("_20")[0] in stam]
             annat = [p.name for p, v in alla_filer.items()
                      if any(abs(x - mal) <= tol for x in v)]
-            h = harledd(mal, ref_tal, tol)
+            r = kropp[:m.start()].count("\n")
+            h = harledd_i_text(mal, kropp.split("\n")[r], ref_tal, tol)
             if syskon:
                 kat, detalj = "sibling", syskon[0]
             elif h:

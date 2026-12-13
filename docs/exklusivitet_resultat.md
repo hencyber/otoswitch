@@ -1,5 +1,7 @@
 # Results: Tissue Exclusivity Is Predictable from Sequence
 
+**Result JSON:** `results/exklusivitet_20261125-022124.json`
+
 **Pre-registration:** `docs/exklusivitet_prereg.md`, commit `afa5d9f`.
 **Run:** 2026-11-25. **Outcome: EXCLUSIVITY IS PREDICTABLE.** All three criteria pass.
 

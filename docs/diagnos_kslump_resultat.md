@@ -1,5 +1,7 @@
 # Diagnosis: Is the `K_slump` Separation a Ceiling or Overfitting?
 
+**Result JSON:** `results/diagnos_kslump_20261202-160305.json`
+
 Written 2026-12-02. **Diagnosis, not criterion.** No threshold is tested, no outcome is changed, no
 pre-registration is required: `orakel_300` remains `NO-GO`. The purpose is to know *what* to fix
 before anything is pre-registered. Pre-registering an intervention without knowing the mechanism
