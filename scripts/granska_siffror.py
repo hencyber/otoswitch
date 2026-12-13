@@ -126,6 +126,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("dokument", nargs="+")
     ap.add_argument("--tyst", action="store_true", help="skriv bara dokument med traffar")
+    ap.add_argument("--krav-kalla", action="store_true",
+                    help="fail only when a document references no result file at all; the "
+                         "flagged-figure count is reported but does not fail. This is the "
+                         "gate CI runs: it can pass today and catches regressions, where a "
+                         "strict gate on every flagged figure could not.")
     args = ap.parse_args()
 
     tot_tal = tot_okand = tot_utan_kalla = 0
@@ -140,6 +145,12 @@ def main() -> int:
         tot_utan_kalla += c
     print(f"\n{tot_tal} tal granskade, {tot_okand} utan traff i nagon refererad resultatfil, "
           f"{tot_utan_kalla} dokument utan refererad kalla")
+    if args.krav_kalla:
+        if tot_utan_kalla:
+            print(f"FEL: {tot_utan_kalla} dokument saknar helt kallhanvisning")
+            return 1
+        print("OK: varje granskat dokument hanvisar till minst en resultatfil")
+        return 0
     return 1 if tot_okand else 0
 
 

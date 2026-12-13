@@ -2684,3 +2684,29 @@ replacement that also hit the new function's own body, making it call itself unt
 recursion limit. Both fixed. The second is worth recording: a mechanical replace that rewrote
 the definition it was creating, which is the same class of slip the tool exists to catch in
 documents, one level up in the code.
+
+### 2026-12-13 — Audit of the safeguards: most of them were not mechanisms
+
+Asked whether every safeguard is in place, the answer was no, and the audit is recorded
+rather than the reassurance.
+
+Of rule 16's five points only 16.3 existed as code. **Neither checking tool ran
+automatically**: `otoswitch.jamfor` and `scripts/granska_siffror.py` executed only when
+invoked by hand, which is the attention-dependence rule 16 exists to remove. Of roughly
+thirteen defects found on 2026-12-12 and 13, three had a mechanism, none of the three ran
+unprompted, and two kinds had none at all.
+
+**Closed.** `granska_siffror.py --krav-kalla` now runs in CI on every push, failing when a
+result document cites no result file and reporting the untraceable-figure count without
+blocking, which is a gate that passes today and catches regressions. `scripts/granska_citat.py`
+checks dataset and publication claims against GEO and PubMed; it flags a document that calls an
+accession "bulk" where GEO shows single cell, and warns when a GEO series title and its paper's
+title differ. Tested against the actual failure: the pre-correction handoff brief is caught,
+the corrected one and today's three new documents pass.
+
+**Still open, and named as weak:** 16.1 (positive and null demonstration per control arm),
+16.2 (ceiling before threshold), 16.4 (measurement before verdict) and 16.5 (read the criterion
+against itself) are prose. Every conceptual defect this week — the invalid `ldP00` null, the
+ceiling effect, the degenerate tests, the unbuildable matching, the size confound — fell under
+those four. They are the next things to mechanise, and until then they should be named as weak
+points rather than cited as controls. Rule 17 records this.

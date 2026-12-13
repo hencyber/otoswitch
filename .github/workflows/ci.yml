@@ -35,6 +35,13 @@ jobs:
       - name: Linting
         run: uv run ruff check src scripts tests
 
+      - name: Figure provenance
+        # METHODOLOGY rule 16. Fails when a result document references no result file at
+        # all, which is the gate that can pass today; the count of individually
+        # untraceable figures is reported so regressions are visible without blocking.
+        # Result JSONs are tracked, so this needs no downloaded data.
+        run: uv run python scripts/granska_siffror.py docs/*resultat*.md --tyst --krav-kalla
+
       - name: Tests
         # No network calls, no API key, no downloaded data.
         # Tests must be runnable by anyone who clones the repo.

@@ -256,3 +256,35 @@ before that validation exists.
    the cohort definition already contain or already exclude what the test looks for; can the
    comparison set be assembled from what exists. Four of the seven defects were visible to this
    reading alone.
+
+## 17. A rule that is not executed is not a mechanism
+
+Rule 16 was written on 2026-12-13 after four verdicts reversed in a day. Later the same day,
+an audit of the safeguards themselves found that of its five points only one, 16.3, existed as
+code, and that **neither of the two checking tools in the repository ran automatically**.
+`otoswitch.jamfor` and `scripts/granska_siffror.py` executed only when someone remembered to
+invoke them, which is the same attention-dependence the rule was written to remove, one level
+up.
+
+Of roughly thirteen distinct defects found that day, three had a mechanism, none of the three
+ran unprompted, and two kinds — a dataset described as the wrong assay, and a GEO series title
+cited as a paper's title — had no mechanism at all.
+
+**Rule:** a safeguard counts only when something other than memory runs it.
+
+1. **Put the check in CI, with a gate it can pass today.** A gate that fails on the entire
+   backlog gets disabled; a gate that fails only on regressions survives and tightens over
+   time. `granska_siffror.py --krav-kalla` fails when a result document cites no result file
+   at all, which is zero failures now, and reports the count of individually untraceable
+   figures without blocking.
+2. **Network checks run before anything leaves the project, not in CI.**
+   `scripts/granska_citat.py` verifies dataset and publication claims against GEO and PubMed.
+   It cannot run in CI, so it is a release step: run it on any document that will be linked,
+   sent or quoted outside.
+3. **Count what is mechanised against what has failed.** After any correction, state which
+   safeguard would have caught it and whether that safeguard runs by itself. Where the answer
+   is "none" or "only if invoked", that is the next thing to build, before any further
+   analysis.
+4. **A prose rule is a placeholder for a mechanism, not a substitute.** Points 16.1, 16.2,
+   16.4 and 16.5 remain prose. They are therefore known weak points, and should be named as
+   such whenever they are relied on, rather than cited as if they were controls.
