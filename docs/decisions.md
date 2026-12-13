@@ -2922,3 +2922,32 @@ are now stated in the document.
 loses power as the referenced set grows — five source files match 71 % of random three-decimal
 values by chance against 2 % with one — so attaching twenty would make it meaningless. Its
 eleven headline figures were each verified against their own analysis instead.
+
+### 2026-12-13 — Second audit of the safeguards: two verification tools had no tests
+
+Asked again whether every mechanism is in place, the honest answer was again no, and the gap
+had moved.
+
+**What runs by itself.** CI now carries five gates: linting, figure provenance
+(`granska_siffror.py --krav-kalla`), the test suite, a check that every result file carries
+provenance, and a check that no API key is committed.
+
+**The gap found this time.** Of the five verification tools in the repository, two had no
+tests: `scripts/granska_citat.py`, which catches a dataset described as the wrong assay and a
+GEO series title cited as a paper's, and `scripts/klassa_siffror.py`, **whose output I quoted
+as "224 result-like figures cannot be traced"**. Quoting a number from an untested tool is the
+same failure as quoting one from an unstored measurement, and the classifier's first `derived`
+implementation had already been found misleading once.
+
+**Closed.** 22 tests for the classifier and 11 for the citation checker, all hermetic and
+verified in a data-free tree. The citation checker's tests inject the GEO and PubMed answers
+instead of calling them, so they run in CI like any other; the tool itself still cannot, since
+it needs network. The classifier's tests pin the narrow derivation rule, including the
+measurement that condemned the combinatorial version: with operands confined to one line, a
+random target finds an explanation under 25 % of the time, against 91.7 % before.
+
+**Still prose, and still named as weak:** 16.1 (a positive and a null demonstration per control
+arm), 16.2 (ceiling before threshold), 16.4 (measurement before verdict) and 16.5 (read the
+criterion against itself). Every conceptual defect this week fell under those four. 16.4 is
+about how results are stated and is not mechanisable; the others are, at least partly, and are
+the next thing to build.
