@@ -294,7 +294,7 @@ def main() -> int:
         "contains_alphagenome_output": False,
         "git_commit": git_commit(),
         "timestamp_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
-        "seed": SEED, "device": device,
+        "seed": SEED, "device": device, "n_permutations": N_PERM,
         "cochlear_source": REGEN.name,
         "n_pwms_total": len(pwms), "n_pwms_non_redundant": len(nycklar),
         **res,

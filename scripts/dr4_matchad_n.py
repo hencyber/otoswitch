@@ -95,8 +95,13 @@ def main() -> int:
                 r_fg = [float(spearmanr(v, y).statistic) for v in fg_vecs]
                 marg = float(np.mean(r_fg) - r_ctrl)
                 nyckel = f"{bredd}bp_{f}_{koklea}"
+                se = float(np.std(r_fg, ddof=1) / np.sqrt(len(r_fg))) if len(r_fg) > 1 \
+                    else float("nan")
                 ut[nyckel] = {"rho_dr1_subsampled": r_fg,
                               "rho_dr1_mean": float(np.mean(r_fg)),
+                              "rho_dr1_se": se,
+                              "rho_dr1_ci95": [float(np.mean(r_fg) - 1.96 * se),
+                                               float(np.mean(r_fg) + 1.96 * se)],
                               "rho_nonind": r_ctrl, "margin_matched_n": marg,
                               "n_per_arm": n_match}
                 print(f"  {nyckel:24} DR1={np.mean(r_fg):+.4f} "

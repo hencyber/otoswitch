@@ -3,8 +3,12 @@
 **Date:** 2026-12-13
 **Pre-registration:** `docs/skaderespons_glia_prereg.md`, criterion `DR4_GRAMMAR`, scoped by the
 fourth amendment (§11), with the threshold defect recorded in the fifth (§12).
-**Result JSON:** `results/dr4_grammatik_20261212-233834.json` and
-`results/dr4_matchad_n_20261213-004433.json` (margins at matched cohort size).
+**Result JSON:** `results/dr4_grammatik_20261212-233834.json`,
+`results/dr4_matchad_n_20261213-011349.json` (margins at matched cohort size, with CIs) and
+`results/kohortstorlekstest_20261213-005847.json` (the subsampling test) and
+`results/metodtak_20261213-011505.json` (the two cochlear cohorts against each other).
+Both recomputations were re-run from committed scripts and reproduced every figure exactly,
+the scripts being deterministic at seed 42.
 **Genome build:** `mm10`/`GRCm38`. **AlphaGenome output:** none.
 
 > **This document has been corrected twice.** An earlier version reported `DR3`-style FAIL
@@ -112,7 +116,8 @@ anyway.
   `<= 0.005`.
 - Non-induced comparison set: 3,980 regions, 796 from each of five baseline quintiles of `DR1`'s own
   control-coverage distribution, without replacement (prereg §11.3).
-- 1,000 motif-label permutations per correlation; 12 independent subsamples for the matched-n
-  margins; seed 42.
+- Motif-label permutations per correlation: `N_PERM = 1000` in `scripts/dr4_grammatik.py`, which
+  is the committed script constant and is stored in result JSONs written after this run. 12
+  independent subsamples for the matched-n margins; seed 42 throughout.
 - Device chosen by measurement: CPU at `0.74 s` per 256 sequences against CUDA at `1.46 s`, the
   convolution being small enough that launch overhead dominates (Rule 14). Fixed before the run.

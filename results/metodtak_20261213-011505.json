@@ -1,0 +1,15 @@
+{
+  "analysis": "metodtak",
+  "question": "do two genuine cochlear supporting-cell cohorts agree with each other above the rho >= 0.40 the DR4 criterion demands",
+  "source": "regen_grammar_20261204-013936.json",
+  "n_motifs": 33,
+  "contains_alphagenome_output": false,
+  "git_commit": "dbde6da",
+  "timestamp_utc": "2026-12-13T01:15:05+00:00",
+  "ceiling": {
+    "MM_KLASS2_vs_MM_MPERSIST_070": 0.37412174381899355,
+    "MM_KLASS2_vs_MM_MPERSIST_070_p": 0.03196273280410671,
+    "MM_KLASS2_vs_MM_MPERSIST_080": 0.2815757417209898,
+    "MM_KLASS2_vs_MM_MPERSIST_080_p": 0.11240605352143777
+  }
+}

@@ -2602,3 +2602,46 @@ of passing over it.
 **Also recorded:** the statistic is noisy at this cohort size. Individual draws span `-0.106`
 to `+0.689` within one cell, and standard errors on the means run `0.04` to `0.09`, so single
 figures from this analysis are approximate.
+
+### 2026-12-13 — Why corrections kept arriving, and the check that is no longer manual
+
+Asked why every request to look again turned up something new, I checked instead of
+answering from impression. The pattern is not new to this week: `docs/decisions.md` carries
+audit or correction entries dated 2026-11-23, 11-24, 11-25, 11-30, 12-02, 12-03 and 12-13,
+and the 12-03 entry is titled *"Audit of Today's Reporting Against Stored Results"* — the same
+audit as today's, ten days earlier. The need recurred seven times; the ordering never changed.
+
+**Cause, in order of weight.** First, figures were reported at the moment they existed and
+verified afterwards, so every check landed as a correction to something already said. Second,
+verification was improvised rather than enumerated: things were noticed when they looked odd,
+and noticing depends on attention, which is why asking produced findings. Third, audits were
+treated as a recurring event rather than a precondition.
+
+**`scripts/granska_siffror.py`.** The manual check of document figures against stored result
+files was performed by hand four times on 2026-12-13 alone. It is now a script: it reads the
+result files a document references and looks for every number in the document among their
+stored values.
+
+On first use it found what the manual pass had missed. `docs/dr4_grammatik_resultat.md` had
+16 numbers with no stored source: the entire cohort-size test and every confidence interval,
+computed in a scratchpad script and in inline Python, written into a committed document and
+never stored. The manual pass had checked the matched-n table against its JSON, carefully, and
+missed that half the document's figures had no source at all. That is the difference between
+noticing and working through a list.
+
+Closed by promoting the size test to `scripts/kohortstorlekstest.py`, storing confidence
+intervals in `scripts/dr4_matchad_n.py`, storing the method ceiling (`--bara-tak`), and making
+`scripts/dr4_grammatik.py` record `n_permutations`. Both recomputations reproduced every
+figure exactly, the scripts being deterministic at seed 42. The document now reads **0 of 110
+numbers without a stored source**.
+
+**Known limits.** The screen is crude: across all result documents it flags 1,131 of 4,762
+numbers, and a sample shows most are parameters, prose quantities and parsing debris rather
+than errors. It narrows what a human must look at; it does not judge. It also cannot catch a
+figure that is wrong in the result file itself, nor a correct figure supporting a wrong claim.
+
+**Concrete backlog, not fixed here.** Seven result documents reference no result file and so
+cannot be checked at all: `extern_permutationstest_resultat.md`,
+`extern_validering_resultat.md`, `klustring_resultat.md`, `klustring_resultat_v2.md`,
+`planb_resultat.md`, `qc_mognadsmal_resultat.md`, `robusthet_celltypning_resultat.md`.
+`extern_validering_resultat.md` is the document today's `P1` figures were quoted from.

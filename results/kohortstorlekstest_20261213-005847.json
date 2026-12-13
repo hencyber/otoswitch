@@ -1,0 +1,42 @@
+{
+  "analysis": "kohortstorlekstest",
+  "question": "how much of the DR4 rank correlation is cohort size rather than biology",
+  "comparison": "DR1 vs MM_KLASS2, 300 bp cores, 0.70 x max",
+  "genome_builds": {
+    "mouse": "mm10/GRCm38"
+  },
+  "contains_alphagenome_output": false,
+  "git_commit": "dbde6da",
+  "timestamp_utc": "2026-12-13T00:58:47+00:00",
+  "seed": 42,
+  "sizes": {
+    "25023": {
+      "n": 25023,
+      "repeats": 1,
+      "rho": [
+        0.575248602325962
+      ],
+      "rho_mean": 0.575248602325962
+    },
+    "4995": {
+      "n": 4995,
+      "repeats": 3,
+      "rho": [
+        0.4731739929801103,
+        0.44278954464248393,
+        0.3179007187029918
+      ],
+      "rho_mean": 0.4112880854418621
+    },
+    "591": {
+      "n": 591,
+      "repeats": 3,
+      "rho": [
+        -0.02938987396751689,
+        -0.04780956005970342,
+        0.031913864420779293
+      ],
+      "rho_mean": -0.01509518986881367
+    }
+  }
+}
