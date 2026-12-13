@@ -1,6 +1,14 @@
 # Permutation Test of the External Validation — Results
 
-**Result JSON:** `results/permutation_test_20261122-230602.json`
+**Result JSON:** `results/permutation_test_20261122-230602.json`,
+`results/robustness_celltyping_20261122-225355.json` (the eight cell-typing variants)
+
+> **Figure provenance, checked 2026-12-13.** The `0.011` margin is derived in the sentence that
+> states it, `+0.4709 − +0.4599`, both terms stored in the permutation result. The variant range
+> `+0.404` to `+0.488` is `rho_spread` in the robustness result, whose `min` is `0.4041` and `max`
+> `0.4881` across exactly eight variants. **`+0.462` for "tied cells removed" has no stored
+> source**: it appears in no result file for this analysis, and the two files containing `0.462`
+> are unrelated analyses, so those are coincidental. It is carried here as unverified.
 
 
 **Pre-registration:** commit `fdebca7`.
