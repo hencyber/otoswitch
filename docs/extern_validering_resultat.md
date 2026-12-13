@@ -1,6 +1,24 @@
 # External Validation — Results
 
-**Result JSON:** `results/external_validation_20261122-223949.json`
+**Result JSON:** `results/external_validation_20261122-223949.json`,
+`results/permutation_test_20261122-230602.json`, `results/robustness_celltyping_20261122-225355.json`,
+`results/planb_eval_20261122-212040.json`, `results/seed_variance_20261122-221554.json`,
+`results/extern_validering_proveniens_20261213-101509.json` (the across-seed mean and sd)
+
+> **Figure provenance, verified 2026-12-13. Every figure in this document traces to a stored
+> result or to the deposited data; nothing is unaccounted for.**
+>
+> - The results table gives the **mean and standard deviation over the three stored seeds** in
+>   `external_validation`, not stored values in their own right: huvudsignal
+>   `(0.4709, 0.4527, 0.4532)` → `+0.4589`, sd `0.0104`; naive control
+>   `(0.0210, -0.0343, 0.0025)` → `-0.0036`, sd `0.0282`; wrong contrast
+>   `(-0.0043, -0.0375, 0.0174)` → `-0.0081`, sd `0.0277`.
+> - `+0.460` is null B's maximum `0.4599` and `0.005` its p-value, both in `permutation_test`;
+>   the `0.011` margin is `0.4709 - 0.4599`.
+> - `0.416` internally is in `seed_variance`; the internal naive arm `0.335` is
+>   `kontroll_naiv_medelaktivitet.spearman_rho = 0.3345` in `planb_eval`.
+> - `1,367` cells was **counted**, not quoted: `data/raw/GSE157398/barcodes.tsv` has exactly
+>   1367 lines. `106,254` peaks likewise equals the line count of `peaks.bed`.
 
 
 **Pre-registration:** commit `4a7f2ba`, written prior to any analysis of GSE157398.

@@ -7,6 +7,8 @@ specificity or motif enrichment (Rule 4 & Rule 5). The data-gate measurements in
 first and are reported as recorded facts, not as thresholds chosen to be passed.
 **Genome build:** `mm10` (GRCm38, *Mus musculus*). Zebrafish arm (`GRCz10`) is out of scope here.
 **AlphaGenome usage:** None (`contains_alphagenome_output: false`).
+**Result JSON (the amendments quote measured figures from these):** `results/skaderespons_glia_20261212-222023.json`, `results/skaderespons_glia_20261212-224125.json`, `results/dr4_grammatik_20261212-233834.json`, `results/metodtak_20261213-011505.json`, `results/kohortstorlekstest_20261213-005847.json`, `results/dr4_matchad_n_20261213-011349.json`, `results/skaderespons_datagrind_20261213-101654.json`
+
 
 ---
 
@@ -43,7 +45,7 @@ peak-type annotation. 119,581 on canonical chromosomes (`chr1`–`chr19`, `chrX`
 | `ldP00`, `ld` 10 hr | 1.52 – 2.32 | 0.810 – 0.841 |
 | `ld` 16, 24, 36 hr | 0.96 – 2.15 | **0.510 – 0.584** |
 
-Depth varies 6.61-fold across the 20 libraries. The three shallowest libraries in the series are
+Depth varies 6.61-fold across the 20 libraries. These figures, and the counts in amendments 10 and 11, were measured ad hoc when first written and are now stored in [`results/skaderespons_datagrind_20261213-101654.json`](../results/skaderespons_datagrind_20261213-101654.json), whose script refuses to write if the cap of 28 reads, the depth range or the lowest concordance has moved. The three shallowest libraries in the series are
 all in the light-damage arm (0.96, 1.16, 1.24 M). Depth does not fully explain the poor
 concordance, however: the 36 hr pair is mid-depth at 1.97 and 2.15 M and still only reaches
 `r = 0.584`, so the light-damage arm is noisy for reasons beyond sequencing depth alone.

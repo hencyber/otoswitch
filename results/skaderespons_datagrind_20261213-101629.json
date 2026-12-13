@@ -1,0 +1,75 @@
+{
+  "analysis": "skaderespons_datagrind",
+  "purpose": "store the data-gate and amendment figures quoted in the pre-registration; they were measured ad hoc and never kept",
+  "prereg": "docs/skaderespons_glia_prereg.md",
+  "genome_builds": {
+    "mouse": "mm10/GRCm38"
+  },
+  "contains_alphagenome_output": false,
+  "git_commit": "97f16fc",
+  "timestamp_utc": "2026-12-13T10:16:29+00:00",
+  "library_depth_millions": {
+    "mmATACdevP60R1": 3.996428,
+    "mmATACdevP60R2": 4.76194,
+    "mmATACnmdaP03R1": 3.834451,
+    "mmATACnmdaP03R2": 5.3172,
+    "mmATACnmdaP06R1": 5.133471,
+    "mmATACnmdaP06R2": 6.242391,
+    "mmATACnmdaP12R1": 2.337804,
+    "mmATACnmdaP12R2": 2.511154,
+    "mmATACnmdaP48R2": 3.317828,
+    "mmATACnmdaP48R3": 3.249429,
+    "mmATACldP00R1": 1.940602,
+    "mmATACldP00R2": 2.217175,
+    "mmATACldP10R1": 1.484368,
+    "mmATACldP10R2": 2.258465,
+    "mmATACldP16R1": 0.922578,
+    "mmATACldP16R2": 1.12082,
+    "mmATACldP24R2": 1.18932,
+    "mmATACldP24R3": 1.174549,
+    "mmATACldP36R1": 1.92868,
+    "mmATACldP36R2": 2.087372
+  },
+  "depth_ratio_max_over_min": 6.766247406723333,
+  "replicate_concordance": {
+    "mmATACdevP60R1|mmATACdevP60R2": 0.9469210455864607,
+    "mmATACnmdaP03R1|mmATACnmdaP03R2": 0.9231956498205389,
+    "mmATACnmdaP06R1|mmATACnmdaP06R2": 0.9497477601982954,
+    "mmATACnmdaP12R1|mmATACnmdaP12R2": 0.8622499766471783,
+    "mmATACnmdaP48R2|mmATACnmdaP48R3": 0.8301118036008367,
+    "mmATACldP00R1|mmATACldP00R2": 0.8388895086929413,
+    "mmATACldP10R1|mmATACldP10R2": 0.8083849217660709,
+    "mmATACldP16R1|mmATACldP16R2": 0.5692092104961062,
+    "mmATACldP24R2|mmATACldP24R3": 0.4983304161295544,
+    "mmATACldP36R1|mmATACldP36R2": 0.5710992994160257
+  },
+  "dr1_surviving_coverage_threshold": {
+    "10": 11209,
+    "20": 1970,
+    "30": 0,
+    "60": 0
+  },
+  "max_control_reads_below_median": 28,
+  "baseline_quintiles": [
+    {
+      "n_dr1": 4948,
+      "n_non_induced": 796
+    },
+    {
+      "n_dr1": 5026,
+      "n_non_induced": 1504
+    },
+    {
+      "n_dr1": 4984,
+      "n_non_induced": 2670
+    },
+    {
+      "n_dr1": 4923,
+      "n_non_induced": 4568
+    },
+    {
+      "n_dr1": 5142,
+      "n_non_induced": 14976
+    }
+  ]
+}

@@ -8,6 +8,15 @@
 
 ![Cross-lab oracle transfer, data bottleneck, and 30-sequence SOX dose-response panel](figures/fig1_crosslab_and_bottleneck.png)
 
+> **Figure provenance.** This is a summary; its figures live in the documents it cites, each of
+> which carries its own `**Result JSON:**` line. Result files are deliberately **not** listed
+> here, the read counts in section 1 being the one exception because that line was corrected
+> here: `scripts/granska_siffror.py` loses power as the referenced value set grows (a document
+> with five source files matches 71 % of random three-decimal values by chance, against 2 % with
+> one), so attaching twenty would make the check meaningless. Instead the eleven headline figures
+> in section 1 were each verified against their own analysis's stored result on 2026-12-13, and
+> that check is recorded in `docs/decisions.md`.
+
 ## 1. What Held Up
 
 - **Custom 1 kb chromatin oracle (`planb`) transfers across three labs and methods:**

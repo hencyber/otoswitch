@@ -1,0 +1,48 @@
+{
+  "analysis": "extern_validering_proveniens",
+  "purpose": "store the across-seed mean and sd that the result document reports; the source file stores only the per-seed values",
+  "source": "external_validation_20261122-223949.json",
+  "geo_series": "GSE157398",
+  "contains_alphagenome_output": false,
+  "git_commit": "97f16fc",
+  "timestamp_utc": "2026-12-13T10:15:09+00:00",
+  "n_seeds": 3,
+  "across_seeds": {
+    "huvudsignal": {
+      "per_seed": [
+        0.4709,
+        0.4527,
+        0.4532
+      ],
+      "mean": 0.45893333333333336,
+      "sd": 0.010366452302178081
+    },
+    "kontroll_naiv": {
+      "per_seed": [
+        0.021,
+        -0.0343,
+        0.0025
+      ],
+      "mean": -0.0035999999999999986,
+      "sd": 0.028150133214604862
+    },
+    "kontroll_fel_kontrast": {
+      "per_seed": [
+        -0.0043,
+        -0.0375,
+        0.0174
+      ],
+      "mean": -0.008133333333333333,
+      "sd": 0.02765001506931476
+    },
+    "kontroll_gc": {
+      "per_seed": [
+        -0.1292,
+        -0.1292,
+        -0.1292
+      ],
+      "mean": -0.1292,
+      "sd": 0.0
+    }
+  }
+}
